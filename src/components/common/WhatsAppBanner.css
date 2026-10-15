@@ -52,9 +52,12 @@ background: var(--brand-orange);
   background: rgb(255, 247, 247);
 }
 
+/* width: 100% para o botão ficar sempre colado à direita, independente do
+   tamanho do texto — assim fica na mesma coluna do SurveyBanner empilhado */
 .whatsapp-banner-content {
   position: relative;
   z-index: 1;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 40px;
@@ -93,6 +96,8 @@ background: var(--brand-orange);
   margin: 0;
 }
 
+/* Mesmas medidas do .survey-banner-cta (largura/altura mínimas) para os
+   dois botões ficarem do mesmo tamanho e na mesma coluna */
 .whatsapp-banner-cta {
   flex-shrink: 0;
   background-color: var(--dark-navy);
@@ -100,6 +105,9 @@ background: var(--brand-orange);
   font-weight: 700;
   border-radius: 12px;
   padding: 10px 15px;
+  min-width: 200px;
+  min-height: 50px;
+  justify-content: center;
   margin-right: 20px;
   white-space: nowrap;
   text-decoration: none;
@@ -144,6 +152,8 @@ background: var(--brand-orange);
 
   .whatsapp-banner-cta {
     width: auto;
+    min-width: 150px;
+    min-height: 46px;
     padding: 8px 12px;
     font-size: 0.85rem;
     margin-right: 4px;

@@ -7,6 +7,9 @@ import { getMatches } from "../../services/matchService";
 import Swal from "sweetalert2";
 import PartnerCard from "../../components/common/PartnerCard";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
+import SurveyBanner from "../../components/common/SurveyBanner";
+import SurveyPopup from "../../components/common/SurveyPopup";
+import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
 import { useDashboardStats } from "../../hooks/useDashboardStats";
 import { getFlagUrl } from "../../utils/countryFlag";
 import { COUNTRIES } from "../../constants/countries";
@@ -58,6 +61,14 @@ const Dashboard = () => {
 
   // NOVO loading geral
   const [loadingData, setLoadingData] = useState(true);
+
+  // Pesquisa de satisfação (remover quando encerrar): controla pop-up e
+  // banner juntos, para os dois sumirem na hora do clique em "Responder".
+  const [surveyAnswered, setSurveyAnswered] = useState(hasAnsweredSurvey);
+  const handleSurveyAnswered = () => setSurveyAnswered(true);
+  // Mesma condição do Sweetalert de boas-vindas: quando ele aparece, o
+  // pop-up da pesquisa não é mostrado nesse acesso (sem salvar nada no storage).
+  const [showWelcomeSwal, setShowWelcomeSwal] = useState(false);
 
   const {
     connectionsCount,
@@ -135,6 +146,7 @@ const Dashboard = () => {
         // =========================
         const result = await getMatches(user.id);
         setMatches(result);
+        setShowWelcomeSwal(incomplete);
 
         // FINALIZA loading ANTES do modal
         setLoadingData(false);
@@ -195,6 +207,16 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="dash-container">
+        {/* PESQUISA DE SATISFAÇÃO (pop-up + banner) — remover quando encerrar */}
+        {!surveyAnswered && (
+          <>
+            {!showWelcomeSwal && (
+              <SurveyPopup onAnswered={handleSurveyAnswered} />
+            )}
+            <SurveyBanner onAnswered={handleSurveyAnswered} />
+          </>
+        )}
+
         {/* BANNER WHATSAPP */}
         <WhatsAppBanner />
 

@@ -129,6 +129,19 @@
     "text": "Get updates, share tips and chat with others who are also practicing a language. Join the official Language Exchange WhatsApp group.",
     "cta": "Join the group"
   },
+  "surveyBanner": {
+    "close": "Close",
+    "title": "Your opinion matters!",
+    "text": "Tell us how your Language Exchange experience is going. It only takes a few minutes and helps us make the platform better.",
+    "cta": "Share feedback"
+  },
+  "surveyPopup": {
+    "title": "How's your experience so far?",
+    "text": "We're listening to the community to understand what's working and what we can improve in Language Exchange. It only takes a few minutes!",
+    "cta": "I'll answer it",
+    "later": "Not now",
+    "dontShowAgain": "Don't show again"
+  },
   "dashboardPage": {
     "loading": "Loading dashboard...",
     "welcomeSwal": {

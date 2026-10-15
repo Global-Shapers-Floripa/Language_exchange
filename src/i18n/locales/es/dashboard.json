@@ -129,6 +129,19 @@
     "text": "Recibe avisos, comparte consejos y conversa con quienes también están practicando un idioma. Únete al grupo oficial de Language Exchange en WhatsApp.",
     "cta": "Unirme al grupo"
   },
+  "surveyBanner": {
+    "close": "Cerrar",
+    "title": "¡Tu opinión importa!",
+    "text": "Cuéntanos cómo va tu experiencia en Language Exchange. Solo toma unos minutos y nos ayuda a mejorar la plataforma.",
+    "cta": "Dar mi opinión"
+  },
+  "surveyPopup": {
+    "title": "¿Cómo va tu experiencia?",
+    "text": "Estamos escuchando a la comunidad para entender qué funciona y qué podemos mejorar en Language Exchange. ¡Solo toma unos minutos!",
+    "cta": "Quiero responder",
+    "later": "Ahora no",
+    "dontShowAgain": "No mostrar más"
+  },
   "dashboardPage": {
     "loading": "Cargando dashboard...",
     "welcomeSwal": {

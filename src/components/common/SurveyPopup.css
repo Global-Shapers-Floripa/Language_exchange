@@ -1,0 +1,125 @@
+/* Estrutura baseada no ConfirmModal (overlay escuro + card central),
+   mas com card bege claro e textos azul-escuro. */
+.survey-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.survey-popup {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 28px 22px;
+  text-align: center;
+  animation: surveyPopupFade 0.2s ease;
+  background-color: var(--bg-cream);
+  border: 1px solid var(--color-card-border);
+  color: var(--dark-navy);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes surveyPopupFade {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.survey-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(11, 8, 41, 0.08);
+  color: var(--dark-navy);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.survey-popup-close:hover {
+  background: rgba(11, 8, 41, 0.15);
+}
+
+/* Megafone centralizado no topo */
+.survey-popup-icon {
+  display: block;
+  width: 80px;
+  margin: 0 auto 16px;
+}
+
+.survey-popup h2 {
+  margin: 0 0 12px 0;
+  font-family: var(--font-title, 'Bebas Neue', sans-serif);
+  font-size: 1.6rem;
+  letter-spacing: var(--title-letter-spacing, 2px);
+  text-transform: uppercase;
+  color: var(--brand-orange, #FF8400);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.survey-popup p {
+  margin: 0 0 24px 0;
+  color: var(--dark-navy);
+  opacity: 0.85;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.survey-popup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.survey-popup-actions .btn {
+  width: 100%;
+}
+
+.survey-popup-cta {
+  background-color: var(--brand-orange, #FF8400);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.survey-popup-cta:hover {
+  background-color: #e67700;
+}
+
+/* Contorno azul-escuro sobre o fundo bege */
+.survey-popup-later {
+  background-color: transparent;
+  color: var(--dark-navy);
+  border-color: var(--dark-navy);
+}
+
+.survey-popup-later:hover {
+  background-color: rgba(11, 8, 41, 0.06);
+}
+
+.survey-popup-dont-show {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  padding: 4px;
+  color: var(--dark-navy);
+  opacity: 0.6;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.survey-popup-dont-show:hover {
+  opacity: 0.85;
+}
