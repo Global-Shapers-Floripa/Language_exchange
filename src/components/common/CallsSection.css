@@ -1,0 +1,263 @@
+/* =========================
+   SEÇÃO "CALLS" (Buscar Parceiros)
+========================= */
+.calls-section {
+  margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calls-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calls-section-header .partners-section-title {
+  margin-bottom: 0;
+}
+
+.calls-tz {
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
+}
+
+.calls-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calls-group-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--dark-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.calls-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.call-item {
+  background: white;
+  border: 1px solid var(--support-blue);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--dark-navy);
+  min-width: 0;
+}
+
+/* Convite recebido: destaque laranja, é o que pede ação */
+.call-item--received {
+  border: 2px solid var(--brand-orange);
+  box-shadow: 4px 4px 0 var(--dark-navy);
+}
+
+.call-item--waiting {
+  border-style: dashed;
+}
+
+.call-item--past {
+  background: color-mix(in srgb, var(--support-peach) 45%, white);
+}
+
+.call-item-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.call-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.call-item-text strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.call-item-text span {
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.call-item-label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--dark-navy) 75%, transparent);
+}
+
+.call-item-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.call-option-btn {
+  padding: 10px 12px;
+  border: 1px solid var(--support-blue);
+  border-radius: 10px;
+  background: white;
+  color: var(--dark-navy);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.call-option-btn:hover:not(:disabled) {
+  background: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: white;
+}
+
+.call-option-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.call-item-proposed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.call-item-proposed li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.call-item-proposed svg {
+  color: var(--brand-orange);
+  flex-shrink: 0;
+}
+
+.call-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.call-item-actions .btn,
+.calls-declined-actions .btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.calls-btn-primary {
+  background-color: var(--brand-orange);
+  color: white;
+}
+
+.calls-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-orange-light);
+}
+
+.calls-btn-secondary {
+  background-color: white;
+  color: var(--dark-navy);
+  border-color: var(--support-blue);
+}
+
+.calls-btn-secondary:hover:not(:disabled) {
+  background-color: var(--support-peach);
+}
+
+/* Ações discretas (recusar / cancelar) — mesmo espírito do "Desfazer
+   conexão" do PartnerModal */
+.call-text-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--dark-navy) 70%, transparent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.call-text-btn:hover:not(:disabled) {
+  color: var(--dark-navy);
+}
+
+.call-text-btn--danger:hover:not(:disabled) {
+  color: var(--color-error);
+}
+
+.call-text-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.calls-declined-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--support-peach);
+  color: var(--dark-navy);
+}
+
+.calls-declined-hint p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.calls-declined-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calls-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(11, 8, 41, 0.08);
+  color: var(--dark-navy);
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .calls-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -8,9 +8,11 @@ import PartnerModal from "../../components/common/PartnerModal";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ReportIssueModal from "../../components/common/ReportIssueModal";
 import ReportBanner from "../../components/common/ReportBanner";
+import CallsSection from "../../components/common/CallsSection";
 import { Search } from "lucide-react";
 
 import { usePartners } from "../../hooks/usePartners";
+import { useCallInvites } from "../../hooks/useCallInvites";
 import { supabase } from "../../services/supabaseClient";
 import { getFlagUrl } from "../../utils/countryFlag";
 import Swal from "sweetalert2";
@@ -37,6 +39,15 @@ const FindPartners = () => {
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
 
   const { partners, loading, error } = usePartners();
+  const {
+    now: callsNow,
+    received: receivedCalls,
+    upcoming: upcomingCalls,
+    past: pastCalls,
+    refetch: refetchCalls,
+    respondInvite,
+    cancelInvite,
+  } = useCallInvites();
 
   // =========================
   // CARREGAR DADOS DO USUÁRIO E SOLICITAÇÕES
@@ -321,6 +332,17 @@ const FindPartners = () => {
       
       {/* SEÇÃO PRINCIPAL: MINHAS CONEXÕES */}
       <div className="connections-panel">
+        {/* CALLS (só aparece se houver convite/call pra mostrar) */}
+        <CallsSection
+          now={callsNow}
+          received={receivedCalls}
+          upcoming={upcomingCalls}
+          past={pastCalls}
+          onRespond={respondInvite}
+          onCancel={cancelInvite}
+          onSayHi={(profile) => setSelectedPartner(profile)}
+        />
+
         <h2 className="partners-section-title">{t("page.myConnections")}</h2>
 
         {connections.length === 0 ? (
@@ -523,6 +545,7 @@ const FindPartners = () => {
         myProfile={myProfile}
         onClose={() => setSelectedPartner(null)}
         onConnectionChange={handleConnectionChange}
+        onCallChange={refetchCalls}
       />
 
       <PartnerModal
