@@ -7,6 +7,8 @@ import { getInterestCodeByName } from "../../constants/interests";
 import { supabase } from "../../services/supabaseClient"; // Adicionado para buscar/inserir a conexão
 import PersonAvatar from "./PersonAvatar";
 import CopyButton from "./CopyButton";
+import FirstContactActions from "./FirstContactActions";
+import FirstCallGuide from "./FirstCallGuide";
 import Swal from "sweetalert2";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./PartnerModal.css";
@@ -16,6 +18,7 @@ import "./PartnerModal.css";
 const PartnerModal = ({
   partner,
   currentUser,
+  myProfile,
   onClose,
   onConnectionChange,
   mode = "connect",
@@ -627,6 +630,18 @@ const PartnerModal = ({
                       </>
                     )}
                   </div>
+
+                  {/* ========================= */}
+                  {/* PRIMEIRO CONTATO + ROTEIRO DA PRIMEIRA CALL */}
+                  {/* ========================= */}
+                  {!loadingContact && (
+                    <FirstContactActions
+                      partner={partner}
+                      myProfile={myProfile}
+                      contactInfo={contactInfo}
+                    />
+                  )}
+                  <FirstCallGuide />
 
                   {/* ========================= */}
                   {/* PRÓXIMOS PASSOS DA CONEXÃO */}

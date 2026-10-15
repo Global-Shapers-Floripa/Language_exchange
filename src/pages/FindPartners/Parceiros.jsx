@@ -27,6 +27,8 @@ const FindPartners = () => {
 
   // Novos estados para a lógica de conexões
   const [currentUser, setCurrentUser] = useState(null);
+  // Nome + idiomas do usuário logado, usados na mensagem pronta do PartnerModal
+  const [myProfile, setMyProfile] = useState(null);
   const [sentRequests, setSentRequests] = useState([]);
   const [receivedRequests, setReceivedRequests] = useState([]);
   const [connections, setConnections] = useState([]);
@@ -49,11 +51,12 @@ const FindPartners = () => {
         // 1. Checar se o perfil está completo
         const { data: profile } = await supabase
           .from("profiles")
-          .select("speaks, learns")
+          .select("full_name, speaks, learns")
           .eq("id", user.id)
           .single();
 
         if (profile) {
+          setMyProfile(profile);
           setIsProfileIncomplete(!profile.speaks || !profile.learns);
         }
 
@@ -517,6 +520,7 @@ const FindPartners = () => {
       <PartnerModal
         partner={selectedPartner}
         currentUser={currentUser}
+        myProfile={myProfile}
         onClose={() => setSelectedPartner(null)}
         onConnectionChange={handleConnectionChange}
       />

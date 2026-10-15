@@ -113,5 +113,28 @@
       "completeProfile": "Completar Perfil",
       "notNow": "Ahora no"
     }
+  },
+  "firstContact": {
+    "whatsappButton": "Saludar por WhatsApp",
+    "emailButton": "Saludar por correo",
+    "hint": "¿No sabes qué escribir? Te dejamos un mensaje listo, solo ajústalo si quieres.",
+    "message": "¡Hola, {{name}}! Soy {{myName}}, nos conectamos en el Language Exchange de Global Shapers Floripa 🙂 Vi que hablas {{theirLanguage}} y quieres practicar {{myLanguage}}. ¿Te animas a una llamada de 30 minutos, mitad en cada idioma? ¡Dime algunos horarios que te queden bien!",
+    "messageNoLanguages": "¡Hola, {{name}}! Soy {{myName}}, nos conectamos en el Language Exchange de Global Shapers Floripa 🙂 ¿Te animas a una llamada de 30 minutos para practicar idiomas juntos? ¡Dime algunos horarios que te queden bien!",
+    "emailSubject": "¡Hola desde Language Exchange! ¿Practicamos?"
+  },
+  "firstCall": {
+    "title": "Cómo hacer la primera llamada",
+    "format": "30 minutos: 15 en cada idioma. Acuerden al inicio quién empieza.",
+    "tip1": "Equivocarse es parte del proceso. Para eso están ahí.",
+    "tip2": "Puedes pedirle a la otra persona que hable más despacio o repita, sin pena.",
+    "questionsTitle": "Preguntas para romper el hielo",
+    "questions": {
+      "q1": "¿De dónde eres y qué te trajo a Global Shapers?",
+      "q2": "¿Por qué estás aprendiendo este idioma?",
+      "q3": "¿Cómo es tu día a día, en el trabajo o en los estudios?",
+      "q4": "¿Qué lugar es el que más quieres conocer, y por qué?",
+      "q5": "¿Qué comida típica de tu ciudad tendría que probar?",
+      "q6": "¿Qué has disfrutado hacer en tu tiempo libre?"
+    }
   }
 }

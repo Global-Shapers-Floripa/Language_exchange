@@ -113,5 +113,28 @@
       "completeProfile": "Complete Profile",
       "notNow": "Not now"
     }
+  },
+  "firstContact": {
+    "whatsappButton": "Say hi on WhatsApp",
+    "emailButton": "Say hi by email",
+    "hint": "Not sure what to write? We've drafted a message for you, just tweak it if you like.",
+    "message": "Hi, {{name}}! It's {{myName}}, we connected on the Global Shapers Floripa Language Exchange 🙂 I saw you speak {{theirLanguage}} and want to practice {{myLanguage}}. Up for a 30-minute call, half in each language? Let me know a few times that work for you!",
+    "messageNoLanguages": "Hi, {{name}}! It's {{myName}}, we connected on the Global Shapers Floripa Language Exchange 🙂 Up for a 30-minute call to practice languages together? Let me know a few times that work for you!",
+    "emailSubject": "Hi from Language Exchange! Want to practice?"
+  },
+  "firstCall": {
+    "title": "How to have your first call",
+    "format": "30 minutes: 15 in each language. Agree at the start on who goes first.",
+    "tip1": "Making mistakes is part of it. That's what you're there for.",
+    "tip2": "It's fine to ask the other person to slow down or repeat.",
+    "questionsTitle": "Icebreaker questions",
+    "questions": {
+      "q1": "Where are you from, and what brought you to Global Shapers?",
+      "q2": "Why are you learning this language?",
+      "q3": "What's your day-to-day like, at work or school?",
+      "q4": "What place do you most want to visit, and why?",
+      "q5": "What local dish from your city should I try?",
+      "q6": "What have you been enjoying in your free time?"
+    }
   }
 }
