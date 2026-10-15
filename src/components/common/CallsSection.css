@@ -261,3 +261,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Parte D: "Registrar esta sessão" no lembrete de call que já passou */
+.call-log-btn {
+  align-self: flex-start;
+}

@@ -183,6 +183,7 @@
     "errorLanguages": "Escolha pelo menos um idioma.",
     "errorGeneric": "Algo deu errado. Tente de novo.",
     "past": "Calls que já passaram",
-    "didYouPractice": "Vocês praticaram com {{name}}?"
+    "didYouPractice": "Vocês praticaram com {{name}}?",
+    "logSession": "Registrar esta sessão"
   }
 }

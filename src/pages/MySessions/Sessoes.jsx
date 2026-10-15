@@ -50,6 +50,11 @@ const MySessions = () => {
   const [preselectedPartnerId, setPreselectedPartnerId] = useState(
     () => location.state?.preselectedPartnerId || null,
   );
+  // Data/duração/idiomas vindos do lembrete "Vocês praticaram?" de uma call
+  // que já passou (seção Calls em Buscar Parceiros)
+  const [sessionPrefill, setSessionPrefill] = useState(
+    () => location.state?.prefill || null,
+  );
 
   // ADICIONE AQUI
   const [selectedSession, setSelectedSession] = useState(null);
@@ -322,9 +327,11 @@ const MySessions = () => {
         onClose={() => {
           setIsModalOpen(false);
           setPreselectedPartnerId(null);
+          setSessionPrefill(null);
         }}
         partners={partners}
         initialPartnerId={preselectedPartnerId}
+        initialValues={sessionPrefill}
         onSessionAdded={handleSessionAdded}
       />
 

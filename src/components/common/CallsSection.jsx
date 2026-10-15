@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, Download, Video, Clock, X } from "lucide-react";
+import { CalendarPlus, Download, Video, Clock, X, FilePlus } from "lucide-react";
 import Swal from "sweetalert2";
 import PersonAvatar from "./PersonAvatar";
 import {
@@ -24,6 +24,7 @@ const CallsSection = ({
   onRespond,
   onCancel,
   onSayHi,
+  onLogSession,
 }) => {
   const { t, i18n } = useTranslation("partners");
   const { t: tc } = useTranslation("constants");
@@ -339,6 +340,14 @@ const CallsSection = ({
                   t("calls.didYouPractice", { name: firstName(invite.otherProfile?.full_name) }),
                   `${formatDate(invite.chosen_time)} · ${callMeta(invite)}`,
                 )}
+                <button
+                  type="button"
+                  className="btn calls-btn-primary call-log-btn"
+                  onClick={() => onLogSession(invite)}
+                >
+                  <FilePlus size={16} />
+                  {t("calls.logSession")}
+                </button>
               </li>
             ))}
           </ul>

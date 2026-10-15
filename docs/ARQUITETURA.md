@@ -201,6 +201,7 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 4. Call confirmada: os dois recebem e-mail com data no próprio fuso + UTC, botão "Adicionar ao Google Calendar" e "Entrar na call" (se houver link). No app, os botões de Google Calendar e "Baixar convite (.ics)" são gerados no navegador (`src/utils/calendar.js`, Blob, sem servidor).
 5. Cancelamento: RPC `cancel_call_invite` + `notify-call-invite` (`cancelled`) — o e-mail vai sempre para a **outra** pessoa, dizendo quem cancelou.
 6. Horários são sempre exibidos no fuso local de quem está vendo, com o nome do fuso.
+7. **"Vocês praticaram?"** — uma call `confirmado` cujo fim (`chosen_time + duration_minutes`) já passou aparece em "Calls que já passaram" por até 14 dias. O botão "Registrar esta sessão" leva a `/sessions` com parceiro, data, duração e idiomas pré-preenchidos no `AddSessionModal` (via `location.state.prefill`). O lembrete é **por pessoa**: some quando existe em `sessions` uma linha com `user_id` = quem está vendo, `partner_id` = a outra pessoa e a data local da call. É de propósito que a sessão registrada pelo parceiro não apaga o meu lembrete — o Dashboard (`useCountryProgress`) só conta sessões com `user_id` = eu.
 
 ### Cache de 5 minutos (`src/hooks/useCache.js`)
 

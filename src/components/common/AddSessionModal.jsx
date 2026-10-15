@@ -9,14 +9,16 @@ import './AddSessionModal.css';
 // initialPartnerId: vindo do botão "Registrar sessão" em Conexões — o
 // componente é remontado com uma `key` diferente pelo Sessoes.jsx sempre que
 // esse valor muda, então basta usá-lo no estado inicial do formulário.
-const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, onSessionAdded }) => {
+// initialValues (opcional): { date, duration, languages } vindos do lembrete
+// de uma call que já passou — só pré-preenchem, a pessoa pode editar tudo.
+const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialValues, onSessionAdded }) => {
   const { t } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
   const [formData, setFormData] = useState({
     partner_id: initialPartnerId || '',
-    date: new Date().toISOString().split('T')[0],
-    duration: 60,
-    languages: [],
+    date: initialValues?.date || new Date().toISOString().split('T')[0],
+    duration: initialValues?.duration || 60,
+    languages: initialValues?.languages || [],
     notes: '',
     sessionPhoto: null,
     makePublic: false,

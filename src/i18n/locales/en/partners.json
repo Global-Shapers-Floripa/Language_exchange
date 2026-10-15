@@ -183,6 +183,7 @@
     "errorLanguages": "Pick at least one language.",
     "errorGeneric": "Something went wrong. Please try again.",
     "past": "Past calls",
-    "didYouPractice": "Did you practice with {{name}}?"
+    "didYouPractice": "Did you practice with {{name}}?",
+    "logSession": "Log this session"
   }
 }

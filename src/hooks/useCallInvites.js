@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../services/supabaseClient";
-import { getBrowserTimeZone, getCallEnd } from "../utils/calendar";
+import { getBrowserTimeZone, getCallEnd, toLocalDateString } from "../utils/calendar";
 
 // Convites de call (call_invites) do usuário logado, já separados nos grupos
 // da seção "Calls" da página Buscar Parceiros. Sem cache de propósito (não
@@ -32,6 +32,8 @@ export const notifyCallInvite = (inviteId, event) => {
 export const useCallInvites = () => {
   const [userId, setUserId] = useState(null);
   const [invites, setInvites] = useState([]);
+  // Parte D: sessões que EU registrei recentemente (partner_id + date)
+  const [loggedSessions, setLoggedSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   // Momento da última busca — usado como "agora" para separar próximas e
   // passadas (calcular Date.now() durante o render deixaria a tela instável).
@@ -60,17 +62,30 @@ export const useCallInvites = () => {
 
         // A RLS já limita o SELECT aos convites em que o usuário é sender ou
         // receiver — não precisa filtrar por isso aqui.
-        const { data, error: fetchError } = await supabase
-          .from("call_invites")
-          .select(
-            `*, sender:profiles!sender_id(${PROFILE_FIELDS}), receiver:profiles!receiver_id(${PROFILE_FIELDS})`,
-          )
-          .or(`status.eq.pendente,and(status.eq.confirmado,chosen_time.gte.${windowStart.toISOString()})`)
-          .order("created_at", { ascending: true });
+        const [invitesResult, sessionsResult] = await Promise.all([
+          supabase
+            .from("call_invites")
+            .select(
+              `*, sender:profiles!sender_id(${PROFILE_FIELDS}), receiver:profiles!receiver_id(${PROFILE_FIELDS})`,
+            )
+            .or(`status.eq.pendente,and(status.eq.confirmado,chosen_time.gte.${windowStart.toISOString()})`)
+            .order("created_at", { ascending: true }),
+          // Só user_id = eu, mesmo critério do Dashboard (useCountryProgress):
+          // cada pessoa tem o próprio lembrete, que some quando ELA registra
+          // a sessão — se sumisse pros dois, quem não registrou perderia a
+          // sessão nas estatísticas.
+          supabase
+            .from("sessions")
+            .select("partner_id, date")
+            .eq("user_id", user.id)
+            .gte("date", toLocalDateString(windowStart.toISOString())),
+        ]);
 
-        if (fetchError) throw fetchError;
+        if (invitesResult.error) throw invitesResult.error;
+        if (sessionsResult.error) throw sessionsResult.error;
 
-        setInvites(data || []);
+        setInvites(invitesResult.data || []);
+        setLoggedSessions(sessionsResult.data || []);
         setFetchedAt(Date.now());
         setError(null);
       } catch (err) {
@@ -140,11 +155,20 @@ export const useCallInvites = () => {
       return timeA - timeB;
     });
 
+  // sessions.date vem do campo "YYYY-MM-DD" do AddSessionModal (gravado como
+  // meia-noite UTC) — compara só a parte da data com o dia local da call.
+  const hasLoggedSession = (invite) => {
+    const callDate = toLocalDateString(invite.chosen_time);
+    return loggedSessions.some(
+      (s) => s.partner_id === invite.otherProfile?.id && s.date?.slice(0, 10) === callDate,
+    );
+  };
+
   const past = withOther
     .filter((i) => {
       if (i.status !== "confirmado") return false;
       const end = getCallEnd(i).getTime();
-      return end <= now && now - end <= PAST_CALL_WINDOW_DAYS * DAY_MS;
+      return end <= now && now - end <= PAST_CALL_WINDOW_DAYS * DAY_MS && !hasLoggedSession(i);
     })
     .sort((a, b) => new Date(b.chosen_time) - new Date(a.chosen_time));
 

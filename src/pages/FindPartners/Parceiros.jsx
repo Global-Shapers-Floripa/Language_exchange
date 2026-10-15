@@ -15,6 +15,7 @@ import { usePartners } from "../../hooks/usePartners";
 import { useCallInvites } from "../../hooks/useCallInvites";
 import { supabase } from "../../services/supabaseClient";
 import { getFlagUrl } from "../../utils/countryFlag";
+import { toLocalDateString } from "../../utils/calendar";
 import Swal from "sweetalert2";
 
 import "./parceiros.css";
@@ -341,6 +342,23 @@ const FindPartners = () => {
           onRespond={respondInvite}
           onCancel={cancelInvite}
           onSayHi={(profile) => setSelectedPartner(profile)}
+          onLogSession={(invite) =>
+            navigate("/sessions", {
+              state: {
+                preselectedPartnerId: invite.otherProfile?.id,
+                // Parte D: pré-preenche o formulário de sessão com os dados
+                // da call (a pessoa ainda pode editar tudo)
+                prefill: {
+                  date: toLocalDateString(invite.chosen_time),
+                  duration: invite.duration_minutes,
+                  languages: (invite.languages || "")
+                    .split(",")
+                    .map((code) => code.trim())
+                    .filter(Boolean),
+                },
+              },
+            })
+          }
         />
 
         <h2 className="partners-section-title">{t("page.myConnections")}</h2>
