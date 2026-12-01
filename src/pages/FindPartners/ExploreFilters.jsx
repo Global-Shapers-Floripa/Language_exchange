@@ -38,12 +38,13 @@ const ExploreFilters = ({
 
   return (
     <div className="explore-filters">
-      {/* ========================= */}
-      {/* ATALHOS: IDIOMAS QUE EU APRENDO */}
-      {/* ========================= */}
-      {shortcuts.length > 0 && (
-        <div className="explore-shortcuts-block">
-          <p className="explore-hint">{t("explore.shortcutsHint")}</p>
+      {shortcuts.length > 0 && <p className="explore-hint">{t("explore.shortcutsHint")}</p>}
+
+      {/* Uma linha só no desktop: atalhos, busca, seletores e limpar. Se não
+          couber, quebra nessa mesma ordem. */}
+      <div className="explore-filters-row">
+        {/* ATALHOS: IDIOMAS QUE EU APRENDO */}
+        {shortcuts.length > 0 && (
           <div className="explore-shortcuts">
             {shortcuts.map((option) => {
               const isActive = isSelected(option.value);
@@ -60,10 +61,8 @@ const ExploreFilters = ({
               );
             })}
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="explore-filters-row">
         <div className="search-input-wrapper explore-search">
           <Search size={16} className="partners-search-icon" />
           <input
@@ -114,28 +113,33 @@ const ExploreFilters = ({
         )}
       </div>
 
-      {/* Idiomas adicionados pelo seletor, removíveis */}
-      {chips.length > 0 && (
-        <div className="explore-chips">
-          {chips.map((option) => (
-            <span key={option.value} className="explore-chip">
-              {t("explore.shortcut", { language: option.label })}
-              <button
-                type="button"
-                className="explore-chip-remove"
-                onClick={() => toggleSpeaks(option.value)}
-                aria-label={t("explore.removeLanguage", { language: option.label })}
-                title={t("explore.removeLanguage", { language: option.label })}
-              >
-                <X size={12} />
-              </button>
-            </span>
-          ))}
+      {/* Linha de baixo, só quando houver: chips + aviso "todos os idiomas" */}
+      {(chips.length > 0 || selectedKeys.length >= 2) && (
+        <div className="explore-filters-extra">
+          {/* Idiomas adicionados pelo seletor, removíveis */}
+          {chips.length > 0 && (
+            <div className="explore-chips">
+              {chips.map((option) => (
+                <span key={option.value} className="explore-chip">
+                  {t("explore.shortcut", { language: option.label })}
+                  <button
+                    type="button"
+                    className="explore-chip-remove"
+                    onClick={() => toggleSpeaks(option.value)}
+                    aria-label={t("explore.removeLanguage", { language: option.label })}
+                    title={t("explore.removeLanguage", { language: option.label })}
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              ))}
         </div>
       )}
 
       {selectedKeys.length >= 2 && (
         <p className="explore-hint">{t("explore.allLanguagesNote")}</p>
+      )}
+        </div>
       )}
     </div>
   );

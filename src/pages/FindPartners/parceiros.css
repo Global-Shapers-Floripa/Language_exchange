@@ -359,12 +359,6 @@
   font-size: 14px;
 }
 
-.explore-shortcuts-block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 /* Frase acima dos atalhos e aviso "todos os idiomas" */
 .explore-hint {
   margin: 0;
@@ -373,21 +367,17 @@
   color: #64748b;
 }
 
-/* Atalhos rolam pro lado quando não cabem (celular), sem barra visível */
+/* Atalhos: primeiro item da linha de filtros; no desktop quebram de linha
+   se forem muitos (no celular rolam pro lado — ver @media) */
 .explore-shortcuts {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.explore-shortcuts::-webkit-scrollbar {
-  display: none;
 }
 
 .explore-shortcut {
   flex-shrink: 0;
-  height: 32px;
+  height: 38px;
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid #FF8400;
@@ -411,7 +401,8 @@
   color: #ffffff;
 }
 
-/* Busca + seletores + limpar numa linha só no desktop */
+/* Atalhos + busca + seletores + limpar numa linha só no desktop; se não
+   couber, flex-wrap quebra na ordem do JSX */
 .explore-filters-row {
   display: flex;
   flex-wrap: wrap;
@@ -420,7 +411,8 @@
 }
 
 .explore-filters-row .explore-search {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
+  max-width: 320px;
   height: 38px;
   padding: 0 12px;
   border-radius: 10px;
@@ -435,8 +427,8 @@
 }
 
 .explore-select {
-  flex: 0 0 210px;
-  width: 210px;
+  flex: 0 0 170px;
+  width: 170px;
   height: 38px;
   padding: 0 10px;
   border: 1px solid #e2e8f0;
@@ -473,6 +465,14 @@
 
 .explore-clear-btn:hover {
   background: #FFF0E0;
+}
+
+/* Linha de baixo (só quando houver): chips + aviso "todos os idiomas" */
+.explore-filters-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
 /* Idiomas adicionados pelo seletor "Adicionar idioma" */
@@ -615,6 +615,18 @@
   .explore-select {
     flex: none;
     width: 100%;
+    max-width: none;
+  }
+
+  /* Atalhos rolam pro lado, sem barra visível */
+  .explore-shortcuts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .explore-shortcuts::-webkit-scrollbar {
+    display: none;
   }
 
   .search-input-wrapper {
