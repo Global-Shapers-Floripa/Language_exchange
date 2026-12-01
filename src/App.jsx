@@ -17,6 +17,7 @@ import ProjectPartners from './pages/Partners/ProjectsPartners';
 import Help from './pages/Help/Help';
 import Comunidade from './pages/Community/Comunidade';
 import UpdatePrompt from './components/common/UpdatePrompt';
+import PushPromptHost from './components/common/PushPromptModal';
 import './App.css';
 
 import { Analytics } from "@vercel/analytics/react"
@@ -47,6 +48,7 @@ function App() {
 
        <Analytics />
        <UpdatePrompt />
+       <PushPromptHost />
     </Router>
   );
 }

@@ -9,6 +9,7 @@ import DashboardLayout from "../../components/layout/DashboardLayout";
 import TagSelect from "../../components/common/TagSelect";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import BadgeGrid from "../../components/common/BadgeGrid";
+import PushSetting from "../../components/common/PushSetting";
 
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { INTERESTS, getInterestCodeByName } from "../../constants/interests";
@@ -1002,6 +1003,9 @@ const EditProfile = () => {
             </form>
           )}
         </div>
+
+        {/* NOTIFICAÇÕES NESTE APARELHO — visível apenas no modo visualização */}
+        {!isEditing && <PushSetting />}
 
         {/* BADGES (insígnias) — visível apenas no modo visualização */}
         {!isEditing && (

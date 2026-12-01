@@ -4,5 +4,27 @@
     "text": "Una nueva versión de Language Exchange está lista. Actualiza para seguir usando la versión más reciente.",
     "confirmButtonText": "Actualizar ahora",
     "cancelButtonText": "Después"
+  },
+  "push": {
+    "modalTitle": "¿Quieres saber cuando respondan?",
+    "cardTitle": "No te pierdas ninguna llamada",
+    "text": "Activa las notificaciones en este dispositivo. Solo te avisamos de lo importante: solicitudes, llamadas y recordatorios.",
+    "enable": "Activar",
+    "notNow": "Ahora no",
+    "close": "Cerrar",
+    "iosInstallFirst": "En iPhone, instala la app primero para recibir notificaciones.",
+    "success": "¡Listo! Recibirás los avisos en este dispositivo.",
+    "error": "No pudimos activar las notificaciones. Inténtalo de nuevo en un momento.",
+    "profileLabel": "Notificaciones en este dispositivo",
+    "blocked": "Las notificaciones están bloqueadas en el navegador. Permítelas en la configuración del sitio.",
+    "unsupported": "Este navegador no permite notificaciones."
+  },
+  "install": {
+    "button": "Instalar app",
+    "iosTitle": "Instala en iPhone",
+    "step1": "Toca el botón Compartir (el cuadrado con una flecha hacia arriba).",
+    "step2": "Elige \"Agregar a pantalla de inicio\".",
+    "step3": "Abre Language Exchange desde el nuevo ícono en tu pantalla.",
+    "gotIt": "Entendido"
   }
 }

@@ -12,6 +12,7 @@ import FirstContactActions from "./FirstContactActions";
 import FirstCallGuide from "./FirstCallGuide";
 import ProposeCallForm from "./ProposeCallForm";
 import Swal from "sweetalert2";
+import { requestPushInvite } from "../../utils/push";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./PartnerModal.css";
 
@@ -125,6 +126,25 @@ const PartnerModal = ({
   }, [effectiveConnectionData, partner]);
 
   // =========================
+  // AVISO DE CONEXÃO ACEITA (best-effort)
+  // =========================
+  // E-mail + push para quem tinha enviado o pedido (e também para mim, no
+  // match mútuo). A conexão já foi aceita no banco, então uma falha aqui só
+  // é logada. A Edge Function confere que a linha está 'aceito' e que eu
+  // sou o receiver, e não avisa duas vezes.
+  const notifyConnectionAccepted = (requestId, mutual) => {
+    supabase.functions
+      .invoke("notify-connection-accepted", {
+        body: { request_id: requestId, mutual },
+      })
+      .then(({ error: notifyError }) => {
+        if (notifyError) {
+          console.error("Erro ao notificar conexão aceita:", notifyError);
+        }
+      });
+  };
+
+  // =========================
   // ENVIAR SOLICITAÇÃO
   // =========================
   const handleRequestConnection = async () => {
@@ -160,13 +180,14 @@ const PartnerModal = ({
 
         setConnectionData(updated);
         onConnectionChange?.(updated);
+        notifyConnectionAccepted(updated.id, true);
 
         Swal.fire({
           title: tp("modal.swal.mutualMatchTitle"),
           text: tp("modal.swal.mutualMatchText", { name: partner.full_name }),
           icon: "success",
           confirmButtonColor: "#0A3251",
-        });
+        }).then(requestPushInvite);
         return;
       }
 
@@ -214,7 +235,7 @@ const PartnerModal = ({
         text: tp("modal.swal.sentText", { name: partner.full_name }),
         icon: "success",
         confirmButtonColor: "#0A3251",
-      });
+      }).then(requestPushInvite);
     } catch (error) {
       console.error(error);
       Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.sendErrorText"), "error");
@@ -290,6 +311,7 @@ const PartnerModal = ({
 
       setConnectionData(updated);
       onConnectionChange?.(updated);
+      notifyConnectionAccepted(updated.id, false);
 
       Swal.fire({
         title: tp("modal.swal.acceptedTitle"),

@@ -2,8 +2,12 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "@supabase/supabase-js";
+import { DATE_LOCALE, firstName, formatCallDate, type Lang, resolveLang } from "../_shared/format.ts";
+import { sendPushToUser } from "../_shared/push.ts";
+import { buildPush } from "../_shared/pushTexts.ts";
 
-// Avisos por e-mail dos convites de call (tabela call_invites). O site manda
+// Avisos por e-mail (e push, quando a pessoa ativou) dos convites de call
+// (tabela call_invites). O site manda
 // só { invite_id, event } — todo o resto (destinatários, horários, link da
 // videochamada, fusos) é lido do banco aqui dentro. Assim ninguém consegue
 // usar esta função para mandar um e-mail "Entrar na call" com um link
@@ -51,11 +55,7 @@ const EVENT_TEMPLATE: Record<Event, string> = {
 // =========================
 // IDIOMA / FORMATAÇÃO
 // =========================
-type Lang = "pt" | "en" | "es";
-const resolveLang = (lang: unknown): Lang =>
-  lang === "pt" || lang === "en" || lang === "es" ? lang : "en";
-
-const DATE_LOCALE: Record<Lang, string> = { pt: "pt-BR", en: "en-US", es: "es" };
+// Data, fuso e idioma vêm de ../_shared/format.ts (mesmo formato do push).
 
 // Códigos de src/constants/languages.js que não são ISO 639 (ou que o
 // Intl.DisplayNames não conhece) — o resto é traduzido automaticamente.
@@ -91,85 +91,6 @@ const formatLanguages = (codes: string | null, lang: Lang) =>
     .filter(Boolean)
     .map((c) => languageName(c, lang))
     .join(", ");
-
-const isValidTimeZone = (tz: string | null): tz is string => {
-  if (!tz) return false;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-// Pedaços da data (weekday, day, month, hour, minute, dayPeriod) já no
-// idioma e fuso certos — a frase é montada à mão em formatCallDate pra não
-// depender de como cada versão do Intl junta as partes.
-const dateParts = (date: Date, lang: Lang, options: Intl.DateTimeFormatOptions) =>
-  Object.fromEntries(
-    new Intl.DateTimeFormat(DATE_LOCALE[lang], options)
-      .formatToParts(date)
-      .filter((part) => part.type !== "literal")
-      .map((part) => [part.type, part.value]),
-  );
-
-// Nome da cidade do fuso IANA ("America/Sao_Paulo" → "São Paulo"); os
-// acentos que o identificador não tem ficam aqui.
-const ZONE_CITY_OVERRIDES: Record<string, string> = {
-  "America/Sao_Paulo": "São Paulo",
-  "America/Belem": "Belém",
-  "America/Maceio": "Maceió",
-  "America/Cuiaba": "Cuiabá",
-  "America/Bogota": "Bogotá",
-  "America/Asuncion": "Asunción",
-};
-
-const zoneLabel = (timeZone: string, lang: Lang) => {
-  if (timeZone === "UTC") return "UTC";
-  if (lang === "pt" && timeZone === "America/Sao_Paulo") return "horário de Brasília";
-  const city =
-    ZONE_CITY_OVERRIDES[timeZone] ?? (timeZone.split("/").pop() || timeZone).replace(/_/g, " ");
-  if (lang === "pt") return `horário de ${city}`;
-  if (lang === "es") return `hora de ${city}`;
-  return `${city} time`;
-};
-
-// Ex.: pt "segunda-feira, 30/11, 21h51 (horário de Brasília)"
-//      en "Monday, Nov 30, 9:51 PM (São Paulo time)"
-//      es "lunes, 30/11, 21:51 (hora de São Paulo)"
-// Sem fuso conhecido, usa UTC.
-const formatCallDate = (iso: string, lang: Lang, timeZone: string | null) => {
-  const date = new Date(iso);
-  const zone = isValidTimeZone(timeZone) ? timeZone : "UTC";
-
-  if (lang === "en") {
-    const p = dateParts(date, lang, {
-      timeZone: zone,
-      weekday: "long",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-    return `${p.weekday}, ${p.month} ${p.day}, ${p.hour}:${p.minute} ${p.dayPeriod} (${zoneLabel(zone, lang)})`;
-  }
-
-  const p = dateParts(date, lang, {
-    timeZone: zone,
-    weekday: "long",
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
-  const time = lang === "pt" ? `${p.hour}h${p.minute}` : `${p.hour}:${p.minute}`;
-  return `${p.weekday}, ${p.day}/${p.month}, ${time} (${zoneLabel(zone, lang)})`;
-};
-
-const firstName = (fullName: string | null | undefined) =>
-  (fullName || "").trim().split(" ")[0];
 
 // =========================
 // HANDLER
@@ -361,6 +282,32 @@ Deno.serve(async (req: Request) => {
         failures.push(await emailResponse.text());
       }
     }
+
+    // =========================
+    // PUSH (best-effort, depois do e-mail)
+    // =========================
+    // Mesmos destinatários do e-mail. sendPushToUser nunca lança erro, então
+    // não interfere na resposta abaixo.
+    const pushKind =
+      event === "invite"
+        ? "call_invite"
+        : event === "confirmed"
+          ? "call_confirmed"
+          : event === "declined"
+            ? "call_declined"
+            : invite.chosen_time
+              ? "call_cancelled"
+              : "call_invite_cancelled";
+
+    await Promise.all(
+      messages.map(({ to, other, data }) =>
+        sendPushToUser(
+          adminClient,
+          to.id,
+          buildPush(pushKind, to.lang, { name: firstName(other.fullName), date: data.date || "" }),
+        ),
+      ),
+    );
 
     if (failures.length > 0) {
       return jsonResponse({ error: `Falha ao enviar e-mail: ${failures.join(" | ")}` }, 502);

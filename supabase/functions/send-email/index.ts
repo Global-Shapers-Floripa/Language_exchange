@@ -142,6 +142,7 @@ const renderEmailShell = ({
 type Template =
   | "approval"
   | "connection_request"
+  | "connection_accepted"
   | "user_deleted"
   | "session_public_request"
   | "session_public_decision"
@@ -265,6 +266,38 @@ const TEMPLATES: Record<
           <p>Entra a la plataforma para ver el perfil y decidir si quieres aceptar.</p>
         `,
         ctaText: "Ver solicitud",
+      },
+    };
+
+    const t = STRINGS[lang];
+    return {
+      subject: t.subject,
+      html: renderEmailShell({ bodyHtml: t.body, ctaText: t.ctaText, ctaUrl: appUrl, lang }),
+    };
+  },
+
+  // Disparado pela Edge Function notify-connection-accepted. No match
+  // mútuo as duas pessoas recebem; partnerName é sempre "a outra pessoa".
+  connection_accepted: (data, lang) => {
+    const recipientName = escapeHtml(data.recipientName || "");
+    const partnerName = data.partnerName || "";
+    const appUrl = data.appUrl || "";
+
+    const STRINGS: Record<Lang, { subject: string; body: string; ctaText: string }> = {
+      pt: {
+        subject: `Você e ${partnerName} agora estão conectados! 🎉`,
+        body: `<p>Oi, ${recipientName}! Agora vocês podem ver o contato um do outro, mandar um oi e propor uma call direto pela plataforma.</p>`,
+        ctaText: "Ver conexão",
+      },
+      en: {
+        subject: `You and ${partnerName} are now connected! 🎉`,
+        body: `<p>Hi, ${recipientName}! You can now see each other's contact info, say hi and suggest a call right from the platform.</p>`,
+        ctaText: "See connection",
+      },
+      es: {
+        subject: `¡Tú y ${partnerName} ya están conectados! 🎉`,
+        body: `<p>¡Hola, ${recipientName}! Ahora pueden ver el contacto del otro, saludar y proponer una llamada directo desde la plataforma.</p>`,
+        ctaText: "Ver conexión",
       },
     };
 

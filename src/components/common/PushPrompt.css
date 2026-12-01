@@ -1,0 +1,302 @@
+/* =========================
+   NOTIFICAÇÕES E INSTALAÇÃO
+   (PushPromptModal, PushCard, InstallIosModal, chave do Perfil)
+========================= */
+.push-btn-primary {
+  background-color: var(--brand-orange, #FF8400);
+  color: #0B0829;
+}
+
+.push-btn-primary:hover:not(:disabled) {
+  background-color: #ff9a2e;
+}
+
+/* =========================
+   MODAL (convite e passo a passo do iPhone)
+========================= */
+.push-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.push-modal {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+  background-color: var(--dark-navy, #0B0829);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  animation: pushModalFade 0.2s ease;
+}
+
+@keyframes pushModalFade {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.push-modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin-bottom: 12px;
+  background: rgba(255, 132, 0, 0.15);
+  color: var(--brand-orange, #FF8400);
+}
+
+/* Título pequeno: Poppins 600 (Bebas só para títulos grandes de seção) */
+.push-modal h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.push-modal p {
+  margin: 0 0 24px;
+  color: #F9DFC6;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.push-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.push-modal-actions .btn-secondary {
+  background-color: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.push-modal-actions .btn-secondary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.install-steps {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.install-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #F9DFC6;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.install-step-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(143, 160, 216, 0.18);
+  color: #8FA0D8;
+}
+
+@media (max-width: 480px) {
+  .push-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .push-modal-actions .btn {
+    width: 100%;
+  }
+}
+
+/* =========================
+   CARTÃO DO INÍCIO
+========================= */
+.push-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 48px 16px 20px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  background: #F9DFC6;
+  color: #0B0829;
+}
+
+.push-card-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0B0829;
+  color: var(--brand-orange, #FF8400);
+}
+
+.push-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.push-card-body h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.push-card-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.push-card .push-btn-primary {
+  flex-shrink: 0;
+  padding: 10px 20px;
+}
+
+.push-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #0B0829;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.push-card-close:hover {
+  opacity: 1;
+  background: rgba(11, 8, 41, 0.08);
+}
+
+@media (max-width: 640px) {
+  .push-card {
+    flex-wrap: wrap;
+  }
+
+  .push-card-body {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .push-card .push-btn-primary {
+    width: 100%;
+  }
+}
+
+/* =========================
+   CHAVE DO PERFIL
+========================= */
+.push-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.push-setting-label {
+  font-weight: 600;
+  color: #0B0829;
+}
+
+.push-setting-message {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.push-setting-message + .btn {
+  margin-top: 12px;
+}
+
+/* Interruptor (checkbox com aparência de chave) */
+.push-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+}
+
+.push-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.push-switch input:disabled {
+  cursor: wait;
+}
+
+.push-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.2s;
+}
+
+.push-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+.push-switch input:checked + .push-switch-track {
+  background: var(--brand-orange, #FF8400);
+}
+
+.push-switch input:checked + .push-switch-track::after {
+  transform: translateX(20px);
+}
+
+.push-switch input:focus-visible + .push-switch-track {
+  outline: 2px solid #0A3251;
+  outline-offset: 2px;
+}
+
+/* Mesmo espaçamento dos outros cards do Perfil (.badges-card) */
+.push-setting-card {
+  padding: 22px 28px;
+  margin-bottom: 20px;
+}
+
+.push-setting-card .section-title {
+  margin-bottom: 8px;
+}
