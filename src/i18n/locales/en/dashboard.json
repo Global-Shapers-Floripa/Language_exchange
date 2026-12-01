@@ -192,6 +192,18 @@
           "desc": "How to deal with different time zones globally."
         }
       }
+    },
+    "needsYou": {
+      "title": "What needs you",
+      "nextCall": "Next call",
+      "nextCallValue": "{{date}} with {{name}}",
+      "noCalls": "No calls scheduled",
+      "waiting": "Waiting for your reply",
+      "callInvites_one": "{{count}} call invite",
+      "callInvites_other": "{{count}} call invites",
+      "connectionRequests_one": "{{count}} connection request",
+      "connectionRequests_other": "{{count}} connection requests",
+      "allCaughtUp": "All caught up!"
     }
   },
   "communityPage": {

@@ -428,3 +428,7 @@ RESPONSIVIDADE MOBILE
     width: 100%;
   }
 }
+/* Contêiner da seção Calls (alvo dos links /sessions#calls) */
+.sessions-calls-anchor {
+  scroll-margin-top: 16px;
+}

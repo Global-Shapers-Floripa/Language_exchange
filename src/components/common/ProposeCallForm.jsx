@@ -51,7 +51,9 @@ const getCallLanguageOptions = (myProfile, partner) => {
 // Formulário "Propor uma call", exibido dentro do PartnerModal quando a
 // conexão está aceita. Insere direto em call_invites — a policy de INSERT
 // confere conexão aceita, aprovação e horários no futuro no banco.
-const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel }) => {
+// onViewCalls: botão "Ver em Sessões" da mensagem de sucesso — quem navega
+// é o PartnerModal, porque este formulário já se fechou nesse momento.
+const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, onViewCalls }) => {
   const { t } = useTranslation("partners");
   const { t: tc } = useTranslation("constants");
 
@@ -149,6 +151,11 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel }) 
         title: t("calls.sent", { name: firstName(partner.full_name) }),
         icon: "success",
         confirmButtonColor: "#0B0829",
+        showDenyButton: Boolean(onViewCalls),
+        denyButtonText: t("calls.viewInSessions"),
+        denyButtonColor: "#FF8400",
+      }).then((result) => {
+        if (result.isDenied) onViewCalls?.();
       });
 
       onSent?.(created[0]);

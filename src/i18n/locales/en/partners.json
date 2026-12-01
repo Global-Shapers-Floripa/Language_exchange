@@ -89,8 +89,8 @@
     }
   },
   "page": {
-    "myConnections": "My Connections",
-    "noConnections": "You don't have any connections yet. Request a connection in \"{{section}}\" to get started.",
+    "myConnections": "My connections",
+    "noConnections": "You don't have any connections yet. How about exploring the network?",
     "requestsSection": "Requests",
     "sent": "Sent",
     "received": "Received",
@@ -100,7 +100,7 @@
     "viewRequest": "View request",
     "rejected": "Rejected",
     "defaultUserName": "User",
-    "exploreNetwork": "Explore Network",
+    "exploreNetwork": "Explore the network",
     "searchPlaceholder": "Search by name, language or hub...",
     "loading": "Loading partners...",
     "loadError": "Error loading partners: {{error}}",
@@ -112,7 +112,10 @@
       "text": "You need to fill in your languages in your profile before interacting with other members.",
       "completeProfile": "Complete Profile",
       "notNow": "Not now"
-    }
+    },
+    "receivedCount": "Received ({{count}})",
+    "sentCount": "Sent ({{count}})",
+    "exploreInviteTitle": "Want to meet more people?"
   },
   "firstContact": {
     "whatsappButton": "Say hi on WhatsApp",
@@ -183,11 +186,23 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "past": "Past calls",
     "didYouPractice": "Did you practice with {{name}}?",
-    "logSession": "Log this session"
+    "logSession": "Log this session",
+    "viewInSessions": "See in Sessions"
   },
   "callInvites": {
     "slotPast": "This time has already passed. Pick another one or ask for new times.",
     "slotTooSoon": "Pick a time at least 1 hour from now.",
     "alreadyChanged": "This call changed while the page was open. We've updated it for you."
+  },
+  "explore": {
+    "shortcut": "Speaks {{language}}",
+    "speaksLabel": "Speaks",
+    "anyLanguage": "Any language",
+    "countryLabel": "Country",
+    "anyCountry": "Any country",
+    "clearFilters": "Clear filters",
+    "results_one": "{{count}} person",
+    "results_other": "{{count}} people",
+    "noMatches": "No one matches these filters."
   }
 }

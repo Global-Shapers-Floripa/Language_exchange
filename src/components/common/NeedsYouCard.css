@@ -1,0 +1,84 @@
+/* =========================
+   QUADRO "O QUE PRECISA DE VOCÊ" (topo do Início)
+========================= */
+.needs-you-card {
+  background: #0B0829;
+  color: #F9DFC6;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+
+.needs-you-title {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.needs-you-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.needs-you-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  min-width: 0;
+}
+
+.needs-you-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #8FA0D8;
+}
+
+.needs-you-text {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.needs-you-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.needs-you-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.needs-you-link {
+  color: #FF8400;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.needs-you-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .needs-you-card {
+    padding: 16px;
+  }
+
+  .needs-you-grid {
+    grid-template-columns: 1fr;
+  }
+}

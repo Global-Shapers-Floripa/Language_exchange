@@ -42,7 +42,7 @@ const CLOCK_TICK_MS = 30_000;
 const currentTimeMs = () => Date.now();
 const hasPassed = (iso) => new Date(iso).getTime() <= currentTimeMs();
 
-// Seção "Calls" da página Buscar Parceiros (acima de "Minhas Conexões"):
+// Seção "Calls" do topo da página Sessões (id="calls" fica no contêiner em Sessoes.jsx):
 // convites recebidos pra responder, próximas calls e calls que já passaram.
 // Não aparece quando não há nada pra mostrar.
 const CallsSection = ({
@@ -218,7 +218,7 @@ const CallsSection = ({
   return (
     <section className="calls-section">
       <div className="calls-section-header">
-        <h2 className="partners-section-title">{t("calls.sectionTitle")}</h2>
+        <h2 className="calls-section-title">{t("calls.sectionTitle")}</h2>
         <span className="calls-tz">{t("calls.timezone", { tz: getBrowserTimeZone() })}</span>
       </div>
 

@@ -1,5 +1,5 @@
 /* =========================
-   SEÇÃO "CALLS" (Buscar Parceiros)
+   SEÇÃO "CALLS" (topo da página Sessões)
 ========================= */
 .calls-section {
   margin-bottom: 32px;
@@ -16,8 +16,11 @@
   gap: 8px;
 }
 
-.calls-section-header .partners-section-title {
-  margin-bottom: 0;
+.calls-section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0c2752;
+  margin: 0;
 }
 
 .calls-tz {

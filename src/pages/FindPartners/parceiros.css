@@ -1,9 +1,47 @@
 /* ================================= */
-/* PAINEL DE CONEXÕES (NOVIDADE)     */
+/* ABAS (Minhas conexões | Explorar a rede) */
+/* ================================= */
+.partners-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #e2e8f0;
+  overflow-x: auto;
+}
+
+.partners-tab {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 10px 16px;
+  font-family: "Poppins", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.partners-tab:hover {
+  color: #0B0829;
+}
+
+.partners-tab--active {
+  color: #0B0829;
+  border-bottom-color: #FF8400;
+}
+
+/* ================================= */
+/* PAINEL "MINHAS CONEXÕES"          */
 /* ================================= */
 .connections-panel {
   border-radius: 16px;
   margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 
@@ -15,55 +53,114 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  /* Cards compactos (PartnerCard compact): mais cards por linha */
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.connections-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+  color: #64748b;
+}
+
+.connections-empty .btn,
+.explore-invite-card .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Convite pra explorar a rede, no fim da aba */
+.explore-invite-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #0B0829;
+  color: #F9DFC6;
+}
+
+.explore-invite-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #F9DFC6;
 }
 
 /* ================================= */
-/* SOLICITAÇÕES (seção secundária, compacta) */
+/* SOLICITAÇÕES (acordeon)           */
 /* ================================= */
-.requests-secondary {
-  margin: 32px 0;
-  padding-top: 24px;
-
+.requests-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-/* Título padrão das 3 seções da tela (Minhas Conexões / Solicitações /
-   Explorar Rede). Antes, "Minhas Conexões" e "Explorar Rede" usavam a classe
-   genérica ".section-title" sem nenhuma regra própria neste arquivo — o
-   estilo real vinha de qual ".section-title" de outra página (Landing,
-   EditProfile, Help) o bundle carregasse por último, então na prática o
-   resultado era imprevisível. Classe própria da página evita essa colisão. */
-.partners-section-title {
-  font-size: 1.5rem;
+.partners-subsection-title {
+  font-size: 1.1rem;
   font-weight: 700;
   color: #0c2752;
-  margin-bottom: 16px;
+  margin: 0 0 4px;
 }
 
-.requests-container {
-  display: flex;
-  gap: 24px;
-}
-
-.requests-column {
-  flex: 1;
-  background-color: var(--dark-navy, #0B0829);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.requests-accordion-item {
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.requests-accordion-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Com 0 pendentes fica discreto; com N > 0 ("Recebidas"), laranja */
+.requests-accordion-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.requests-accordion-label--highlight {
+  color: #FF8400;
+  font-weight: 700;
+}
+
+.requests-accordion-chevron {
+  flex-shrink: 0;
+  color: #64748b;
+  transition: transform 0.2s;
+}
+
+.requests-accordion-chevron--open {
+  transform: rotate(180deg);
+}
+
+.requests-accordion-panel {
+  background-color: var(--dark-navy, #0B0829);
   padding: 16px;
-  max-height: 260px;
+  max-height: 320px;
   overflow-y: auto;
 }
 
-.requests-column h4 {
-  font-size: 0.9rem;
-  color: #ffffff;
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-
-.requests-column .empty-requests {
+.requests-accordion-panel .empty-requests {
   color: #ffffff;
 }
 
@@ -186,20 +283,111 @@
 }
 
 /* ================================= */
-/* ESTILOS EXISTENTES ATUALIZADOS    */
+/* FILTROS DA ABA "EXPLORAR A REDE"  */
 /* ================================= */
-.partners-page-header {
+.explore-filters {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 20px 0 10px 0;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.search-container {
+/* Atalhos rolam pro lado quando não cabem (celular) */
+.explore-shortcuts {
   display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.explore-shortcut {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #FF8400;
+  background: #ffffff;
+  color: #c2410c;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.explore-shortcut:hover {
+  background: #FFF0E0;
+}
+
+.explore-shortcut--active,
+.explore-shortcut--active:hover {
+  background: #FF8400;
+  color: #ffffff;
+}
+
+.explore-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 12px;
+}
+
+.explore-search {
+  flex: 2 1 260px;
+}
+
+.explore-select {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.explore-select select {
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.9rem;
+  color: #0B0829;
+  cursor: pointer;
+}
+
+.explore-select select:focus {
+  outline: none;
+  border-color: #0A3251;
+  box-shadow: 0 0 0 3px rgba(10, 50, 81, 0.05);
+}
+
+.explore-clear-btn {
+  display: inline-flex;
   align-items: center;
-  width: 50%;
+  gap: 6px;
+  height: 48px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: #c2410c;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.explore-clear-btn:hover {
+  background: #FFF0E0;
+}
+
+.explore-results-count {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: #64748b;
 }
 
 .search-input-wrapper {
@@ -273,24 +461,29 @@
 }
 
 @media (max-width: 768px) {
-  .requests-container {
+  /* Seletores um embaixo do outro */
+  .explore-filters-row {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .partners-page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 10px 0;
-  }
-
-  .search-container {
+  .explore-search,
+  .explore-select {
+    flex: none;
     width: 100%;
   }
 
   .search-input-wrapper {
-    flex: 1;
     width: auto;
     margin: 0; /* Removida a margem excessiva para não quebrar no mobile */
+  }
+
+  .explore-clear-btn {
+    align-self: flex-start;
+  }
+
+  .explore-invite-card {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
