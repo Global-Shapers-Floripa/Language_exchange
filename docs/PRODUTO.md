@@ -99,7 +99,7 @@ A página Conexões tem duas abas: **"Minhas conexões"** e **"Explorar a rede"*
 A pessoa manda uma solicitação de conexão a alguém da lista. Se a outra pessoa também já tinha mandado uma solicitação (coincidência de interesse mútuo), o sistema já trata como aceito automaticamente, sem precisar de uma segunda ação. Caso contrário, a outra pessoa vê o pedido chegando e decide aceitar ou recusar.
 
 Os pedidos ficam no topo da aba "Minhas conexões", num bloco **"Solicitações"** que começa fechado, com duas linhas: **"Recebidas (N)"** e **"Enviadas (N)"**. O número conta só os pedidos que ainda esperam resposta; quando há pedido recebido esperando, "Recebidas" fica em laranja. Abaixo vêm as conexões, em cards menores (foto, nome, hub/país, até 2 idiomas de cada tipo — o resto aparece como "+N"; o botão "Dados" mostra o perfil completo), um convite para explorar a rede e o banner "Precisa falar com a gente?" (só nesta aba). O e-mail de novo pedido de conexão leva direto para essa aba, com "Recebidas" já aberto.
-- **Se aceito:** as duas passam a ver o e-mail/telefone uma da outra — antes disso, o contato fica escondido, mesmo que os perfis sejam públicos e visíveis.
+- **Se aceito:** as duas passam a ver o e-mail/telefone uma da outra — antes disso, o contato fica escondido, mesmo que os perfis sejam públicos e visíveis. Quem tinha enviado o pedido recebe um e-mail "Você e Fulano agora estão conectados!" (e uma notificação, se ativou). No **match mútuo** (as duas pediram, e o segundo pedido vira aceite automático), as **duas** recebem.
 - **Se recusado:** o pedido é apagado e simplesmente desaparece da lista de "Enviadas" de quem pediu; não há e-mail nem aviso de "seu pedido foi recusado" — quem enviou só percebe que não está mais pendente. (O código ainda tem um rótulo "Rejeitado" para pedidos com status de recusa, mas nenhum fluxo atual grava esse status: recusar sempre apaga o pedido.)
 
 **7. Primeiro contato e primeira call.**
@@ -114,6 +114,15 @@ Depois de proposto:
 - **Recusou ("Nenhum horário serve"):** quem propôs recebe um e-mail sugerindo propor outros horários; quem recusou vê uma sugestão de mandar um oi.
 - **Cancelou:** quem propôs pode cancelar um convite ainda pendente; numa call confirmada, qualquer uma das duas pode cancelar até a call acontecer. A outra pessoa recebe um e-mail avisando.
 - Os e-mails saem no idioma salvo no perfil de quem recebe (ver gap na seção 6).
+- Quem ativou as notificações recebe também um **aviso no celular/computador** em cada um desses momentos (convite, confirmação, recusa, cancelamento) e um **lembrete 1 hora antes** de cada call confirmada (ver "Notificações", abaixo).
+
+**Notificações (push).**
+Além dos e-mails, a pessoa pode ativar avisos no aparelho — eles aparecem como notificação do celular ou do computador, mesmo com o app fechado. Os e-mails continuam saindo do mesmo jeito; o aviso é um extra.
+- **O que avisa:** pedido de conexão recebido, conexão aceita, convite de call, call confirmada, "nenhum horário serviu", call cancelada e o lembrete 1 hora antes da call. Nada de curtidas nem do feed. Avisos do mesmo tipo se substituem em vez de empilhar. Tocar no aviso abre a tela certa (Conexões ou a seção Calls de Sessões).
+- **Como ativa:** o app nunca pede ao abrir. Depois de enviar um pedido de conexão ou um convite de call, aparece um convite "Quer ser avisado quando responderem?" com "Ativar" e "Agora não" (que só volta depois de 30 dias). No Início, abaixo de "O que precisa de você", há um cartão "Não perca nenhuma call" para quem ainda não ativou (fechar no × também esconde por 30 dias). No Perfil fica a chave **"Notificações neste aparelho"**, para ligar e desligar.
+- **Vale por aparelho:** ativar no celular não ativa no computador, e vice-versa. Ao sair da conta, os avisos daquele aparelho são desligados (para outra pessoa que entrar no mesmo navegador não receber os avisos da anterior).
+- **iPhone/iPad:** só funciona com o app **instalado** na Tela de Início (exigência da Apple, iOS 16.4 ou mais novo). Fora do app instalado, no lugar do "Ativar" aparece "No iPhone, instale o app primeiro" com o passo a passo.
+- Ao ativar, o idioma da tela é salvo no perfil — avisos e e-mails passam a sair nesse idioma.
 
 **8. "Vocês praticaram?"**
 Depois que uma call confirmada termina, ela aparece em "Calls que já passaram" por até 14 dias com a pergunta "Vocês praticaram com Fulano?" e um botão "Registrar esta sessão", que abre o registro de sessão já preenchido (parceiro, data, duração, idiomas). O lembrete é de cada pessoa: some para quem registrou a sessão, mas continua aparecendo para o parceiro até ele registrar a dele — de propósito, porque as estatísticas do Dashboard de cada um só contam as sessões que a própria pessoa registrou. Não precisa de nenhuma configuração: é calculado na hora em que a página abre, sem e-mail.
@@ -136,7 +145,8 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 - **"Essa call mudou enquanto a página estava aberta":** aparece quando a pessoa tenta confirmar, recusar ou cancelar uma call que a outra pessoa já tinha cancelado, confirmado ou recusado. A lista de calls é atualizada na hora — é esperado, não é bug.
 - **"Esse horário já passou":** a pessoa tentou escolher um horário que venceu com a página aberta. Basta escolher outro ou clicar em "Nenhum horário serve".
 - **Botão "Mandar oi no WhatsApp" não aparece:** o telefone do parceiro está salvo sem o código do país. O botão de e-mail e o telefone (com botão de copiar) continuam disponíveis.
-- **E-mail de call chegou em inglês para alguém que usa o app em português:** a pessoa nunca trocou o idioma pelo seletor do painel (ver gap na seção 6).
+- **E-mail de call chegou em inglês para alguém que usa o app em português:** a conta é anterior a dezembro de 2026 e a pessoa nunca trocou o idioma pelo seletor do painel nem ativou as notificações (ver gap na seção 6). Trocar o idioma no seletor resolve.
+- **"Não recebo as notificações":** conferir se ativou **naquele aparelho** (chave no Perfil). Se o Perfil diz que estão bloqueadas, a pessoa recusou no navegador e precisa liberar nas configurações do site. No iPhone, só funciona com o app instalado na Tela de Início. Depois de sair da conta e entrar de novo, é preciso ativar outra vez.
 - **Pedido de sessão pública recusado:** ao contrário da conexão, aqui *existe* um e-mail avisando quem pediu que foi recusado.
 - **Tentativa de login sem estar aprovado ainda:** a pessoa é redirecionada para a tela de "aguardando aprovação" e deslogada — não é um erro de senha, é o comportamento esperado até um admin aprovar a conta.
 - **Tentar acessar `/admin` sem ser admin:** a pessoa é redirecionada para fora, silenciosamente (sem mensagem de "acesso negado" explícita).
@@ -156,7 +166,8 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 - **Perfil e foto** — edição com recorte/compressão de imagem antes de salvar.
 - **Painel Admin** — aprovação de contas, exclusão de usuário.
 - **Idiomas da interface** — a plataforma inteira (não o conteúdo dos perfis, mas os textos da interface) está disponível em português, inglês e espanhol, com troca em tempo real.
-- **App instalável (PWA)** — o Language Exchange pode ser "instalado" no celular ou computador como se fosse um app nativo (ícone na tela inicial, abre em janela própria sem barra de navegador). Também funciona parcialmente offline: se a internet cair, a pessoa ainda consegue ver páginas já visitadas antes (o conteúdo dinâmico, tipo dados vindos do banco, não funciona offline — só a "casca" visual do app). Quando sai uma atualização nova do site, aparece um aviso perguntando se a pessoa quer atualizar o app instalado.
+- **Notificações push** — avisos no aparelho para pedidos, conexões aceitas, calls e lembrete 1 hora antes (ver "Notificações" na seção 3).
+- **App instalável (PWA)** — o Language Exchange pode ser "instalado" no celular ou computador como se fosse um app nativo (ícone na tela inicial, abre em janela própria sem barra de navegador). O menu lateral tem um botão **"Instalar app"** (no celular, na barra de baixo), que só aparece com o app ainda não instalado: no Android/computador abre a instalação do navegador; no iPhone/iPad mostra o passo a passo (Compartilhar → Adicionar à Tela de Início). Também funciona parcialmente offline: se a internet cair, a pessoa ainda consegue ver páginas já visitadas antes (o conteúdo dinâmico, tipo dados vindos do banco, não funciona offline — só a "casca" visual do app). Quando sai uma atualização nova do site, aparece um aviso perguntando se a pessoa quer atualizar o app instalado.
 
 ---
 
@@ -175,12 +186,13 @@ Os outros nomes de badge que já aparecem visualmente no mural da Comunidade —
 
 Estas são limitações conhecidas e intencionalmente deixadas de lado por ora (não são bugs escondidos):
 
-- **Sem notificação de "match mútuo".** Se duas pessoas se conectam diretamente sem que uma tenha mandado pedido pra outra antes (ou seja, quando o sistema faz o auto-aceite por coincidência), ninguém recebe e-mail avisando. Só a interface, na próxima vez que a pessoa entrar, mostra a conexão já feita.
 - **Feed da Comunidade não atualiza instantaneamente.** Depois que uma sessão pública é aprovada, ela pode demorar até 5 minutos para aparecer no feed de quem já tinha carregado a página antes, por causa de um cache (ver detalhes técnicos em ARQUITETURA.md). Recarregar a página resolve na hora.
 - **Fotos em GIF nas sessões não são comprimidas.** Todas as outras fotos são comprimidas automaticamente antes de subir; GIFs sobem do tamanho original (para não perder a animação), respeitando só um limite máximo de tamanho de arquivo.
 - **Fotos antigas órfãs.** Antes de uma correção aplicada, algumas fotos de sessão ficaram "penduradas" no armazenamento sem sessão associada (por falhas no meio do processo de salvar). Essas fotos antigas não foram limpas manualmente ainda — não afeta o funcionamento do app, só ocupa espaço de armazenamento.
 - **Badges "wave 2" (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo)** — ver seção 5.
-- **E-mails em inglês para quem nunca trocou o idioma.** O idioma dos e-mails vem de uma preferência salva no perfil, que começa como inglês para todo mundo e só muda quando a pessoa clica no seletor de idioma do painel. Como a interface abre em português por padrão, muita gente que usa o app em português recebe os e-mails em inglês.
+- **E-mails em inglês para contas antigas que nunca trocaram o idioma.** Desde dezembro de 2026, o cadastro salva o idioma em que a tela estava, e ativar as notificações também atualiza essa preferência. Quem se cadastrou antes disso continua com inglês até trocar o idioma no seletor do painel ou ativar as notificações (de propósito, ninguém foi alterado em massa).
+- **Lembrete de 1 hora só por notificação.** Não há e-mail de lembrete; quem não ativou as notificações não recebe lembrete. Calls confirmadas a menos de 1 hora do início também não têm lembrete (quem confirmou acabou de ver o horário).
+- **Notificações no iPhone dependem do app instalado** (regra da Apple), e não funcionam em iOS anterior ao 16.4.
 - **Nome do fuso em inglês fora de São Paulo.** Nos e-mails de call, o fuso de São Paulo aparece como "horário de Brasília" / "São Paulo time" / "hora de São Paulo"; os outros fusos usam o nome da cidade em inglês (ex.: "horário de Lisbon").
 
 ---

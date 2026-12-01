@@ -35,6 +35,8 @@ O app é instalável e funciona parcialmente offline, via `vite-plugin-pwa` (que
 
 O registro do Service Worker é manual (não automático), e há um componente próprio (`UpdatePrompt.jsx`) que detecta quando existe uma versão mais nova do app publicada e pergunta ao usuário (via SweetAlert2) se ele quer atualizar.
 
+**Push e instalação.** O código das notificações push fica em `public/push-sw.js` (eventos `push`, `notificationclick` e um "ping" que responde ao site), carregado pelo Service Worker gerado via `workbox.importScripts` em `vite.config.js`. Assim o modo continua `generateSW` — trocar para `injectManifest` obrigaria a reescrever à mão as regras de cache acima. Como a atualização é em modo `prompt`, quem não clicou em "Atualizar" continua com o Service Worker antigo, sem o código de push: por isso o site pergunta ao worker ativo (`PUSH_PING` → `PUSH_PONG`, em `src/utils/push.js`) antes de oferecer "Ativar". O botão "Instalar app" usa o evento `beforeinstallprompt`, guardado no nível do módulo em `src/hooks/useInstallPrompt.js` (ele dispara uma vez só, logo no carregamento); no iPhone/iPad, que não tem esse evento, o botão abre um passo a passo (`InstallIosModal.jsx`). **Em `npm run dev` não há Service Worker** — para testar push localmente, use `npm run build` + `npm run preview`.
+
 ---
 
 ## 2. Como rodar o projeto do zero
@@ -51,7 +53,10 @@ Crie um arquivo `.env` na raiz com:
 ```
 VITE_SUPABASE_URL=<url do seu projeto Supabase>
 VITE_SUPABASE_ANON_KEY=<chave anônima/pública do projeto>
+VITE_VAPID_PUBLIC_KEY=<chave pública VAPID, só para notificações push>
 ```
+
+(Modelo em `.env.example`.) Sem `VITE_VAPID_PUBLIC_KEY`, o app funciona normalmente e trata o push como "não suportado". A chave **privada** VAPID nunca vai no `.env` — fica só nos Secrets das Edge Functions.
 
 O cliente Supabase (`src/services/supabaseClient.js`) **lança um erro assim que o app carrega** se qualquer uma dessas variáveis estiver faltando — então um `.env` ausente ou incompleto quebra o app inteiro imediatamente, o que é intencional (falhar rápido e visivelmente, em vez de deixar o app rodar parcialmente quebrado).
 
@@ -77,7 +82,26 @@ Contas com `hub = 'E2E-TEST'` são filtradas/escondidas em várias consultas de 
 
 ### Edge Functions
 
-As Edge Functions (`supabase/functions/`, runtime Deno) **não fazem parte do build do Vite** — são deployadas separadamente via Supabase CLI, direto para o projeto Supabase. A função `send-email` precisa do secret `RESEND_API_KEY` configurado no projeto Supabase (não no `.env` do front-end) para conseguir enviar e-mails via Resend.
+As Edge Functions (`supabase/functions/`, runtime Deno) **não fazem parte do build do Vite** — são deployadas separadamente via Supabase CLI, direto para o projeto Supabase. Secrets (Supabase → Edge Functions → Secrets, nunca no `.env` do front-end):
+
+- `RESEND_API_KEY` — `send-email`, para enviar via Resend.
+- `VAPID_PRIVATE_KEY` (JWK, JSON de uma linha) e `VAPID_CONTACT` (e-mail de contato) — push, usados por `_shared/push.ts`. Sem eles, o push fica desligado e só os e-mails saem.
+- `CRON_SECRET` — `call-reminders`; o **mesmo valor** fica no Vault do banco com o nome `call_reminders_cron_secret`, de onde o agendamento lê.
+- `APP_URL` (opcional) — domínio usado nos links dos e-mails.
+
+Código compartilhado entre funções fica em `supabase/functions/_shared/` (`format.ts` datas/fusos/idioma, `push.ts` envio de push e proteção contra repetição, `pushTexts.ts` textos dos avisos). O deploy de cada função empacota o que ela importa de lá — **mudou algo em `_shared`, faça deploy de novo de todas as funções que importam o arquivo.**
+
+#### Configurar as notificações push (uma vez por projeto)
+
+1. Gerar as chaves: `npx @pushforge/builder vapid` (Node 20+). Sai uma chave pública (texto curto) e uma privada em JWK (`{"alg":"ES256",...}`).
+2. Chave pública → variável `VITE_VAPID_PUBLIC_KEY` na Vercel (Production/Preview) e no `.env` local se for testar. Chave privada → secret `VAPID_PRIVATE_KEY`; e-mail de contato → `VAPID_CONTACT`.
+3. Aplicar `supabase/migrations/20261201120000_add_push_notifications.sql` no SQL Editor.
+4. Deploy de `send-email`, `notify-connection-request`, `notify-call-invite`, `notify-connection-accepted` e `call-reminders`.
+5. Criar `CRON_SECRET` (um texto aleatório) nos Secrets **e** no Vault (`select vault.create_secret('<valor>', 'call_reminders_cron_secret');` no SQL Editor — o valor não vai para nenhum arquivo).
+6. Aplicar `supabase/migrations/20261201120100_schedule_call_reminders.sql`.
+7. Redeploy do front na Vercel (para pegar `VITE_VAPID_PUBLIC_KEY`).
+
+Trocar as chaves VAPID depois invalida todas as inscrições existentes (as pessoas precisam ativar de novo).
 
 ---
 
@@ -126,7 +150,7 @@ Componentes da "Primeira call" em `components/common/`: `FirstContactActions.jsx
 
 ### `profiles`
 
-Tabela central, referenciada por quase tudo. Colunas conhecidas (inferidas): `id` (ligada a `auth.users`), `full_name`, `hub`, `description`, `country`, `speaks`, `learns`, `interests` (todas essas três como strings separadas por vírgula, não arrays — ver seção 9), `photo_url`, `is_approved` (bool), `is_admin` (bool), `preferred_language` (`pt`/`en`/`es`, default `en` — adicionada em 2026-07-14 para os e-mails transacionais saberem em que idioma escrever; o default é inglês, não português, por decisão de produto explícita registrada na migration). As colunas `email`/`phone` existiram nesta tabela no passado e foram removidas (ver `profile_contacts` abaixo).
+Tabela central, referenciada por quase tudo. Colunas conhecidas (inferidas): `id` (ligada a `auth.users`), `full_name`, `hub`, `description`, `country`, `speaks`, `learns`, `interests` (todas essas três como strings separadas por vírgula, não arrays — ver seção 9), `photo_url`, `is_approved` (bool), `is_admin` (bool), `preferred_language` (`pt`/`en`/`es`, default `en` — adicionada em 2026-07-14 para os e-mails transacionais saberem em que idioma escrever; o default é inglês, não português, por decisão de produto explícita registrada na migration). Desde 2026-12, o `SignUp.jsx` grava o idioma da tela no cadastro e ativar as notificações atualiza a coluna para o idioma atual; fora isso, ela só muda pelo seletor de idioma do `DashboardLayout`. As colunas `email`/`phone` existiram nesta tabela no passado e foram removidas (ver `profile_contacts` abaixo).
 
 RLS de `profiles` hoje: SELECT liberado para o dono da linha, para admins, ou para qualquer perfil com `is_approved = true` (antes de 2026-07-10, era liberado para qualquer um, aprovado ou não — brecha fechada na migration `enforce_approval_gate_rls`). UPDATE é restrito por coluna: usuários autenticados só podem alterar as colunas "normais" de perfil (`full_name, country, description, speaks, learns, interests, photo_url, updated_at`) — não podem, via API direta, alterar `is_admin` ou `is_approved` de si mesmos (isso era possível antes de 2026-07-04, uma brecha de escalonamento de privilégio já corrigida). Aprovar um usuário ou torná-lo admin exige uma função `SECURITY DEFINER` própria, chamável só por quem já é admin.
 
@@ -150,9 +174,17 @@ Curtidas em sessões públicas. `session_reactions` tem `session_id`, `user_id` 
 
 ### `call_invites`
 
-Convites de call do pacote "Primeira call" (migration `20261015120000_add_call_invites.sql`, aplicada à mão pelo SQL Editor em produção em 2026-11-30 — cria a tabela, a RLS e as duas funções `respond_call_invite`/`cancel_call_invite`). Colunas: `sender_id`/`receiver_id` (→ `profiles`, `ON DELETE CASCADE`), `proposed_times` (`timestamptz[]`, 1 a 3), `duration_minutes` (30/45/60), `languages` (**códigos** separados por vírgula, mesmo formato de `sessions.languages`), `meeting_link` (opcional, só `https://`), `chosen_time`, `status` (`pendente` → `confirmado`/`recusado`/`cancelado`), `cancelled_by`, `sender_timezone`/`receiver_timezone` (fuso IANA do navegador de cada um, só para formatar datas nos e-mails — o de quem recebe só é conhecido quando ela responde), `notified_status` (escrito só pela Edge Function, evita reenviar o mesmo e-mail), `created_at`, `updated_at`. Cada linha é só texto (~300-500 bytes), sem fotos.
+Convites de call do pacote "Primeira call" (migration `20261015120000_add_call_invites.sql`, aplicada à mão pelo SQL Editor em produção em 2026-11-30 — cria a tabela, a RLS e as duas funções `respond_call_invite`/`cancel_call_invite`). Colunas: `sender_id`/`receiver_id` (→ `profiles`, `ON DELETE CASCADE`), `proposed_times` (`timestamptz[]`, 1 a 3), `duration_minutes` (30/45/60), `languages` (**códigos** separados por vírgula, mesmo formato de `sessions.languages`), `meeting_link` (opcional, só `https://`), `chosen_time`, `status` (`pendente` → `confirmado`/`recusado`/`cancelado`), `cancelled_by`, `sender_timezone`/`receiver_timezone` (fuso IANA do navegador de cada um, só para formatar datas nos e-mails — o de quem recebe só é conhecido quando ela responde), `notified_status` (escrito só pela Edge Function, evita reenviar o mesmo e-mail), `reminder_sent_at` (quando saiu o lembrete push de 1 hora — escrito só por `claim_due_call_reminders()`), `created_at`, `updated_at`. Cada linha é só texto (~300-500 bytes), sem fotos.
 
 RLS: SELECT só para `sender_id`/`receiver_id`. INSERT só em nome próprio, com `status = 'pendente'`, os dois aprovados, uma `connection_requests` `aceito` entre eles (nas duas direções) e todos os horários no futuro — essa última regra fica na policy, e não num `CHECK`, porque um `CHECK` com `now()` seria reavaliado em todo UPDATE e cancelar uma call antiga passaria a falhar. **Não há policy de UPDATE nem DELETE:** toda mudança de estado passa por `respond_call_invite`/`cancel_call_invite` (abaixo). Um índice único parcial (`LEAST/GREATEST` do par, `WHERE status = 'pendente'`) garante no máximo um convite pendente por par de pessoas, nas duas direções — o front reconhece a violação (código `23505`) e mostra "já existe um convite pendente".
+
+### `push_subscriptions` e `push_dedup`
+
+Notificações push (migration `20261201120000_add_push_notifications.sql`). `push_subscriptions`: uma linha por aparelho/navegador em que a pessoa ativou — `user_id` (→ `profiles`, `ON DELETE CASCADE`), `endpoint` (URL do serviço de push do navegador, **única**), `p256dh`/`auth` (chaves do navegador para criptografar o aviso), `user_agent`, `created_at`, `last_used_at` (último envio que deu certo, escrito pela Edge Function). RLS: SELECT/INSERT/DELETE só das próprias linhas, **sem UPDATE** (para trocar, o site apaga e cria de novo). Quem lê para enviar é a Edge Function, com a chave de serviço.
+
+`push_dedup`: só `key` (PK) + `created_at`, com chaves tipo `connection_request:<id>` e `connection_accepted:<id>`. RLS ligada e **nenhuma policy** — só a chave de serviço mexe. A Edge Function tenta inserir a chave antes de avisar; se já existe (`23505`), o aviso já saiu. Qualquer outro erro nessa tabela deixa o aviso sair (melhor um aviso repetido do que nenhum e-mail). Foi feita uma tabela separada, e não uma coluna em `connection_requests`, porque a policy de UPDATE dessa tabela nunca foi versionada — uma coluna que a pessoa pudesse "zerar" permitiria reenviar avisos.
+
+Lembrete de 1 hora: `call_reminder_is_due(call_invites)` (a regra, usada pelo agendamento e pela função abaixo) e `claim_due_call_reminders()` (marca `reminder_sent_at` e devolve só as calls marcadas por aquela chamada) — as duas executáveis só pela `service_role`. Regra: `confirmado`, `reminder_sent_at` nulo, começa nos próximos 60 minutos e foi confirmada com pelo menos 60 minutos de antecedência (`updated_at <= chosen_time - 60 min`; depois de confirmada, a linha só muda de novo se for cancelada). O agendamento `call-reminders` (pg_cron, a cada 5 minutos, migration `20261201120100_schedule_call_reminders.sql`) só chama a Edge Function via pg_net quando existe alguma call na regra — minutos sem call não gastam invocação.
 
 ### Views de badges
 
@@ -184,9 +216,9 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 ### Solicitação de conexão: do envio ao contato visível
 
 1. Usuário A manda solicitação (`connection_requests`, `status = pendente`, `sender_id = A`, `receiver_id = B`) — mas só se ambos estiverem aprovados (RLS de INSERT).
-2. Isso dispara a Edge Function `notify-connection-request`, que confirma (usando o JWT de quem chamou, respeitando RLS normal) que quem chamou é de fato o `sender_id` e que o pedido está `pendente` — uma dupla checagem de posse antes de fazer qualquer coisa privilegiada. Só depois disso ela usa a chave de serviço (que ignora RLS) para ler o e-mail de B em `profile_contacts` (que a RLS normal bloquearia nesse momento, já que ainda não há conexão aceita) e envia o e-mail de aviso via `send-email`.
+2. Isso dispara a Edge Function `notify-connection-request`, que confirma (usando o JWT de quem chamou, respeitando RLS normal) que quem chamou é de fato o `sender_id` e que o pedido está `pendente` — uma dupla checagem de posse antes de fazer qualquer coisa privilegiada. Só depois disso ela usa a chave de serviço (que ignora RLS) para lê o e-mail de B em `profile_contacts` (que a RLS normal bloquearia nesse momento, já que ainda não há conexão aceita) e envia o e-mail de aviso via `send-email`, seguido do push (se B ativou). Uma chave em `push_dedup` impede reenviar se a função for chamada de novo com o mesmo pedido.
 3. **Caso especial:** se B já tinha mandado uma solicitação para A antes (pedido cruzado), o sistema não cria uma segunda linha — trata como aceite mútuo automático na linha já existente.
-4. B decide aceitar ou rejeitar. Se aceitar, `status = aceito`. A partir daqui, a RLS de `profile_contacts` libera o SELECT do contato de cada um para o outro (checando as duas direções).
+4. B decide aceitar ou rejeitar. Se aceitar, `status = aceito`. A partir daqui, a RLS de `profile_contacts` libera o SELECT do contato de cada um para o outro (checando as duas direções). Logo depois do UPDATE, o `PartnerModal` chama `notify-connection-accepted` com `{ request_id, mutual }` (best-effort): e-mail `connection_accepted` + push para A; no caso especial do passo 3 (`mutual: true`), para os dois.
 5. Se A quiser cancelar o pedido, ou B quiser rejeitar, é um DELETE — garantido pelas políticas de DELETE específicas de cada papel (sender cancela o que enviou, receiver rejeita o que recebeu).
 
 ### Tornar uma sessão pública
@@ -218,6 +250,13 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 5. Cancelamento: RPC `cancel_call_invite` + `notify-call-invite` (`cancelled`) — o e-mail vai sempre para a **outra** pessoa, dizendo quem cancelou.
 6. Horários são sempre exibidos no fuso local de quem está vendo, com o nome do fuso.
 7. **"Vocês praticaram?"** — uma call `confirmado` cujo fim (`chosen_time + duration_minutes`) já passou aparece em "Calls que já passaram" por até 14 dias. O botão "Registrar esta sessão" abre direto o `AddSessionModal` da própria página Sessões, com parceiro, data, duração e idiomas pré-preenchidos, e recarrega os convites depois de salvar (pro lembrete sumir). `/sessions` continua aceitando `location.state.prefill`/`preselectedPartnerId` vindos de outras páginas. O lembrete é **por pessoa**: some quando existe em `sessions` uma linha com `user_id` = quem está vendo, `partner_id` = a outra pessoa e a data local da call. É de propósito que a sessão registrada pelo parceiro não apaga o meu lembrete — o Dashboard (`useCountryProgress`) só conta sessões com `user_id` = eu.
+
+### Notificações push
+
+1. **Ativar** (`src/utils/push.js` → `enablePush`, chamado direto no clique, porque no iPhone o pedido de permissão só abre a partir de um toque): pede permissão ao navegador → `pushManager.subscribe` com a chave pública VAPID → apaga uma linha antiga com o mesmo `endpoint` e insere em `push_subscriptions` → grava o idioma da tela em `preferred_language`. Se o `endpoint` ainda estiver registrado para **outra** conta (`23505` — o logout dela não conseguiu apagar), troca a inscrição do navegador por uma nova.
+2. **Onde o site oferece:** `PushPromptHost` (montado uma vez em `App.jsx`) escuta o evento disparado por `requestPushInvite()` depois de enviar um pedido de conexão (`PartnerModal`) ou um convite de call (`ProposeCallForm`) e mostra `PushPromptModal` se o status for `available` (ou `ios-needs-install`) e a pessoa não disse "Agora não" nos últimos 30 dias (`localStorage`, chave `pushPromptDismissedAt`, com try/catch). `PushCard` no Início (abaixo do `NeedsYouCard`) e `PushSetting` no Perfil usam o mesmo hook, `usePushNotifications`. Status possíveis (`getPushStatus`): `ios-needs-install`, `unsupported`, `denied`, `enabled`, `available`.
+3. **Logout** (`DashboardLayout`): `disablePushOnThisDevice()` **antes** do `signOut` — apaga a linha deste aparelho (a RLS só permite logado) e cancela a inscrição no navegador.
+4. **Envio** (`supabase/functions/_shared/push.ts`, biblioteca `@pushforge/builder`, que usa só Web Crypto): depois do e-mail, em `notify-connection-request`, `notify-connection-accepted`, `notify-call-invite` e `call-reminders`. Nunca lança erro. Respostas 404/410 do serviço de push apagam a inscrição; sucesso atualiza `last_used_at`. O conteúdo é `{ title, body, url, tag }`; o Service Worker só abre caminhos do próprio app (começando com `/`). Avisos com a mesma `tag` (uma por tipo) se substituem.
 
 ### Cache de 5 minutos (`src/hooks/useCache.js`)
 
@@ -264,13 +303,21 @@ Todas em Deno, com headers de CORS configurados manualmente (sem framework tipo 
 
 ### `send-email`
 
-Sender genérico de e-mail transacional via API do Resend. Suporta 9 templates: `approval`, `connection_request`, `user_deleted`, `session_public_request`, `session_public_decision`, `call_invite`, `call_confirmed`, `call_declined`, `call_cancelled` — cada um com texto em pt/en/es (resolvido pelo `preferred_language` do destinatário, com fallback para inglês). Usa um layout de e-mail compartilhado com a paleta visual da marca.
+Sender genérico de e-mail transacional via API do Resend. Suporta 10 templates: `approval`, `connection_request`, `connection_accepted`, `user_deleted`, `session_public_request`, `session_public_decision`, `call_invite`, `call_confirmed`, `call_declined`, `call_cancelled` — cada um com texto em pt/en/es (resolvido pelo `preferred_language` do destinatário, com fallback para inglês). Usa um layout de e-mail compartilhado com a paleta visual da marca.
 
 **Importante:** essa função não valida por si só *quem* pode pedir o envio de qual e-mail para quem — qualquer chamada com um `template` e um `to` válidos é aceita. A responsabilidade de só disparar e-mail quando faz sentido (ex: só notificar sobre uma conexão que realmente existe) fica com quem chama essa função (as outras Edge Functions, ou o client autenticado nos fluxos mais simples como aprovação/decisão de sessão).
 
 ### `notify-connection-request`
 
-Existe separada da `send-email` porque precisa **ler dados sob RLS que uma função genérica não teria acesso** — ela confirma a posse do pedido de conexão usando o JWT de quem chamou (respeitando RLS normal), e só então usa a chave de serviço para ler o e-mail do destinatário em `profile_contacts` (que RLS bloquearia nesse momento, já que a conexão ainda não foi aceita). Disparada pelo front-end logo depois do `INSERT` de uma nova solicitação de conexão.
+Existe separada da `send-email` porque precisa **ler dados sob RLS que uma função genérica não teria acesso** — ela confirma a posse do pedido de conexão usando o JWT de quem chamou (respeitando RLS normal), e só então usa a chave de serviço para ler o e-mail do destinatário em `profile_contacts` (que RLS bloquearia nesse momento, já que a conexão ainda não foi aceita). Disparada pelo front-end logo depois do `INSERT` de uma nova solicitação de conexão. Depois do e-mail, manda o push "Novo pedido de conexão" (se a pessoa ativou). Protegida contra repetição por `push_dedup` (`connection_request:<id>`): chamar de novo com o mesmo `request_id` não reenvia nada.
+
+### `notify-connection-accepted`
+
+E-mail `connection_accepted` + push "Conexão aceita!", chamada pelo `PartnerModal` depois do UPDATE para `aceito` com `{ request_id, mutual }`. Só aceita se a linha está `aceito` e quem chama é o `receiver_id` (nos dois caminhos — botão "Aceitar" e match mútuo — é essa pessoa que faz o UPDATE). `mutual: false` avisa só quem enviou o pedido; `mutual: true` avisa os dois. O cliente não consegue "provar" que foi mútuo, mas o pior caso é a própria pessoa receber um aviso a mais. Uma vez só por pedido (`push_dedup`, `connection_accepted:<id>`). Link do botão: `${APP_URL}/partners?tab=connections`.
+
+### `call-reminders`
+
+Lembrete push "Sua call é daqui a 1 hora" para as duas pessoas. Chamada **só pelo pg_cron** (via pg_net), nunca pelo site: confere o header `x-cron-secret` contra o secret `CRON_SECRET` (`verify_jwt = false`, já que o banco não tem JWT de usuário). Pega as calls com `claim_due_call_reminders()` — que já garante "uma vez só" — e formata o horário no idioma e fuso de cada pessoa. O aviso expira (TTL) na hora da call. Não manda e-mail. Usar um segredo próprio, e não a chave de serviço, é de propósito: enquanto o pedido está na fila do pg_net, o header fica visível em `net.http_request_queue`; esse segredo só serve para adiantar lembretes que já iam sair.
 
 ### `notify-call-invite`
 
@@ -278,6 +325,7 @@ Avisos por e-mail dos convites de call. O site manda **só** `{ invite_id, event
 1. Identifica quem chamou pelo JWT e lê o convite **respeitando a RLS** (só funciona para quem participa da call).
 2. Só aceita o evento se ele bater com o estado real do convite e com quem fez a ação (ex: `confirmed` só se está `confirmado` e quem chama é o `receiver_id`; `cancelled` só para quem está em `cancelled_by`).
 3. Com a chave de serviço, "reserva" o aviso em `notified_status` (um segundo pedido igual não reenvia nada), lê os e-mails em `profile_contacts` e chama `send-email`.
+4. Depois dos e-mails, manda o push para os mesmos destinatários. Cancelamento de convite ainda pendente (sem `chosen_time`) usa um texto próprio, sem data ("cancelou o convite de call").
 
 Link da videochamada, horários e fusos vêm **do banco**, nunca de quem chama — por isso essa função existe em vez de o site chamar `send-email` direto (o que permitiria um e-mail "Entrar na call" com um link qualquer, vindo do nosso domínio). O link do botão "abrir o app" é `${APP_URL}/sessions#calls` — `APP_URL` é um secret opcional; na falta dele, vale o domínio de produção. (Já o link do e-mail de pedido de conexão vem do site, no `app_url`: `/partners?tab=connections&requests=received`.) O e-mail de convite mostra as opções no fuso de quem propôs (com o nome do fuso, sem UTC); os seguintes usam o fuso de cada destinatário. Fechar o `send-email` para aceitar só chamadas das nossas próprias funções ficou como tarefa separada.
 
@@ -309,7 +357,6 @@ Exclusão de conta via chave de serviço, chamada pelo painel Admin (com confirm
 
 Lista única, consolidando tudo já sinalizado como gap/pendência (no CLAUDE.md e encontrado na leitura do código):
 
-- **Sem notificação de "match mútuo"** quando duas pessoas se conectam direto sem pedido prévio de uma para a outra.
 - **Feed da Comunidade não invalida o cache na hora** quando uma sessão pública é aprovada — só atualiza quando o cache de 5 minutos expira ou a página recarrega.
 - **Sem compressão de GIF** em fotos de sessão (sobe sem compressão, só limitado por tamanho máximo).
 - **Fotos órfãs antigas** em `session-proofs`, de antes da correção que limpa órfãos automaticamente — não foram removidas manualmente ainda.
@@ -322,8 +369,9 @@ Lista única, consolidando tudo já sinalizado como gap/pendência (no CLAUDE.md
 - **Badges "wave 2"** (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo) — views propostas em migration não aplicada, sem lógica em `badgeService.js`. Ver PRODUTO.md seção 5.
 - **`user_id` da desenvolvedora hardcoded** em `Admin.jsx` (controla a visibilidade de contas de teste `E2E-TEST` para além dos admins comuns) — até outubro de 2026 era o e-mail pessoal dela; trocado por `user_id` quando o repositório se tornou público, para não deixar um e-mail pessoal em texto puro no código-fonte (ver seção 13). Continua não sendo configurável via env/banco, é uma constante fixa no código.
 - **Erros das funções de call reconhecidos pelo texto.** `respond_call_invite`/`cancel_call_invite` lançam todas as recusas com o mesmo código (`P0001`), e o front identifica os casos "convite mudou de estado" procurando trechos da mensagem (`STALE_ERROR_PATTERNS` em `CallsSection.jsx`). Se alguém mudar esses textos no SQL, a lista precisa mudar junto. A correção definitiva seria uma migration nova dando um `ERRCODE` próprio para cada caso.
-- **`preferred_language` começa como `en` para todo mundo** e só muda quando a pessoa clica no seletor de idioma do `DashboardLayout`. Como a interface abre em `pt` por padrão, muita gente que usa o app em português recebe todos os e-mails transacionais (inclusive os de call) em inglês.
-- **Nome do fuso em inglês fora de São Paulo** nos e-mails de call: `America/Sao_Paulo` tem rótulo próprio em cada idioma ("horário de Brasília", "São Paulo time", "hora de São Paulo"); os outros fusos usam o nome da cidade tirado do identificador IANA, em inglês ("horário de Lisbon"). Ver `zoneLabel` em `notify-call-invite`.
+- **`preferred_language` em `en` para contas antigas.** Desde 2026-12 o cadastro grava o idioma da tela e ativar as notificações atualiza a coluna. Contas anteriores continuam com o default `en` até a pessoa usar o seletor de idioma ou ativar as notificações — de propósito, sem atualização em massa.
+- **Push — limites conhecidos:** (1) tocar num aviso com o app já aberto em `/sessions` pode não rolar até a seção Calls (a navegação muda só o `#`); (2) quem não clicou em "Atualizar" depois do deploy não vê o convite para ativar até atualizar (ver PWA, seção 1); (3) logout sem internet não apaga a linha de `push_subscriptions` — o navegador também cancela a inscrição, então o próximo envio recebe 410 e a linha é apagada; (4) lembrete de 1 hora é só push (sem e-mail); (5) no plano Free, um projeto pausado por inatividade para o pg_cron.
+- **Nome do fuso em inglês fora de São Paulo** nos e-mails de call: `America/Sao_Paulo` tem rótulo próprio em cada idioma ("horário de Brasília", "São Paulo time", "hora de São Paulo"); os outros fusos usam o nome da cidade tirado do identificador IANA, em inglês ("horário de Lisbon"). Ver `zoneLabel` em `supabase/functions/_shared/format.ts` (vale também para o push).
 - **Testes E2E desatualizados** — ver seção 11.
 - **Schema de `profiles` sem migration de criação versionada** — documentado por inferência (ver seção 5). Se algum dia for feita uma migration de "captura do estado atual" (baseline), ela fecharia essa lacuna.
 
