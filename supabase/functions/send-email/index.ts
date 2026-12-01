@@ -425,28 +425,29 @@ const TEMPLATES: Record<
       .map((option) => `<li style="margin-bottom:6px;">${escapeHtml(option)}</li>`)
       .join("");
 
-    const FALLBACK_LANGUAGES: Record<Lang, string> = { pt: "idiomas", en: "languages", es: "idiomas" };
+    const FALLBACK_LANGUAGES: Record<Lang, string> = { pt: "idiomas", en: "language", es: "idiomas" };
     const languages = escapeHtml(data.languages || FALLBACK_LANGUAGES[lang]);
 
+    // Assunto e corpo saem sempre do mesmo bloco de idioma (o de quem recebe).
     const STRINGS: Record<Lang, { subject: string; body: string; ctaText: string }> = {
       pt: {
         subject: `${data.partnerName || ""} quer marcar uma call com você`,
         body: `
-          <p>Oi, ${recipientName}! ${partnerName} propôs alguns horários para vocês praticarem ${languages}. É só escolher um no app.</p>
+          <p>Oi, ${recipientName}! ${partnerName} sugeriu alguns horários para uma call de prática de ${languages}. É só escolher um no aplicativo.</p>
         `,
         ctaText: "Escolher horário",
       },
       en: {
         subject: `${data.partnerName || ""} wants to schedule a call with you`,
         body: `
-          <p>Hi, ${recipientName}! ${partnerName} suggested a few times for you to practice ${languages}. Just pick one in the app.</p>
+          <p>Hi, ${recipientName}! ${partnerName} suggested a few times for a ${languages} practice call. Just pick one in the app.</p>
         `,
         ctaText: "Pick a time",
       },
       es: {
         subject: `${data.partnerName || ""} quiere agendar una llamada contigo`,
         body: `
-          <p>¡Hola, ${recipientName}! ${partnerName} propuso algunos horarios para practicar ${languages}. Solo elige uno en la app.</p>
+          <p>¡Hola, ${recipientName}! ${partnerName} sugirió algunos horarios para una llamada de práctica de ${languages}. Solo elige uno en la aplicación.</p>
         `,
         ctaText: "Elegir horario",
       },
@@ -500,7 +501,7 @@ const TEMPLATES: Record<
       },
       es: {
         subject: `Llamada confirmada con ${data.partnerName || ""}`,
-        body: `<p>¡Hola, ${recipientName}! ¡Listo!: <strong>${date}</strong>, ${duration} minutos.</p>`,
+        body: `<p>¡Hola, ${recipientName}! Ya está agendada: <strong>${date}</strong>, ${duration} minutos.</p>`,
         noLink: "Aún sin enlace: acuérdenlo por WhatsApp o correo.",
         calendarTitle: `Language Exchange: llamada con ${data.partnerName || ""}`,
         calendarDetails: "Llamada de práctica de idiomas agendada en el Language Exchange de Global Shapers Floripa.",

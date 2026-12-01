@@ -15,6 +15,9 @@ import "./ProposeCallForm.css";
 
 const MAX_OPTIONS = 3;
 const DURATION_OPTIONS = [30, 45, 60];
+// Antecedência mínima de cada horário proposto — dá tempo de a outra pessoa
+// ver o e-mail e responder antes do horário passar.
+const MIN_LEAD_MINUTES = 60;
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
 
@@ -93,8 +96,9 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel }) 
     // datetime-local não tem fuso: new Date() interpreta no fuso do
     // navegador de quem propõe, e toISOString() converte pra UTC.
     const isoTimes = [...new Set(filled.map((value) => new Date(value).toISOString()))];
-    if (isoTimes.some((iso) => new Date(iso).getTime() <= Date.now())) {
-      return { error: t("calls.errorPast") };
+    const earliestAllowed = Date.now() + MIN_LEAD_MINUTES * 60_000;
+    if (isoTimes.some((iso) => new Date(iso).getTime() < earliestAllowed)) {
+      return { error: t("callInvites.slotTooSoon") };
     }
 
     if (languages.length === 0) return { error: t("calls.errorLanguages") };
@@ -173,7 +177,7 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel }) 
               <input
                 className="input"
                 type="datetime-local"
-                min={nowAsDateTimeLocal()}
+                min={nowAsDateTimeLocal(MIN_LEAD_MINUTES)}
                 value={value}
                 onChange={(e) => updateTime(index, e.target.value)}
                 required={index === 0}

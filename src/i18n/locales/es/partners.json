@@ -158,7 +158,6 @@
     "received": "{{name}} quiere agendar una llamada",
     "pickTime": "Elige un horario",
     "noneWorks": "Ningún horario me sirve",
-    "expired": "Los horarios propuestos ya pasaron.",
     "declinedHint": "¡No pasa nada! ¿Qué tal saludar con otros horarios?",
     "sayHi": "Saludar",
     "dismiss": "Cerrar",
@@ -185,5 +184,9 @@
     "past": "Llamadas pasadas",
     "didYouPractice": "¿Practicaron con {{name}}?",
     "logSession": "Registrar esta sesión"
+  },
+  "callInvites": {
+    "slotPast": "Este horario ya pasó. Elige otro o pide nuevos horarios.",
+    "slotTooSoon": "Elige un horario con al menos 1 hora de anticipación."
   }
 }

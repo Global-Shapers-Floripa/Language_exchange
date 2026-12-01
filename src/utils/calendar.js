@@ -34,9 +34,10 @@ export const toLocalDateString = (iso) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
-// Valor mínimo do <input type="datetime-local"> (agora, no fuso local)
-export const nowAsDateTimeLocal = () => {
-  const now = new Date();
+// Valor mínimo do <input type="datetime-local"> (agora + `minutesAhead`, no
+// fuso local)
+export const nowAsDateTimeLocal = (minutesAhead = 0) => {
+  const now = new Date(Date.now() + minutesAhead * 60_000);
   now.setSeconds(0, 0);
   const offsetMs = now.getTimezoneOffset() * 60_000;
   return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);

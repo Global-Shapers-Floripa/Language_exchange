@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarPlus, Download, Video, Clock, X, FilePlus } from "lucide-react";
 import Swal from "sweetalert2";
@@ -12,6 +12,18 @@ import {
 import "./CallsSection.css";
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
+
+// Mensagem que respond_call_invite lança quando o horário escolhido já
+// passou (ver migration 20261015120000_add_call_invites.sql).
+const isSlotPastError = (err) => (err?.message || "").includes("já passou");
+
+// De quanto em quanto tempo a lista de horários recebidos é reavaliada, pra
+// um horário que vence com a página aberta deixar de aparecer como opção.
+const CLOCK_TICK_MS = 30_000;
+
+// Fora do componente: só é chamado em handlers/efeitos, nunca no render.
+const currentTimeMs = () => Date.now();
+const hasPassed = (iso) => new Date(iso).getTime() <= currentTimeMs();
 
 // Seção "Calls" da página Buscar Parceiros (acima de "Minhas Conexões"):
 // convites recebidos pra responder, próximas calls e calls que já passaram.
@@ -32,6 +44,14 @@ const CallsSection = ({
   // Perfil de quem recebeu um "Nenhum horário serve" meu — mantém a dica de
   // "mandar oi" visível depois que o convite sai da lista.
   const [declinedProfile, setDeclinedProfile] = useState(null);
+  // `now` (da última busca) fica velho se a página ficar aberta; este relógio
+  // avança sozinho e é o que decide quais horários ainda podem ser escolhidos.
+  const [clock, setClock] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setClock(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(id);
+  }, []);
 
   if (received.length === 0 && upcoming.length === 0 && past.length === 0 && !declinedProfile) {
     return null;
@@ -54,7 +74,18 @@ const CallsSection = ({
   // =========================
   // RESPONDER (escolher horário / recusar)
   // =========================
+  const showSlotPast = () => {
+    setClock(currentTimeMs());
+    Swal.fire({ text: t("callInvites.slotPast"), icon: "warning", confirmButtonColor: "#0B0829" });
+  };
+
   const handlePick = async (invite, chosenTime) => {
+    // O horário pode ter vencido entre um tique do relógio e o clique
+    if (hasPassed(chosenTime)) {
+      showSlotPast();
+      return;
+    }
+
     setBusyId(invite.id);
     try {
       await onRespond(invite.id, chosenTime);
@@ -65,7 +96,11 @@ const CallsSection = ({
       });
     } catch (err) {
       console.error("Erro ao confirmar horário da call:", err);
-      showError();
+      if (isSlotPastError(err)) {
+        showSlotPast();
+      } else {
+        showError();
+      }
     } finally {
       setBusyId(null);
     }
@@ -195,8 +230,9 @@ const CallsSection = ({
       {received.length > 0 && (
         <ul className="calls-list">
           {received.map((invite) => {
+            const currentTime = Math.max(now, clock);
             const futureTimes = invite.proposed_times.filter(
-              (iso) => new Date(iso).getTime() > now,
+              (iso) => new Date(iso).getTime() > currentTime,
             );
             const isBusy = busyId === invite.id;
 
@@ -208,7 +244,7 @@ const CallsSection = ({
                   callMeta(invite),
                 )}
                 <p className="call-item-label">
-                  {futureTimes.length > 0 ? t("calls.pickTime") : t("calls.expired")}
+                  {futureTimes.length > 0 ? t("calls.pickTime") : t("callInvites.slotPast")}
                 </p>
                 <div className="call-item-options">
                   {futureTimes.map((iso) => (

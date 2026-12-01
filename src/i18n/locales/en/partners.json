@@ -158,7 +158,6 @@
     "received": "{{name}} wants to schedule a call",
     "pickTime": "Pick a time",
     "noneWorks": "None of these work",
-    "expired": "The suggested times have already passed.",
     "declinedHint": "No problem! How about saying hi with other times?",
     "sayHi": "Say hi",
     "dismiss": "Close",
@@ -185,5 +184,9 @@
     "past": "Past calls",
     "didYouPractice": "Did you practice with {{name}}?",
     "logSession": "Log this session"
+  },
+  "callInvites": {
+    "slotPast": "This time has already passed. Pick another one or ask for new times.",
+    "slotTooSoon": "Pick a time at least 1 hour from now."
   }
 }

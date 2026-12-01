@@ -55,9 +55,14 @@ const FirstContactActions = ({ partner, myProfile, contactInfo }) => {
   // =========================
   // LINKS
   // =========================
+  // O texto já vai em UTF-8 correto pelo encodeURIComponent, mas o
+  // redirecionamento wa.me → WhatsApp Web troca alguns emojis por "�". Por
+  // isso o emoji sai só da versão do WhatsApp (vira um ponto final); o
+  // e-mail continua com ele.
+  const whatsappMessage = message.replace(/\s*\p{Extended_Pictographic}️?/gu, ".");
   const whatsappNumber = toWhatsAppNumber(contactInfo?.phone);
   const whatsappUrl = whatsappNumber
-    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
     : null;
 
   const email = contactInfo?.email?.trim();

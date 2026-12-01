@@ -55,27 +55,33 @@ type Lang = "pt" | "en" | "es";
 const resolveLang = (lang: unknown): Lang =>
   lang === "pt" || lang === "en" || lang === "es" ? lang : "en";
 
-const DATE_LOCALE: Record<Lang, string> = { pt: "pt-BR", en: "en-GB", es: "es-ES" };
+const DATE_LOCALE: Record<Lang, string> = { pt: "pt-BR", en: "en-US", es: "es" };
 
 // Códigos de src/constants/languages.js que não são ISO 639 (ou que o
 // Intl.DisplayNames não conhece) — o resto é traduzido automaticamente.
 const LANGUAGE_CODE_FIXES: Record<string, string> = { dk: "da", cz: "cs", gr: "el" };
 const LANGUAGE_NAME_OVERRIDES: Record<string, Record<Lang, string>> = {
-  "zh-cn": { pt: "Mandarim", en: "Mandarin", es: "Mandarín" },
-  kea: { pt: "Crioulo Cabo-Verdiano", en: "Cape Verdean Creole", es: "Criollo caboverdiano" },
+  "zh-cn": { pt: "mandarim", en: "Mandarin", es: "mandarín" },
+  kea: { pt: "crioulo cabo-verdiano", en: "Cape Verdean Creole", es: "criollo caboverdiano" },
 };
 
+// Os nomes entram no meio da frase ("call de prática de inglês"): em
+// português e espanhol nome de idioma é minúsculo; em inglês, maiúsculo.
 const languageName = (code: string, lang: Lang) => {
-  const override = LANGUAGE_NAME_OVERRIDES[code]?.[lang];
-  if (override) return override;
-  try {
-    const name = new Intl.DisplayNames([DATE_LOCALE[lang]], { type: "language" }).of(
-      LANGUAGE_CODE_FIXES[code] ?? code,
-    );
-    return name ? name.charAt(0).toUpperCase() + name.slice(1) : code;
-  } catch {
-    return code;
+  let name: string | undefined = LANGUAGE_NAME_OVERRIDES[code]?.[lang];
+  if (!name) {
+    try {
+      name = new Intl.DisplayNames([DATE_LOCALE[lang]], { type: "language" }).of(
+        LANGUAGE_CODE_FIXES[code] ?? code,
+      );
+    } catch {
+      return code;
+    }
   }
+  if (!name) return code;
+  return lang === "en"
+    ? name.charAt(0).toUpperCase() + name.slice(1)
+    : name.charAt(0).toLowerCase() + name.slice(1);
 };
 
 const formatLanguages = (codes: string | null, lang: Lang) =>
@@ -96,26 +102,70 @@ const isValidTimeZone = (tz: string | null): tz is string => {
   }
 };
 
-const formatParts = (date: Date, lang: Lang, timeZone: string, withWeekday: boolean) =>
-  new Intl.DateTimeFormat(DATE_LOCALE[lang], {
-    timeZone,
-    ...(withWeekday ? { weekday: "long" } : {}),
+// Pedaços da data (weekday, day, month, hour, minute, dayPeriod) já no
+// idioma e fuso certos — a frase é montada à mão em formatCallDate pra não
+// depender de como cada versão do Intl junta as partes.
+const dateParts = (date: Date, lang: Lang, options: Intl.DateTimeFormatOptions) =>
+  Object.fromEntries(
+    new Intl.DateTimeFormat(DATE_LOCALE[lang], options)
+      .formatToParts(date)
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value]),
+  );
+
+// Nome da cidade do fuso IANA ("America/Sao_Paulo" → "São Paulo"); os
+// acentos que o identificador não tem ficam aqui.
+const ZONE_CITY_OVERRIDES: Record<string, string> = {
+  "America/Sao_Paulo": "São Paulo",
+  "America/Belem": "Belém",
+  "America/Maceio": "Maceió",
+  "America/Cuiaba": "Cuiabá",
+  "America/Bogota": "Bogotá",
+  "America/Asuncion": "Asunción",
+};
+
+const zoneLabel = (timeZone: string, lang: Lang) => {
+  if (timeZone === "UTC") return "UTC";
+  if (lang === "pt" && timeZone === "America/Sao_Paulo") return "horário de Brasília";
+  const city =
+    ZONE_CITY_OVERRIDES[timeZone] ?? (timeZone.split("/").pop() || timeZone).replace(/_/g, " ");
+  if (lang === "pt") return `horário de ${city}`;
+  if (lang === "es") return `hora de ${city}`;
+  return `${city} time`;
+};
+
+// Ex.: pt "segunda-feira, 30/11, 21h51 (horário de Brasília)"
+//      en "Monday, Nov 30, 9:51 PM (São Paulo time)"
+//      es "lunes, 30/11, 21:51 (hora de São Paulo)"
+// Sem fuso conhecido, usa UTC.
+const formatCallDate = (iso: string, lang: Lang, timeZone: string | null) => {
+  const date = new Date(iso);
+  const zone = isValidTimeZone(timeZone) ? timeZone : "UTC";
+
+  if (lang === "en") {
+    const p = dateParts(date, lang, {
+      timeZone: zone,
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    return `${p.weekday}, ${p.month} ${p.day}, ${p.hour}:${p.minute} ${p.dayPeriod} (${zoneLabel(zone, lang)})`;
+  }
+
+  const p = dateParts(date, lang, {
+    timeZone: zone,
+    weekday: "long",
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).format(date);
-
-// Ex.: "terça-feira, 21/10, 19:00 (America/Sao_Paulo) · 21/10, 22:00 UTC".
-// Sem fuso conhecido, mostra só o UTC.
-const formatDateWithZones = (iso: string, lang: Lang, timeZone: string | null) => {
-  const date = new Date(iso);
-  const utc = `${formatParts(date, lang, "UTC", false)} UTC`;
-  if (!isValidTimeZone(timeZone) || timeZone === "UTC") {
-    return `${formatParts(date, lang, "UTC", true)} UTC`;
-  }
-  return `${formatParts(date, lang, timeZone, true)} (${timeZone}) · ${utc}`;
+  });
+  const time = lang === "pt" ? `${p.hour}h${p.minute}` : `${p.hour}:${p.minute}`;
+  return `${p.weekday}, ${p.day}/${p.month}, ${time} (${zoneLabel(zone, lang)})`;
 };
 
 const firstName = (fullName: string | null | undefined) =>
@@ -236,7 +286,7 @@ Deno.serve(async (req: Request) => {
 
     if (event === "invite") {
       // O fuso de quem recebe ainda não é conhecido — as opções saem no
-      // fuso de quem propôs (com o nome escrito) e em UTC; o app mostra no
+      // fuso de quem propôs (com o nome do fuso escrito); o app mostra no
       // fuso local de quem abrir.
       messages.push({
         to: receiver,
@@ -244,7 +294,7 @@ Deno.serve(async (req: Request) => {
         data: {
           languages: formatLanguages(invite.languages, receiver.lang),
           options: (invite.proposed_times as string[])
-            .map((iso) => formatDateWithZones(iso, receiver.lang, invite.sender_timezone))
+            .map((iso) => formatCallDate(iso, receiver.lang, invite.sender_timezone))
             .join("\n"),
         },
       });
@@ -254,7 +304,7 @@ Deno.serve(async (req: Request) => {
           to,
           other,
           data: {
-            date: formatDateWithZones(invite.chosen_time, to.lang, to.timeZone),
+            date: formatCallDate(invite.chosen_time, to.lang, to.timeZone),
             duration: String(invite.duration_minutes),
             startIso: invite.chosen_time,
             languages: formatLanguages(invite.languages, to.lang),
@@ -271,7 +321,7 @@ Deno.serve(async (req: Request) => {
         to: other,
         other: canceller,
         data: invite.chosen_time
-          ? { date: formatDateWithZones(invite.chosen_time, other.lang, other.timeZone) }
+          ? { date: formatCallDate(invite.chosen_time, other.lang, other.timeZone) }
           : {},
       });
     }
