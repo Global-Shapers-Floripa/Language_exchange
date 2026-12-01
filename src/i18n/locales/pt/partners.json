@@ -157,7 +157,6 @@
     "sending": "Enviando...",
     "closeForm": "Cancelar",
     "sent": "Convite enviado! Avisamos {{name}} por e-mail.",
-    "sectionTitle": "Calls",
     "received": "{{name}} quer marcar uma call",
     "pickTime": "Escolha um horário",
     "noneWorks": "Nenhum horário serve",
@@ -197,12 +196,15 @@
   "explore": {
     "shortcut": "Fala {{language}}",
     "speaksLabel": "Fala",
-    "anyLanguage": "Qualquer idioma",
     "countryLabel": "País",
     "anyCountry": "Qualquer país",
     "clearFilters": "Limpar filtros",
     "results_one": "{{count}} pessoa",
     "results_other": "{{count}} pessoas",
-    "noMatches": "Ninguém encontrado com esses filtros."
+    "noMatches": "Ninguém encontrado com esses filtros.",
+    "shortcutsHint": "Idiomas que você está aprendendo. Toque para ver quem fala:",
+    "allLanguagesNote": "Mostrando quem fala todos os idiomas escolhidos.",
+    "addLanguage": "Adicionar idioma",
+    "removeLanguage": "Remover {{language}}"
   }
 }

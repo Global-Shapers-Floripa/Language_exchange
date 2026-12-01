@@ -86,7 +86,7 @@ Na página **Conexões**, aba **"Explorar a rede"**, a pessoa vê uma lista de o
 
 Acima da lista há filtros, que se somam:
 - **Atalhos** "Fala Francês", "Fala Italiano"… — um botão para cada idioma que a própria pessoa quer aprender. Clicar de novo desliga.
-- **Fala:** escolhe um idioma (só aparecem idiomas que alguém da lista fala, com a quantidade de pessoas).
+- **Fala ("Adicionar idioma"):** dá para escolher **vários idiomas** (pelos atalhos ou pelo seletor, cada um vira um chip removível) — a lista mostra só quem fala **todos** os escolhidos. O seletor só oferece idiomas que alguém da lista fala, com a quantidade de pessoas.
 - **País:** idem, só países que têm alguém na lista.
 - **Busca por texto** (nome, hub ou idioma — o idioma em português).
 - **Limpar filtros**, que só aparece com algum filtro ativo, e um contador de resultados.

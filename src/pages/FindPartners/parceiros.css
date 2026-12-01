@@ -1,12 +1,13 @@
 /* ================================= */
 /* ABAS (Minhas conexões | Explorar a rede) */
 /* ================================= */
+/* A linha de baixo é um box-shadow (não border + margin negativa nas abas):
+   assim nada transborda e não aparece barra de rolagem no container. */
 .partners-tabs {
   display: flex;
   gap: 4px;
   margin-bottom: 24px;
-  border-bottom: 2px solid #e2e8f0;
-  overflow-x: auto;
+  box-shadow: inset 0 -2px 0 #e2e8f0;
 }
 
 .partners-tab {
@@ -14,7 +15,6 @@
   background: none;
   border: none;
   border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
   padding: 10px 16px;
   font-family: "Poppins", sans-serif;
   font-size: 1rem;
@@ -44,7 +44,6 @@
   gap: 24px;
 }
 
-
 /* ================================= */
 /* MINHAS CONEXÕES (seção principal) */
 /* ================================= */
@@ -68,30 +67,82 @@
   color: #64748b;
 }
 
-.connections-empty .btn,
-.explore-invite-card .btn {
+.connections-empty .btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Convite pra explorar a rede, no fim da aba */
-.explore-invite-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-  border-radius: 16px;
-  background: #0B0829;
-  color: #F9DFC6;
+/* ================================= */
+/* CONVITE PRA EXPLORAR A REDE        */
+/* ================================= */
+/* Mesmo formato do ReportBanner (ReportBanner.css), com as cores invertidas:
+   fundo azul-escuro pontilhado, texto branco, botão laranja. */
+.explore-invite-banner {
+  background-color: #0B0829;
+  background-image: radial-gradient(
+    color-mix(in srgb, #8FA0D8 35%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 10px 10px;
+  border-radius: 20px;
+  padding: 12px 12px 12px 90px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
 }
 
-.explore-invite-card h3 {
+.explore-invite-decor {
+  position: absolute;
+  bottom: -8px;
+  left: -6px;
+  width: 88px;
+  height: 88px;
+  opacity: 0.3;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+.explore-invite-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.explore-invite-content h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  font-size: 1.15rem;
-  color: #F9DFC6;
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.explore-invite-cta {
+  flex-shrink: 0;
+  background-color: #FF8400;
+  color: #0B0829;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 10px 15px;
+  margin-right: 20px;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(255, 132, 0, 0.35);
+}
+
+.explore-invite-cta:hover {
+  background-color: #ff9a2e;
+  transform: translateY(-2px);
 }
 
 /* ================================= */
@@ -103,11 +154,25 @@
   gap: 8px;
 }
 
+/* Subtítulo pequeno: fonte do corpo (a condensada fica só nos títulos
+   grandes de seção) */
 .partners-subsection-title {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1rem;
+  font-weight: 600;
   color: #0c2752;
   margin: 0 0 4px;
+}
+
+/* Recebidas | Enviadas lado a lado; align-items: start pra abrir uma não
+   esticar a outra */
+.requests-accordion-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
 }
 
 .requests-accordion-item {
@@ -153,15 +218,16 @@
   transform: rotate(180deg);
 }
 
+/* Conteúdo aberto: mesmo estilo do cabeçalho (branco, borda suave) */
 .requests-accordion-panel {
-  background-color: var(--dark-navy, #0B0829);
-  padding: 16px;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px;
   max-height: 320px;
   overflow-y: auto;
 }
 
 .requests-accordion-panel .empty-requests {
-  color: #ffffff;
+  padding: 8px 0;
 }
 
 .empty-requests {
@@ -288,27 +354,47 @@
 .explore-filters {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 12px;
+  font-size: 14px;
 }
 
-/* Atalhos rolam pro lado quando não cabem (celular) */
+.explore-shortcuts-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Frase acima dos atalhos e aviso "todos os idiomas" */
+.explore-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* Atalhos rolam pro lado quando não cabem (celular), sem barra visível */
 .explore-shortcuts {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.explore-shortcuts::-webkit-scrollbar {
+  display: none;
 }
 
 .explore-shortcut {
   flex-shrink: 0;
-  padding: 6px 14px;
+  height: 32px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid #FF8400;
   background: #ffffff;
   color: #c2410c;
   font-family: "Poppins", sans-serif;
-  font-size: 0.85rem;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -325,40 +411,44 @@
   color: #ffffff;
 }
 
+/* Busca + seletores + limpar numa linha só no desktop */
 .explore-filters-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
 }
 
-.explore-search {
-  flex: 2 1 260px;
+.explore-filters-row .explore-search {
+  flex: 1 1 220px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+.explore-filters-row .explore-search .input {
+  font-size: 14px;
+}
+
+.explore-filters-row .partners-search-icon {
+  margin-right: 8px;
 }
 
 .explore-select {
-  flex: 1 1 180px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #64748b;
-}
-
-.explore-select select {
-  height: 48px;
-  padding: 0 12px;
+  flex: 0 0 210px;
+  width: 210px;
+  height: 38px;
+  padding: 0 10px;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #ffffff;
   font-family: "Poppins", sans-serif;
-  font-size: 0.9rem;
+  font-size: 14px;
   color: #0B0829;
   cursor: pointer;
 }
 
-.explore-select select:focus {
+.explore-select:focus {
   outline: none;
   border-color: #0A3251;
   box-shadow: 0 0 0 3px rgba(10, 50, 81, 0.05);
@@ -367,21 +457,60 @@
 .explore-clear-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 0 14px;
+  gap: 4px;
+  height: 38px;
+  padding: 0 12px;
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   background: none;
   color: #c2410c;
   font-family: "Poppins", sans-serif;
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .explore-clear-btn:hover {
   background: #FFF0E0;
+}
+
+/* Idiomas adicionados pelo seletor "Adicionar idioma" */
+.explore-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.explore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  border-radius: 999px;
+  background: #FF8400;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.explore-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.explore-chip-remove:hover {
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .explore-results-count {
@@ -461,20 +590,34 @@
 }
 
 @media (max-width: 768px) {
+  /* Abas: se não couberem, rolam pro lado sem barra visível */
+  .partners-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .partners-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Recebidas e Enviadas uma embaixo da outra */
+  .requests-accordion-columns {
+    grid-template-columns: 1fr;
+  }
+
   /* Seletores um embaixo do outro */
   .explore-filters-row {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .explore-search,
+  .explore-filters-row .explore-search,
   .explore-select {
     flex: none;
     width: 100%;
   }
 
   .search-input-wrapper {
-    width: auto;
     margin: 0; /* Removida a margem excessiva para não quebrar no mobile */
   }
 
@@ -482,8 +625,19 @@
     align-self: flex-start;
   }
 
-  .explore-invite-card {
+  .explore-invite-banner {
+    padding: 20px;
+  }
+
+  .explore-invite-content {
     flex-direction: column;
-    align-items: flex-start;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .explore-invite-cta {
+    width: 100%;
+    justify-content: center;
+    margin-right: 0;
   }
 }

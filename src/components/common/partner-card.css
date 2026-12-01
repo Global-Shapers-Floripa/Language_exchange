@@ -433,6 +433,16 @@ border-left: none;
   font-size: 13px;
   border-radius: 10px;
   margin-bottom: 4px;
+  gap: 5px;
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+
+/* Ícone menor (o JSX passa size={18}), pro texto "Dados"/"Sessão" respirar */
+.partner-card--compact .connect-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .partner-card--compact .favorite-star-btn {

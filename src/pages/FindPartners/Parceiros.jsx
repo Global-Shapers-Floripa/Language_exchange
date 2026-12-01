@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -44,7 +44,12 @@ const FindPartners = () => {
   // pra sobreviverem a abrir/fechar modal, recarregar e ao botão Voltar.
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
-  const speaksFilter = searchParams.get("speaks") || "";
+  // Vários idiomas em "Fala", separados por vírgula na URL (speaks=en,es)
+  const speaksParam = searchParams.get("speaks") || "";
+  const speaksList = useMemo(
+    () => speaksParam.split(",").map((key) => key.trim()).filter(Boolean),
+    [speaksParam],
+  );
   const countryFilter = searchParams.get("country") || "";
   const searchTerm = searchParams.get("q") || "";
 
@@ -167,8 +172,20 @@ const FindPartners = () => {
   // com os filtros que ela tinha); os filtros não passam de uma aba pra outra.
   const switchTab = (tab) => {
     setSearchParams({ tab });
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  // Qualquer troca de aba (clique, card do fim da página, Voltar) volta pro
+  // topo. Quem rola é o .main-content do DashboardLayout, não a janela —
+  // por isso window.scrollTo sozinho não bastava.
+  const lastTabRef = useRef(null);
+  useEffect(() => {
+    if (activeTab === null) return;
+    if (lastTabRef.current !== null && lastTabRef.current !== activeTab) {
+      document.querySelector(".main-content")?.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 });
+    }
+    lastTabRef.current = activeTab;
+  }, [activeTab]);
 
   // =========================
   // FILTROS (só no navegador, em cima da lista já carregada)
@@ -191,7 +208,9 @@ const FindPartners = () => {
     setSearchParams({ tab: "explore" }, { replace: true });
   };
 
-  const hasActiveFilters = Boolean(speaksFilter || countryFilter || searchTerm);
+  const setSpeaks = (list) => updateFilter("speaks", list.join(","));
+
+  const hasActiveFilters = Boolean(speaksList.length || countryFilter || searchTerm);
 
   const languageLabel = useCallback(
     (key) => (isKnownLanguage(key) ? tc(`languages.${key}`) : key),
@@ -217,14 +236,17 @@ const FindPartners = () => {
         counts.set(key, (counts.get(key) || 0) + 1);
       });
     });
-    // Idioma vindo de um atalho/URL que ninguém fala ainda aparece com (0),
-    // em vez de o seletor mostrar "Qualquer idioma" com o filtro ativo
-    if (speaksFilter && !counts.has(speaksFilter)) counts.set(speaksFilter, 0);
 
     return [...counts]
       .map(([value, count]) => ({ value, count, label: languageLabel(value) }))
       .sort(byLabel);
-  }, [partners, speaksFilter, languageLabel, byLabel]);
+  }, [partners, languageLabel, byLabel]);
+
+  // Rótulo traduzido de cada idioma escolhido (chips removíveis)
+  const selectedSpeaks = useMemo(
+    () => speaksList.map((value) => ({ value, label: languageLabel(value) })),
+    [speaksList, languageLabel],
+  );
 
   const countryOptions = useMemo(() => {
     const counts = new Map();
@@ -248,13 +270,16 @@ const FindPartners = () => {
     return keys.map((value) => ({ value, label: languageLabel(value) }));
   }, [myProfile, languageLabel]);
 
-  // Todos os filtros se somam (E). A ordem por % de match vem de usePartners.
+  // Todos os filtros se somam (E) — inclusive entre os idiomas de "Fala":
+  // a pessoa precisa falar TODOS os escolhidos. A ordem por % de match vem
+  // de usePartners.
   const filteredPartners = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
 
     return partners.filter((partner) => {
-      if (speaksFilter && !spokenLanguageKeys(partner).includes(speaksFilter)) {
-        return false;
+      if (speaksList.length > 0) {
+        const spoken = spokenLanguageKeys(partner);
+        if (!speaksList.every((key) => spoken.includes(key))) return false;
       }
       if (countryFilter && partner.country !== countryFilter) return false;
       if (!term) return true;
@@ -265,7 +290,7 @@ const FindPartners = () => {
         partner.learns?.toLowerCase().includes(term)
       );
     });
-  }, [partners, searchTerm, speaksFilter, countryFilter]);
+  }, [partners, searchTerm, speaksList, countryFilter]);
 
   // =========================
   // SOLICITAÇÕES (contadores do acordeon)
@@ -624,34 +649,37 @@ const FindPartners = () => {
           <section className="requests-accordion">
             <h3 className="partners-subsection-title">{t("page.requestsSection")}</h3>
 
-            {requestGroups.map((group) => {
-              const isOpen = openRequests[group.type];
-              return (
-                <div key={group.type} className="requests-accordion-item">
-                  <button
-                    type="button"
-                    className="requests-accordion-toggle"
-                    aria-expanded={isOpen}
-                    onClick={() => toggleRequests(group.type)}
-                  >
-                    <span
-                      className={`requests-accordion-label ${group.highlight ? "requests-accordion-label--highlight" : ""}`}
+            {/* Recebidas e Enviadas lado a lado no desktop; cada uma abre sozinha */}
+            <div className="requests-accordion-columns">
+              {requestGroups.map((group) => {
+                const isOpen = openRequests[group.type];
+                return (
+                  <div key={group.type} className="requests-accordion-item">
+                    <button
+                      type="button"
+                      className="requests-accordion-toggle"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleRequests(group.type)}
                     >
-                      {group.label}
-                    </span>
-                    <ChevronDown
-                      size={18}
-                      className={`requests-accordion-chevron ${isOpen ? "requests-accordion-chevron--open" : ""}`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="requests-accordion-panel dotted-texture">
-                      {group.renderList()}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      <span
+                        className={`requests-accordion-label ${group.highlight ? "requests-accordion-label--highlight" : ""}`}
+                      >
+                        {group.label}
+                      </span>
+                      <ChevronDown
+                        size={18}
+                        className={`requests-accordion-chevron ${isOpen ? "requests-accordion-chevron--open" : ""}`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="requests-accordion-panel">
+                        {group.renderList()}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           {/* GRADE DE CONEXÕES (cards compactos) */}
@@ -693,17 +721,21 @@ const FindPartners = () => {
                 })}
               </ul>
 
-              {/* CONVITE PARA EXPLORAR A REDE */}
-              <div className="explore-invite-card">
-                <h3>{t("page.exploreInviteTitle")}</h3>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => switchTab("explore")}
-                >
-                  <Compass size={18} />
-                  {t("page.exploreNetwork")}
-                </button>
+              {/* CONVITE PARA EXPLORAR A REDE — mesmo formato do ReportBanner
+                  logo abaixo, com as cores invertidas */}
+              <div className="explore-invite-banner">
+                <Compass className="explore-invite-decor" />
+                <div className="explore-invite-content">
+                  <h2>{t("page.exploreInviteTitle")}</h2>
+                  <button
+                    type="button"
+                    className="btn explore-invite-cta"
+                    onClick={() => switchTab("explore")}
+                  >
+                    <Compass width={28} height={28} />
+                    {t("page.exploreNetwork")}
+                  </button>
+                </div>
               </div>
             </>
           )}
@@ -722,10 +754,11 @@ const FindPartners = () => {
             shortcuts={learnShortcuts}
             speaksOptions={speaksOptions}
             countryOptions={countryOptions}
-            speaks={speaksFilter}
+            selectedSpeaks={selectedSpeaks}
             country={countryFilter}
             searchTerm={searchTerm}
             hasActiveFilters={hasActiveFilters}
+            onSpeaksChange={setSpeaks}
             onChange={updateFilter}
             onClear={clearFilters}
           />

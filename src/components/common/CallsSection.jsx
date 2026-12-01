@@ -217,8 +217,9 @@ const CallsSection = ({
 
   return (
     <section className="calls-section">
+      {/* Título único da seção, no mesmo estilo de "Minhas sessões" logo abaixo */}
       <div className="calls-section-header">
-        <h2 className="calls-section-title">{t("calls.sectionTitle")}</h2>
+        <h2 className="calls-section-title">{t("calls.upcoming")}</h2>
         <span className="calls-tz">{t("calls.timezone", { tz: getBrowserTimeZone() })}</span>
       </div>
 
@@ -306,7 +307,6 @@ const CallsSection = ({
       {/* ========================= */}
       {upcoming.length > 0 && (
         <div className="calls-group">
-          <h3 className="calls-group-title">{t("calls.upcoming")}</h3>
           <ul className="calls-list">
             {upcoming.map((invite) => {
               const name = firstName(invite.otherProfile?.full_name);

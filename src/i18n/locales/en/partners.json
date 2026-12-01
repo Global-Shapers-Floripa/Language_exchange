@@ -157,7 +157,6 @@
     "sending": "Sending...",
     "closeForm": "Cancel",
     "sent": "Invite sent! We've emailed {{name}}.",
-    "sectionTitle": "Calls",
     "received": "{{name}} wants to schedule a call",
     "pickTime": "Pick a time",
     "noneWorks": "None of these work",
@@ -197,12 +196,15 @@
   "explore": {
     "shortcut": "Speaks {{language}}",
     "speaksLabel": "Speaks",
-    "anyLanguage": "Any language",
     "countryLabel": "Country",
     "anyCountry": "Any country",
     "clearFilters": "Clear filters",
     "results_one": "{{count}} person",
     "results_other": "{{count}} people",
-    "noMatches": "No one matches these filters."
+    "noMatches": "No one matches these filters.",
+    "shortcutsHint": "Languages you're learning. Tap to see who speaks them:",
+    "allLanguagesNote": "Showing people who speak all the selected languages.",
+    "addLanguage": "Add language",
+    "removeLanguage": "Remove {{language}}"
   }
 }
