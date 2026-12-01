@@ -236,6 +236,12 @@
   text-decoration: none;
 }
 
+/* "Instalar app" — acima do card do HUB, só no desktop (no celular ele
+   entra na barra de baixo como .nav-item-mobile-extra) */
+.sidebar-install-btn {
+  margin: 0 10px 14px;
+}
+
 /* =========================
    ÁREA DE CONTEÚDO (Card Branco)
 ========================= */

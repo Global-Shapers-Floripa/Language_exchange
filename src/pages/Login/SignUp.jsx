@@ -5,6 +5,7 @@ import { User, Mail, MapPin, Lock, Link2 } from "lucide-react";
 import "./sign-up.css";
 import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
+import { SUPPORTED_LANGUAGES } from "../../i18n";
 import {
   validatePasswordStrength,
   sanitizeInput,
@@ -19,7 +20,7 @@ import Boca from "../../assets/boca.png";
 import PrivacyPolicyContent from "../../legal/PrivacyPolicyContent";
 
 const SignUp = () => {
-  const { t } = useTranslation("auth");
+  const { t, i18n } = useTranslation("auth");
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
@@ -119,6 +120,11 @@ const SignUp = () => {
             full_name: sanitizedData.name,
             hub: sanitizedData.hub,
             is_approved: false,
+            // Idioma em que a tela de cadastro está — e-mails (aprovação etc.)
+            // e notificações saem nele. Sem isso, a coluna começaria em 'en'.
+            preferred_language: SUPPORTED_LANGUAGES.includes(i18n.resolvedLanguage)
+              ? i18n.resolvedLanguage
+              : "en",
           },
         ]);
 

@@ -2,6 +2,9 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "@supabase/supabase-js";
+import { firstName, resolveLang } from "../_shared/format.ts";
+import { claimNotification, sendPushToUser } from "../_shared/push.ts";
+import { buildPush } from "../_shared/pushTexts.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -78,9 +81,25 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // A partir daqui usamos a service role: para a proteção contra
+    // repetição (push_dedup não tem policies) e para ler o contato do
+    // destinatário — 'profile_contacts' tem RLS restrita e o remetente não
+    // pode lê-lo antes da conexão ser aceita.
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    );
+
+    // Uma vez só por solicitação: chamar a função de novo com o mesmo
+    // request_id não reenvia e-mail nem push.
+    const claimed = await claimNotification(adminClient, `connection_request:${request.id}`);
+    if (!claimed) {
+      return jsonResponse({ success: true, skipped: true }, 200);
+    }
+
     // Nomes vêm de 'profiles', que tem leitura pública — não precisa de
     // service role aqui. preferred_language do receiver decide o idioma do
-    // e-mail (send-email cai em 'en' se vier ausente/inválido).
+    // e-mail e do push (send-email cai em 'en' se vier ausente/inválido).
     const [{ data: senderProfile }, { data: receiverProfile }] =
       await Promise.all([
         callerClient
@@ -95,54 +114,60 @@ Deno.serve(async (req: Request) => {
           .single(),
       ]);
 
-    // 'profile_contacts' tem RLS restrita: o remetente não pode ler o
-    // contato do destinatário antes da conexão ser aceita. Só a partir daqui
-    // usamos a service role, e só para essa leitura pontual.
-    const adminClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-
     const { data: receiverContact } = await adminClient
       .from("profile_contacts")
       .select("email")
       .eq("user_id", request.receiver_id)
       .single();
 
+    // =========================
+    // E-MAIL
+    // =========================
+    let emailError: string | null = null;
+
     if (!receiverContact?.email) {
-      return jsonResponse(
-        { error: "Destinatário não tem e-mail cadastrado." },
-        404,
+      emailError = "Destinatário não tem e-mail cadastrado.";
+    } else {
+      const emailResponse = await fetch(
+        `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-email`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+          },
+          body: JSON.stringify({
+            template: "connection_request",
+            to: receiverContact.email,
+            lang: receiverProfile?.preferred_language,
+            data: {
+              recipientName: receiverProfile?.full_name || "",
+              senderName: senderProfile?.full_name || "",
+              appUrl: appUrl || "",
+            },
+          }),
+        },
       );
+
+      if (!emailResponse.ok) {
+        emailError = `Falha ao enviar e-mail: ${await emailResponse.text()}`;
+      }
     }
 
-    const emailResponse = await fetch(
-      `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-email`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-        },
-        body: JSON.stringify({
-          template: "connection_request",
-          to: receiverContact.email,
-          lang: receiverProfile?.preferred_language,
-          data: {
-            recipientName: receiverProfile?.full_name || "",
-            senderName: senderProfile?.full_name || "",
-            appUrl: appUrl || "",
-          },
-        }),
-      },
+    // =========================
+    // PUSH (best-effort, depois do e-mail)
+    // =========================
+    // Sai mesmo se o e-mail falhou; sendPushToUser nunca lança erro.
+    await sendPushToUser(
+      adminClient,
+      request.receiver_id,
+      buildPush("connection_request", resolveLang(receiverProfile?.preferred_language), {
+        name: firstName(senderProfile?.full_name),
+      }),
     );
 
-    if (!emailResponse.ok) {
-      const errorText = await emailResponse.text();
-      return jsonResponse(
-        { error: `Falha ao enviar e-mail: ${errorText}` },
-        502,
-      );
+    if (emailError) {
+      return jsonResponse({ error: emailError }, receiverContact?.email ? 502 : 404);
     }
 
     return jsonResponse({ success: true }, 200);

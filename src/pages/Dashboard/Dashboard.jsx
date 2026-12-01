@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import PartnerCard from "../../components/common/PartnerCard";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import NeedsYouCard from "../../components/common/NeedsYouCard";
+import PushCard from "../../components/common/PushCard";
 import SurveyBanner from "../../components/common/SurveyBanner";
 import SurveyPopup from "../../components/common/SurveyPopup";
 import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
@@ -220,6 +221,9 @@ const Dashboard = () => {
 
         {/* O QUE PRECISA DE VOCÊ (próxima call + pendências) */}
         <NeedsYouCard />
+
+        {/* CONVITE PARA ATIVAR NOTIFICAÇÕES (só para quem ainda não ativou) */}
+        <PushCard />
 
         {/* BANNER WHATSAPP */}
         <WhatsAppBanner />

@@ -18,6 +18,8 @@ import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
 import PersonAvatar from "../common/PersonAvatar";
 import LanguageSwitcher from "../common/LanguageSwitcher";
+import InstallAppButton from "../common/InstallAppButton";
+import { disablePushOnThisDevice } from "../../utils/push";
 import logoLE from "../../assets/logo-azul-claro.png";
 import BannerSidebar from "../../assets/banner-sidebar.png";
 import "./styles.css";
@@ -87,6 +89,9 @@ const DashboardLayout = ({ children }) => {
   // =========================
   const handleLogout = async () => {
     clearListCaches();
+    // Antes do signOut: a RLS só deixa apagar a própria inscrição logado.
+    // Assim outra pessoa que entrar neste navegador não recebe avisos desta.
+    await disablePushOnThisDevice();
     await supabase.auth.signOut();
     navigate("/");
   };
@@ -236,9 +241,15 @@ const DashboardLayout = ({ children }) => {
               </NavLink>
             )}
 
-            {/* Duplicam Ajuda/Sair de .sidebar-bottom — só aparecem no
+            {/* Duplicam Instalar/Ajuda/Sair de .sidebar-bottom — só aparecem no
                 mobile/tablet (ver .nav-item-mobile-extra em styles.css),
                 já que ali o .sidebar-bottom fica escondido */}
+            <InstallAppButton
+              className="nav-item nav-item-mobile-extra"
+              iconSize={20}
+              wrapIcon
+            />
+
             <NavLink
               to="/help"
               className={({ isActive }) =>
@@ -267,6 +278,9 @@ const DashboardLayout = ({ children }) => {
 
           {/* SIDEBAR BOTTOM (Banner + Links) */}
           <div className="sidebar-bottom">
+            {/* Só aparece com o app não instalado (ver InstallAppButton) */}
+            <InstallAppButton className="btn btn-ghost btn-footer sidebar-install-btn" />
+
             <a
               href="https://www.globalshapersflorianopolis.com.br/"
               target="_blank"

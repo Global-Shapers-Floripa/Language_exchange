@@ -11,6 +11,7 @@ import {
   nowAsDateTimeLocal,
 } from "../../utils/calendar";
 import { notifyCallInvite } from "../../hooks/useCallInvites";
+import { requestPushInvite } from "../../utils/push";
 import "./ProposeCallForm.css";
 
 const MAX_OPTIONS = 3;
@@ -156,6 +157,8 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
         denyButtonColor: "#FF8400",
       }).then((result) => {
         if (result.isDenied) onViewCalls?.();
+        // Convite para ativar notificações ("quer ser avisado quando responderem?")
+        requestPushInvite();
       });
 
       onSent?.(created[0]);

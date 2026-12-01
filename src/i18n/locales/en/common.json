@@ -4,5 +4,27 @@
     "text": "A new version of Language Exchange is ready. Update to keep using the latest version.",
     "confirmButtonText": "Update now",
     "cancelButtonText": "Later"
+  },
+  "push": {
+    "modalTitle": "Want to know when they reply?",
+    "cardTitle": "Don't miss a call",
+    "text": "Turn on notifications on this device. We only notify you about what matters: requests, calls and reminders.",
+    "enable": "Turn on",
+    "notNow": "Not now",
+    "close": "Close",
+    "iosInstallFirst": "On iPhone, install the app first to get notifications.",
+    "success": "Done! You'll get notifications on this device.",
+    "error": "We couldn't turn on notifications. Please try again in a moment.",
+    "profileLabel": "Notifications on this device",
+    "blocked": "Notifications are blocked in your browser. Allow them in the site settings.",
+    "unsupported": "This browser doesn't support notifications."
+  },
+  "install": {
+    "button": "Install app",
+    "iosTitle": "Install on iPhone",
+    "step1": "Tap the Share button (the square with an arrow pointing up).",
+    "step2": "Choose \"Add to Home Screen\".",
+    "step3": "Open Language Exchange from the new icon on your screen.",
+    "gotIt": "Got it"
   }
 }

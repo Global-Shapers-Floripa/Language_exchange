@@ -15,6 +15,11 @@ export default defineConfig({
       registerType: 'prompt',
       manifest: false, // manifest.json já existe em public/ e é servido como está
       workbox: {
+        // Código de notificações push (public/push-sw.js), carregado pelo
+        // service worker gerado. Fica num arquivo à parte para não precisar
+        // trocar o generateSW por injectManifest (que obrigaria a reescrever
+        // à mão todas as regras de cache abaixo).
+        importScripts: ['/push-sw.js'],
         // Desliga o fallback de navegação automático do Workbox: por padrão
         // ele registra uma rota que serve index.html direto do precache pra
         // QUALQUER navegação, e essa rota entra ANTES das runtimeCaching
