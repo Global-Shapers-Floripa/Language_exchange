@@ -42,7 +42,7 @@ const CLOCK_TICK_MS = 30_000;
 const currentTimeMs = () => Date.now();
 const hasPassed = (iso) => new Date(iso).getTime() <= currentTimeMs();
 
-// Seção "Calls" da página Buscar Parceiros (acima de "Minhas Conexões"):
+// Seção "Calls" do topo da página Sessões (id="calls" fica no contêiner em Sessoes.jsx):
 // convites recebidos pra responder, próximas calls e calls que já passaram.
 // Não aparece quando não há nada pra mostrar.
 const CallsSection = ({
@@ -217,8 +217,9 @@ const CallsSection = ({
 
   return (
     <section className="calls-section">
+      {/* Título único da seção, no mesmo estilo de "Minhas sessões" logo abaixo */}
       <div className="calls-section-header">
-        <h2 className="partners-section-title">{t("calls.sectionTitle")}</h2>
+        <h2 className="calls-section-title">{t("calls.upcoming")}</h2>
         <span className="calls-tz">{t("calls.timezone", { tz: getBrowserTimeZone() })}</span>
       </div>
 
@@ -306,7 +307,6 @@ const CallsSection = ({
       {/* ========================= */}
       {upcoming.length > 0 && (
         <div className="calls-group">
-          <h3 className="calls-group-title">{t("calls.upcoming")}</h3>
           <ul className="calls-list">
             {upcoming.map((invite) => {
               const name = firstName(invite.otherProfile?.full_name);

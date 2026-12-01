@@ -3,7 +3,7 @@ import { supabase } from "../services/supabaseClient";
 import { getBrowserTimeZone, getCallEnd, toLocalDateString } from "../utils/calendar";
 
 // Convites de call (call_invites) do usuário logado, já separados nos grupos
-// da seção "Calls" da página Buscar Parceiros. Sem cache de propósito (não
+// da seção "Calls" (topo da página Sessões) e do quadro do Início. Sem cache de propósito (não
 // usa useCache.js): convites mudam de estado pelas ações da outra pessoa e
 // precisam estar sempre atualizados.
 

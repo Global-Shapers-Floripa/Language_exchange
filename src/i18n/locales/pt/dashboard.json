@@ -192,6 +192,18 @@
           "desc": "Como lidar com diferentes fusos horários globalmente."
         }
       }
+    },
+    "needsYou": {
+      "title": "O que precisa de você",
+      "nextCall": "Próxima call",
+      "nextCallValue": "{{date}} com {{name}}",
+      "noCalls": "Nenhuma call marcada",
+      "waiting": "Esperando sua resposta",
+      "callInvites_one": "{{count}} convite de call",
+      "callInvites_other": "{{count}} convites de call",
+      "connectionRequests_one": "{{count}} pedido de conexão",
+      "connectionRequests_other": "{{count}} pedidos de conexão",
+      "allCaughtUp": "Tudo em dia!"
     }
   },
   "communityPage": {

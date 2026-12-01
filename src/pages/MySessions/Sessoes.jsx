@@ -17,6 +17,11 @@ import Swal from "sweetalert2";
 import { useSessions } from "../../hooks/useSessions";
 import { usePendingApprovals } from "../../hooks/usePendingApprovals";
 import { useAcceptedConnections } from "../../hooks/useAcceptedConnections";
+import { useCallInvites } from "../../hooks/useCallInvites";
+import { supabase } from "../../services/supabaseClient";
+import { toLocalDateString } from "../../utils/calendar";
+import CallsSection from "../../components/common/CallsSection";
+import PartnerModal from "../../components/common/PartnerModal";
 import AddSessionModal from "../../components/common/AddSessionModal";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import PendingApprovalModal from "../../components/common/PendingApprovalModal";
@@ -38,6 +43,22 @@ const MySessions = () => {
     approve,
     reject,
   } = usePendingApprovals();
+  const {
+    now: callsNow,
+    received: receivedCalls,
+    upcoming: upcomingCalls,
+    past: pastCalls,
+    loading: callsLoading,
+    refetch: refetchCalls,
+    respondInvite,
+    cancelInvite,
+  } = useCallInvites();
+
+  // Perfil do usuário logado + parceiro aberto no PartnerModal — usados pelo
+  // "Mandar oi" da seção Calls (depois de recusar um convite)
+  const [currentUser, setCurrentUser] = useState(null);
+  const [myProfile, setMyProfile] = useState(null);
+  const [selectedPartner, setSelectedPartner] = useState(null);
 
   // Rota /sessions é montada do zero a cada navegação (troca de rota do
   // react-router), então ler location.state direto no estado inicial já
@@ -51,7 +72,7 @@ const MySessions = () => {
     () => location.state?.preselectedPartnerId || null,
   );
   // Data/duração/idiomas vindos do lembrete "Vocês praticaram?" de uma call
-  // que já passou (seção Calls em Buscar Parceiros)
+  // que já passou (seção Calls, no topo desta página)
   const [sessionPrefill, setSessionPrefill] = useState(
     () => location.state?.prefill || null,
   );
@@ -65,14 +86,65 @@ const MySessions = () => {
   // Limpa o state da navegação pra um refresh/voltar não reabrir o modal
   useEffect(() => {
     if (location.state?.preselectedPartnerId) {
-      navigate(location.pathname, { replace: true, state: {} });
+      navigate(location.pathname + location.hash, { replace: true, state: {} });
     }
   }, [location, navigate]);
+
+  useEffect(() => {
+    const fetchMyProfile = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        setCurrentUser(user);
+
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, speaks, learns")
+          .eq("id", user.id)
+          .single();
+
+        if (profile) setMyProfile(profile);
+      } catch (err) {
+        console.error("Erro ao carregar perfil:", err);
+      }
+    };
+
+    fetchMyProfile();
+  }, []);
+
+  // =========================
+  // LINK DIRETO PARA AS CALLS (/sessions#calls)
+  // =========================
+  // O react-router não rola até o #hash sozinho, e a seção só tem altura
+  // depois que os convites carregam — por isso espera o callsLoading.
+  useEffect(() => {
+    if (location.hash === "#calls" && !callsLoading) {
+      document.getElementById("calls")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [location.hash, callsLoading]);
 
   const handleSessionAdded = () => {
     if (refetch) {
       refetch();
     }
+    // A sessão nova pode ser a de uma call do lembrete "Vocês praticaram?"
+    // — recarrega pra ele sumir
+    refetchCalls();
+  };
+
+  // Lembrete "Vocês praticaram?": abre o formulário já preenchido com os
+  // dados da call (a pessoa ainda pode editar tudo)
+  const handleLogSessionFromCall = (invite) => {
+    setPreselectedPartnerId(invite.otherProfile?.id || null);
+    setSessionPrefill({
+      date: toLocalDateString(invite.chosen_time),
+      duration: invite.duration_minutes,
+      languages: (invite.languages || "")
+        .split(",")
+        .map((code) => code.trim())
+        .filter(Boolean),
+    });
+    setIsModalOpen(true);
   };
 
   const confirmDeleteSession = async () => {
@@ -188,6 +260,23 @@ const MySessions = () => {
 
   return (
     <DashboardLayout>
+      {/* CALLS (convites, próximas calls e lembrete "Vocês praticaram?").
+          O contêiner com id existe sempre, mesmo quando a seção não tem nada
+          pra mostrar, pra links /sessions#calls não quebrarem. */}
+      <div id="calls" className="sessions-calls-anchor">
+        <CallsSection
+          now={callsNow}
+          received={receivedCalls}
+          upcoming={upcomingCalls}
+          past={pastCalls}
+          onRespond={respondInvite}
+          onCancel={cancelInvite}
+          onRefresh={refetchCalls}
+          onSayHi={(profile) => setSelectedPartner(profile)}
+          onLogSession={handleLogSessionFromCall}
+        />
+      </div>
+
       <div className="sessions-header">
         <h2>{t("sessions.title")}</h2>
 
@@ -480,6 +569,16 @@ const MySessions = () => {
         onClose={() => setSelectedApproval(null)}
         onApprove={handleApprove}
         onReject={handleReject}
+      />
+
+      {/* "Mandar oi" da seção Calls — o parceiro já é conexão aceita, então
+          o modal abre direto nos dados de contato */}
+      <PartnerModal
+        partner={selectedPartner}
+        currentUser={currentUser}
+        myProfile={myProfile}
+        onClose={() => setSelectedPartner(null)}
+        onCallChange={refetchCalls}
       />
     </DashboardLayout>
   );

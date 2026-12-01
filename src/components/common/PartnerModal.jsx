@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MapPin, Globe, Mail, Phone, Lock, UserPlus, Clock, Check, X, Info, CalendarClock } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries"; // Ajuste o caminho se necessário
@@ -28,6 +29,7 @@ const PartnerModal = ({
 }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
+  const navigate = useNavigate();
   const [connectionData, setConnectionData] = useState(null);
   const [loadingConnection, setLoadingConnection] = useState(true);
   const [isRequesting, setIsRequesting] = useState(false);
@@ -195,7 +197,7 @@ const PartnerModal = ({
         .invoke("notify-connection-request", {
           body: {
             request_id: created.id,
-            app_url: `${window.location.origin}/partners`,
+            app_url: `${window.location.origin}/partners?tab=connections&requests=received`,
           },
         })
         .then(({ error: notifyError }) => {
@@ -660,6 +662,10 @@ const PartnerModal = ({
                       onSent={(invite) => {
                         setCallFormPartnerId(null);
                         onCallChange?.(invite);
+                      }}
+                      onViewCalls={() => {
+                        onClose();
+                        navigate("/sessions#calls");
                       }}
                     />
                   ) : (

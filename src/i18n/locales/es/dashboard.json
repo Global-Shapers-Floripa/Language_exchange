@@ -192,6 +192,18 @@
           "desc": "Cómo lidiar con diferentes zonas horarias a nivel mundial."
         }
       }
+    },
+    "needsYou": {
+      "title": "Lo que te espera",
+      "nextCall": "Próxima llamada",
+      "nextCallValue": "{{date}} con {{name}}",
+      "noCalls": "No hay llamadas agendadas",
+      "waiting": "Esperando tu respuesta",
+      "callInvites_one": "{{count}} invitación de llamada",
+      "callInvites_other": "{{count}} invitaciones de llamada",
+      "connectionRequests_one": "{{count}} solicitud de conexión",
+      "connectionRequests_other": "{{count}} solicitudes de conexión",
+      "allCaughtUp": "¡Todo al día!"
     }
   },
   "communityPage": {

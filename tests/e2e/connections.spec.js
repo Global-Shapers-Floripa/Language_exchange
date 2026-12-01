@@ -8,7 +8,9 @@ const TEST_PARTNER_NAME = "E2E Test Partner";
 test.describe("Conexões", () => {
   test.beforeEach(async ({ page }) => {
     await login(page);
-    await page.goto("/partners");
+    // Aba "Explorar a rede" explícita: sem ?tab, quem já tem conexão cai em
+    // "Minhas conexões" e a grade .partners-grid não aparece.
+    await page.goto("/partners?tab=explore");
   });
 
   test("lista de parceiros sugeridos carrega com pelo menos um card", async ({

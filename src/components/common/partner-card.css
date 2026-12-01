@@ -385,3 +385,74 @@ border-left: none;
     font-size: 11px;
   }
 }
+/* ================================= */
+/* VERSÃO COMPACTA ("Minhas conexões") */
+/* ================================= */
+/* Fica depois do @media acima de propósito: as regras com
+   .partner-card--compact precisam valer também no celular. */
+.partner-card--compact {
+  border-radius: 18px;
+  padding: 8px;
+}
+
+.partner-card--compact .card-header {
+  gap: 8px;
+}
+
+.partner-card--compact .card-header-top {
+  height: 48px;
+}
+
+.partner-card--compact .partner-avatar {
+  width: 48px;
+  height: 48px;
+  border-width: 2px;
+}
+
+.partner-card--compact .flag-banner-container {
+  height: 48px;
+}
+
+.partner-card--compact .partner-name {
+  font-size: 14px;
+}
+
+.partner-card--compact .partner-details-card {
+  gap: 8px;
+}
+
+.partner-card--compact .tag-card {
+  font-size: 11px;
+}
+
+.partner-card--compact .card-footer {
+  padding-top: 12px;
+}
+
+.partner-card--compact .connect-btn {
+  font-size: 13px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  gap: 5px;
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+
+/* Ícone menor (o JSX passa size={18}), pro texto "Dados"/"Sessão" respirar */
+.partner-card--compact .connect-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.partner-card--compact .favorite-star-btn {
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+}
+
+/* "+N" (idiomas que não couberam no card compacto) */
+.tag-card-more {
+  opacity: 0.8;
+}

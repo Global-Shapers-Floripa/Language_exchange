@@ -1,5 +1,5 @@
 /* =========================
-   SEÇÃO "CALLS" (Buscar Parceiros)
+   SEÇÃO "CALLS" (topo da página Sessões)
 ========================= */
 .calls-section {
   margin-bottom: 32px;
@@ -8,19 +8,25 @@
   gap: 16px;
 }
 
+/* Título à esquerda, nota do fuso pequena à direita (embaixo no celular) */
 .calls-section-header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 16px;
 }
 
-.calls-section-header .partners-section-title {
-  margin-bottom: 0;
+/* Mesmo estilo de ".sessions-header h2" ("Minhas sessões"), em sessoes.css */
+.calls-section-title {
+  font-size: 1.5rem;
+  color: #0A3251;
+  font-weight: 700;
+  margin: 0;
 }
 
 .calls-tz {
+  font-family: var(--font-body);
   font-size: 0.8rem;
   color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
 }
@@ -31,13 +37,16 @@
   gap: 10px;
 }
 
+/* Subtítulo pequeno ("Calls que já passaram"): fonte do corpo — a
+   condensada em maiúsculas fica só nos títulos grandes de seção */
 .calls-group-title {
   margin: 0;
+  font-family: var(--font-body);
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--dark-navy);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .calls-list {
@@ -265,4 +274,17 @@
 /* Parte D: "Registrar esta sessão" no lembrete de call que já passou */
 .call-log-btn {
   align-self: flex-start;
+}
+
+/* Celular: mesmo tamanho de ".sessions-header h2" no celular; a nota do
+   fuso desce pra baixo do título */
+@media (max-width: 768px) {
+  .calls-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .calls-section-title {
+    font-size: 1.2rem;
+  }
 }

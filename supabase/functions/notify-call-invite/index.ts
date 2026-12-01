@@ -276,7 +276,8 @@ Deno.serve(async (req: Request) => {
 
     const sender = person(invite.sender_id);
     const receiver = person(invite.receiver_id);
-    const appUrl = `${APP_URL}/partners`;
+    // Calls ficam no topo da página Sessões (id="calls" em Sessoes.jsx)
+    const appUrl = `${APP_URL}/sessions#calls`;
 
     // =========================
     // MONTAR E-MAILS (um por destinatário)

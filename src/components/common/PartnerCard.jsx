@@ -14,7 +14,12 @@ import "./partner-card.css";
 // acontecer — o botão só leva o usuário até a página de conexões.
 // onToggleFavorite/isFavorited: só usados em "Minhas Conexões" — quando
 // presente, exibe a estrela de favoritar no canto do card.
-const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite }) => {
+// compact: versão menor usada na grade de "Minhas conexões" — foto/bandeira
+// reduzidas e no máximo COMPACT_MAX_LANGUAGES idiomas por grupo (o resto vira
+// "+N"); o modal (botão Dados) continua mostrando tudo.
+const COMPACT_MAX_LANGUAGES = 2;
+
+const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite, compact }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
   // Comparação com o valor bruto calculado por matchService.js — não é
@@ -37,6 +42,26 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isCon
     );
   };
 
+  const renderLanguageTags = (languages, color) => {
+    if (languages.length === 0) {
+      return <span className="tag-card-empty">{tp("card.notInformed")}</span>;
+    }
+    const visible = compact ? languages.slice(0, COMPACT_MAX_LANGUAGES) : languages;
+    const hiddenCount = languages.length - visible.length;
+    return (
+      <>
+        {visible.map((lang) => (
+          <span key={lang.name} className={`tag-card ${color}`}>
+            {translatedLanguageLabel(lang)}
+          </span>
+        ))}
+        {hiddenCount > 0 && (
+          <span className={`tag-card ${color} tag-card-more`}>+{hiddenCount}</span>
+        )}
+      </>
+    );
+  };
+
   // Busca o nome do país baseado no código (ex: "BR" -> "Brasil")
   const countryObj = COUNTRIES.find((c) => c.code === partner.country);
   const countryName = countryObj ? t(`countries.${countryObj.code}`) : "";
@@ -48,7 +73,7 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isCon
 
   return (
     <div
-      className={`card--partner partner-card ${isPerfectMatch ? "perfect-match-card" : ""}`}
+      className={`card--partner partner-card ${isPerfectMatch ? "perfect-match-card" : ""} ${compact ? "partner-card--compact" : ""}`}
     >
       {isPerfectMatch && (
         <div className="perfect-match-badge">{tp("card.perfectMatch")}</div>
@@ -128,32 +153,12 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isCon
       <div className="partner-details-card">
         <div className="partner-section-card">
           <span className="section-title-card">{tp("card.speaks")}</span>
-          <div className="tags-card">
-            {speaksArray.length > 0 ? (
-              speaksArray.map((lang) => (
-                <span key={lang.name} className="tag-card orange">
-                  {translatedLanguageLabel(lang)}
-                </span>
-              ))
-            ) : (
-              <span className="tag-card-empty">{tp("card.notInformed")}</span>
-            )}
-          </div>
+          <div className="tags-card">{renderLanguageTags(speaksArray, "orange")}</div>
         </div>
 
         <div className="partner-section-card">
           <span className="section-title-card">{tp("card.learns")}</span>
-          <div className="tags-card">
-            {learnsArray.length > 0 ? (
-              learnsArray.map((lang) => (
-                <span key={lang.name} className="tag-card blue">
-                  {translatedLanguageLabel(lang)}
-                </span>
-              ))
-            ) : (
-              <span className="tag-card-empty">{tp("card.notInformed")}</span>
-            )}
-          </div>
+          <div className="tags-card">{renderLanguageTags(learnsArray, "blue")}</div>
         </div>
       </div>
 

@@ -82,21 +82,34 @@ Depois de aprovado, o login normal leva direto ao Dashboard (a página inicial a
 A pessoa preenche/edita seu perfil: idiomas que fala e idiomas que quer aprender, país, foto, uma breve descrição, interesses. Isso é o que alimenta o cálculo de match — sem preencher "idiomas que falo" e "idiomas que quero aprender", a pessoa não aparece bem posicionada (ou não aparece de forma útil) na busca de parceiros de ninguém.
 
 **5. Buscar parceiros e entender o "% de match".**
-Na página de Buscar Parceiros, a pessoa vê uma lista de outros usuários aprovados, ordenada por uma porcentagem de compatibilidade. Essa porcentagem soma, basicamente: se a outra pessoa fala algo que você quer aprender, e se ela quer aprender algo que você fala — cada uma dessas condições vale metade da nota — mais um pequeno bônus se vocês são do mesmo hub. Não considera nível de proficiência (alguém "iniciante" em inglês conta igual a alguém "fluente" para efeito de match).
+Na página **Conexões**, aba **"Explorar a rede"**, a pessoa vê uma lista de outros usuários aprovados, ordenada por uma porcentagem de compatibilidade. Essa porcentagem soma, basicamente: se a outra pessoa fala algo que você quer aprender, e se ela quer aprender algo que você fala — cada uma dessas condições vale metade da nota — mais um pequeno bônus se vocês são do mesmo hub. Não considera nível de proficiência (alguém "iniciante" em inglês conta igual a alguém "fluente" para efeito de match).
+
+Acima da lista há filtros, que se somam:
+- **Atalhos** "Fala Francês", "Fala Italiano"… — um botão para cada idioma que a própria pessoa quer aprender. Clicar de novo desliga.
+- **Fala ("Adicionar idioma"):** dá para escolher **vários idiomas** (pelos atalhos ou pelo seletor, cada um vira um chip removível) — a lista mostra só quem fala **todos** os escolhidos. O seletor só oferece idiomas que alguém da lista fala, com a quantidade de pessoas.
+- **País:** idem, só países que têm alguém na lista.
+- **Busca por texto** (nome, hub ou idioma — o idioma em português).
+- **Limpar filtros**, que só aparece com algum filtro ativo, e um contador de resultados.
+
+Os filtros ficam no endereço da página, então continuam lá depois de abrir um perfil, voltar ou recarregar — e dá para mandar o link já filtrado para alguém.
+
+A página Conexões tem duas abas: **"Minhas conexões"** e **"Explorar a rede"**. Ela abre em "Minhas conexões" para quem já tem pelo menos uma conexão, e em "Explorar a rede" para quem ainda não tem nenhuma.
 
 **6. Enviar e aceitar conexão.**
 A pessoa manda uma solicitação de conexão a alguém da lista. Se a outra pessoa também já tinha mandado uma solicitação (coincidência de interesse mútuo), o sistema já trata como aceito automaticamente, sem precisar de uma segunda ação. Caso contrário, a outra pessoa vê o pedido chegando e decide aceitar ou recusar.
+
+Os pedidos ficam no topo da aba "Minhas conexões", num bloco **"Solicitações"** que começa fechado, com duas linhas: **"Recebidas (N)"** e **"Enviadas (N)"**. O número conta só os pedidos que ainda esperam resposta; quando há pedido recebido esperando, "Recebidas" fica em laranja. Abaixo vêm as conexões, em cards menores (foto, nome, hub/país, até 2 idiomas de cada tipo — o resto aparece como "+N"; o botão "Dados" mostra o perfil completo), um convite para explorar a rede e o banner "Precisa falar com a gente?" (só nesta aba). O e-mail de novo pedido de conexão leva direto para essa aba, com "Recebidas" já aberto.
 - **Se aceito:** as duas passam a ver o e-mail/telefone uma da outra — antes disso, o contato fica escondido, mesmo que os perfis sejam públicos e visíveis.
 - **Se recusado:** o pedido é apagado e simplesmente desaparece da lista de "Enviadas" de quem pediu; não há e-mail nem aviso de "seu pedido foi recusado" — quem enviou só percebe que não está mais pendente. (O código ainda tem um rótulo "Rejeitado" para pedidos com status de recusa, mas nenhum fluxo atual grava esse status: recusar sempre apaga o pedido.)
 
 **7. Primeiro contato e primeira call.**
-Com a conexão aceita, o perfil da outra pessoa (aberto em "Minhas Conexões") passa a mostrar três ajudas para sair do "e agora?":
+Com a conexão aceita, o perfil da outra pessoa (aberto em "Minhas conexões") passa a mostrar três ajudas para sair do "e agora?":
 - **Mandar oi** — botões "Mandar oi no WhatsApp" e "Mandar oi por e-mail", que abrem o WhatsApp ou o e-mail já com uma mensagem pronta (apresentação + idiomas em comum + convite para uma call de 30 minutos), no idioma da interface de quem envia. O botão do WhatsApp só aparece quando o telefone da outra pessoa tem o código do país (ex.: +55), porque sem isso não dá para saber para qual número mandar.
 - **Como fazer a primeira call** — um roteiro curto, que abre e fecha: formato sugerido (30 minutos, 15 em cada idioma), duas dicas para perder a vergonha de errar e algumas perguntas para quebrar o gelo.
-- **Propor uma call** — a pessoa escolhe de 1 a 3 horários (cada um com **pelo menos 1 hora de antecedência**), a duração (30, 45 ou 60 minutos), os idiomas da call e, se quiser, um link de videochamada (pode gerar uma sala Jitsi ou criar no Google Meet). Só pode existir um convite pendente por vez entre as mesmas duas pessoas.
+- **Propor uma call** — a pessoa escolhe de 1 a 3 horários (cada um com **pelo menos 1 hora de antecedência**), a duração (30, 45 ou 60 minutos), os idiomas da call e, se quiser, um link de videochamada (pode gerar uma sala Jitsi ou criar no Google Meet). Só pode existir um convite pendente por vez entre as mesmas duas pessoas. Depois de enviar, a mensagem de sucesso tem um botão **"Ver em Sessões"**.
 
 Depois de proposto:
-- A outra pessoa recebe um **e-mail** e vê o convite na seção **"Calls"** da página Buscar Parceiros, onde escolhe um dos horários ou clica em **"Nenhum horário serve"**. Horários que já passaram deixam de aparecer como opção.
+- A outra pessoa recebe um **e-mail** e vê o convite na seção **"Calls"**, no topo da página **Sessões** (os e-mails de call levam direto para lá), onde escolhe um dos horários ou clica em **"Nenhum horário serve"**. Horários que já passaram deixam de aparecer como opção.
 - **Aceitou (escolheu um horário):** as duas pessoas recebem e-mail de confirmação, com a data no idioma e no fuso de cada uma (ex.: "segunda-feira, 30/11, 21h51 (horário de Brasília)"), botão "Adicionar ao Google Calendar" e, se houver link, "Entrar na call". No app, a call aparece em "Próximas calls", com os botões Google Calendar e "Baixar convite (.ics)" (para Outlook, Apple Calendar etc.).
 - **Recusou ("Nenhum horário serve"):** quem propôs recebe um e-mail sugerindo propor outros horários; quem recusou vê uma sugestão de mandar um oi.
 - **Cancelou:** quem propôs pode cancelar um convite ainda pendente; numa call confirmada, qualquer uma das duas pode cancelar até a call acontecer. A outra pessoa recebe um e-mail avisando.
@@ -133,11 +146,11 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 
 ## 4. Funcionalidades hoje
 
-- **Dashboard** — resumo de atividade: total de sessões, tempo praticado, quantos países diferentes já praticou com parceiros de lá, e um mapa/lista de bandeiras representando esse progresso.
-- **Busca de parceiros e matching** — lista ordenada por compatibilidade de idiomas.
+- **Início (Dashboard)** — no topo, o quadro **"O que precisa de você"**: a próxima call confirmada (data no fuso da pessoa + nome do parceiro) e o que está esperando resposta (convites de call e pedidos de conexão recebidos, com link direto para cada um; "Tudo em dia!" quando não há nada). Abaixo, o resumo de atividade: total de sessões, tempo praticado, quantos países diferentes já praticou com parceiros de lá, e um mapa/lista de bandeiras representando esse progresso.
+- **Conexões** — duas abas: "Minhas conexões" (pedidos de conexão + conexões) e "Explorar a rede" (lista ordenada por compatibilidade de idiomas, com filtros por idioma falado, país e texto).
 - **Conexões e privacidade de contato** — contato só visível depois de conexão aceita.
 - **Primeira call** — mensagem pronta para mandar oi (WhatsApp/e-mail), roteiro da primeira call, convites de call com horários (aceitar, recusar, cancelar, com e-mails), Google Calendar/.ics e o lembrete "Vocês praticaram?".
-- **Sessões de prática** — privadas por padrão, com opção de foto.
+- **Sessões de prática** — privadas por padrão, com opção de foto. A seção "Calls" (convites, próximas calls e o lembrete "Vocês praticaram?") fica no topo desta página.
 - **Sessões públicas** — sujeitas a aprovação mútua, aparecem no feed.
 - **Comunidade** — feed público de sessões, curtidas, mural de badges.
 - **Perfil e foto** — edição com recorte/compressão de imagem antes de salvar.
@@ -169,13 +182,12 @@ Estas são limitações conhecidas e intencionalmente deixadas de lado por ora (
 - **Badges "wave 2" (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo)** — ver seção 5.
 - **E-mails em inglês para quem nunca trocou o idioma.** O idioma dos e-mails vem de uma preferência salva no perfil, que começa como inglês para todo mundo e só muda quando a pessoa clica no seletor de idioma do painel. Como a interface abre em português por padrão, muita gente que usa o app em português recebe os e-mails em inglês.
 - **Nome do fuso em inglês fora de São Paulo.** Nos e-mails de call, o fuso de São Paulo aparece como "horário de Brasília" / "São Paulo time" / "hora de São Paulo"; os outros fusos usam o nome da cidade em inglês (ex.: "horário de Lisbon").
-- **Tela de Calls pode ser reorganizada.** A seção "Calls" funciona, mas a organização visual (convites recebidos, próximas calls e calls passadas) ainda vai ser revista.
 
 ---
 
 ## 7. Cuidado para não confundir: nomes parecidos
 
-- **`/partners` (Buscar Parceiros)** é sobre **parceiros de idioma** — a grade de pessoas com quem você pode praticar, ordenada por compatibilidade.
+- **`/partners` (Conexões, antes "Buscar Parceiros")** é sobre **parceiros de idioma** — a grade de pessoas com quem você pode praticar, ordenada por compatibilidade.
 - **`/project-partners` (Parceiros do Projeto)** é uma página completamente diferente — sobre **apoiadores/parceiros institucionais do próprio projeto Language Exchange** (organizações, patrocinadores), não tem nada a ver com prática de idiomas.
 
 Os nomes são parecidos de propósito só porque ambos usam a palavra "parceiro" em português, mas são conceitos e públicos totalmente diferentes.

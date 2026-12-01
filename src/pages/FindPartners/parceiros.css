@@ -1,11 +1,48 @@
 /* ================================= */
-/* PAINEL DE CONEXÕES (NOVIDADE)     */
+/* ABAS (Minhas conexões | Explorar a rede) */
+/* ================================= */
+/* A linha de baixo é um box-shadow (não border + margin negativa nas abas):
+   assim nada transborda e não aparece barra de rolagem no container. */
+.partners-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 -2px 0 #e2e8f0;
+}
+
+.partners-tab {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 16px;
+  font-family: "Poppins", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.partners-tab:hover {
+  color: #0B0829;
+}
+
+.partners-tab--active {
+  color: #0B0829;
+  border-bottom-color: #FF8400;
+}
+
+/* ================================= */
+/* PAINEL "MINHAS CONEXÕES"          */
 /* ================================= */
 .connections-panel {
   border-radius: 16px;
   margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
-
 
 /* ================================= */
 /* MINHAS CONEXÕES (seção principal) */
@@ -15,56 +52,193 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 16px;
+  /* Cards compactos (PartnerCard compact): mais cards por linha */
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
 }
 
-/* ================================= */
-/* SOLICITAÇÕES (seção secundária, compacta) */
-/* ================================= */
-.requests-secondary {
-  margin: 32px 0;
-  padding-top: 24px;
-
-}
-
-/* Título padrão das 3 seções da tela (Minhas Conexões / Solicitações /
-   Explorar Rede). Antes, "Minhas Conexões" e "Explorar Rede" usavam a classe
-   genérica ".section-title" sem nenhuma regra própria neste arquivo — o
-   estilo real vinha de qual ".section-title" de outra página (Landing,
-   EditProfile, Help) o bundle carregasse por último, então na prática o
-   resultado era imprevisível. Classe própria da página evita essa colisão. */
-.partners-section-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #0c2752;
-  margin-bottom: 16px;
-}
-
-.requests-container {
+.connections-empty {
   display: flex;
-  gap: 24px;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+  color: #64748b;
 }
 
-.requests-column {
+.connections-empty .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ================================= */
+/* CONVITE PRA EXPLORAR A REDE        */
+/* ================================= */
+/* Mesmo formato do ReportBanner (ReportBanner.css), com as cores invertidas:
+   fundo azul-escuro pontilhado, texto branco, botão laranja. */
+.explore-invite-banner {
+  background-color: #0B0829;
+  background-image: radial-gradient(
+    color-mix(in srgb, #8FA0D8 35%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 10px 10px;
+  border-radius: 20px;
+  padding: 12px 12px 12px 90px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.explore-invite-decor {
+  position: absolute;
+  bottom: -8px;
+  left: -6px;
+  width: 88px;
+  height: 88px;
+  opacity: 0.3;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+.explore-invite-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+/* Mesmo arranjo de .report-banner-text (título + frase) */
+.explore-invite-text {
   flex: 1;
-  background-color: var(--dark-navy, #0B0829);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 0;
+}
+
+.explore-invite-text p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.explore-invite-content h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.explore-invite-cta {
+  flex-shrink: 0;
+  background-color: #FF8400;
+  color: #0B0829;
+  font-weight: 700;
   border-radius: 12px;
-  padding: 16px;
-  max-height: 260px;
+  padding: 10px 15px;
+  margin-right: 20px;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(255, 132, 0, 0.35);
+}
+
+.explore-invite-cta:hover {
+  background-color: #ff9a2e;
+  transform: translateY(-2px);
+}
+
+/* ================================= */
+/* SOLICITAÇÕES (acordeon)           */
+/* ================================= */
+.requests-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Subtítulo pequeno: fonte do corpo (a condensada fica só nos títulos
+   grandes de seção) */
+.partners-subsection-title {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0c2752;
+  margin: 0 0 4px;
+}
+
+/* Recebidas | Enviadas lado a lado; align-items: start pra abrir uma não
+   esticar a outra */
+.requests-accordion-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.requests-accordion-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.requests-accordion-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Com 0 pendentes fica discreto; com N > 0 ("Recebidas"), laranja */
+.requests-accordion-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.requests-accordion-label--highlight {
+  color: #FF8400;
+  font-weight: 700;
+}
+
+.requests-accordion-chevron {
+  flex-shrink: 0;
+  color: #64748b;
+  transition: transform 0.2s;
+}
+
+.requests-accordion-chevron--open {
+  transform: rotate(180deg);
+}
+
+/* Conteúdo aberto: mesmo estilo do cabeçalho (branco, borda suave) */
+.requests-accordion-panel {
+  border-top: 1px solid #e2e8f0;
+  padding: 12px;
+  max-height: 320px;
   overflow-y: auto;
 }
 
-.requests-column h4 {
-  font-size: 0.9rem;
-  color: #ffffff;
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-
-.requests-column .empty-requests {
-  color: #ffffff;
+.requests-accordion-panel .empty-requests {
+  padding: 8px 0;
 }
 
 .empty-requests {
@@ -186,20 +360,174 @@
 }
 
 /* ================================= */
-/* ESTILOS EXISTENTES ATUALIZADOS    */
+/* FILTROS DA ABA "EXPLORAR A REDE"  */
 /* ================================= */
-.partners-page-header {
+.explore-filters {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 20px 0 10px 0;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
 }
 
-.search-container {
+/* Frase acima dos atalhos e aviso "todos os idiomas" */
+.explore-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* Atalhos: primeiro item da linha de filtros; no desktop quebram de linha
+   se forem muitos (no celular rolam pro lado — ver @media) */
+.explore-shortcuts {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.explore-shortcut {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #FF8400;
+  background: #ffffff;
+  color: #c2410c;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.explore-shortcut:hover {
+  background: #FFF0E0;
+}
+
+.explore-shortcut--active,
+.explore-shortcut--active:hover {
+  background: #FF8400;
+  color: #ffffff;
+}
+
+/* Atalhos + busca + seletores + limpar numa linha só no desktop; se não
+   couber, flex-wrap quebra na ordem do JSX */
+.explore-filters-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  width: 50%;
+  gap: 8px;
+}
+
+.explore-filters-row .explore-search {
+  flex: 1 1 200px;
+  max-width: 320px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+.explore-filters-row .explore-search .input {
+  font-size: 14px;
+}
+
+.explore-filters-row .partners-search-icon {
+  margin-right: 8px;
+}
+
+.explore-select {
+  flex: 0 0 170px;
+  width: 170px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  color: #0B0829;
+  cursor: pointer;
+}
+
+.explore-select:focus {
+  outline: none;
+  border-color: #0A3251;
+  box-shadow: 0 0 0 3px rgba(10, 50, 81, 0.05);
+}
+
+.explore-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: #c2410c;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.explore-clear-btn:hover {
+  background: #FFF0E0;
+}
+
+/* Linha de baixo (só quando houver): chips + aviso "todos os idiomas" */
+.explore-filters-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* Idiomas adicionados pelo seletor "Adicionar idioma" */
+.explore-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.explore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  border-radius: 999px;
+  background: #FF8400;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.explore-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.explore-chip-remove:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.explore-results-count {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: #64748b;
 }
 
 .search-input-wrapper {
@@ -273,24 +601,66 @@
 }
 
 @media (max-width: 768px) {
-  .requests-container {
-    flex-direction: column;
+  /* Abas: se não couberem, rolam pro lado sem barra visível */
+  .partners-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .partners-page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 10px 0;
+  .partners-tabs::-webkit-scrollbar {
+    display: none;
   }
 
-  .search-container {
+  /* Recebidas e Enviadas uma embaixo da outra */
+  .requests-accordion-columns {
+    grid-template-columns: 1fr;
+  }
+
+  /* Seletores um embaixo do outro */
+  .explore-filters-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .explore-filters-row .explore-search,
+  .explore-select {
+    flex: none;
     width: 100%;
+    max-width: none;
+  }
+
+  /* Atalhos rolam pro lado, sem barra visível */
+  .explore-shortcuts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .explore-shortcuts::-webkit-scrollbar {
+    display: none;
   }
 
   .search-input-wrapper {
-    flex: 1;
-    width: auto;
     margin: 0; /* Removida a margem excessiva para não quebrar no mobile */
+  }
+
+  .explore-clear-btn {
+    align-self: flex-start;
+  }
+
+  .explore-invite-banner {
+    padding: 20px;
+  }
+
+  .explore-invite-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .explore-invite-cta {
+    width: 100%;
+    justify-content: center;
+    margin-right: 0;
   }
 }

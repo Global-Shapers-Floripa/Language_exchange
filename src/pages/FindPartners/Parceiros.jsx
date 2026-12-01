@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
@@ -8,22 +8,61 @@ import PartnerModal from "../../components/common/PartnerModal";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ReportIssueModal from "../../components/common/ReportIssueModal";
 import ReportBanner from "../../components/common/ReportBanner";
-import CallsSection from "../../components/common/CallsSection";
-import { Search } from "lucide-react";
+import ExploreFilters from "./ExploreFilters";
+import { ChevronDown, Compass } from "lucide-react";
 
 import { usePartners } from "../../hooks/usePartners";
-import { useCallInvites } from "../../hooks/useCallInvites";
 import { supabase } from "../../services/supabaseClient";
 import { getFlagUrl } from "../../utils/countryFlag";
-import { toLocalDateString } from "../../utils/calendar";
+import { parseLanguageString } from "../../utils/languageLevel";
+import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
+import { COUNTRIES } from "../../constants/countries";
 import Swal from "sweetalert2";
 
 import "./parceiros.css";
 
+const TABS = ["connections", "explore"];
+
+// speaks/learns guardam o NOME do idioma em português ("Francês:B1") — o
+// filtro usa o code ("fr"), que é o que vai na URL e serve de chave pra
+// tradução. Idioma fora da lista de LANGUAGES fica com o próprio nome.
+const languageKey = (name) => getLanguageCodeByName(name) || name;
+const isKnownLanguage = (key) => LANGUAGES.some((lang) => lang.code === key);
+const isKnownCountry = (code) => COUNTRIES.some((c) => c.code === code);
+
+const spokenLanguageKeys = (partner) =>
+  (partner.speaksArray || parseLanguageString(partner.speaks)).map((lang) =>
+    languageKey(lang.name),
+  );
+
 const FindPartners = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation("partners");
-  const [searchTerm, setSearchTerm] = useState("");
+  const { t, i18n } = useTranslation("partners");
+  const { t: tc } = useTranslation("constants");
+
+  // Aba e filtros moram na URL (?tab=explore&speaks=fr&country=ES&q=...),
+  // pra sobreviverem a abrir/fechar modal, recarregar e ao botão Voltar.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  // Vários idiomas em "Fala", separados por vírgula na URL (speaks=en,es)
+  const speaksParam = searchParams.get("speaks") || "";
+  const speaksList = useMemo(
+    () => speaksParam.split(",").map((key) => key.trim()).filter(Boolean),
+    [speaksParam],
+  );
+  const countryFilter = searchParams.get("country") || "";
+  const searchTerm = searchParams.get("q") || "";
+
+  // Acordeon de solicitações: fechado por padrão. ?requests=received (link
+  // do quadro do Início e do e-mail de pedido de conexão) já abre "Recebidas".
+  const [openRequests, setOpenRequests] = useState(() => ({
+    received: searchParams.get("requests") === "received",
+    sent: searchParams.get("requests") === "sent",
+  }));
+  // A aba inicial depende de a pessoa ter conexões — só dá pra decidir
+  // depois que as solicitações carregarem.
+  const [requestsLoaded, setRequestsLoaded] = useState(false);
+
   const [selectedPartner, setSelectedPartner] = useState(null);
   const [reviewingRequest, setReviewingRequest] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -40,15 +79,6 @@ const FindPartners = () => {
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
 
   const { partners, loading, error } = usePartners();
-  const {
-    now: callsNow,
-    received: receivedCalls,
-    upcoming: upcomingCalls,
-    past: pastCalls,
-    refetch: refetchCalls,
-    respondInvite,
-    cancelInvite,
-  } = useCallInvites();
 
   // =========================
   // CARREGAR DADOS DO USUÁRIO E SOLICITAÇÕES
@@ -104,6 +134,8 @@ const FindPartners = () => {
         );
       } catch (err) {
         console.error("Erro ao carregar dados:", err);
+      } finally {
+        setRequestsLoaded(true);
       }
     };
 
@@ -111,14 +143,146 @@ const FindPartners = () => {
   }, []);
 
   // =========================
-  // FILTRO
+  // ABAS
   // =========================
-  const filteredPartners = useMemo(() => {
-    if (!searchTerm.trim()) return partners;
+  const defaultTab = connections.length > 0 ? "connections" : "explore";
+  const activeTab = TABS.includes(tabParam)
+    ? tabParam
+    : requestsLoaded
+      ? defaultTab
+      : null;
 
-    const term = searchTerm.toLowerCase();
+  // Sem ?tab na URL (ex.: link do menu): grava a aba escolhida com replace,
+  // pra ela não mudar sozinha depois (ex.: ao aceitar a primeira conexão)
+  // e sem criar uma entrada extra no histórico.
+  useEffect(() => {
+    if (!TABS.includes(tabParam) && requestsLoaded) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set("tab", defaultTab);
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }, [tabParam, requestsLoaded, defaultTab, setSearchParams]);
+
+  // Trocar de aba cria entrada no histórico (Voltar retorna à aba anterior,
+  // com os filtros que ela tinha); os filtros não passam de uma aba pra outra.
+  const switchTab = (tab) => {
+    setSearchParams({ tab });
+  };
+
+  // Qualquer troca de aba (clique, card do fim da página, Voltar) volta pro
+  // topo. Quem rola é o .main-content do DashboardLayout, não a janela —
+  // por isso window.scrollTo sozinho não bastava.
+  const lastTabRef = useRef(null);
+  useEffect(() => {
+    if (activeTab === null) return;
+    if (lastTabRef.current !== null && lastTabRef.current !== activeTab) {
+      document.querySelector(".main-content")?.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 });
+    }
+    lastTabRef.current = activeTab;
+  }, [activeTab]);
+
+  // =========================
+  // FILTROS (só no navegador, em cima da lista já carregada)
+  // =========================
+  // Filtro muda com replace: a URL acompanha, mas digitar na busca não
+  // enche o histórico de entradas.
+  const updateFilter = (key, value) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const clearFilters = () => {
+    setSearchParams({ tab: "explore" }, { replace: true });
+  };
+
+  const setSpeaks = (list) => updateFilter("speaks", list.join(","));
+
+  const hasActiveFilters = Boolean(speaksList.length || countryFilter || searchTerm);
+
+  const languageLabel = useCallback(
+    (key) => (isKnownLanguage(key) ? tc(`languages.${key}`) : key),
+    [tc],
+  );
+
+  const countryLabel = useCallback(
+    (code) => (isKnownCountry(code) ? tc(`countries.${code}`) : code),
+    [tc],
+  );
+
+  // Ordem alfabética no idioma da interface
+  const byLabel = useCallback(
+    (a, b) => a.label.localeCompare(b.label, i18n.language),
+    [i18n.language],
+  );
+
+  // Contagens sobre a lista inteira (não mudam conforme os outros filtros)
+  const speaksOptions = useMemo(() => {
+    const counts = new Map();
+    partners.forEach((partner) => {
+      new Set(spokenLanguageKeys(partner)).forEach((key) => {
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+    });
+
+    return [...counts]
+      .map(([value, count]) => ({ value, count, label: languageLabel(value) }))
+      .sort(byLabel);
+  }, [partners, languageLabel, byLabel]);
+
+  // Rótulo traduzido de cada idioma escolhido (chips removíveis)
+  const selectedSpeaks = useMemo(
+    () => speaksList.map((value) => ({ value, label: languageLabel(value) })),
+    [speaksList, languageLabel],
+  );
+
+  const countryOptions = useMemo(() => {
+    const counts = new Map();
+    partners.forEach((partner) => {
+      if (partner.country) {
+        counts.set(partner.country, (counts.get(partner.country) || 0) + 1);
+      }
+    });
+    if (countryFilter && !counts.has(countryFilter)) counts.set(countryFilter, 0);
+
+    return [...counts]
+      .map(([value, count]) => ({ value, count, label: countryLabel(value) }))
+      .sort(byLabel);
+  }, [partners, countryFilter, countryLabel, byLabel]);
+
+  // Atalhos: um por idioma que a pessoa logada APRENDE
+  const learnShortcuts = useMemo(() => {
+    const keys = [
+      ...new Set(parseLanguageString(myProfile?.learns).map((lang) => languageKey(lang.name))),
+    ];
+    return keys.map((value) => ({ value, label: languageLabel(value) }));
+  }, [myProfile, languageLabel]);
+
+  // Todos os filtros se somam (E) — inclusive entre os idiomas de "Fala":
+  // a pessoa precisa falar TODOS os escolhidos. A ordem por % de match vem
+  // de usePartners.
+  const filteredPartners = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
 
     return partners.filter((partner) => {
+      if (speaksList.length > 0) {
+        const spoken = spokenLanguageKeys(partner);
+        if (!speaksList.every((key) => spoken.includes(key))) return false;
+      }
+      if (countryFilter && partner.country !== countryFilter) return false;
+      if (!term) return true;
       return (
         partner.full_name?.toLowerCase().includes(term) ||
         partner.hub?.toLowerCase().includes(term) ||
@@ -126,7 +290,18 @@ const FindPartners = () => {
         partner.learns?.toLowerCase().includes(term)
       );
     });
-  }, [partners, searchTerm]);
+  }, [partners, searchTerm, speaksList, countryFilter]);
+
+  // =========================
+  // SOLICITAÇÕES (contadores do acordeon)
+  // =========================
+  // O número conta só as pendentes; a lista aberta continua mostrando
+  // também as recusadas, como antes.
+  const pendingReceivedCount = receivedRequests.filter((r) => r.status === "pendente").length;
+  const pendingSentCount = sentRequests.filter((r) => r.status === "pendente").length;
+
+  const toggleRequests = (type) =>
+    setOpenRequests((prev) => ({ ...prev, [type]: !prev[type] }));
 
   // =========================
   // FAVORITAR CONEXÃO
@@ -328,235 +503,313 @@ const FindPartners = () => {
     }
   };
 
+  // =========================
+  // LISTAS DE SOLICITAÇÕES (conteúdo do acordeon)
+  // =========================
+  const renderSentList = () =>
+    sentRequests.length === 0 ? (
+      <p className="empty-requests">{t("page.noSentRequests")}</p>
+    ) : (
+      <ul className="request-list">
+        {sentRequests.map((req) => {
+          const flagUrl = getFlagUrl(req.receiver?.country);
+
+          return (
+            <li key={req.id} className="request-item">
+              <div className="request-info">
+                <PersonAvatar
+                  photoUrl={req.receiver?.photo_url}
+                  seed={req.receiver?.id}
+                  name={req.receiver?.full_name}
+                  size={40}
+                />
+                <div className="request-name-block">
+                  <div className="request-name-row">
+                    {flagUrl && <img src={flagUrl} alt="" className="request-flag" />}
+                    <strong title={req.receiver?.full_name || t("page.defaultUserName")}>
+                      {req.receiver?.full_name || t("page.defaultUserName")}
+                    </strong>
+                  </div>
+                  <span>{req.receiver?.hub || t("card.hub")}</span>
+                </div>
+              </div>
+              <div className="request-actions">
+                <span className={`partners-status-badge status-${req.status}`}>
+                  {req.status === "pendente" ? t("card.actions.pending") : t("page.rejected")}
+                </span>
+                {req.status === "pendente" && (
+                  <button
+                    className="btn btn-danger"
+                    onClick={() => handleCancelSentRequest(req.id)}
+                  >
+                    {t("page.cancel")}
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
+
+  const renderReceivedList = () =>
+    receivedRequests.length === 0 ? (
+      <p className="empty-requests">{t("page.noReceivedRequests")}</p>
+    ) : (
+      <ul className="request-list">
+        {receivedRequests.map((req) => {
+          const flagUrl = getFlagUrl(req.sender?.country);
+
+          return (
+            <li key={req.id} className="request-item">
+              <div className="request-info">
+                <PersonAvatar
+                  photoUrl={req.sender?.photo_url}
+                  seed={req.sender?.id}
+                  name={req.sender?.full_name}
+                  size={40}
+                />
+                <div className="request-name-block">
+                  <div className="request-name-row">
+                    {flagUrl && <img src={flagUrl} alt="" className="request-flag" />}
+                    <strong title={req.sender?.full_name || t("page.defaultUserName")}>
+                      {req.sender?.full_name || t("page.defaultUserName")}
+                    </strong>
+                  </div>
+                  <span>{req.sender?.hub || t("card.hub")}</span>
+                </div>
+              </div>
+              <div className="request-actions">
+                {req.status === "pendente" ? (
+                  <button
+                    className="btn btn-primary btn-view-request"
+                    onClick={() => setReviewingRequest(req)}
+                  >
+                    {t("page.viewRequest")}
+                  </button>
+                ) : (
+                  <span className={`partners-status-badge status-${req.status}`}>
+                    {t("page.rejected")}
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
+
+  const requestGroups = [
+    {
+      type: "received",
+      label: t("page.receivedCount", { count: pendingReceivedCount }),
+      highlight: pendingReceivedCount > 0,
+      renderList: renderReceivedList,
+    },
+    {
+      type: "sent",
+      label: t("page.sentCount", { count: pendingSentCount }),
+      highlight: false,
+      renderList: renderSentList,
+    },
+  ];
+
   return (
     <DashboardLayout>
-      
-      {/* SEÇÃO PRINCIPAL: MINHAS CONEXÕES */}
-      <div className="connections-panel">
-        {/* CALLS (só aparece se houver convite/call pra mostrar) */}
-        <CallsSection
-          now={callsNow}
-          received={receivedCalls}
-          upcoming={upcomingCalls}
-          past={pastCalls}
-          onRespond={respondInvite}
-          onCancel={cancelInvite}
-          onRefresh={refetchCalls}
-          onSayHi={(profile) => setSelectedPartner(profile)}
-          onLogSession={(invite) =>
-            navigate("/sessions", {
-              state: {
-                preselectedPartnerId: invite.otherProfile?.id,
-                // Parte D: pré-preenche o formulário de sessão com os dados
-                // da call (a pessoa ainda pode editar tudo)
-                prefill: {
-                  date: toLocalDateString(invite.chosen_time),
-                  duration: invite.duration_minutes,
-                  languages: (invite.languages || "")
-                    .split(",")
-                    .map((code) => code.trim())
-                    .filter(Boolean),
-                },
-              },
-            })
-          }
-        />
-
-        <h2 className="partners-section-title">{t("page.myConnections")}</h2>
-
-        {connections.length === 0 ? (
-          <p className="empty-requests">
-            {t("page.noConnections", { section: t("page.exploreNetwork") })}
-          </p>
-        ) : (
-          <ul className="connections-grid">
-            {sortedConnections.map((conn) => {
-              const other = conn.otherProfile;
-
-              return (
-                <li key={conn.id}>
-                  <PartnerCard
-                    partner={other || {}}
-                    onConnect={() => setSelectedPartner(other)}
-                    onRegisterSession={() =>
-                      navigate("/sessions", {
-                        state: { preselectedPartnerId: other?.id },
-                      })
-                    }
-                    viewOnly
-                    isFavorited={isFavoritedByMe(conn)}
-                    onToggleFavorite={() => handleToggleFavorite(conn)}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {/* SEÇÃO SECUNDÁRIA: SOLICITAÇÕES PENDENTES */}
-        <div className="requests-secondary">
-          <h3 className="partners-section-title">{t("page.requestsSection")}</h3>
-
-          <div className="requests-container">
-            {/* Coluna 1: Enviadas */}
-            <div className="requests-column dotted-texture">
-              <h4>{t("page.sent")}</h4>
-              {sentRequests.length === 0 ? (
-                <p className="empty-requests">{t("page.noSentRequests")}</p>
-              ) : (
-                <ul className="request-list">
-                  {sentRequests.map((req) => {
-                    const flagUrl = getFlagUrl(req.receiver?.country);
-
-                    return (
-                      <li key={req.id} className="request-item">
-                        <div className="request-info">
-                          <PersonAvatar
-                            photoUrl={req.receiver?.photo_url}
-                            seed={req.receiver?.id}
-                            name={req.receiver?.full_name}
-                            size={40}
-                          />
-                          <div className="request-name-block">
-                            <div className="request-name-row">
-                              {flagUrl && <img src={flagUrl} alt="" className="request-flag" />}
-                              <strong title={req.receiver?.full_name || t("page.defaultUserName")}>
-                                {req.receiver?.full_name || t("page.defaultUserName")}
-                              </strong>
-                            </div>
-                            <span>{req.receiver?.hub || t("card.hub")}</span>
-                          </div>
-                        </div>
-                        <div className="request-actions">
-                          <span className={`partners-status-badge status-${req.status}`}>
-                            {req.status === "pendente" ? t("card.actions.pending") : t("page.rejected")}
-                          </span>
-                          {req.status === "pendente" && (
-                            <button
-                              className="btn btn-danger"
-                              onClick={() => handleCancelSentRequest(req.id)}
-                            >
-                              {t("page.cancel")}
-                            </button>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-
-            {/* Coluna 2: Recebidas */}
-            <div className="requests-column dotted-texture">
-              <h4>{t("page.received")}</h4>
-              {receivedRequests.length === 0 ? (
-                <p className="empty-requests">{t("page.noReceivedRequests")}</p>
-              ) : (
-                <ul className="request-list">
-                  {receivedRequests.map((req) => {
-                    const flagUrl = getFlagUrl(req.sender?.country);
-
-                    return (
-                      <li key={req.id} className="request-item">
-                        <div className="request-info">
-                          <PersonAvatar
-                            photoUrl={req.sender?.photo_url}
-                            seed={req.sender?.id}
-                            name={req.sender?.full_name}
-                            size={40}
-                          />
-                          <div className="request-name-block">
-                            <div className="request-name-row">
-                              {flagUrl && <img src={flagUrl} alt="" className="request-flag" />}
-                              <strong title={req.sender?.full_name || t("page.defaultUserName")}>
-                                {req.sender?.full_name || t("page.defaultUserName")}
-                              </strong>
-                            </div>
-                            <span>{req.sender?.hub || t("card.hub")}</span>
-                          </div>
-                        </div>
-                        <div className="request-actions">
-                          {req.status === "pendente" ? (
-                            <button
-                              className="btn btn-primary btn-view-request"
-                              onClick={() => setReviewingRequest(req)}
-                            >
-                              {t("page.viewRequest")}
-                            </button>
-                          ) : (
-                            <span className={`partners-status-badge status-${req.status}`}>
-                              {t("page.rejected")}
-                            </span>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* BANNER: REPORTAR PROBLEMA */}
-        <ReportBanner onReportClick={() => setShowReportModal(true)} />
+      {/* ========================= */}
+      {/* ABAS */}
+      {/* ========================= */}
+      <div className="partners-tabs" role="tablist">
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            className={`partners-tab ${activeTab === tab ? "partners-tab--active" : ""}`}
+            onClick={() => activeTab !== tab && switchTab(tab)}
+          >
+            {tab === "connections" ? t("page.myConnections") : t("page.exploreNetwork")}
+          </button>
+        ))}
       </div>
 
-      {/* SEÇÃO DE BUSCA E GRID (Já existia, só ajustei os títulos) */}
-      <div className="partners-page-header">
-        <h2 className="partners-section-title">{t("page.exploreNetwork")}</h2>
-
-        <div className="search-container">
-          <div className="search-input-wrapper">
-            <Search size={18} className="partners-search-icon" />
-            <input
-              className="input"
-              type="text"
-              placeholder={t("page.searchPlaceholder")}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
+      {activeTab === null && (
+        <div className="loading-message">
+          <p>{t("page.loading")}</p>
         </div>
-      </div>
+      )}
 
-      <div className="partners-grid">
-        {loading && (
-          <div className="loading-message">
-            <p>{t("page.loading")}</p>
-          </div>
-        )}
+      {/* ========================= */}
+      {/* ABA: MINHAS CONEXÕES */}
+      {/* ========================= */}
+      {activeTab === "connections" && (
+        <div className="connections-panel">
+          {/* SOLICITAÇÕES (acordeon, fechado por padrão) */}
+          <section className="requests-accordion">
+            <h3 className="partners-subsection-title">{t("page.requestsSection")}</h3>
 
-        {error && (
-          <div className="error-message">
-            <p>{t("page.loadError", { error })}</p>
-          </div>
-        )}
+            {/* Recebidas e Enviadas lado a lado no desktop; cada uma abre sozinha */}
+            <div className="requests-accordion-columns">
+              {requestGroups.map((group) => {
+                const isOpen = openRequests[group.type];
+                return (
+                  <div key={group.type} className="requests-accordion-item">
+                    <button
+                      type="button"
+                      className="requests-accordion-toggle"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleRequests(group.type)}
+                    >
+                      <span
+                        className={`requests-accordion-label ${group.highlight ? "requests-accordion-label--highlight" : ""}`}
+                      >
+                        {group.label}
+                      </span>
+                      <ChevronDown
+                        size={18}
+                        className={`requests-accordion-chevron ${isOpen ? "requests-accordion-chevron--open" : ""}`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="requests-accordion-panel">
+                        {group.renderList()}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
-        {!loading && !error && filteredPartners.length === 0 && (
-          <div className="empty-message">
-            <p>
-              {searchTerm.trim()
-                ? t("page.noResultsSearch")
-                : t("page.noResults")}
+          {/* GRADE DE CONEXÕES (cards compactos) */}
+          {connections.length === 0 ? (
+            <div className="connections-empty">
+              <p>{t("page.noConnections")}</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => switchTab("explore")}
+              >
+                <Compass size={18} />
+                {t("page.exploreNetwork")}
+              </button>
+            </div>
+          ) : (
+            <>
+              <ul className="connections-grid">
+                {sortedConnections.map((conn) => {
+                  const other = conn.otherProfile;
+
+                  return (
+                    <li key={conn.id}>
+                      <PartnerCard
+                        partner={other || {}}
+                        onConnect={() => setSelectedPartner(other)}
+                        onRegisterSession={() =>
+                          navigate("/sessions", {
+                            state: { preselectedPartnerId: other?.id },
+                          })
+                        }
+                        viewOnly
+                        compact
+                        isFavorited={isFavoritedByMe(conn)}
+                        onToggleFavorite={() => handleToggleFavorite(conn)}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* CONVITE PARA EXPLORAR A REDE — mesmo formato do ReportBanner
+                  logo abaixo, com as cores invertidas */}
+              <div className="explore-invite-banner">
+                <Compass className="explore-invite-decor" />
+                <div className="explore-invite-content">
+                  <div className="explore-invite-text">
+                    <h2>{t("page.exploreInviteTitle")}</h2>
+                    <p>{t("page.exploreInviteText")}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn explore-invite-cta"
+                    onClick={() => switchTab("explore")}
+                  >
+                    <Compass width={28} height={28} />
+                    {t("page.exploreNetwork")}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* BANNER: REPORTAR PROBLEMA (só nesta aba) */}
+          <ReportBanner onReportClick={() => setShowReportModal(true)} />
+        </div>
+      )}
+
+      {/* ========================= */}
+      {/* ABA: EXPLORAR A REDE */}
+      {/* ========================= */}
+      {activeTab === "explore" && (
+        <>
+          <ExploreFilters
+            shortcuts={learnShortcuts}
+            speaksOptions={speaksOptions}
+            countryOptions={countryOptions}
+            selectedSpeaks={selectedSpeaks}
+            country={countryFilter}
+            searchTerm={searchTerm}
+            hasActiveFilters={hasActiveFilters}
+            onSpeaksChange={setSpeaks}
+            onChange={updateFilter}
+            onClear={clearFilters}
+          />
+
+          {!loading && !error && partners.length > 0 && (
+            <p className="explore-results-count">
+              {t("explore.results", { count: filteredPartners.length })}
             </p>
-          </div>
-        )}
+          )}
 
-        {!loading &&
-          !error &&
-          filteredPartners.map((partner) => (
-            <PartnerCard
-              key={partner.id}
-              partner={partner}
-              onConnect={() => handleConnectClick(partner)}
-              // Passando as requisições para o card saber o status atual:
-              sentRequest={sentRequests.find(r => r.receiver_id === partner.id)}
-              isConnected={connections.some((c) => c.otherProfile?.id === partner.id)}
-            />
-          ))}
-      </div>
+          <div className="partners-grid">
+            {loading && (
+              <div className="loading-message">
+                <p>{t("page.loading")}</p>
+              </div>
+            )}
+
+            {error && (
+              <div className="error-message">
+                <p>{t("page.loadError", { error })}</p>
+              </div>
+            )}
+
+            {!loading && !error && filteredPartners.length === 0 && (
+              <div className="empty-message">
+                <p>
+                  {partners.length === 0
+                    ? t("page.noResults")
+                    : t("explore.noMatches")}
+                </p>
+              </div>
+            )}
+
+            {!loading &&
+              !error &&
+              filteredPartners.map((partner) => (
+                <PartnerCard
+                  key={partner.id}
+                  partner={partner}
+                  onConnect={() => handleConnectClick(partner)}
+                  // Passando as requisições para o card saber o status atual:
+                  sentRequest={sentRequests.find(r => r.receiver_id === partner.id)}
+                  isConnected={connections.some((c) => c.otherProfile?.id === partner.id)}
+                />
+              ))}
+          </div>
+        </>
+      )}
 
       <PartnerModal
         partner={selectedPartner}
@@ -564,7 +817,6 @@ const FindPartners = () => {
         myProfile={myProfile}
         onClose={() => setSelectedPartner(null)}
         onConnectionChange={handleConnectionChange}
-        onCallChange={refetchCalls}
       />
 
       <PartnerModal
