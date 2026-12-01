@@ -341,6 +341,7 @@ const FindPartners = () => {
           past={pastCalls}
           onRespond={respondInvite}
           onCancel={cancelInvite}
+          onRefresh={refetchCalls}
           onSayHi={(profile) => setSelectedPartner(profile)}
           onLogSession={(invite) =>
             navigate("/sessions", {

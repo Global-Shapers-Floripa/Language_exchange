@@ -187,6 +187,7 @@
   },
   "callInvites": {
     "slotPast": "Este horario ya pasó. Elige otro o pide nuevos horarios.",
-    "slotTooSoon": "Elige un horario con al menos 1 hora de anticipación."
+    "slotTooSoon": "Elige un horario con al menos 1 hora de anticipación.",
+    "alreadyChanged": "Esta llamada cambió mientras la página estaba abierta. La actualizamos para ti."
   }
 }

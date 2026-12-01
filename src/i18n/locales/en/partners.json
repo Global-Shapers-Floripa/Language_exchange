@@ -187,6 +187,7 @@
   },
   "callInvites": {
     "slotPast": "This time has already passed. Pick another one or ask for new times.",
-    "slotTooSoon": "Pick a time at least 1 hour from now."
+    "slotTooSoon": "Pick a time at least 1 hour from now.",
+    "alreadyChanged": "This call changed while the page was open. We've updated it for you."
   }
 }

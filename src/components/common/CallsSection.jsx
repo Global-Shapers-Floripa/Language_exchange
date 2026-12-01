@@ -13,9 +13,26 @@ import "./CallsSection.css";
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
 
-// Mensagem que respond_call_invite lança quando o horário escolhido já
-// passou (ver migration 20261015120000_add_call_invites.sql).
-const isSlotPastError = (err) => (err?.message || "").includes("já passou");
+// respond_call_invite / cancel_call_invite lançam todas as recusas com o
+// mesmo código genérico (P0001) — só o texto diferencia o motivo (ver
+// migration 20261015120000_add_call_invites.sql). Estes são os casos em que
+// o convite mudou de estado enquanto a página estava aberta:
+// - "Esse horário já passou" (respond)
+// - "Este convite não está mais pendente" (respond: já confirmado/recusado/cancelado)
+// - "Este convite não pode mais ser cancelado" (cancel: já cancelado/recusado)
+// - "Esta call já aconteceu" (cancel: a call confirmada já terminou)
+// Se mudar algum desses textos na migration, atualizar aqui também.
+const STALE_ERROR_PATTERNS = [
+  { match: "já passou", key: "callInvites.slotPast" },
+  { match: "não está mais pendente", key: "callInvites.alreadyChanged" },
+  { match: "não pode mais ser cancelado", key: "callInvites.alreadyChanged" },
+  { match: "já aconteceu", key: "callInvites.alreadyChanged" },
+];
+
+// Chave de tradução da mensagem específica, ou null se o erro é desconhecido
+const getStaleErrorKey = (err) =>
+  STALE_ERROR_PATTERNS.find(({ match }) => (err?.message || "").includes(match))?.key ||
+  null;
 
 // De quanto em quanto tempo a lista de horários recebidos é reavaliada, pra
 // um horário que vence com a página aberta deixar de aparecer como opção.
@@ -37,6 +54,7 @@ const CallsSection = ({
   onCancel,
   onSayHi,
   onLogSession,
+  onRefresh,
 }) => {
   const { t, i18n } = useTranslation("partners");
   const { t: tc } = useTranslation("constants");
@@ -68,16 +86,30 @@ const CallsSection = ({
       .map((code) => tc(`languages.${code}`))
       .join(", ");
 
-  const showError = () =>
-    Swal.fire(t("modal.swal.errorTitle"), t("calls.errorGeneric"), "error");
-
-  // =========================
-  // RESPONDER (escolher horário / recusar)
-  // =========================
   const showSlotPast = () => {
     setClock(currentTimeMs());
     Swal.fire({ text: t("callInvites.slotPast"), icon: "warning", confirmButtonColor: "#0B0829" });
   };
+
+  // Convite que mudou de estado enquanto a página estava aberta: mensagem
+  // específica + recarrega a lista na hora. Qualquer outro erro → genérica.
+  const handleActionError = (err) => {
+    const staleKey = getStaleErrorKey(err);
+    if (!staleKey) {
+      Swal.fire(t("modal.swal.errorTitle"), t("calls.errorGeneric"), "error");
+      return;
+    }
+    onRefresh?.();
+    if (staleKey === "callInvites.slotPast") {
+      showSlotPast();
+    } else {
+      Swal.fire({ text: t(staleKey), icon: "info", confirmButtonColor: "#0B0829" });
+    }
+  };
+
+  // =========================
+  // RESPONDER (escolher horário / recusar)
+  // =========================
 
   const handlePick = async (invite, chosenTime) => {
     // O horário pode ter vencido entre um tique do relógio e o clique
@@ -96,11 +128,7 @@ const CallsSection = ({
       });
     } catch (err) {
       console.error("Erro ao confirmar horário da call:", err);
-      if (isSlotPastError(err)) {
-        showSlotPast();
-      } else {
-        showError();
-      }
+      handleActionError(err);
     } finally {
       setBusyId(null);
     }
@@ -113,7 +141,7 @@ const CallsSection = ({
       setDeclinedProfile(invite.otherProfile || null);
     } catch (err) {
       console.error("Erro ao recusar convite de call:", err);
-      showError();
+      handleActionError(err);
     } finally {
       setBusyId(null);
     }
@@ -139,7 +167,7 @@ const CallsSection = ({
       Swal.fire({ title: t("calls.cancelled"), icon: "success", confirmButtonColor: "#0B0829" });
     } catch (err) {
       console.error("Erro ao cancelar call:", err);
-      showError();
+      handleActionError(err);
     } finally {
       setBusyId(null);
     }
