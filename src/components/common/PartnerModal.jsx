@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { MapPin, Globe, Mail, Phone, Lock, UserPlus, Clock, Check, X, Info } from "lucide-react";
+import { MapPin, Globe, Mail, Phone, Lock, UserPlus, Clock, Check, X, Info, CalendarClock } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries"; // Ajuste o caminho se necessário
 import { getLanguageCodeByName } from "../../constants/languages";
 import { getInterestCodeByName } from "../../constants/interests";
 import { supabase } from "../../services/supabaseClient"; // Adicionado para buscar/inserir a conexão
 import PersonAvatar from "./PersonAvatar";
 import CopyButton from "./CopyButton";
+import FirstContactActions from "./FirstContactActions";
+import FirstCallGuide from "./FirstCallGuide";
+import ProposeCallForm from "./ProposeCallForm";
 import Swal from "sweetalert2";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./PartnerModal.css";
@@ -16,8 +19,10 @@ import "./PartnerModal.css";
 const PartnerModal = ({
   partner,
   currentUser,
+  myProfile,
   onClose,
   onConnectionChange,
+  onCallChange,
   mode = "connect",
   request,
 }) => {
@@ -29,6 +34,10 @@ const PartnerModal = ({
   const [isCancelling, setIsCancelling] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
+  // Guarda o id do parceiro cujo formulário de call está aberto — ao trocar
+  // de parceiro, o formulário volta fechado sozinho, sem precisar de efeito.
+  const [callFormPartnerId, setCallFormPartnerId] = useState(null);
+  const showCallForm = !!partner && callFormPartnerId === partner.id;
 
   // =========================
   // BUSCAR STATUS DA CONEXÃO
@@ -627,6 +636,44 @@ const PartnerModal = ({
                       </>
                     )}
                   </div>
+
+                  {/* ========================= */}
+                  {/* PRIMEIRO CONTATO + ROTEIRO DA PRIMEIRA CALL */}
+                  {/* ========================= */}
+                  {!loadingContact && (
+                    <FirstContactActions
+                      partner={partner}
+                      myProfile={myProfile}
+                      contactInfo={contactInfo}
+                    />
+                  )}
+
+                  {/* ========================= */}
+                  {/* PROPOR UMA CALL */}
+                  {/* ========================= */}
+                  {showCallForm ? (
+                    <ProposeCallForm
+                      partner={partner}
+                      currentUser={currentUser}
+                      myProfile={myProfile}
+                      onCancel={() => setCallFormPartnerId(null)}
+                      onSent={(invite) => {
+                        setCallFormPartnerId(null);
+                        onCallChange?.(invite);
+                      }}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-propose-call"
+                      onClick={() => setCallFormPartnerId(partner.id)}
+                    >
+                      <CalendarClock size={18} />
+                      {tp("calls.proposeButton")}
+                    </button>
+                  )}
+
+                  <FirstCallGuide />
 
                   {/* ========================= */}
                   {/* PRÓXIMOS PASSOS DA CONEXÃO */}

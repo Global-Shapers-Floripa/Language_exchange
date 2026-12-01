@@ -8,11 +8,14 @@ import PartnerModal from "../../components/common/PartnerModal";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ReportIssueModal from "../../components/common/ReportIssueModal";
 import ReportBanner from "../../components/common/ReportBanner";
+import CallsSection from "../../components/common/CallsSection";
 import { Search } from "lucide-react";
 
 import { usePartners } from "../../hooks/usePartners";
+import { useCallInvites } from "../../hooks/useCallInvites";
 import { supabase } from "../../services/supabaseClient";
 import { getFlagUrl } from "../../utils/countryFlag";
+import { toLocalDateString } from "../../utils/calendar";
 import Swal from "sweetalert2";
 
 import "./parceiros.css";
@@ -27,6 +30,8 @@ const FindPartners = () => {
 
   // Novos estados para a lógica de conexões
   const [currentUser, setCurrentUser] = useState(null);
+  // Nome + idiomas do usuário logado, usados na mensagem pronta do PartnerModal
+  const [myProfile, setMyProfile] = useState(null);
   const [sentRequests, setSentRequests] = useState([]);
   const [receivedRequests, setReceivedRequests] = useState([]);
   const [connections, setConnections] = useState([]);
@@ -35,6 +40,15 @@ const FindPartners = () => {
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
 
   const { partners, loading, error } = usePartners();
+  const {
+    now: callsNow,
+    received: receivedCalls,
+    upcoming: upcomingCalls,
+    past: pastCalls,
+    refetch: refetchCalls,
+    respondInvite,
+    cancelInvite,
+  } = useCallInvites();
 
   // =========================
   // CARREGAR DADOS DO USUÁRIO E SOLICITAÇÕES
@@ -49,11 +63,12 @@ const FindPartners = () => {
         // 1. Checar se o perfil está completo
         const { data: profile } = await supabase
           .from("profiles")
-          .select("speaks, learns")
+          .select("full_name, speaks, learns")
           .eq("id", user.id)
           .single();
 
         if (profile) {
+          setMyProfile(profile);
           setIsProfileIncomplete(!profile.speaks || !profile.learns);
         }
 
@@ -318,6 +333,35 @@ const FindPartners = () => {
       
       {/* SEÇÃO PRINCIPAL: MINHAS CONEXÕES */}
       <div className="connections-panel">
+        {/* CALLS (só aparece se houver convite/call pra mostrar) */}
+        <CallsSection
+          now={callsNow}
+          received={receivedCalls}
+          upcoming={upcomingCalls}
+          past={pastCalls}
+          onRespond={respondInvite}
+          onCancel={cancelInvite}
+          onRefresh={refetchCalls}
+          onSayHi={(profile) => setSelectedPartner(profile)}
+          onLogSession={(invite) =>
+            navigate("/sessions", {
+              state: {
+                preselectedPartnerId: invite.otherProfile?.id,
+                // Parte D: pré-preenche o formulário de sessão com os dados
+                // da call (a pessoa ainda pode editar tudo)
+                prefill: {
+                  date: toLocalDateString(invite.chosen_time),
+                  duration: invite.duration_minutes,
+                  languages: (invite.languages || "")
+                    .split(",")
+                    .map((code) => code.trim())
+                    .filter(Boolean),
+                },
+              },
+            })
+          }
+        />
+
         <h2 className="partners-section-title">{t("page.myConnections")}</h2>
 
         {connections.length === 0 ? (
@@ -517,8 +561,10 @@ const FindPartners = () => {
       <PartnerModal
         partner={selectedPartner}
         currentUser={currentUser}
+        myProfile={myProfile}
         onClose={() => setSelectedPartner(null)}
         onConnectionChange={handleConnectionChange}
+        onCallChange={refetchCalls}
       />
 
       <PartnerModal

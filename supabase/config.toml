@@ -21,3 +21,11 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/admin-delete-user/deno.json"
 entrypoint = "./functions/admin-delete-user/index.ts"
+
+[functions.notify-call-invite]
+enabled = true
+# false pelo mesmo motivo do admin-delete-user (preflight OPTIONS sem JWT);
+# a autenticação real acontece dentro da function via auth.getUser().
+verify_jwt = false
+import_map = "./functions/notify-call-invite/deno.json"
+entrypoint = "./functions/notify-call-invite/index.ts"

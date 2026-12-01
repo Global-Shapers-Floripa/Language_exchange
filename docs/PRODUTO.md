@@ -48,6 +48,7 @@ Depois de aprovado, um usuário pode:
 - ver a lista de parceiros sugeridos, ordenada por compatibilidade;
 - enviar e receber solicitações de conexão;
 - ver o contato (e-mail/telefone) de quem aceitou se conectar com ele;
+- mandar um oi com mensagem pronta e propor, aceitar, recusar ou cancelar calls com suas conexões;
 - registrar sessões de prática, com ou sem foto;
 - pedir para tornar uma sessão pública (sujeito à aprovação da outra pessoa envolvida);
 - ver e curtir sessões públicas de outras pessoas no feed da Comunidade;
@@ -86,15 +87,31 @@ Na página de Buscar Parceiros, a pessoa vê uma lista de outros usuários aprov
 **6. Enviar e aceitar conexão.**
 A pessoa manda uma solicitação de conexão a alguém da lista. Se a outra pessoa também já tinha mandado uma solicitação (coincidência de interesse mútuo), o sistema já trata como aceito automaticamente, sem precisar de uma segunda ação. Caso contrário, a outra pessoa vê o pedido chegando e decide aceitar ou recusar.
 - **Se aceito:** as duas passam a ver o e-mail/telefone uma da outra — antes disso, o contato fica escondido, mesmo que os perfis sejam públicos e visíveis.
-- **Se recusado:** o pedido simplesmente desaparece da lista de pendências de quem enviou; não há uma notificação explícita de "seu pedido foi recusado" além de sumir da lista — quem enviou só percebe que não está mais pendente.
+- **Se recusado:** o pedido é apagado e simplesmente desaparece da lista de "Enviadas" de quem pediu; não há e-mail nem aviso de "seu pedido foi recusado" — quem enviou só percebe que não está mais pendente. (O código ainda tem um rótulo "Rejeitado" para pedidos com status de recusa, mas nenhum fluxo atual grava esse status: recusar sempre apaga o pedido.)
 
-**7. Registrar uma sessão de prática.**
-Depois de conectada com alguém, a pessoa pode registrar que praticou com aquele parceiro: data, duração, idiomas praticados, uma nota, e opcionalmente uma foto como prova. A sessão nasce **privada** — só quem registrou e o parceiro dela conseguem vê-la.
+**7. Primeiro contato e primeira call.**
+Com a conexão aceita, o perfil da outra pessoa (aberto em "Minhas Conexões") passa a mostrar três ajudas para sair do "e agora?":
+- **Mandar oi** — botões "Mandar oi no WhatsApp" e "Mandar oi por e-mail", que abrem o WhatsApp ou o e-mail já com uma mensagem pronta (apresentação + idiomas em comum + convite para uma call de 30 minutos), no idioma da interface de quem envia. O botão do WhatsApp só aparece quando o telefone da outra pessoa tem o código do país (ex.: +55), porque sem isso não dá para saber para qual número mandar.
+- **Como fazer a primeira call** — um roteiro curto, que abre e fecha: formato sugerido (30 minutos, 15 em cada idioma), duas dicas para perder a vergonha de errar e algumas perguntas para quebrar o gelo.
+- **Propor uma call** — a pessoa escolhe de 1 a 3 horários (cada um com **pelo menos 1 hora de antecedência**), a duração (30, 45 ou 60 minutos), os idiomas da call e, se quiser, um link de videochamada (pode gerar uma sala Jitsi ou criar no Google Meet). Só pode existir um convite pendente por vez entre as mesmas duas pessoas.
 
-**8. Tornar a sessão pública.**
-Quem registrou pode pedir para tornar aquela sessão pública. Isso não acontece na hora: um e-mail avisa o parceiro, que precisa aprovar o pedido explicitamente (ele é quem decide, não quem registrou a sessão). Só depois dessa aprovação a sessão passa a aparecer no feed da Comunidade. Se o parceiro recusar, a sessão continua privada — um e-mail avisa quem pediu sobre a decisão, seja ela qual for.
+Depois de proposto:
+- A outra pessoa recebe um **e-mail** e vê o convite na seção **"Calls"** da página Buscar Parceiros, onde escolhe um dos horários ou clica em **"Nenhum horário serve"**. Horários que já passaram deixam de aparecer como opção.
+- **Aceitou (escolheu um horário):** as duas pessoas recebem e-mail de confirmação, com a data no idioma e no fuso de cada uma (ex.: "segunda-feira, 30/11, 21h51 (horário de Brasília)"), botão "Adicionar ao Google Calendar" e, se houver link, "Entrar na call". No app, a call aparece em "Próximas calls", com os botões Google Calendar e "Baixar convite (.ics)" (para Outlook, Apple Calendar etc.).
+- **Recusou ("Nenhum horário serve"):** quem propôs recebe um e-mail sugerindo propor outros horários; quem recusou vê uma sugestão de mandar um oi.
+- **Cancelou:** quem propôs pode cancelar um convite ainda pendente; numa call confirmada, qualquer uma das duas pode cancelar até a call acontecer. A outra pessoa recebe um e-mail avisando.
+- Os e-mails saem no idioma salvo no perfil de quem recebe (ver gap na seção 6).
 
-**9. Feed da Comunidade.**
+**8. "Vocês praticaram?"**
+Depois que uma call confirmada termina, ela aparece em "Calls que já passaram" por até 14 dias com a pergunta "Vocês praticaram com Fulano?" e um botão "Registrar esta sessão", que abre o registro de sessão já preenchido (parceiro, data, duração, idiomas). O lembrete é de cada pessoa: some para quem registrou a sessão, mas continua aparecendo para o parceiro até ele registrar a dele — de propósito, porque as estatísticas do Dashboard de cada um só contam as sessões que a própria pessoa registrou. Não precisa de nenhuma configuração: é calculado na hora em que a página abre, sem e-mail.
+
+**9. Registrar uma sessão de prática.**
+Depois de conectada com alguém, a pessoa pode registrar que praticou com aquele parceiro: data, duração, idiomas praticados, uma nota, e opcionalmente uma foto como prova. A sessão nasce **privada** — só quem registrou e o parceiro dela conseguem vê-la — a menos que a pessoa já marque, no próprio registro, o pedido para torná-la pública (passo seguinte).
+
+**10. Tornar a sessão pública.**
+Quem registrou pode pedir para tornar aquela sessão pública — já no momento de registrar (marcando a opção no formulário) ou depois, numa sessão que já existe. Isso não acontece na hora: um e-mail avisa o parceiro, que precisa aprovar o pedido explicitamente (ele é quem decide, não quem registrou a sessão). Só depois dessa aprovação a sessão passa a aparecer no feed da Comunidade. Se o parceiro recusar, a sessão continua privada — um e-mail avisa quem pediu sobre a decisão, seja ela qual for.
+
+**11. Feed da Comunidade.**
 Sessões públicas aparecem para todo mundo aprovado, com opção de curtir (❤️). Junto do feed, existe um mural de badges/conquistas, mostrando quem já atingiu certos marcos (ver seção 5).
 
 ### O que o usuário vê quando algo dá errado
@@ -103,6 +120,10 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 
 - **Perfil incompleto (sem idiomas preenchidos):** a pessoa não trava em lugar nenhum, mas aparece mal posicionada (ou com match zerado/pouco útil) na lista de parceiros de todo mundo — não há um aviso explícito tipo "complete seu perfil para aparecer melhor".
 - **Solicitação de conexão recusada:** quem enviou não recebe nenhuma notificação de recusa; o pedido só some da lista de "Enviadas" dele. Isso é esperado, não é bug.
+- **"Essa call mudou enquanto a página estava aberta":** aparece quando a pessoa tenta confirmar, recusar ou cancelar uma call que a outra pessoa já tinha cancelado, confirmado ou recusado. A lista de calls é atualizada na hora — é esperado, não é bug.
+- **"Esse horário já passou":** a pessoa tentou escolher um horário que venceu com a página aberta. Basta escolher outro ou clicar em "Nenhum horário serve".
+- **Botão "Mandar oi no WhatsApp" não aparece:** o telefone do parceiro está salvo sem o código do país. O botão de e-mail e o telefone (com botão de copiar) continuam disponíveis.
+- **E-mail de call chegou em inglês para alguém que usa o app em português:** a pessoa nunca trocou o idioma pelo seletor do painel (ver gap na seção 6).
 - **Pedido de sessão pública recusado:** ao contrário da conexão, aqui *existe* um e-mail avisando quem pediu que foi recusado.
 - **Tentativa de login sem estar aprovado ainda:** a pessoa é redirecionada para a tela de "aguardando aprovação" e deslogada — não é um erro de senha, é o comportamento esperado até um admin aprovar a conta.
 - **Tentar acessar `/admin` sem ser admin:** a pessoa é redirecionada para fora, silenciosamente (sem mensagem de "acesso negado" explícita).
@@ -115,6 +136,7 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 - **Dashboard** — resumo de atividade: total de sessões, tempo praticado, quantos países diferentes já praticou com parceiros de lá, e um mapa/lista de bandeiras representando esse progresso.
 - **Busca de parceiros e matching** — lista ordenada por compatibilidade de idiomas.
 - **Conexões e privacidade de contato** — contato só visível depois de conexão aceita.
+- **Primeira call** — mensagem pronta para mandar oi (WhatsApp/e-mail), roteiro da primeira call, convites de call com horários (aceitar, recusar, cancelar, com e-mails), Google Calendar/.ics e o lembrete "Vocês praticaram?".
 - **Sessões de prática** — privadas por padrão, com opção de foto.
 - **Sessões públicas** — sujeitas a aprovação mútua, aparecem no feed.
 - **Comunidade** — feed público de sessões, curtidas, mural de badges.
@@ -145,6 +167,9 @@ Estas são limitações conhecidas e intencionalmente deixadas de lado por ora (
 - **Fotos em GIF nas sessões não são comprimidas.** Todas as outras fotos são comprimidas automaticamente antes de subir; GIFs sobem do tamanho original (para não perder a animação), respeitando só um limite máximo de tamanho de arquivo.
 - **Fotos antigas órfãs.** Antes de uma correção aplicada, algumas fotos de sessão ficaram "penduradas" no armazenamento sem sessão associada (por falhas no meio do processo de salvar). Essas fotos antigas não foram limpas manualmente ainda — não afeta o funcionamento do app, só ocupa espaço de armazenamento.
 - **Badges "wave 2" (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo)** — ver seção 5.
+- **E-mails em inglês para quem nunca trocou o idioma.** O idioma dos e-mails vem de uma preferência salva no perfil, que começa como inglês para todo mundo e só muda quando a pessoa clica no seletor de idioma do painel. Como a interface abre em português por padrão, muita gente que usa o app em português recebe os e-mails em inglês.
+- **Nome do fuso em inglês fora de São Paulo.** Nos e-mails de call, o fuso de São Paulo aparece como "horário de Brasília" / "São Paulo time" / "hora de São Paulo"; os outros fusos usam o nome da cidade em inglês (ex.: "horário de Lisbon").
+- **Tela de Calls pode ser reorganizada.** A seção "Calls" funciona, mas a organização visual (convites recebidos, próximas calls e calls passadas) ainda vai ser revista.
 
 ---
 

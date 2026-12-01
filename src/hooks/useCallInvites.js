@@ -1,0 +1,186 @@
+import { useState, useEffect } from "react";
+import { supabase } from "../services/supabaseClient";
+import { getBrowserTimeZone, getCallEnd, toLocalDateString } from "../utils/calendar";
+
+// Convites de call (call_invites) do usuário logado, já separados nos grupos
+// da seção "Calls" da página Buscar Parceiros. Sem cache de propósito (não
+// usa useCache.js): convites mudam de estado pelas ações da outra pessoa e
+// precisam estar sempre atualizados.
+
+// Calls que já passaram ficam visíveis (lembrete "Vocês praticaram?") por
+// até 14 dias depois do fim.
+export const PAST_CALL_WINDOW_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const PROFILE_FIELDS =
+  "id, full_name, hub, country, speaks, learns, interests, description, photo_url";
+
+// =========================
+// NOTIFICAÇÃO (best-effort)
+// =========================
+// O e-mail é um extra: a mudança no banco já aconteceu, então uma falha
+// aqui só é logada, sem virar erro pro usuário. A Edge Function lê tudo do
+// banco e só aceita o evento se ele bater com o estado real do convite.
+export const notifyCallInvite = (inviteId, event) => {
+  supabase.functions
+    .invoke("notify-call-invite", { body: { invite_id: inviteId, event } })
+    .then(({ error }) => {
+      if (error) console.error(`Erro ao notificar convite de call (${event}):`, error);
+    });
+};
+
+export const useCallInvites = () => {
+  const [userId, setUserId] = useState(null);
+  const [invites, setInvites] = useState([]);
+  // Parte D: sessões que EU registrei recentemente (partner_id + date)
+  const [loggedSessions, setLoggedSessions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  // Momento da última busca — usado como "agora" para separar próximas e
+  // passadas (calcular Date.now() durante o render deixaria a tela instável).
+  const [fetchedAt, setFetchedAt] = useState(0);
+  const [error, setError] = useState(null);
+  // Incrementar este contador dispara uma nova busca (refetch)
+  const [reloadKey, setReloadKey] = useState(0);
+  const refetch = () => setReloadKey((key) => key + 1);
+
+  // =========================
+  // BUSCAR CONVITES
+  // =========================
+  // Sem setLoading(true) no início: só a primeira carga mostra "carregando"
+  // (estado inicial); os refetch depois de uma ação atualizam a lista sem
+  // piscar a seção.
+  useEffect(() => {
+    const fetchInvites = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+        setUserId(user.id);
+
+        const windowStart = new Date(Date.now() - (PAST_CALL_WINDOW_DAYS + 1) * DAY_MS);
+
+        // A RLS já limita o SELECT aos convites em que o usuário é sender ou
+        // receiver — não precisa filtrar por isso aqui.
+        const [invitesResult, sessionsResult] = await Promise.all([
+          supabase
+            .from("call_invites")
+            .select(
+              `*, sender:profiles!sender_id(${PROFILE_FIELDS}), receiver:profiles!receiver_id(${PROFILE_FIELDS})`,
+            )
+            .or(`status.eq.pendente,and(status.eq.confirmado,chosen_time.gte.${windowStart.toISOString()})`)
+            .order("created_at", { ascending: true }),
+          // Só user_id = eu, mesmo critério do Dashboard (useCountryProgress):
+          // cada pessoa tem o próprio lembrete, que some quando ELA registra
+          // a sessão — se sumisse pros dois, quem não registrou perderia a
+          // sessão nas estatísticas.
+          supabase
+            .from("sessions")
+            .select("partner_id, date")
+            .eq("user_id", user.id)
+            .gte("date", toLocalDateString(windowStart.toISOString())),
+        ]);
+
+        if (invitesResult.error) throw invitesResult.error;
+        if (sessionsResult.error) throw sessionsResult.error;
+
+        setInvites(invitesResult.data || []);
+        setLoggedSessions(sessionsResult.data || []);
+        setFetchedAt(Date.now());
+        setError(null);
+      } catch (err) {
+        console.error("Erro ao buscar convites de call:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInvites();
+  }, [reloadKey]);
+
+  // =========================
+  // AÇÕES (via functions SECURITY DEFINER)
+  // =========================
+  // As RPCs devolvem a linha atualizada ou lançam erro explícito — não há o
+  // "bloqueio silencioso" de um .update() barrado por RLS.
+  const respondInvite = async (inviteId, chosenTime) => {
+    const { data, error: rpcError } = await supabase.rpc("respond_call_invite", {
+      p_invite_id: inviteId,
+      p_chosen_time: chosenTime,
+      p_timezone: getBrowserTimeZone(),
+    });
+    if (rpcError) throw rpcError;
+    if (!data?.id) throw new Error("Resposta vazia ao responder o convite.");
+
+    notifyCallInvite(inviteId, chosenTime ? "confirmed" : "declined");
+    refetch();
+    return data;
+  };
+
+  const cancelInvite = async (inviteId) => {
+    const { data, error: rpcError } = await supabase.rpc("cancel_call_invite", {
+      p_invite_id: inviteId,
+    });
+    if (rpcError) throw rpcError;
+    if (!data?.id) throw new Error("Resposta vazia ao cancelar o convite.");
+
+    notifyCallInvite(inviteId, "cancelled");
+    refetch();
+    return data;
+  };
+
+  // =========================
+  // AGRUPAR PARA A TELA
+  // =========================
+  const now = fetchedAt;
+  const withOther = invites.map((invite) => ({
+    ...invite,
+    isSender: invite.sender_id === userId,
+    otherProfile: invite.sender_id === userId ? invite.receiver : invite.sender,
+  }));
+
+  const received = withOther.filter((i) => i.status === "pendente" && !i.isSender);
+
+  const upcoming = withOther
+    .filter(
+      (i) =>
+        (i.status === "pendente" && i.isSender) ||
+        (i.status === "confirmado" && getCallEnd(i).getTime() > now),
+    )
+    .sort((a, b) => {
+      // Confirmadas primeiro, por data; pendentes enviadas no fim
+      const timeA = a.chosen_time ? new Date(a.chosen_time).getTime() : Infinity;
+      const timeB = b.chosen_time ? new Date(b.chosen_time).getTime() : Infinity;
+      return timeA - timeB;
+    });
+
+  // sessions.date vem do campo "YYYY-MM-DD" do AddSessionModal (gravado como
+  // meia-noite UTC) — compara só a parte da data com o dia local da call.
+  const hasLoggedSession = (invite) => {
+    const callDate = toLocalDateString(invite.chosen_time);
+    return loggedSessions.some(
+      (s) => s.partner_id === invite.otherProfile?.id && s.date?.slice(0, 10) === callDate,
+    );
+  };
+
+  const past = withOther
+    .filter((i) => {
+      if (i.status !== "confirmado") return false;
+      const end = getCallEnd(i).getTime();
+      return end <= now && now - end <= PAST_CALL_WINDOW_DAYS * DAY_MS && !hasLoggedSession(i);
+    })
+    .sort((a, b) => new Date(b.chosen_time) - new Date(a.chosen_time));
+
+  return {
+    now,
+    received,
+    upcoming,
+    past,
+    loading,
+    error,
+    refetch,
+    respondInvite,
+    cancelInvite,
+  };
+};

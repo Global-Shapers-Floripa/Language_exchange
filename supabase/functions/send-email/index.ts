@@ -59,15 +59,21 @@ const resolveLang = (lang: unknown): Lang =>
 // Layout compartilhado pelos templates: header escuro com logo, corpo claro,
 // rodapé escuro. `ctaText`/`ctaUrl` são opcionais — sem eles, o botão
 // simplesmente não é renderizado (caso do template 'user_deleted').
+// `secondaryCtaText`/`secondaryCtaUrl` (opcionais) viram um segundo botão,
+// contornado, logo abaixo do principal (ex: "Entrar na call").
 const renderEmailShell = ({
   bodyHtml,
   ctaText,
   ctaUrl,
+  secondaryCtaText,
+  secondaryCtaUrl,
   lang,
 }: {
   bodyHtml: string;
   ctaText?: string;
   ctaUrl?: string;
+  secondaryCtaText?: string;
+  secondaryCtaUrl?: string;
   lang: Lang;
 }) => `
 <!DOCTYPE html>
@@ -99,6 +105,20 @@ const renderEmailShell = ({
                 </table>`
                     : ""
                 }
+                ${
+                  secondaryCtaText && secondaryCtaUrl
+                    ? `
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 12px auto 8px;">
+                  <tr>
+                    <td align="center" style="border-radius:999px; border:2px solid ${COLORS.bgDark};">
+                      <a href="${secondaryCtaUrl}" target="_blank" style="display:inline-block; padding: 12px 30px; font-size:15px; font-weight:bold; color:${COLORS.bgDark}; text-decoration:none; border-radius:999px;">
+                        ${secondaryCtaText}
+                      </a>
+                    </td>
+                  </tr>
+                </table>`
+                    : ""
+                }
               </td>
             </tr>
             <tr>
@@ -124,7 +144,52 @@ type Template =
   | "connection_request"
   | "user_deleted"
   | "session_public_request"
-  | "session_public_decision";
+  | "session_public_decision"
+  | "call_invite"
+  | "call_confirmed"
+  | "call_declined"
+  | "call_cancelled";
+
+// =========================
+// CALLS (call_invites) — helpers
+// =========================
+// Os templates call_* são disparados pela Edge Function notify-call-invite,
+// que lê horários/link do banco. Mesmo assim, como esta função ainda aceita
+// chamadas de qualquer um (ver docs/ARQUITETURA.md), o link da videochamada
+// é revalidado aqui: só https:// entra no e-mail.
+const safeHttpsUrl = (value: string | undefined) =>
+  value && /^https:\/\/[^\s"'<>]+$/.test(value) ? value : "";
+
+// Link "Adicionar ao Google Calendar" montado aqui a partir dos dados crus
+// (início em ISO + duração), em vez de aceitar uma URL pronta de quem chama.
+const toCalendarStamp = (date: Date) =>
+  date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+const buildGoogleCalendarUrl = ({
+  title,
+  startIso,
+  durationMinutes,
+  details,
+  location,
+}: {
+  title: string;
+  startIso: string;
+  durationMinutes: number;
+  details: string;
+  location: string;
+}) => {
+  const start = new Date(startIso);
+  if (Number.isNaN(start.getTime()) || !Number.isFinite(durationMinutes)) return "";
+  const end = new Date(start.getTime() + durationMinutes * 60_000);
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${toCalendarStamp(start)}/${toCalendarStamp(end)}`,
+    details,
+  });
+  if (location) params.set("location", location);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+};
 
 const TEMPLATES: Record<
   Template,
@@ -343,6 +408,193 @@ const TEMPLATES: Record<
       subject: approved ? t.subjectApproved : t.subjectDeclined,
       html: renderEmailShell({
         bodyHtml: approved ? t.bodyApproved : t.bodyDeclined,
+        ctaText: t.ctaText,
+        ctaUrl: appUrl,
+        lang,
+      }),
+    };
+  },
+
+  call_invite: (data, lang) => {
+    const recipientName = escapeHtml(data.recipientName || "");
+    const partnerName = escapeHtml(data.partnerName || "");
+    const appUrl = data.appUrl || "";
+    const optionsHtml = (data.options || "")
+      .split("\n")
+      .filter(Boolean)
+      .map((option) => `<li style="margin-bottom:6px;">${escapeHtml(option)}</li>`)
+      .join("");
+
+    const FALLBACK_LANGUAGES: Record<Lang, string> = { pt: "idiomas", en: "language", es: "idiomas" };
+    const languages = escapeHtml(data.languages || FALLBACK_LANGUAGES[lang]);
+
+    // Assunto e corpo saem sempre do mesmo bloco de idioma (o de quem recebe).
+    const STRINGS: Record<Lang, { subject: string; body: string; ctaText: string }> = {
+      pt: {
+        subject: `${data.partnerName || ""} quer marcar uma call com você`,
+        body: `
+          <p>Oi, ${recipientName}! ${partnerName} sugeriu alguns horários para uma call de prática de ${languages}. É só escolher um no aplicativo.</p>
+        `,
+        ctaText: "Escolher horário",
+      },
+      en: {
+        subject: `${data.partnerName || ""} wants to schedule a call with you`,
+        body: `
+          <p>Hi, ${recipientName}! ${partnerName} suggested a few times for a ${languages} practice call. Just pick one in the app.</p>
+        `,
+        ctaText: "Pick a time",
+      },
+      es: {
+        subject: `${data.partnerName || ""} quiere agendar una llamada contigo`,
+        body: `
+          <p>¡Hola, ${recipientName}! ${partnerName} sugirió algunos horarios para una llamada de práctica de ${languages}. Solo elige uno en la aplicación.</p>
+        `,
+        ctaText: "Elegir horario",
+      },
+    };
+
+    const t = STRINGS[lang];
+    const listHtml = optionsHtml
+      ? `<ul style="padding-left:20px; margin: 16px 0;">${optionsHtml}</ul>`
+      : "";
+    return {
+      subject: t.subject,
+      html: renderEmailShell({ bodyHtml: t.body + listHtml, ctaText: t.ctaText, ctaUrl: appUrl, lang }),
+    };
+  },
+
+  call_confirmed: (data, lang) => {
+    const recipientName = escapeHtml(data.recipientName || "");
+    const date = escapeHtml(data.date || "");
+    const duration = escapeHtml(data.duration || "");
+    const meetingLink = safeHttpsUrl(data.meetingLink);
+
+    const STRINGS: Record<
+      Lang,
+      {
+        subject: string;
+        body: string;
+        noLink: string;
+        calendarTitle: string;
+        calendarDetails: string;
+        calendarCta: string;
+        joinCta: string;
+      }
+    > = {
+      pt: {
+        subject: `Call confirmada com ${data.partnerName || ""}`,
+        body: `<p>Oi, ${recipientName}! Está marcado: <strong>${date}</strong>, ${duration} minutos.</p>`,
+        noLink: "Sem link ainda: combinem pelo WhatsApp ou e-mail.",
+        calendarTitle: `Language Exchange: call com ${data.partnerName || ""}`,
+        calendarDetails: "Call de prática de idiomas marcada pelo Language Exchange do Global Shapers Floripa.",
+        calendarCta: "Adicionar ao Google Calendar",
+        joinCta: "Entrar na call",
+      },
+      en: {
+        subject: `Call confirmed with ${data.partnerName || ""}`,
+        body: `<p>Hi, ${recipientName}! You're all set: <strong>${date}</strong>, ${duration} minutes.</p>`,
+        noLink: "No link yet: sort it out over WhatsApp or email.",
+        calendarTitle: `Language Exchange: call with ${data.partnerName || ""}`,
+        calendarDetails: "Language practice call scheduled through the Global Shapers Floripa Language Exchange.",
+        calendarCta: "Add to Google Calendar",
+        joinCta: "Join the call",
+      },
+      es: {
+        subject: `Llamada confirmada con ${data.partnerName || ""}`,
+        body: `<p>¡Hola, ${recipientName}! Ya está agendada: <strong>${date}</strong>, ${duration} minutos.</p>`,
+        noLink: "Aún sin enlace: acuérdenlo por WhatsApp o correo.",
+        calendarTitle: `Language Exchange: llamada con ${data.partnerName || ""}`,
+        calendarDetails: "Llamada de práctica de idiomas agendada en el Language Exchange de Global Shapers Floripa.",
+        calendarCta: "Añadir a Google Calendar",
+        joinCta: "Unirse a la llamada",
+      },
+    };
+
+    const t = STRINGS[lang];
+    const languagesLine = data.languages ? ` (${data.languages})` : "";
+    const calendarUrl = buildGoogleCalendarUrl({
+      title: t.calendarTitle,
+      startIso: data.startIso || "",
+      durationMinutes: Number(data.duration),
+      details: `${t.calendarDetails}${languagesLine}\n${meetingLink || t.noLink}`,
+      location: meetingLink,
+    });
+
+    const bodyHtml = meetingLink ? t.body : `${t.body}<p>${escapeHtml(t.noLink)}</p>`;
+
+    return {
+      subject: t.subject,
+      html: renderEmailShell({
+        bodyHtml,
+        ctaText: calendarUrl ? t.calendarCta : undefined,
+        ctaUrl: calendarUrl || undefined,
+        secondaryCtaText: meetingLink ? t.joinCta : undefined,
+        secondaryCtaUrl: meetingLink || undefined,
+        lang,
+      }),
+    };
+  },
+
+  call_declined: (data, lang) => {
+    const recipientName = escapeHtml(data.recipientName || "");
+    const appUrl = data.appUrl || "";
+
+    const STRINGS: Record<Lang, { subject: string; body: string; ctaText: string }> = {
+      pt: {
+        subject: `${data.partnerName || ""} não conseguiu nesses horários`,
+        body: `<p>Oi, ${recipientName}! Que tal propor outros horários ou combinar direto?</p>`,
+        ctaText: "Abrir o app",
+      },
+      en: {
+        subject: `${data.partnerName || ""} couldn't make those times`,
+        body: `<p>Hi, ${recipientName}! Why not suggest other times or arrange it directly?</p>`,
+        ctaText: "Open the app",
+      },
+      es: {
+        subject: `${data.partnerName || ""} no pudo en esos horarios`,
+        body: `<p>¡Hola, ${recipientName}! ¿Qué tal proponer otros horarios o acordarlo directamente?</p>`,
+        ctaText: "Abrir la app",
+      },
+    };
+
+    const t = STRINGS[lang];
+    return {
+      subject: t.subject,
+      html: renderEmailShell({ bodyHtml: t.body, ctaText: t.ctaText, ctaUrl: appUrl, lang }),
+    };
+  },
+
+  call_cancelled: (data, lang) => {
+    const recipientName = escapeHtml(data.recipientName || "");
+    const date = escapeHtml(data.date || "");
+    const appUrl = data.appUrl || "";
+
+    const STRINGS: Record<Lang, { subject: string; body: string; dateLine: string; ctaText: string }> = {
+      pt: {
+        subject: `${data.partnerName || ""} cancelou a call`,
+        body: `<p>Oi, ${recipientName}! Que tal propor outro horário?</p>`,
+        dateLine: `<p>Call cancelada: ${date}</p>`,
+        ctaText: "Abrir o app",
+      },
+      en: {
+        subject: `${data.partnerName || ""} cancelled the call`,
+        body: `<p>Hi, ${recipientName}! How about suggesting another time?</p>`,
+        dateLine: `<p>Cancelled call: ${date}</p>`,
+        ctaText: "Open the app",
+      },
+      es: {
+        subject: `${data.partnerName || ""} canceló la llamada`,
+        body: `<p>¡Hola, ${recipientName}! ¿Qué tal proponer otro horario?</p>`,
+        dateLine: `<p>Llamada cancelada: ${date}</p>`,
+        ctaText: "Abrir la app",
+      },
+    };
+
+    const t = STRINGS[lang];
+    return {
+      subject: t.subject,
+      html: renderEmailShell({
+        bodyHtml: date ? t.body + t.dateLine : t.body,
         ctaText: t.ctaText,
         ctaUrl: appUrl,
         lang,

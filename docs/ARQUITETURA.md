@@ -99,7 +99,8 @@ src/
   hooks/                 Hooks de acesso a dados (usePartners, useSessions, etc.) — ver seção 5/6
   services/              supabaseClient.js, matchService.js, badgeService.js
   constants/             Dados estáticos (países, idiomas, interesses, badges)
-  utils/                 securityUtils.js (validação/rate-limit client-side), countryFlag.js, imageResize.js
+  utils/                 securityUtils.js (validação/rate-limit client-side), countryFlag.js, imageResize.js,
+                          whatsapp.js (telefone → número do wa.me), calendar.js (datas, Google Calendar, .ics)
   i18n/                  Configuração i18next + arquivos de tradução por idioma/namespace
   legal/                 Política de privacidade em Markdown, por idioma
 
@@ -113,13 +114,15 @@ supabase/
 tests/e2e/                Testes Playwright
 ```
 
+Componentes da "Primeira call" em `components/common/`: `FirstContactActions.jsx` (botões "Mandar oi"), `FirstCallGuide.jsx` (roteiro recolhível), `ProposeCallForm.jsx` (formulário "Propor uma call", dentro do `PartnerModal`) e `CallsSection.jsx` (seção "Calls" de Buscar Parceiros), com os dados vindos de `hooks/useCallInvites.js`. Ver o fluxo completo na seção 6.
+
 **`src/components/common/PersonAvatar.jsx`** merece nota especial: é o único lugar onde a foto de uma pessoa deve ser renderizada em todo o app (mostra `photo_url` se existir, ou um avatar gerado deterministicamente a partir do ID do usuário, caso contrário). Toda tela que mostra avatar (grade de parceiros, cabeçalho, tabela de admin, editor de perfil, listas de conexões) passa por esse componente — uma mudança futura de estilo de avatar toca um arquivo só, não seis.
 
 ---
 
 ## 5. Modelo de dados
 
-**Nota importante antes de começar:** boa parte do schema deste projeto **não tem migration versionada** — várias tabelas (incluindo a própria `profiles`, a mais central de todas) foram criadas manualmente pelo SQL Editor do Supabase, sem nenhum script correspondente salvo no repositório. Isso não é bagunça ou descuido atual: é o histórico real do projeto, que começou antes de existir uma pasta `supabase/migrations/` com disciplina de versionamento. A pasta `supabase/migrations/` existe e é usada desde julho de 2026 (começando pela migration que fechou uma brecha de segurança em `profiles`) — mudanças de schema/RLS novas devem ir lá, não como mais um `.sql` solto na raiz. O schema de `profiles` abaixo foi **inferido a partir do código** que a referencia (hooks, RLS policies, migrations que alteram colunas dela), não copiado de um script de criação — porque esse script nunca existiu no repo.
+**Nota importante antes de começar:** boa parte do schema deste projeto **não tem migration versionada** — várias tabelas (incluindo a própria `profiles`, a mais central de todas) foram criadas manualmente pelo SQL Editor do Supabase, sem nenhum script correspondente salvo no repositório. Isso não é bagunça ou descuido atual: é o histórico real do projeto, que começou antes de existir uma pasta `supabase/migrations/` com disciplina de versionamento. A pasta `supabase/migrations/` existe e é usada desde julho de 2026 (começando pela migration que fechou uma brecha de segurança em `profiles`) — mudanças de schema/RLS novas devem ir lá, não como mais um `.sql` solto na raiz. **Atenção:** mesmo as migrations dessa pasta são aplicadas **à mão**, colando o arquivo no SQL Editor do Supabase. Nunca rodar `supabase db push`: as mudanças antigas nunca foram registradas no histórico de migrations do Supabase, então o `db push` acharia que nenhuma foi aplicada e tentaria rodar todas de novo. O schema de `profiles` abaixo foi **inferido a partir do código** que a referencia (hooks, RLS policies, migrations que alteram colunas dela), não copiado de um script de criação — porque esse script nunca existiu no repo.
 
 ### `profiles`
 
@@ -145,6 +148,12 @@ Guarda `email` e `phone` **separados** de `profiles`. Motivo: `profiles` precisa
 
 Curtidas em sessões públicas. `session_reactions` tem `session_id`, `user_id` (aqui ligada direto a `profiles`, não a `auth.users` — de propósito, para permitir que o PostgREST monte automaticamente o "join" embutido nas consultas), com `UNIQUE(session_id, user_id)` garantindo que cada pessoa só curte uma vez por sessão. Leitura pública; INSERT/DELETE só da própria curtida. A view `session_reaction_counts` só soma essas curtidas por sessão, para não precisar contar na aplicação.
 
+### `call_invites`
+
+Convites de call do pacote "Primeira call" (migration `20261015120000_add_call_invites.sql`, aplicada à mão pelo SQL Editor em produção em 2026-11-30 — cria a tabela, a RLS e as duas funções `respond_call_invite`/`cancel_call_invite`). Colunas: `sender_id`/`receiver_id` (→ `profiles`, `ON DELETE CASCADE`), `proposed_times` (`timestamptz[]`, 1 a 3), `duration_minutes` (30/45/60), `languages` (**códigos** separados por vírgula, mesmo formato de `sessions.languages`), `meeting_link` (opcional, só `https://`), `chosen_time`, `status` (`pendente` → `confirmado`/`recusado`/`cancelado`), `cancelled_by`, `sender_timezone`/`receiver_timezone` (fuso IANA do navegador de cada um, só para formatar datas nos e-mails — o de quem recebe só é conhecido quando ela responde), `notified_status` (escrito só pela Edge Function, evita reenviar o mesmo e-mail), `created_at`, `updated_at`. Cada linha é só texto (~300-500 bytes), sem fotos.
+
+RLS: SELECT só para `sender_id`/`receiver_id`. INSERT só em nome próprio, com `status = 'pendente'`, os dois aprovados, uma `connection_requests` `aceito` entre eles (nas duas direções) e todos os horários no futuro — essa última regra fica na policy, e não num `CHECK`, porque um `CHECK` com `now()` seria reavaliado em todo UPDATE e cancelar uma call antiga passaria a falhar. **Não há policy de UPDATE nem DELETE:** toda mudança de estado passa por `respond_call_invite`/`cancel_call_invite` (abaixo). Um índice único parcial (`LEAST/GREATEST` do par, `WHERE status = 'pendente'`) garante no máximo um convite pendente por par de pessoas, nas duas direções — o front reconhece a violação (código `23505`) e mostra "já existe um convite pendente".
+
 ### Views de badges
 
 `badge_polyglot_holders` (conta idiomas distintos praticados em sessões públicas próprias) e `badge_photo_memory_holders` (quem tem ao menos uma sessão pública com foto) alimentam os dois badges ativos hoje (ver PRODUTO.md, seção 5).
@@ -163,6 +172,9 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 
 - **`approve_profile(target_id)`** — só quem é admin (checado dentro da função) pode chamar; marca `is_approved = true`.
 - **`approve_public_session(session_id, decision)`** — só o `partner_id` daquela sessão específica pode chamar, e só se ela estiver `pendente_aprovacao`; muda o `status` para `publica` ou de volta para `privada`.
+- **`respond_call_invite(invite_id, chosen_time, timezone)`** — só o `receiver_id` do convite, só se `pendente`. `chosen_time` precisa estar em `proposed_times` e no futuro (e a conexão ainda precisa existir) → `confirmado`; `NULL` → `recusado` ("Nenhum horário serve"). Guarda o fuso de quem respondeu.
+- **`cancel_call_invite(invite_id)`** — convite `pendente`: só quem propôs cancela (quem recebeu usa "Nenhum horário serve"). Convite `confirmado`: qualquer uma das duas pessoas cancela, enquanto a call não terminou. Grava `cancelled_by`.
+- As duas devolvem a linha atualizada ou lançam **erro explícito** — diferente de um `.update()` barrado por RLS, não existe o "sucesso com zero linhas" aqui. Todas as recusas usam o mesmo código de erro genérico do Postgres (`P0001`); o que diferencia o motivo é só o **texto** da mensagem (ex.: "Este convite não está mais pendente", "Esse horário já passou"). O front depende desses textos — ver seção 10.
 - **`is_admin()`** — função auxiliar usada dentro de outras políticas de RLS, para checar se quem está fazendo a consulta é admin sem cair em recursão (uma política de RLS em `profiles` que precisasse consultar `profiles` de novo para checar `is_admin` entraria em loop).
 
 ---
@@ -183,6 +195,18 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 2. O parceiro vê o pedido em "pendências" (`usePendingApprovals`) e decide, chamando a RPC `approve_public_session` — não um UPDATE direto (a RLS não deixaria o parceiro atualizar a linha inteira).
 3. Um segundo e-mail (`session_public_decision`) avisa quem pediu qual foi a decisão.
 4. Se aprovada, a sessão passa a ser lida por `usePublicSessions` e aparece no feed — sujeita ao cache de 5 minutos (ver abaixo).
+
+### Propor uma call ("Primeira call")
+
+1. Numa conexão aceita, o `PartnerModal` mostra os botões "Mandar oi" (WhatsApp/e-mail com mensagem pronta — `FirstContactActions.jsx`; o link do WhatsApp só aparece quando `src/utils/whatsapp.js` consegue montar um número inequívoco com DDI), o roteiro "Como fazer a primeira call" (`FirstCallGuide.jsx`) e o botão "Propor uma call" (`ProposeCallForm.jsx`).
+   - A mensagem pronta é a mesma nos dois canais, com uma diferença: no link do WhatsApp o emoji 🙂 é trocado por ponto final, porque o redirecionamento `wa.me` → WhatsApp Web troca alguns emojis por "�" (o texto já ia em UTF-8 correto via `encodeURIComponent`).
+2. O formulário faz `INSERT` direto em `call_invites` (a RLS confere conexão, aprovação e horários no futuro) e chama a Edge Function `notify-call-invite` com `{ invite_id, event: "invite" }` — best-effort, como os outros e-mails. Antes do INSERT, o próprio formulário exige **pelo menos 1 hora de antecedência** em cada horário (regra só do front; o banco só exige "no futuro").
+3. Quem recebe vê o convite na seção "Calls" de Buscar Parceiros (`CallsSection.jsx` + `useCallInvites.js`, **sem** o cache de 5 minutos) e escolhe um horário ou "Nenhum horário serve" — RPC `respond_call_invite`, seguida de `notify-call-invite` (`confirmed`/`declined`). Ao recusar, a tela sugere mandar um oi pela parte de mensagem pronta. A seção tem um relógio próprio que reavalia os horários a cada 30 segundos — sem ele, um horário que vence com a página aberta continuaria aparecendo como opção (o "agora" do hook é o momento da última busca).
+   - **Convite que mudou com a página aberta:** se a ação (confirmar, recusar ou cancelar) falhar porque o convite já mudou de estado — já cancelado/confirmado/recusado, horário vencido, call já terminada — `CallsSection` reconhece o texto do erro (`STALE_ERROR_PATTERNS`), mostra uma mensagem específica (`callInvites.alreadyChanged` ou `callInvites.slotPast`) e recarrega a lista na hora. Qualquer outro erro mostra a mensagem genérica.
+4. Call confirmada: os dois recebem e-mail com data no idioma e no fuso de cada um (ex.: "segunda-feira, 30/11, 21h51 (horário de Brasília)"), botão "Adicionar ao Google Calendar" e "Entrar na call" (se houver link). No app, os botões de Google Calendar e "Baixar convite (.ics)" são gerados no navegador (`src/utils/calendar.js`, Blob, sem servidor).
+5. Cancelamento: RPC `cancel_call_invite` + `notify-call-invite` (`cancelled`) — o e-mail vai sempre para a **outra** pessoa, dizendo quem cancelou.
+6. Horários são sempre exibidos no fuso local de quem está vendo, com o nome do fuso.
+7. **"Vocês praticaram?"** — uma call `confirmado` cujo fim (`chosen_time + duration_minutes`) já passou aparece em "Calls que já passaram" por até 14 dias. O botão "Registrar esta sessão" leva a `/sessions` com parceiro, data, duração e idiomas pré-preenchidos no `AddSessionModal` (via `location.state.prefill`). O lembrete é **por pessoa**: some quando existe em `sessions` uma linha com `user_id` = quem está vendo, `partner_id` = a outra pessoa e a data local da call. É de propósito que a sessão registrada pelo parceiro não apaga o meu lembrete — o Dashboard (`useCountryProgress`) só conta sessões com `user_id` = eu.
 
 ### Cache de 5 minutos (`src/hooks/useCache.js`)
 
@@ -229,7 +253,7 @@ Todas em Deno, com headers de CORS configurados manualmente (sem framework tipo 
 
 ### `send-email`
 
-Sender genérico de e-mail transacional via API do Resend. Suporta 5 templates: `approval`, `connection_request`, `user_deleted`, `session_public_request`, `session_public_decision` — cada um com texto em pt/en/es (resolvido pelo `preferred_language` do destinatário, com fallback para inglês). Usa um layout de e-mail compartilhado com a paleta visual da marca.
+Sender genérico de e-mail transacional via API do Resend. Suporta 9 templates: `approval`, `connection_request`, `user_deleted`, `session_public_request`, `session_public_decision`, `call_invite`, `call_confirmed`, `call_declined`, `call_cancelled` — cada um com texto em pt/en/es (resolvido pelo `preferred_language` do destinatário, com fallback para inglês). Usa um layout de e-mail compartilhado com a paleta visual da marca.
 
 **Importante:** essa função não valida por si só *quem* pode pedir o envio de qual e-mail para quem — qualquer chamada com um `template` e um `to` válidos é aceita. A responsabilidade de só disparar e-mail quando faz sentido (ex: só notificar sobre uma conexão que realmente existe) fica com quem chama essa função (as outras Edge Functions, ou o client autenticado nos fluxos mais simples como aprovação/decisão de sessão).
 
@@ -237,12 +261,21 @@ Sender genérico de e-mail transacional via API do Resend. Suporta 5 templates: 
 
 Existe separada da `send-email` porque precisa **ler dados sob RLS que uma função genérica não teria acesso** — ela confirma a posse do pedido de conexão usando o JWT de quem chamou (respeitando RLS normal), e só então usa a chave de serviço para ler o e-mail do destinatário em `profile_contacts` (que RLS bloquearia nesse momento, já que a conexão ainda não foi aceita). Disparada pelo front-end logo depois do `INSERT` de uma nova solicitação de conexão.
 
+### `notify-call-invite`
+
+Avisos por e-mail dos convites de call. O site manda **só** `{ invite_id, event }` (`invite`/`confirmed`/`declined`/`cancelled`); a função:
+1. Identifica quem chamou pelo JWT e lê o convite **respeitando a RLS** (só funciona para quem participa da call).
+2. Só aceita o evento se ele bater com o estado real do convite e com quem fez a ação (ex: `confirmed` só se está `confirmado` e quem chama é o `receiver_id`; `cancelled` só para quem está em `cancelled_by`).
+3. Com a chave de serviço, "reserva" o aviso em `notified_status` (um segundo pedido igual não reenvia nada), lê os e-mails em `profile_contacts` e chama `send-email`.
+
+Link da videochamada, horários e fusos vêm **do banco**, nunca de quem chama — por isso essa função existe em vez de o site chamar `send-email` direto (o que permitiria um e-mail "Entrar na call" com um link qualquer, vindo do nosso domínio). O link do botão "abrir o app" vem do secret opcional `APP_URL` ou, na falta dele, do domínio de produção. O e-mail de convite mostra as opções no fuso de quem propôs (com o nome do fuso, sem UTC); os seguintes usam o fuso de cada destinatário. Fechar o `send-email` para aceitar só chamadas das nossas próprias funções ficou como tarefa separada.
+
 ### `admin-delete-user`
 
 Exclusão de conta via chave de serviço, chamada pelo painel Admin (com confirmação explícita na UI). Passos, na ordem:
 1. Confirma que quem chamou é admin (`profiles.is_admin = true`) e bloqueia auto-exclusão.
 2. Envia o e-mail `user_deleted` **antes** de apagar qualquer coisa — porque o e-mail e o idioma preferido da pessoa deixam de existir depois do passo seguinte.
-3. Apaga a linha de `profiles` primeiro.
+3. Apaga a linha de `profiles` primeiro (isso já apaga em cascata os `call_invites` da pessoa).
 4. Só depois chama `auth.admin.deleteUser()` — que aí sim cascateia a remoção de `sessions`, `connection_requests` e `profile_contacts` (todas ligadas, direta ou indiretamente, a `auth.users.id`).
 
 **Por que essa ordem:** não existe `ON DELETE CASCADE` de `auth.users` para `profiles` (porque `profiles` nunca teve uma migration formal de criação — ver seção 5), então apagar só `auth.users` deixaria uma linha de `profiles` órfã para trás. A função trata explicitamente o cenário "perfil já apagado, mas o usuário de auth não" como um estado inconsistente que exigiria intervenção manual, caso o passo 4 falhe depois do passo 3 ter dado certo.
@@ -277,6 +310,11 @@ Lista única, consolidando tudo já sinalizado como gap/pendência (no CLAUDE.md
 - **`Cache-Control` de Storage não customizado.** Nem `profile-photos` nem `session-proofs` passam uma opção `cacheControl` explícita no upload — usam o padrão do Supabase Storage (1h). Poderia valer um `max-age` mais longo, já que os paths são estáveis e trocas de foto de perfil já fazem cache-busting via `?t=` na URL — não implementado ainda.
 - **Badges "wave 2"** (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo) — views propostas em migration não aplicada, sem lógica em `badgeService.js`. Ver PRODUTO.md seção 5.
 - **`user_id` da desenvolvedora hardcoded** em `Admin.jsx` (controla a visibilidade de contas de teste `E2E-TEST` para além dos admins comuns) — até outubro de 2026 era o e-mail pessoal dela; trocado por `user_id` quando o repositório se tornou público, para não deixar um e-mail pessoal em texto puro no código-fonte (ver seção 13). Continua não sendo configurável via env/banco, é uma constante fixa no código.
+- **Erros das funções de call reconhecidos pelo texto.** `respond_call_invite`/`cancel_call_invite` lançam todas as recusas com o mesmo código (`P0001`), e o front identifica os casos "convite mudou de estado" procurando trechos da mensagem (`STALE_ERROR_PATTERNS` em `CallsSection.jsx`). Se alguém mudar esses textos no SQL, a lista precisa mudar junto. A correção definitiva seria uma migration nova dando um `ERRCODE` próprio para cada caso.
+- **`preferred_language` começa como `en` para todo mundo** e só muda quando a pessoa clica no seletor de idioma do `DashboardLayout`. Como a interface abre em `pt` por padrão, muita gente que usa o app em português recebe todos os e-mails transacionais (inclusive os de call) em inglês.
+- **Nome do fuso em inglês fora de São Paulo** nos e-mails de call: `America/Sao_Paulo` tem rótulo próprio em cada idioma ("horário de Brasília", "São Paulo time", "hora de São Paulo"); os outros fusos usam o nome da cidade tirado do identificador IANA, em inglês ("horário de Lisbon"). Ver `zoneLabel` em `notify-call-invite`.
+- **Reorganizar a tela de Calls.** A seção funciona, mas a organização visual (convites recebidos, próximas e passadas) ficou para uma revisão posterior.
+- **Testes E2E desatualizados** — ver seção 11.
 - **Schema de `profiles` sem migration de criação versionada** — documentado por inferência (ver seção 5). Se algum dia for feita uma migration de "captura do estado atual" (baseline), ela fecharia essa lacuna.
 
 ---
@@ -291,7 +329,9 @@ Os testes E2E (Playwright, `tests/e2e/`) cobrem hoje:
 - **connections** — grade de parceiros sugeridos carrega pelo menos um card; enviar solicitação muda o status para "Pendente".
 - **sessions** — registrar sessão válida faz ela aparecer na lista; tentar submeter sem selecionar parceiro dá erro e não salva.
 
-**Não têm cobertura E2E hoje:** Comunidade (feed público, curtidas, badges), Admin (aprovação/exclusão de usuário), o fluxo completo de sessão pública (pedido → aprovação do parceiro), edição de perfil, upload de fotos. Ao adicionar/alterar essas áreas, vale considerar se compensa escrever um teste novo, já que não há uma rede de segurança automatizada cobrindo-as ainda.
+**Estado atual (novembro de 2026): a suíte está desatualizada.** Rodando do jeito que está, os 12 testes falham porque o navegador dos testes abre o app em inglês (detecção de idioma do i18next) e os testes procuram textos em português. Forçando `locale: "pt-BR"`, 9 passam; os 2 de `sessions` procuram o botão "Novo Registro", que hoje se chama "Nova Sessão", e o primeiro de `connections` às vezes estoura o tempo de espera de 5 segundos (passa quando roda sozinho). Correção pendente: fixar `locale: "pt-BR"` no `playwright.config.js` e atualizar o texto do botão nos testes.
+
+**Não têm cobertura E2E hoje:** os convites de call ("Primeira call"), Comunidade (feed público, curtidas, badges), Admin (aprovação/exclusão de usuário), o fluxo completo de sessão pública (pedido → aprovação do parceiro), edição de perfil, upload de fotos. Ao adicionar/alterar essas áreas, vale considerar se compensa escrever um teste novo, já que não há uma rede de segurança automatizada cobrindo-as ainda.
 
 Dados de teste seguem a convenção `hub = 'E2E-TEST'`, filtrada das consultas de produção (ver seção 2).
 
