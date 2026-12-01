@@ -115,7 +115,8 @@
     },
     "receivedCount": "Recibidas ({{count}})",
     "sentCount": "Enviadas ({{count}})",
-    "exploreInviteTitle": "¿Quieres conocer a más gente?"
+    "exploreInviteTitle": "¿Quieres conocer a más gente?",
+    "exploreInviteText": "Shapers de todo el mundo están esperando para practicar contigo."
   },
   "firstContact": {
     "whatsappButton": "Saludar por WhatsApp",

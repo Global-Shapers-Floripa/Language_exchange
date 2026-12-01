@@ -115,7 +115,8 @@
     },
     "receivedCount": "Received ({{count}})",
     "sentCount": "Sent ({{count}})",
-    "exploreInviteTitle": "Want to meet more people?"
+    "exploreInviteTitle": "Want to meet more people?",
+    "exploreInviteText": "Shapers from all over the world are waiting to practice with you."
   },
   "firstContact": {
     "whatsappButton": "Say hi on WhatsApp",

@@ -726,7 +726,10 @@ const FindPartners = () => {
               <div className="explore-invite-banner">
                 <Compass className="explore-invite-decor" />
                 <div className="explore-invite-content">
-                  <h2>{t("page.exploreInviteTitle")}</h2>
+                  <div className="explore-invite-text">
+                    <h2>{t("page.exploreInviteTitle")}</h2>
+                    <p>{t("page.exploreInviteText")}</p>
+                  </div>
                   <button
                     type="button"
                     className="btn explore-invite-cta"

@@ -115,7 +115,8 @@
     },
     "receivedCount": "Recebidas ({{count}})",
     "sentCount": "Enviadas ({{count}})",
-    "exploreInviteTitle": "Quer conhecer mais gente?"
+    "exploreInviteTitle": "Quer conhecer mais gente?",
+    "exploreInviteText": "Shapers do mundo todo estão esperando pra praticar com você."
   },
   "firstContact": {
     "whatsappButton": "Mandar oi no WhatsApp",
