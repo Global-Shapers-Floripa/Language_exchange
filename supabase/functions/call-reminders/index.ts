@@ -61,10 +61,15 @@ Deno.serve(async (req: Request) => {
         return sendPushToUser(
           adminClient,
           to,
-          buildPush("call_reminder", lang, {
-            name: firstName(profileOf(other)?.full_name),
-            time: formatCallTime(invite.chosen_time, lang, timeZone),
-          }),
+          {
+            ...buildPush("call_reminder", lang, {
+              name: firstName(profileOf(other)?.full_name),
+              time: formatCallTime(invite.chosen_time, lang, timeZone),
+            }),
+            // Tag própria de cada call: o lembrete não substitui nenhum
+            // outro aviso (nem o lembrete de outra call no mesmo horário).
+            tag: `call-reminder-${invite.id}`,
+          },
           ttlFor(invite.chosen_time),
         );
       }),

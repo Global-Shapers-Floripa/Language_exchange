@@ -31,7 +31,8 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: ICON_URL,
       // Mesma tag = substitui o aviso anterior do mesmo tipo em vez de
-      // empilhar; renotify faz o aparelho avisar (som/vibração) de novo.
+      // empilhar; renotify faz o aparelho avisar (som/vibração) de novo,
+      // então a troca nunca é silenciosa. Todo aviso nosso tem tag.
       tag: data.tag || undefined,
       renotify: Boolean(data.tag),
       data: { url: safePath(data.url) },
