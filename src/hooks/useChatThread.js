@@ -25,8 +25,10 @@ const HEARTBEAT_MS = 20_000;
 const MESSAGE_FIELDS =
   "id, sender_id, recipient_id, kind, body, call_invite_id, created_at, call_invite:call_invites(*)";
 
-// Conversa "vista" = aba visível E janela em foco
-const isOnScreen = () => document.visibilityState === "visible" && document.hasFocus();
+// Conversa "vista" = conversa aberta e aba visível. Não exige foco da
+// janela: com duas janelas lado a lado, a conversa continua na tela
+// enquanto a pessoa clica/digita na outra.
+const isOnScreen = () => document.visibilityState === "visible";
 
 const mergeById = (list, extra) => {
   const known = new Set(list.map((m) => m.id));
@@ -265,14 +267,10 @@ export const useChatThread = (userId, partnerId) => {
     }, HEARTBEAT_MS);
 
     document.addEventListener("visibilitychange", update);
-    window.addEventListener("focus", update);
-    window.addEventListener("blur", update);
 
     return () => {
       clearInterval(heartbeat);
       document.removeEventListener("visibilitychange", update);
-      window.removeEventListener("focus", update);
-      window.removeEventListener("blur", update);
       setActiveChatPartner(null);
       if (onScreen) setViewing(partnerId, false);
     };

@@ -19,12 +19,19 @@ const ChatComposer = ({ onSend, onProposeTime }) => {
   const [errorKey, setErrorKey] = useState(null);
   const textareaRef = useRef(null);
 
-  // Cresce com o texto; o limite de ~5 linhas fica no CSS (max-height)
+  // Cresce com o texto até o max-height do CSS (~5 linhas). A barra de
+  // rolagem só aparece quando o texto passa desse limite. scrollHeight não
+  // conta a borda e o campo usa box-sizing: border-box — sem somar a borda,
+  // o campo ficava 2px menor que o texto e o navegador mostrava a barra.
   const resize = () => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    const border = el.offsetHeight - el.clientHeight;
+    const needed = el.scrollHeight + border;
+    const max = parseFloat(window.getComputedStyle(el).maxHeight) || needed;
+    el.style.height = `${Math.min(needed, max)}px`;
+    el.style.overflowY = needed > max ? "auto" : "hidden";
   };
 
   const handleChange = (e) => {

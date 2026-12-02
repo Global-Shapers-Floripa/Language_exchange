@@ -436,12 +436,17 @@
   padding: 9px 14px;
   font-family: inherit;
   font-size: 0.92rem;
-  line-height: 1.4;
+  /* Altura em px fixos: 1 linha = 20 + 18 (padding) + 2 (borda) = 40px,
+     a mesma dos botões 📅 e Enviar; 5 linhas = 120px */
+  line-height: 20px;
+  height: 40px;
+  min-height: 40px;
+  max-height: 120px;
   color: var(--dark-navy, #0B0829);
   background: #f8fafc;
-  /* ~5 linhas; depois disso rola dentro do campo */
-  max-height: calc(1.4em * 5 + 18px);
-  overflow-y: auto;
+  /* Sem barra até passar de 5 linhas — quem liga é o resize() do
+     ChatComposer.jsx */
+  overflow-y: hidden;
   box-sizing: border-box;
 }
 
