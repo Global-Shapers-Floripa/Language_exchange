@@ -13,9 +13,11 @@ import {
   HelpCircle,
   ArrowUpRight,
   Globe2,
+  MessageCircle,
 } from "lucide-react";
 import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
+import { startChat, useChatSummary } from "../../hooks/useChatSummary";
 import PersonAvatar from "../common/PersonAvatar";
 import LanguageSwitcher from "../common/LanguageSwitcher";
 import InstallAppButton from "../common/InstallAppButton";
@@ -24,9 +26,14 @@ import logoLE from "../../assets/logo-azul-claro.png";
 import BannerSidebar from "../../assets/banner-sidebar.png";
 import "./styles.css";
 
-const DashboardLayout = ({ children }) => {
+// fillHeight: o conteúdo ocupa a altura toda do card branco e rola por
+// dentro (página Mensagens), em vez de o card inteiro rolar.
+// chatOpen: conversa aberta no celular — esconde a barra de menu de baixo e
+// o cabeçalho (a conversa tem o próprio botão Voltar).
+const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => {
   const navigate = useNavigate();
   const { t } = useTranslation("dashboard");
+  const { totalUnread } = useChatSummary();
 
   const [userData, setUserData] = useState({
     id: null,
@@ -68,6 +75,8 @@ const DashboardLayout = ({ children }) => {
         }
 
         if (data) {
+          // Resumo do chat + Realtime (não faz nada se já está ligado)
+          startChat(user.id);
           setUserData({
             id: user.id,
             name: data.full_name || t("defaultUserName"),
@@ -129,7 +138,7 @@ const DashboardLayout = ({ children }) => {
       : t("defaultUserName");
 
   return (
-    <div className="dashboard-root">
+    <div className={`dashboard-root${chatOpen ? " dashboard-root--chat-open" : ""}`}>
       <div className="dashboard-container">
         {/* SIDEBAR */}
         <aside className="sidebar">
@@ -153,6 +162,23 @@ const DashboardLayout = ({ children }) => {
                 <Home size={18} />
               </div>
               {t("sidebar.home")}
+            </NavLink>
+
+            <NavLink
+              to="/messages"
+              className={({ isActive }) =>
+                isActive ? "nav-item active" : "nav-item"
+              }
+            >
+              <div className="icon-wrapper">
+                <MessageCircle size={18} />
+                {totalUnread > 0 && (
+                  <span className="nav-badge">
+                    {totalUnread > 99 ? "99+" : totalUnread}
+                  </span>
+                )}
+              </div>
+              {t("sidebar.messages")}
             </NavLink>
 
             <NavLink
@@ -311,7 +337,7 @@ const DashboardLayout = ({ children }) => {
         </aside>
 
         {/* CONTEÚDO PRINCIPAL (Cartão Branco) */}
-        <main className="main-content">
+        <main className={`main-content${fillHeight ? " main-content--fill" : ""}`}>
           <header className="top-header">
             <h1 className="greeting-text">
               <span>{t("header.greetingPrefix")}</span> {firstName}!

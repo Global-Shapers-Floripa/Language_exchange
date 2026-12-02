@@ -29,6 +29,36 @@ export const notifyCallInvite = (inviteId, event) => {
     });
 };
 
+// =========================
+// AÇÕES (via functions SECURITY DEFINER)
+// =========================
+// Usadas pela seção Calls (via useCallInvites) e pelos cartões de convite do
+// chat. As RPCs devolvem a linha atualizada ou lançam erro explícito — não
+// há o "bloqueio silencioso" de um .update() barrado por RLS.
+export const respondCallInvite = async (inviteId, chosenTime) => {
+  const { data, error: rpcError } = await supabase.rpc("respond_call_invite", {
+    p_invite_id: inviteId,
+    p_chosen_time: chosenTime,
+    p_timezone: getBrowserTimeZone(),
+  });
+  if (rpcError) throw rpcError;
+  if (!data?.id) throw new Error("Resposta vazia ao responder o convite.");
+
+  notifyCallInvite(inviteId, chosenTime ? "confirmed" : "declined");
+  return data;
+};
+
+export const cancelCallInvite = async (inviteId) => {
+  const { data, error: rpcError } = await supabase.rpc("cancel_call_invite", {
+    p_invite_id: inviteId,
+  });
+  if (rpcError) throw rpcError;
+  if (!data?.id) throw new Error("Resposta vazia ao cancelar o convite.");
+
+  notifyCallInvite(inviteId, "cancelled");
+  return data;
+};
+
 export const useCallInvites = () => {
   const [userId, setUserId] = useState(null);
   const [invites, setInvites] = useState([]);
@@ -100,32 +130,16 @@ export const useCallInvites = () => {
   }, [reloadKey]);
 
   // =========================
-  // AÇÕES (via functions SECURITY DEFINER)
+  // AÇÕES (ver respondCallInvite / cancelCallInvite abaixo)
   // =========================
-  // As RPCs devolvem a linha atualizada ou lançam erro explícito — não há o
-  // "bloqueio silencioso" de um .update() barrado por RLS.
   const respondInvite = async (inviteId, chosenTime) => {
-    const { data, error: rpcError } = await supabase.rpc("respond_call_invite", {
-      p_invite_id: inviteId,
-      p_chosen_time: chosenTime,
-      p_timezone: getBrowserTimeZone(),
-    });
-    if (rpcError) throw rpcError;
-    if (!data?.id) throw new Error("Resposta vazia ao responder o convite.");
-
-    notifyCallInvite(inviteId, chosenTime ? "confirmed" : "declined");
+    const data = await respondCallInvite(inviteId, chosenTime);
     refetch();
     return data;
   };
 
   const cancelInvite = async (inviteId) => {
-    const { data, error: rpcError } = await supabase.rpc("cancel_call_invite", {
-      p_invite_id: inviteId,
-    });
-    if (rpcError) throw rpcError;
-    if (!data?.id) throw new Error("Resposta vazia ao cancelar o convite.");
-
-    notifyCallInvite(inviteId, "cancelled");
+    const data = await cancelCallInvite(inviteId);
     refetch();
     return data;
   };

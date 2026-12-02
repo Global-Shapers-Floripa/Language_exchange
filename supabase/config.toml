@@ -46,3 +46,12 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/call-reminders/deno.json"
 entrypoint = "./functions/call-reminders/index.ts"
+
+[functions.notify-chat-message]
+enabled = true
+# false porque quem chama é o trigger chat_messages_push (via pg_net), que
+# não tem JWT de usuário; a function confere o header x-cron-secret contra o
+# secret CRON_SECRET (o mesmo do call-reminders).
+verify_jwt = false
+import_map = "./functions/notify-chat-message/deno.json"
+entrypoint = "./functions/notify-chat-message/index.ts"

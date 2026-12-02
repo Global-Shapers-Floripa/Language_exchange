@@ -1,6 +1,7 @@
 {
   "sidebar": {
     "home": "Home",
+    "messages": "Messages",
     "connections": "Connections",
     "sessions": "Sessions",
     "community": "Community",
@@ -203,6 +204,8 @@
       "callInvites_other": "{{count}} call invites",
       "connectionRequests_one": "{{count}} connection request",
       "connectionRequests_other": "{{count}} connection requests",
+      "unreadMessages_one": "{{count}} unread message",
+      "unreadMessages_other": "{{count}} unread messages",
       "allCaughtUp": "All caught up!"
     }
   },

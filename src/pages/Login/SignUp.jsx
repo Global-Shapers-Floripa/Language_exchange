@@ -420,6 +420,13 @@ const SignUp = () => {
                 Os usuários comprometem-se a agir com respeito, cordialidade e boa-fé, respeitar diferenças culturais, linguísticas, religiosas, étnicas, políticas e sociais e utilizar a Plataforma exclusivamente para fins compatíveis com sua proposta educacional e comunitária. É expressamente proibido praticar assédio, discriminação ou violência, sob qualquer forma; divulgar conteúdo ofensivo, ilegal ou abusivo; utilizar a Plataforma para fins comerciais; solicitar pagamentos ou vantagens financeiras; compartilhar dados pessoais de terceiros sem autorização; realizar gravações sem consentimento expresso; utilizar a Plataforma para perseguição, spam ou captação indevida de informações.
               </p>
 
+              {/* Versões en/es deste item (para quando os Termos forem
+                  traduzidos) estão no CLAUDE.md, seção "Chat". */}
+              <h5>USO DO CHAT</h5>
+              <p>
+                O chat da Plataforma deve ser usado com respeito, principalmente para combinar as sessões de prática. Mensagens ofensivas, assédio, spam ou divulgação comercial não são permitidos e podem levar à suspensão ou exclusão da Conta. Situações desconfortáveis podem ser reportadas à equipe pela opção "Reportar" da conversa.
+              </p>
+
               <hr style={{ margin: "20px 0", borderTop: "1px solid #ddd" }} />
 
               {/* Política de Privacidade: texto legal final (LGPD), carregado

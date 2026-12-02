@@ -44,7 +44,6 @@ const MySessions = () => {
     reject,
   } = usePendingApprovals();
   const {
-    now: callsNow,
     received: receivedCalls,
     upcoming: upcomingCalls,
     past: pastCalls,
@@ -265,7 +264,6 @@ const MySessions = () => {
           pra mostrar, pra links /sessions#calls não quebrarem. */}
       <div id="calls" className="sessions-calls-anchor">
         <CallsSection
-          now={callsNow}
           received={receivedCalls}
           upcoming={upcomingCalls}
           past={pastCalls}

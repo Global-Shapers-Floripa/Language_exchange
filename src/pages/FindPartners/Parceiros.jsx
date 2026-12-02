@@ -711,6 +711,7 @@ const FindPartners = () => {
                             state: { preselectedPartnerId: other?.id },
                           })
                         }
+                        onMessage={() => other?.id && navigate(`/messages/${other.id}`)}
                         viewOnly
                         compact
                         isFavorited={isFavoritedByMe(conn)}

@@ -519,3 +519,20 @@
   transform: translate(1px, 1px);
   box-shadow: 2px 2px 0 var(--brand-orange);
 }
+
+/* "Mensagem" (abre a conversa no chat) — logo acima de "Propor uma call",
+   em laranja para se diferenciar dele */
+.btn-message-partner {
+  width: 100%;
+  margin-top: 14px;
+  border-radius: 12px;
+  padding: 10px 16px;
+  background-color: var(--brand-orange);
+  color: var(--dark-navy);
+  box-shadow: 3px 3px 0 var(--dark-navy);
+}
+
+.btn-message-partner:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--dark-navy);
+}

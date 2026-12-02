@@ -34,3 +34,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Arquivos locais do Supabase CLI (mudam a cada uso do CLI)
+supabase/.temp/

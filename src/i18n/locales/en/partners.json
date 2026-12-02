@@ -16,7 +16,8 @@
       "connected": "Connected",
       "pending": "Pending",
       "connect": "Connect",
-      "session": "Session"
+      "session": "Session",
+      "message": "Message"
     }
   },
   "modal": {
@@ -34,7 +35,8 @@
       "cancelRequest": "Cancel Request",
       "cancelling": "Cancelling...",
       "undoConnection": "Undo connection",
-      "undoing": "Undoing..."
+      "undoing": "Undoing...",
+      "message": "Message"
     },
     "review": {
       "title": "Connection Request",
@@ -80,7 +82,7 @@
       "rejectedText": "{{name}}'s request was rejected.",
       "rejectErrorText": "Could not reject the request.",
       "undoConfirmTitle": "Undo connection?",
-      "undoConfirmText": "Are you sure you want to undo the connection with {{name}}? This will remove the connection for both sides.",
+      "undoConfirmText": "Are you sure you want to undo the connection with {{name}}? This will remove the connection for both sides. You won't be able to message each other anymore. The conversation stays read-only until it's deleted after 90 days.",
       "undoConfirmYes": "Yes, undo it",
       "undoConfirmCancel": "Cancel",
       "undoneTitle": "Connection undone",

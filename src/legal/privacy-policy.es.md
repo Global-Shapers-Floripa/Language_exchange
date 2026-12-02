@@ -6,7 +6,7 @@
 
 **POLÍTICA DE PRIVACIDAD Y TRATAMIENTO DE DATOS PERSONALES**
 
-Versión 1.0 | Mayo de 2026
+Versión 1.1 | Diciembre de 2026
 
 *De conformidad con la Ley Federal n.º 13.709/2018 (Ley General de Protección de Datos Personales de Brasil -- LGPD) y con la Ley Federal n.º 12.965/2014 (Marco Civil de Internet de Brasil)*
 
@@ -64,6 +64,11 @@ b) Datos con fines Lingüísticos y Educativos:
 - Idiomas que el Usuario desea aprender;
 - Disponibilidad horaria;
 - Historial de sesiones realizadas (fechas, duración, Par Lingüístico).
+
+c) Datos de Comunicación (chat de la Plataforma):
+
+- Contenido de los mensajes de texto intercambiados en el chat de la Plataforma con Pares Lingüísticos con quienes el Usuario tiene una conexión aceptada;
+- Fecha y hora de envío de cada mensaje y el registro de hasta dónde el Usuario leyó cada conversación (usado para mostrar los mensajes no leídos).
 
 ## Cláusula 4ª - Datos No Recopilados
 
@@ -130,6 +135,8 @@ a) Con otros usuarios (con fines de formación de pares lingüísticos):
 
 Al formar un Par Lingüístico, los siguientes datos serán visibles para el compañero: nombre, foto de perfil (si se proporciona), país/ciudad de residencia, idiomas hablados y objetivos de aprendizaje. El Usuario está al tanto de esta compartición y la consiente al aceptar los Términos de Uso de la Plataforma.
 
+Los mensajes del chat se muestran en la Plataforma solo a las dos personas que participan en la conversación: no se muestran a otros Usuarios ni al equipo administrador. El acceso técnico a la base de datos es restringido y solo ocurre cuando es necesario para mantenimiento, seguridad de la Plataforma o cumplimiento de una obligación legal. Si la conexión entre las dos personas se deshace, la conversación queda disponible solo para lectura hasta ser borrada, conforme a la Cláusula 10ª. Si el Usuario activa las notificaciones en su dispositivo, el nombre de quien envió el mensaje y el comienzo del texto (hasta unos 100 caracteres) pueden aparecer en la notificación, incluso en la pantalla de bloqueo, según la configuración del dispositivo.
+
 b) Con Proveedores de Servicio (Encargados):
 
 El Hub Florianópolis podrá contratar proveedores de servicio para operaciones tecnológicas (seguridad, *analytics*). Dichos proveedores actuarán como Encargados, sujetos a las instrucciones del Hub y obligados a observar niveles equivalentes de protección de datos.
@@ -161,6 +168,8 @@ ii. mientras perdure la relación del Usuario con la Plataforma;
 iii. según lo exigido por obligaciones legales.
 
 Transcurrido dicho período, los datos podrán ser eliminados o anonimizados.
+
+Los mensajes del chat se borran automáticamente 90 (noventa) días después de su envío, incluso en las conversaciones entre personas que deshicieron la conexión. También se borran cuando se elimina la Cuenta de cualquiera de las dos personas de la conversación.
 
 ## Cláusula 11ª - Comunicación de Incidentes
 
@@ -243,4 +252,4 @@ Esta Política se rige por las leyes de la República Federativa de Brasil, en p
 
 **Global Shapers | Hub Florianópolis | Language Exchange**
 
-*Versión 1.0 | Mayo de 2026 | En conformidad con la LGPD y el GDPR*
+*Versión 1.1 | Diciembre de 2026 | En conformidad con la LGPD y el GDPR*
