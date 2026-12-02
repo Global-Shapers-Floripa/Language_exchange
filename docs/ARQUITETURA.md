@@ -157,17 +157,21 @@ Chat: a página fica em `pages/Messages/` (`Messages.jsx` monta lista + conversa
 
 **Nota importante antes de começar:** boa parte do schema deste projeto **não tem migration versionada** — várias tabelas (incluindo a própria `profiles`, a mais central de todas) foram criadas manualmente pelo SQL Editor do Supabase, sem nenhum script correspondente salvo no repositório. Isso não é bagunça ou descuido atual: é o histórico real do projeto, que começou antes de existir uma pasta `supabase/migrations/` com disciplina de versionamento. A pasta `supabase/migrations/` existe e é usada desde julho de 2026 (começando pela migration que fechou uma brecha de segurança em `profiles`) — mudanças de schema/RLS novas devem ir lá, não como mais um `.sql` solto na raiz. **Atenção:** mesmo as migrations dessa pasta são aplicadas **à mão**, colando o arquivo no SQL Editor do Supabase. Nunca rodar `supabase db push`: as mudanças antigas nunca foram registradas no histórico de migrations do Supabase, então o `db push` acharia que nenhuma foi aplicada e tentaria rodar todas de novo. O schema de `profiles` abaixo foi **inferido a partir do código** que a referencia (hooks, RLS policies, migrations que alteram colunas dela), não copiado de um script de criação — porque esse script nunca existiu no repo.
 
+**SQL aplicado em produção que não está na `main`:** as migrations da branch `feature/email-scheduling-foundation` (`20260911100000` a `20260911100400`) já rodaram em produção (conferido em 2026-12-02), embora os arquivos e a mudança correspondente em `send-email` só existam naquela branch. Elas criaram `profiles.approved_at`, `profiles.last_seen_at`, `profiles.profile_complete` (coluna gerada), a tabela `email_log` e a função `touch_last_seen()`, e reescreveram `approve_profile()` (ver "Funções `SECURITY DEFINER`" abaixo). O site ainda não usa nada disso.
+
+**Desfazer:** quando uma migration tem um script de "voltar atrás", ele fica em `supabase/rollbacks/`, com o mesmo timestamp e o sufixo `_desfazer.sql`. A pasta fica fora de `migrations/` de propósito, para nunca ser aplicada por engano.
+
 ### `profiles`
 
 Tabela central, referenciada por quase tudo. Colunas conhecidas (inferidas): `id` (ligada a `auth.users`), `full_name`, `hub`, `description`, `country`, `speaks`, `learns`, `interests` (todas essas três como strings separadas por vírgula, não arrays — ver seção 9), `photo_url`, `is_approved` (bool), `is_admin` (bool), `preferred_language` (`pt`/`en`/`es`, default `en` — adicionada em 2026-07-14 para os e-mails transacionais saberem em que idioma escrever; o default é inglês, não português, por decisão de produto explícita registrada na migration). Desde 2026-12, o `SignUp.jsx` grava o idioma da tela no cadastro e ativar as notificações atualiza a coluna para o idioma atual; o seletor de idioma (painel e landing, se logado) também salva. `preferred_language_set_at` (`NULL` = nunca escolheu) é preenchida só por um trigger quando um usuário logado grava o idioma; enquanto for nula, o `DashboardLayout` salva o idioma da tela uma vez ao carregar (ver CLAUDE.md, "Idioma preferido"). As colunas `email`/`phone` existiram nesta tabela no passado e foram removidas (ver `profile_contacts` abaixo).
 
-RLS de `profiles` hoje: SELECT liberado para o dono da linha, para admins, ou para qualquer perfil com `is_approved = true` (antes de 2026-07-10, era liberado para qualquer um, aprovado ou não — brecha fechada na migration `enforce_approval_gate_rls`). UPDATE é restrito por coluna: usuários autenticados só podem alterar as colunas "normais" de perfil (`full_name, country, description, speaks, learns, interests, photo_url, updated_at`) — não podem, via API direta, alterar `is_admin` ou `is_approved` de si mesmos (isso era possível antes de 2026-07-04, uma brecha de escalonamento de privilégio já corrigida). Aprovar um usuário ou torná-lo admin exige uma função `SECURITY DEFINER` própria, chamável só por quem já é admin.
+RLS de `profiles` hoje (só para quem está logado, ver "Quem as políticas atingem" abaixo): SELECT liberado para o dono da linha, para admins, ou para qualquer perfil com `is_approved = true` (antes de 2026-07-10, era liberado para qualquer um, aprovado ou não — brecha fechada na migration `enforce_approval_gate_rls`). UPDATE é restrito por coluna: usuários autenticados só podem alterar as colunas "normais" de perfil (`full_name, country, description, speaks, learns, interests, photo_url, updated_at`) — não podem, via API direta, alterar `is_admin` ou `is_approved` de si mesmos (isso era possível antes de 2026-07-04, uma brecha de escalonamento de privilégio já corrigida). Aprovar um usuário ou torná-lo admin exige uma função `SECURITY DEFINER` própria, chamável só por quem já é admin.
 
 ### `sessions`
 
 Registro de uma sessão de prática. Colunas: `id`, `user_id` (→ `auth.users`, quem registrou), `partner_id` (→ `profiles`, com quem praticou), `date`, `duration` (minutos, default 60), `languages`, `status`, `notes`, `session_photo_url`, `created_at`, `updated_at`.
 
-`status` começou como um campo sem uso real e foi reaproveitado depois (migration `sessions_public_visibility`) com o vocabulário: `privada` (default) → `pendente_aprovacao` (pedido de tornar pública, aguardando o parceiro) → `publica`. RLS de SELECT: dono da sessão, o parceiro dela, ou qualquer um se `status = 'publica'`. A transição `pendente_aprovacao → publica/privada` não é feita por UPDATE direto (o parceiro não tem permissão de UPDATE na linha inteira via RLS) — é feita pela função `SECURITY DEFINER` `approve_public_session(session_id, decision)`, que só permite a alteração se quem está chamando for de fato o `partner_id` daquela sessão e ela estiver `pendente_aprovacao`.
+`status` começou como um campo sem uso real e foi reaproveitado depois (migration `sessions_public_visibility`) com o vocabulário: `privada` (default) → `pendente_aprovacao` (pedido de tornar pública, aguardando o parceiro) → `publica`. RLS de SELECT: dono da sessão, o parceiro dela, ou qualquer pessoa logada se `status = 'publica'`. A transição `pendente_aprovacao → publica/privada` não é feita por UPDATE direto (o parceiro não tem permissão de UPDATE na linha inteira via RLS) — é feita pela função `SECURITY DEFINER` `approve_public_session(session_id, decision)`, que só permite a alteração se quem está chamando for de fato o `partner_id` daquela sessão e ela estiver `pendente_aprovacao`.
 
 ### `connection_requests`
 
@@ -179,7 +183,7 @@ Guarda `email` e `phone` **separados** de `profiles`. Motivo: `profiles` precisa
 
 ### `session_reactions` + view `session_reaction_counts`
 
-Curtidas em sessões públicas. `session_reactions` tem `session_id`, `user_id` (aqui ligada direto a `profiles`, não a `auth.users` — de propósito, para permitir que o PostgREST monte automaticamente o "join" embutido nas consultas), com `UNIQUE(session_id, user_id)` garantindo que cada pessoa só curte uma vez por sessão. Leitura pública; INSERT/DELETE só da própria curtida. A view `session_reaction_counts` só soma essas curtidas por sessão, para não precisar contar na aplicação.
+Curtidas em sessões públicas. `session_reactions` tem `session_id`, `user_id` (aqui ligada direto a `profiles`, não a `auth.users` — de propósito, para permitir que o PostgREST monte automaticamente o "join" embutido nas consultas), com `UNIQUE(session_id, user_id)` garantindo que cada pessoa só curte uma vez por sessão. Leitura para qualquer pessoa logada; INSERT/DELETE só da própria curtida. A view `session_reaction_counts` só soma essas curtidas por sessão, para não precisar contar na aplicação.
 
 ### `call_invites`
 
@@ -226,7 +230,7 @@ Uma view por badge (ou uma compartilhada, quando dois badges precisam da mesma c
 
 "Própria" = `user_id` da sessão (quem registrou); só `badge_partner_stats` conta também `partner_id`. Nada disso expõe dado novo: são números tirados de sessões que já são públicas, e uma sessão só fica pública com a concordância do parceiro.
 
-**Origem no banco:** as 3 views da leva 2 foram escritas em `20260722090000_add_badge_wave2_views.sql`, mas a fonte oficial agora é `20261205120000_badge_views_security_invoker.sql`. Essa migration usa `CREATE OR REPLACE`, então cria as 3 views mesmo que a de julho nunca tenha sido aplicada (antes havia dúvida se tinha sido), e também liga `security_invoker = on` nas 6 views (as 5 acima + `session_reaction_counts`). Sem essa opção, uma view no Postgres roda com as permissões do dono e **ignora a RLS** das tabelas (o Advisor do Supabase marca isso como "Security Definer View"); com ela, a RLS de `sessions` continua valendo dentro da view. O resultado é o mesmo, porque a policy de `sessions` já libera sessões públicas para todo mundo.
+**Origem no banco:** as 3 views da leva 2 foram escritas em `20260722090000_add_badge_wave2_views.sql`, mas a fonte oficial agora é `20261205120000_badge_views_security_invoker.sql`. Essa migration usa `CREATE OR REPLACE`, então cria as 3 views mesmo que a de julho nunca tenha sido aplicada (antes havia dúvida se tinha sido), e também liga `security_invoker = on` nas 6 views (as 5 acima + `session_reaction_counts`). Sem essa opção, uma view no Postgres roda com as permissões do dono e **ignora a RLS** das tabelas (o Advisor do Supabase marca isso como "Security Definer View"); com ela, a RLS de `sessions` continua valendo dentro da view. O resultado é o mesmo, porque a policy de `sessions` já libera sessões públicas para qualquer pessoa logada.
 
 **No front:** `badgeService.js` tem um `get*` (uma consulta em lote por lista de ids, devolve `Map`/`Set`) e um `evaluate*` (puro) por badge. `fetchBadgeData(userIds)` roda todos os `get*` com `Promise.allSettled`: se uma view falhar (não existe, erro de rede), os badges dela ficam bloqueados e sem progresso, e o resto da página segue normal. `evaluateAllBadges(userId, data)` monta a lista dos 6 badges ativos, usada pelos dois lugares que mostram badges: `EditProfile.jsx` (grade do perfil) e `useCommunityBadges.js` (mural da Comunidade).
 
@@ -236,11 +240,34 @@ Uma view por badge (ou uma compartilhada, quando dois badges precisam da mesma c
 
 Um comportamento do Postgres/PostgREST que aparece várias vezes no código deste projeto e que vale entender bem: **quando uma operação (`UPDATE`/`DELETE`) é bloqueada por RLS porque a linha não é visível/permitida para quem chamou, o Supabase não retorna um erro** — ele retorna sucesso, só que com **zero linhas afetadas**. Ou seja, `error` fica vazio, mas nada mudou de fato no banco. Por isso, em vários pontos sensíveis do código (cancelar/rejeitar conexão, decidir sessão pública, upload+insert de foto de sessão), depois de um `.update()`/`.delete()` o código pede de volta as linhas afetadas via `.select()` e confere se o array veio vazio — só checar `error` não é suficiente para saber se a operação realmente aconteceu.
 
+### Quem as políticas atingem (`TO authenticated`)
+
+Uma política criada sem dizer `TO <papel>` vale para **todo mundo**, inclusive o papel `anon`: o visitante sem login. A chave "anon" do Supabase fica dentro do código do site, ao alcance de qualquer pessoa. Até 2026-12-06, as 30 políticas das tabelas do app eram assim, e quem tivesse essa chave conseguia ler, sem login, todos os perfis aprovados e todas as sessões públicas. A migration `20261206120000_security_advisor_fixes.sql` passou todas para `TO authenticated` com `ALTER POLICY`, que muda só o "para quem vale" e mantém as condições. O site não perde nada: ele só fala com essas tabelas com alguém logado, inclusive no cadastro, porque o `signUp` já devolve uma sessão (a política de INSERT de `profile_contacts` exige `auth.uid()`, e o cadastro funciona). **Política nova deve sempre ter `TO authenticated`.**
+
+O mesmo vale para funções: o Supabase dá permissão de executar toda função nova **diretamente** ao `anon`, então `REVOKE ALL ... FROM PUBLIC` sozinho não basta. Toda RPC nova precisa de `REVOKE EXECUTE ... FROM PUBLIC, anon` e `GRANT EXECUTE ... TO authenticated` (ou só `service_role`).
+
+### Storage (buckets e regras)
+
+Três buckets, todos **públicos**: `profile-photos`, `session-proofs` e `email-assets` (o logo dos e-mails). Como são públicos, as fotos aparecem pela URL pública (`getPublicUrl`), que **não passa pelas regras**. As regras só controlam o que se faz pela API: listar, enviar, sobrescrever e apagar.
+
+Regras desde a migration `20261206120000_security_advisor_fixes.sql` (só para logados, só nos próprios arquivos, pelo nome que o site usa):
+
+| Bucket | Arquivo que cada pessoa pode ler/enviar/atualizar/apagar | Quem grava |
+|---|---|---|
+| `profile-photos` | exatamente `profiles/<meu-id>.jpg` | `EditProfile.jsx` (envia com `upsert`, que sobrescreve o mesmo arquivo; não apaga antes) |
+| `session-proofs` | nomes que começam com `sessions/session_<meu-id>_` | `useAddSession.js` (envia; apaga se a sessão não for salva) |
+| `email-assets` | nenhum: só pelo painel do Supabase | — |
+
+A leitura (SELECT) do próprio arquivo continua liberada porque, no Storage, **apagar e sobrescrever também exigem SELECT**. Ninguém consegue listar o bucket inteiro. Se o padrão de nome dos arquivos mudar no código, as regras precisam mudar junto.
+
+Antes dessa migration: qualquer pessoa, mesmo sem login, listava `profile-photos` e `session-proofs` inteiros. Isso incluía fotos de sessões privadas, que dava para achar porque o nome do arquivo leva o id da pessoa. Qualquer pessoa logada podia enviar ou sobrescrever qualquer arquivo de qualquer bucket, e **não existia regra de DELETE**, então os `.remove()` do site nunca apagaram nada (falhavam em silêncio).
+
 ### Funções `SECURITY DEFINER`
 
 São funções do Postgres que rodam com o privilégio de quem *criou* a função, não de quem a *chama* — usadas quando é preciso fazer algo que a RLS normal não permitiria para o usuário comum, mas de forma controlada (a própria função checa manualmente se quem chamou tem permissão para aquela ação específica):
 
-- **`approve_profile(target_id)`** — só quem é admin (checado dentro da função) pode chamar; marca `is_approved = true`.
+- **`approve_profile(target_id)`** — só quem é admin (checado dentro da função) pode chamar. Marca `is_approved = true` e `approved_at = now()`, só se a pessoa ainda não estava aprovada. Essa é a versão em produção, da branch `feature/email-scheduling-foundation`; o arquivo `20260704120000` da `main` tem a versão antiga, sem `approved_at`.
+- **`touch_last_seen(threshold_hours)`** — grava `last_seen_at = now()` na linha de quem chama, no máximo uma vez a cada N horas (padrão 12). Existe em produção, mas o site ainda não a chama.
 - **`approve_public_session(session_id, decision)`** — só o `partner_id` daquela sessão específica pode chamar, e só se ela estiver `pendente_aprovacao`; muda o `status` para `publica` ou de volta para `privada`.
 - **`respond_call_invite(invite_id, chosen_time, timezone)`** — só o `receiver_id` do convite, só se `pendente`. `chosen_time` precisa estar em `proposed_times` e no futuro (e a conexão ainda precisa existir) → `confirmado`; `NULL` → `recusado` ("Nenhum horário serve"). Guarda o fuso de quem respondeu.
 - **`cancel_call_invite(invite_id)`** — convite `pendente`: só quem propôs cancela (quem recebeu usa "Nenhum horário serve"). Convite `confirmado`: qualquer uma das duas pessoas cancela, enquanto a call não terminou. Grava `cancelled_by`.
@@ -328,7 +355,7 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 
 `useAddSession.js` comprime a foto de prova da sessão do mesmo jeito conceitual (1600px, qualidade 0.8), **exceto GIFs**, que sobem sem compressão (só respeitando um limite máximo de tamanho, `MAX_PHOTO_SIZE`) para não perder a animação — comprimir GIF de verdade exigiria uma biblioteca própria para isso, que ainda não foi implementada (gap conhecido).
 
-A função `uploadSessionPhoto` retorna tanto a URL pública quanto o `path` do arquivo no Storage. Isso importa porque, se o `INSERT` da sessão falhar **depois** da foto já ter subido (erro explícito, ou bloqueio silencioso de RLS — checado via `data?.length`, o mesmo padrão de "sucesso com zero linhas" explicado na seção 5), o código usa esse `path` para apagar a foto recém-subida do Storage antes de propagar o erro — evitando deixar um arquivo órfão sem sessão associada. Isso só previne órfãos *novos*; os que já existiam antes dessa correção não foram limpos (ver gap conhecido em PRODUTO.md).
+A função `uploadSessionPhoto` retorna tanto a URL pública quanto o `path` do arquivo no Storage. Isso importa porque, se o `INSERT` da sessão falhar **depois** da foto já ter subido (erro explícito, ou bloqueio silencioso de RLS — checado via `data?.length`, o mesmo padrão de "sucesso com zero linhas" explicado na seção 5), o código usa esse `path` para apagar a foto recém-subida do Storage antes de propagar o erro — evitando deixar um arquivo órfão sem sessão associada. **Na prática, essa limpeza só passou a funcionar com a migration `20261206120000_security_advisor_fixes.sql`:** antes dela, o Storage não tinha regra de DELETE e o `.remove()` não apagava nada, sem dar erro. Os órfãos de antes disso não foram limpos (ver gap conhecido em PRODUTO.md). Apagar uma sessão também não apaga a foto dela.
 
 ---
 
@@ -413,7 +440,8 @@ Lista única, consolidando tudo já sinalizado como gap/pendência (no CLAUDE.md
 
 - **Feed da Comunidade não invalida o cache na hora** quando uma sessão pública é aprovada — só atualiza quando o cache de 5 minutos expira ou a página recarrega.
 - **Sem compressão de GIF** em fotos de sessão (sobe sem compressão, só limitado por tamanho máximo).
-- **Fotos órfãs antigas** em `session-proofs`, de antes da correção que limpa órfãos automaticamente — não foram removidas manualmente ainda.
+- **Fotos órfãs antigas** em `session-proofs`: de antes de 2026-12-06 (até então o `.remove()` não apagava nada, por falta de regra de DELETE no Storage) e de qualquer sessão apagada (apagar a sessão não apaga a foto). Não foram removidas ainda.
+- **SQL da régua de e-mails aplicado sem o código.** As migrations de `feature/email-scheduling-foundation` (`approved_at`, `last_seen_at`, `profile_complete`, `email_log`, `touch_last_seen`, `approve_profile` reescrita) estão em produção, mas os arquivos só existem naquela branch. Quando ela for retomada, os arquivos de migration precisam vir para a `main` como registro, sem rodar de novo.
 - **`getMatches()` em `matchService.js` parece código não utilizado** — `usePartners.js` reimplementa a mesma lógica inline em vez de chamá-la. Candidato a remoção ou consolidação.
 - **Checagem de admin duplicada e não centralizada.** `DashboardLayout` e `Admin.jsx` cada um reimplementa sua própria checagem de `is_admin`/`is_approved`, sem um hook/guard compartilhado (ex.: `useRequireAdmin`). Funciona hoje porque só existe uma tela protegida por admin, mas não escala bem se mais telas precisarem do mesmo gate.
 - **Proteção de rota é só client-side.** Não existe guard de rota no `react-router`; cada página autenticada (via `DashboardLayout`) ou a rota `/admin` checam permissão dentro do próprio componente, depois de montado (checagem assíncrona, roda depois do primeiro render). A segurança real dos dados vem da RLS do banco, não do roteamento — mas vale ter isso em mente ao adicionar novas rotas sensíveis.
