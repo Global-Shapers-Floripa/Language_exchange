@@ -14,7 +14,6 @@ import PushSetting from "../../components/common/PushSetting";
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { INTERESTS, getInterestCodeByName } from "../../constants/interests";
 import { COUNTRIES } from "../../constants/countries";
-import { getBadgeDefinition } from "../../constants/badges";
 import {
   CEFR_LEVELS,
   parseLanguageString,
@@ -25,17 +24,8 @@ import { getFlagUrl } from "../../utils/countryFlag";
 import { drawToResizedBlob } from "../../utils/imageResize";
 import { useCountryProgress } from "../../hooks/useCountryProgress";
 import {
-  getPolyglotCounts,
-  evaluatePolyglot,
-  evaluatePhotoMemory,
-  getPhotoMemoryHolders,
-  getSessionsCounts,
-  evaluateSessionsCount,
-  getHoursPracticed,
-  evaluateHoursPracticed,
-  getPartnerStats,
-  evaluateLoyalPartner,
-  evaluateIcebreaker,
+  fetchBadgeData,
+  evaluateAllBadges,
 } from "../../services/badgeService";
 
 // Avatar é sempre um recorte quadrado (Cropper aspect={1}) exibido pequeno
@@ -209,63 +199,12 @@ const EditProfile = () => {
           // Cada badge depende da própria view (badge_polyglot_holders,
           // badge_photo_memory_holders, badge_sessions_count_holders,
           // badge_hours_practiced_holders, badge_partner_stats) — nenhum
-          // vem mais de profiles.speaks/learns. Ver badgeService.js.
-          const [
-            polyglotCounts,
-            photoMemoryHolders,
-            sessionsCounts,
-            hoursPracticed,
-            partnerStats,
-          ] = await Promise.all([
-            getPolyglotCounts([user.id]),
-            getPhotoMemoryHolders([user.id]),
-            getSessionsCounts([user.id]),
-            getHoursPracticed([user.id]),
-            getPartnerStats([user.id]),
-          ]);
-
-          const polyglotDef = getBadgeDefinition("polyglot");
-          const photoMemoryDef = getBadgeDefinition("photoMemory");
-          const sessionsCountDef = getBadgeDefinition("sessionsCount");
-          const hoursPracticedDef = getBadgeDefinition("hoursPracticed");
-          const loyalPartnerDef = getBadgeDefinition("loyalPartner");
-          const icebreakerDef = getBadgeDefinition("icebreaker");
-
-          setBadges([
-            {
-              id: "polyglot",
-              icon: polyglotDef.icon,
-              levelsTotal: polyglotDef.levels.length,
-              ...evaluatePolyglot(user.id, polyglotCounts),
-            },
-            {
-              id: "photoMemory",
-              icon: photoMemoryDef.icon,
-              ...evaluatePhotoMemory(user.id, photoMemoryHolders),
-            },
-            {
-              id: "sessionsCount",
-              icon: sessionsCountDef.icon,
-              levelsTotal: sessionsCountDef.levels.length,
-              ...evaluateSessionsCount(user.id, sessionsCounts),
-            },
-            {
-              id: "hoursPracticed",
-              icon: hoursPracticedDef.icon,
-              levelsTotal: hoursPracticedDef.levels.length,
-              ...evaluateHoursPracticed(user.id, hoursPracticed),
-            },
-            {
-              id: "loyalPartner",
-              icon: loyalPartnerDef.icon,
-              ...evaluateLoyalPartner(user.id, partnerStats),
-            },
-            {
-              id: "icebreaker",
-              icon: icebreakerDef.icon,
-              ...evaluateIcebreaker(user.id, partnerStats),
-            },
-          ]);
+          // vem mais de profiles.speaks/learns. fetchBadgeData nunca
+          // lança erro: view que falhar só deixa os badges dela bloqueados
+          // e sem progresso, sem cair no alerta de "erro ao carregar
+          // perfil" abaixo. Ver badgeService.js.
+          const badgeData = await fetchBadgeData([user.id]);
+          setBadges(evaluateAllBadges(user.id, badgeData));
         }
       } catch (error) {
         console.error(error);

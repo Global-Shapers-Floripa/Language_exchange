@@ -58,3 +58,13 @@
   font-size: 0.9rem;
   line-height: 1.5;
 }
+
+.badge-detail-modal-progress {
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff1e0;
+  color: #b35c00;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

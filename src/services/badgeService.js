@@ -1,6 +1,16 @@
 import { supabase } from "./supabaseClient";
 import { getBadgeDefinition } from "../constants/badges";
 
+// Resultado de um badge cuja view não pôde ser lida (ex: migration ainda
+// não aplicada, erro de rede) — aparece bloqueado e sem progresso, em vez
+// de derrubar o Perfil/a Comunidade inteiros. Ver fetchBadgeData abaixo.
+const UNAVAILABLE = {
+  achieved: false,
+  level: null,
+  progressCurrent: null,
+  progressTarget: null,
+};
+
 // Compartilhado por todo badge com níveis (array de thresholds numéricos):
 // acha em qual nível o total atual se encaixa, e qual o próximo alvo pra
 // exibir progresso quando ainda não conquistou nenhum nível.
@@ -40,6 +50,7 @@ export const getPolyglotCounts = async (userIds) => {
 };
 
 export const evaluatePolyglot = (userId, countsMap) => {
+  if (!countsMap) return UNAVAILABLE;
   const { levels } = getBadgeDefinition("polyglot");
   return evaluateLevels(countsMap.get(userId) || 0, levels);
 };
@@ -64,12 +75,16 @@ export const getPhotoMemoryHolders = async (userIds) => {
   return new Set((data || []).map((row) => row.user_id));
 };
 
-export const evaluatePhotoMemory = (userId, holdersSet) => ({
-  achieved: holdersSet.has(userId),
-  level: null,
-  progressCurrent: null,
-  progressTarget: null,
-});
+export const evaluatePhotoMemory = (userId, holdersSet) => {
+  if (!holdersSet) return UNAVAILABLE;
+
+  return {
+    achieved: holdersSet.has(userId),
+    level: null,
+    progressCurrent: null,
+    progressTarget: null,
+  };
+};
 
 // =========================
 // PRATICANTE (sessionsCount)
@@ -90,6 +105,7 @@ export const getSessionsCounts = async (userIds) => {
 };
 
 export const evaluateSessionsCount = (userId, countsMap) => {
+  if (!countsMap) return UNAVAILABLE;
   const { levels } = getBadgeDefinition("sessionsCount");
   return evaluateLevels(countsMap.get(userId) || 0, levels);
 };
@@ -114,6 +130,7 @@ export const getHoursPracticed = async (userIds) => {
 };
 
 export const evaluateHoursPracticed = (userId, minutesMap) => {
+  if (!minutesMap) return UNAVAILABLE;
   const { levels } = getBadgeDefinition("hoursPracticed");
   const totalHours = Math.floor((minutesMap.get(userId) || 0) / 60);
   return evaluateLevels(totalHours, levels);
@@ -150,6 +167,7 @@ export const getPartnerStats = async (userIds) => {
 // Binário (sem níveis), mas com progresso numérico — diferente de Photo
 // Memory, que não tem uma fração fazer sentido.
 export const evaluateLoyalPartner = (userId, statsMap) => {
+  if (!statsMap) return UNAVAILABLE;
   const { threshold } = getBadgeDefinition("loyalPartner");
   const current = statsMap.get(userId)?.maxPartnerSessions || 0;
 
@@ -162,6 +180,7 @@ export const evaluateLoyalPartner = (userId, statsMap) => {
 };
 
 export const evaluateIcebreaker = (userId, statsMap) => {
+  if (!statsMap) return UNAVAILABLE;
   const { threshold } = getBadgeDefinition("icebreaker");
   const current = statsMap.get(userId)?.distinctPartnersCount || 0;
 
@@ -172,3 +191,61 @@ export const evaluateIcebreaker = (userId, statsMap) => {
     progressTarget: threshold,
   };
 };
+
+// =========================
+// BUSCA + AVALIAÇÃO DE TODOS OS BADGES
+// =========================
+// Usado pelos dois lugares que mostram badges (EditProfile.jsx e
+// useCommunityBadges.js). Promise.allSettled em vez de Promise.all: cada
+// view é independente, então se uma delas falhar (ex: migration das views
+// da leva 2 ainda não aplicada no banco) só os badges dela ficam
+// indisponíveis — os outros continuam aparecendo normalmente.
+const BADGE_SOURCES = {
+  polyglotCounts: getPolyglotCounts,
+  photoMemoryHolders: getPhotoMemoryHolders,
+  sessionsCounts: getSessionsCounts,
+  hoursPracticed: getHoursPracticed,
+  partnerStats: getPartnerStats,
+};
+
+export const fetchBadgeData = async (userIds) => {
+  const entries = Object.entries(BADGE_SOURCES);
+  const results = await Promise.allSettled(
+    entries.map(([, fetchSource]) => fetchSource(userIds)),
+  );
+
+  return Object.fromEntries(
+    entries.map(([key], index) => {
+      const result = results[index];
+      if (result.status === "fulfilled") return [key, result.value];
+
+      console.error(`Erro ao buscar dados de badge (${key}):`, result.reason);
+      return [key, null];
+    }),
+  );
+};
+
+// Ordem de exibição dos badges ativos (grade do Perfil e mural). Os badges
+// do backlog em constants/badges.js ficam de fora até ganharem lógica.
+const BADGE_EVALUATORS = [
+  { id: "polyglot", evaluate: (id, data) => evaluatePolyglot(id, data.polyglotCounts) },
+  { id: "photoMemory", evaluate: (id, data) => evaluatePhotoMemory(id, data.photoMemoryHolders) },
+  { id: "sessionsCount", evaluate: (id, data) => evaluateSessionsCount(id, data.sessionsCounts) },
+  { id: "hoursPracticed", evaluate: (id, data) => evaluateHoursPracticed(id, data.hoursPracticed) },
+  { id: "loyalPartner", evaluate: (id, data) => evaluateLoyalPartner(id, data.partnerStats) },
+  { id: "icebreaker", evaluate: (id, data) => evaluateIcebreaker(id, data.partnerStats) },
+];
+
+// Todos os badges ativos de UMA pessoa, já avaliados, a partir do que
+// fetchBadgeData devolveu. 'levelsTotal' só existe pra badge com níveis.
+export const evaluateAllBadges = (userId, badgeData) =>
+  BADGE_EVALUATORS.map(({ id, evaluate }) => {
+    const { icon, levels } = getBadgeDefinition(id);
+
+    return {
+      id,
+      icon,
+      ...(levels ? { levelsTotal: levels.length } : {}),
+      ...evaluate(userId, badgeData),
+    };
+  });
