@@ -9,6 +9,7 @@ import { COUNTRIES } from "../../constants/countries";
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import { getFlagUrl } from "../../utils/countryFlag";
+import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download } from "lucide-react";
 import "./admin.css";
 
@@ -89,7 +90,7 @@ const slugify = (text) =>
     .toLowerCase();
 
 const getSessionPhotoFilename = (session) => {
-  const dateStr = new Date(session.date).toISOString().slice(0, 10);
+  const dateStr = sessionDay(session.date);
   const names = slugify(`${session.host_name}-${session.partner_name}`) || "sessao";
   const extMatch = session.session_photo_url.match(/\.(\w+)(?:\?|$)/);
   const ext = extMatch ? extMatch[1] : "jpg";
@@ -171,7 +172,7 @@ const downloadCSV = (csvContent, filename) => {
 
 const Admin = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation("constants");
+  const { t, i18n } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
 
   const [users, setUsers] = useState([]);
@@ -1146,7 +1147,7 @@ const Admin = () => {
                     {session.host_name} ↔ {session.partner_name}
                   </h4>
 
-                  <p>📅 {new Date(session.date).toLocaleDateString("pt-BR")}</p>
+                  <p>📅 {formatSessionDate(session.date, i18n.resolvedLanguage)}</p>
 
                   <p>⏱️ {session.duration} minutos</p>
 

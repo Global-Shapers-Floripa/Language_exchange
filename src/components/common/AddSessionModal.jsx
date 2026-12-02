@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X, Upload, FilePlus } from 'lucide-react';
 import { useAddSession } from '../../hooks/useAddSession';
 import SearchableSelect from './SearchableSelect';
+import { todayLocal } from '../../utils/sessionDate';
 import { LANGUAGES, MAX_PHOTO_SIZE, MAX_UPLOAD_SANITY_SIZE, ALLOWED_PHOTO_TYPES } from '../../constants/languages';
 import './AddSessionModal.css';
 
@@ -16,7 +17,7 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
   const { t: td } = useTranslation("dashboard");
   const [formData, setFormData] = useState({
     partner_id: initialPartnerId || '',
-    date: initialValues?.date || new Date().toISOString().split('T')[0],
+    date: initialValues?.date || todayLocal(),
     duration: initialValues?.duration || 60,
     languages: initialValues?.languages || [],
     notes: '',
@@ -153,7 +154,7 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
       // Reset form
       setFormData({
         partner_id: '',
-        date: new Date().toISOString().split('T')[0],
+        date: todayLocal(),
         duration: 60,
         languages: [],
         notes: '',

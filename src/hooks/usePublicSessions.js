@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { supabase } from "../services/supabaseClient";
+import { formatSessionDate } from "../utils/sessionDate";
 
 import { LANGUAGES } from "../constants/languages";
 import { getCachedPublicSessions, setCachedPublicSessions } from "./useCache";
@@ -9,7 +10,7 @@ import { getCachedPublicSessions, setCachedPublicSessions } from "./useCache";
 // Feed público: sessões com status = 'publica', visíveis para qualquer
 // usuário aprovado — não filtra por user_id/partner_id como useSessions.js.
 export const usePublicSessions = () => {
-  const { t } = useTranslation("constants");
+  const { t, i18n } = useTranslation("constants");
   const cachedPublicSessions = getCachedPublicSessions();
   const [publicSessions, setPublicSessions] = useState(cachedPublicSessions || []);
 
@@ -78,7 +79,7 @@ export const usePublicSessions = () => {
           ownerName: ownerProfile?.full_name || "Desconhecido",
           partnerName: session.partner?.full_name || "Desconhecido",
           hub: ownerProfile?.hub || session.partner?.hub || "N/A",
-          date: new Date(session.date).toLocaleDateString("pt-BR"),
+          date: formatSessionDate(session.date, i18n.resolvedLanguage),
           duration: session.duration,
           languages: languageNames || "N/A",
           notes: session.notes || "",

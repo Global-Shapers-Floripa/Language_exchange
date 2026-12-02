@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { supabase } from "../services/supabaseClient";
+import { formatSessionDate } from "../utils/sessionDate";
 
 import { LANGUAGES } from "../constants/languages";
 import { COUNTRIES } from "../constants/countries";
 
 export const useSessions = () => {
-  const { t } = useTranslation("constants");
+  const { t, i18n } = useTranslation("constants");
   const [sessions, setSessions] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -154,7 +155,7 @@ export const useSessions = () => {
             ? t(`countries.${countryInfo.code}`)
             : displayProfile?.country || "",
 
-          date: new Date(session.date).toLocaleDateString("pt-BR"),
+          date: formatSessionDate(session.date, i18n.resolvedLanguage),
 
           duration: session.duration,
 

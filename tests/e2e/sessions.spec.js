@@ -52,6 +52,42 @@ test.describe("Sessões", () => {
     ).toBeVisible();
   });
 
+  test("sessão registrada hoje aparece com a data de hoje", async ({ page }) => {
+    // "Hoje" no fuso do navegador do teste (America/Sao_Paulo, ver
+    // playwright.config.js). Antes da correção, o card mostrava o dia
+    // anterior: a data só-dia era lida como meia-noite UTC.
+    const now = new Date();
+    const inSaoPaulo = (options) =>
+      new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", ...options }).format(now);
+    const todayInput = `${inSaoPaulo({ year: "numeric" })}-${inSaoPaulo({ month: "2-digit" })}-${inSaoPaulo({ day: "2-digit" })}`;
+    const todayShown = inSaoPaulo({ day: "2-digit", month: "2-digit", year: "numeric" });
+    // Duração diferente das outras sessões de teste, para achar o card certo
+    const duration = "37";
+
+    await page.getByRole("button", { name: "Nova Sessão" }).click();
+
+    const modal = page.locator(".session-modal-content");
+    await expect(modal).toBeVisible();
+
+    // O campo de data já vem com hoje no fuso local (não o "hoje" em UTC)
+    await expect(modal.locator("#date")).toHaveValue(todayInput);
+
+    await modal.getByText("Buscar conexão por nome ou hub...").click();
+    await page.getByRole("button", { name: TEST_PARTNER_LABEL }).click();
+    await modal.locator("#duration").fill(duration);
+    await modal.getByText("Selecione os idiomas...").click();
+    await modal.locator(".searchable-select-option", { hasText: /^Português$/ }).click();
+    await modal.locator("h2", { hasText: "Registrar Nova Sessão" }).click();
+    await modal.locator("#notes").fill(TEST_SESSION_NOTES);
+
+    await page.getByRole("button", { name: "Registrar Sessão" }).click();
+    await expect(modal).not.toBeVisible();
+
+    const card = page.locator(".session-card-v2", { hasText: `${duration} min` }).first();
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(todayShown);
+  });
+
   test("submeter sem selecionar parceiro mostra erro e não salva", async ({
     page,
   }) => {
