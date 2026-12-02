@@ -4,6 +4,7 @@ import { X, FilePlus } from "lucide-react";
 import PersonAvatar from "./PersonAvatar";
 import CallInviteCard from "./CallInviteCard";
 import { formatCallDate, getBrowserTimeZone } from "../../utils/calendar";
+import { timeZoneLabel } from "../../utils/timeZoneName";
 import "./CallsSection.css";
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
@@ -64,7 +65,7 @@ const CallsSection = ({
       {/* Título único da seção, no mesmo estilo de "Minhas sessões" logo abaixo */}
       <div className="calls-section-header">
         <h2 className="calls-section-title">{t("calls.upcoming")}</h2>
-        <span className="calls-tz">{t("calls.timezone", { tz: getBrowserTimeZone() })}</span>
+        <span className="calls-tz">{t("calls.timezone", { tz: timeZoneLabel(getBrowserTimeZone(), i18n.language) })}</span>
       </div>
 
       {/* ========================= */}

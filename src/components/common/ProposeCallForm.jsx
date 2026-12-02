@@ -10,6 +10,7 @@ import {
   getBrowserTimeZone,
   nowAsDateTimeLocal,
 } from "../../utils/calendar";
+import { timeZoneLabel } from "../../utils/timeZoneName";
 import { notifyCallInvite } from "../../hooks/useCallInvites";
 import { requestPushInvite } from "../../utils/push";
 import "./ProposeCallForm.css";
@@ -55,7 +56,7 @@ const getCallLanguageOptions = (myProfile, partner) => {
 // onViewCalls: botão "Ver em Sessões" da mensagem de sucesso — quem navega
 // é o PartnerModal, porque este formulário já se fechou nesse momento.
 const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, onViewCalls }) => {
-  const { t } = useTranslation("partners");
+  const { t, i18n } = useTranslation("partners");
   const { t: tc } = useTranslation("constants");
 
   const languageChoices = useMemo(
@@ -174,7 +175,7 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
   return (
     <form className="propose-call-form" onSubmit={handleSubmit}>
       <h4>{t("calls.formTitle")}</h4>
-      <p className="propose-call-tz">{t("calls.timezone", { tz: getBrowserTimeZone() })}</p>
+      <p className="propose-call-tz">{t("calls.timezone", { tz: timeZoneLabel(getBrowserTimeZone(), i18n.language) })}</p>
 
       {/* ========================= */}
       {/* HORÁRIOS (1 a 3) */}
