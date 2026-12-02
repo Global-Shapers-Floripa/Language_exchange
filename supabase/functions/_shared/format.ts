@@ -1,7 +1,10 @@
 // Formatação de datas/horários e idioma compartilhada pelas Edge Functions
 // (notify-call-invite, call-reminders, e os textos de push). Mantém e-mail
 // e push no mesmo formato: data no fuso de quem recebe, com o nome do fuso
-// escrito ("horário de Brasília", "São Paulo time").
+// escrito no idioma de quem lê ("horário de Brasília", "Lisbon time" —
+// ver timeZoneName.ts).
+
+import { timeZoneLabel } from "./timeZoneName.ts";
 
 // =========================
 // IDIOMA
@@ -41,27 +44,6 @@ const dateParts = (date: Date, lang: Lang, options: Intl.DateTimeFormatOptions) 
       .map((part) => [part.type, part.value]),
   );
 
-// Nome da cidade do fuso IANA ("America/Sao_Paulo" → "São Paulo"); os
-// acentos que o identificador não tem ficam aqui.
-const ZONE_CITY_OVERRIDES: Record<string, string> = {
-  "America/Sao_Paulo": "São Paulo",
-  "America/Belem": "Belém",
-  "America/Maceio": "Maceió",
-  "America/Cuiaba": "Cuiabá",
-  "America/Bogota": "Bogotá",
-  "America/Asuncion": "Asunción",
-};
-
-const zoneLabel = (timeZone: string, lang: Lang) => {
-  if (timeZone === "UTC") return "UTC";
-  if (lang === "pt" && timeZone === "America/Sao_Paulo") return "horário de Brasília";
-  const city =
-    ZONE_CITY_OVERRIDES[timeZone] ?? (timeZone.split("/").pop() || timeZone).replace(/_/g, " ");
-  if (lang === "pt") return `horário de ${city}`;
-  if (lang === "es") return `hora de ${city}`;
-  return `${city} time`;
-};
-
 // =========================
 // DATAS
 // =========================
@@ -86,16 +68,16 @@ export const formatCallDate = (iso: string, lang: Lang, timeZone: string | null)
 
   if (lang === "en") {
     const p = dateParts(date, lang, { ...timeOptions(lang, zone), weekday: "long", month: "short", day: "numeric" });
-    return `${p.weekday}, ${p.month} ${p.day}, ${timeText(p, lang)} (${zoneLabel(zone, lang)})`;
+    return `${p.weekday}, ${p.month} ${p.day}, ${timeText(p, lang)} (${timeZoneLabel(zone, lang)})`;
   }
 
   const p = dateParts(date, lang, { ...timeOptions(lang, zone), weekday: "long", day: "2-digit", month: "2-digit" });
-  return `${p.weekday}, ${p.day}/${p.month}, ${timeText(p, lang)} (${zoneLabel(zone, lang)})`;
+  return `${p.weekday}, ${p.day}/${p.month}, ${timeText(p, lang)} (${timeZoneLabel(zone, lang)})`;
 };
 
 // Ex.: pt "21h51 (horário de Brasília)", en "9:51 PM (São Paulo time)"
 export const formatCallTime = (iso: string, lang: Lang, timeZone: string | null) => {
   const zone = isValidTimeZone(timeZone) ? timeZone : "UTC";
   const p = dateParts(new Date(iso), lang, timeOptions(lang, zone));
-  return `${timeText(p, lang)} (${zoneLabel(zone, lang)})`;
+  return `${timeText(p, lang)} (${timeZoneLabel(zone, lang)})`;
 };
