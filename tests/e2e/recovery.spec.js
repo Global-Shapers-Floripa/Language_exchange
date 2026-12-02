@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 // E-mail descartável e identificável: o Supabase responde com sucesso ao
 // pedido de reset independente do e-mail existir (proteção anti-enumeração),

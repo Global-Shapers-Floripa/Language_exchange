@@ -14,7 +14,7 @@ It's a closed-community platform for Global Shapers Florianópolis members: sign
 - `npm run build` — production build
 - `npm run preview` — preview the production build
 - `npm run lint` — run ESLint (flat config, `eslint.config.js`)
-- `npm run test:e2e` — run Playwright E2E tests (`tests/e2e/`); requires `.env.test` (copy from `.env.test.example`) with credentials for a dedicated, pre-approved Supabase test user — never a real user account
+- `npm run test:e2e` — run Playwright E2E tests (`tests/e2e/`); requires `.env.test` (copy from `.env.test.example`) with credentials for a dedicated, pre-approved Supabase test user — never a real user account. Runs against the **production** Supabase: every spec must import `test`/`expect` from `tests/e2e/fixtures.js` (blocks all browser calls to Edge Functions, so no e-mail/push), and `globalSetup.js` refuses to run unless the login account is in hub `E2E-TEST`. Test accounts must never have `push_subscriptions` (the chat push trigger fires server-side). The valid-signup test only runs with `E2E_ALLOW_SIGNUP=1` (it creates a real account). Details in `tests/e2e/README.md`
 
 Supabase Edge Functions live under `supabase/functions/` (Deno runtime) and are deployed independently via the Supabase CLI — they are not built/bundled by Vite.
 
