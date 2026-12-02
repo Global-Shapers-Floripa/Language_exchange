@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { supabase } from "../services/supabaseClient";
+import { formatSessionDate } from "../utils/sessionDate";
 
 import { LANGUAGES } from "../constants/languages";
 
@@ -9,7 +10,7 @@ import { LANGUAGES } from "../constants/languages";
 // aguardando a decisão dele para virar pública ou voltar a ser privada.
 // Diferente de useSessions.js, que só busca sessões onde user_id = auth.uid().
 export const usePendingApprovals = () => {
-  const { t } = useTranslation("constants");
+  const { t, i18n } = useTranslation("constants");
   const [pendingApprovals, setPendingApprovals] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -82,7 +83,7 @@ export const usePendingApprovals = () => {
           requester: requesterProfile?.full_name || "Desconhecido",
           hub: requesterProfile?.hub || "N/A",
           preferred_language: requesterProfile?.preferred_language,
-          date: new Date(session.date).toLocaleDateString("pt-BR"),
+          date: formatSessionDate(session.date, i18n.resolvedLanguage),
           duration: session.duration,
           languages: languageNames || "N/A",
           notes: session.notes || "",

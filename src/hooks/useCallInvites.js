@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../services/supabaseClient";
 import { getBrowserTimeZone, getCallEnd, toLocalDateString } from "../utils/calendar";
+import { sessionDay } from "../utils/sessionDate";
 
 // Convites de call (call_invites) do usuário logado, já separados nos grupos
 // da seção "Calls" (topo da página Sessões) e do quadro do Início. Sem cache de propósito (não
@@ -174,7 +175,7 @@ export const useCallInvites = () => {
   const hasLoggedSession = (invite) => {
     const callDate = toLocalDateString(invite.chosen_time);
     return loggedSessions.some(
-      (s) => s.partner_id === invite.otherProfile?.id && s.date?.slice(0, 10) === callDate,
+      (s) => s.partner_id === invite.otherProfile?.id && sessionDay(s.date) === callDate,
     );
   };
 
