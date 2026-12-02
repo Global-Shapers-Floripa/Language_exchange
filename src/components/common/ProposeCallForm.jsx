@@ -149,8 +149,9 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
 
       notifyCallInvite(created[0].id, "invite");
 
+      // titleText (e não title): o nome vem do perfil, e "title" vira HTML no Swal
       Swal.fire({
-        title: t("calls.sent", { name: firstName(partner.full_name) }),
+        titleText: t("calls.sent", { name: firstName(partner.full_name) }),
         icon: "success",
         confirmButtonColor: "#0B0829",
         showDenyButton: Boolean(onViewCalls),

@@ -130,8 +130,9 @@ const CallInviteCard = ({
     setBusy(true);
     try {
       await onRespond(invite.id, chosenTime);
+      // titleText (e não title): o nome vem do perfil, e "title" vira HTML no Swal
       Swal.fire({
-        title: t("calls.confirmed", { name }),
+        titleText: t("calls.confirmed", { name }),
         icon: "success",
         confirmButtonColor: "#0B0829",
       });
@@ -161,7 +162,7 @@ const CallInviteCard = ({
   // =========================
   const handleCancel = async () => {
     const confirmResult = await Swal.fire({
-      title: t("calls.cancelConfirm", { name }),
+      titleText: t("calls.cancelConfirm", { name }),
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: t("calls.cancelYes"),
