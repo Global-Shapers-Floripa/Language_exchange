@@ -23,9 +23,12 @@
 -- PASSO 1: Completar o perfil da conta de teste de LOGIN
 -- =========================================================
 
+-- hub = 'E2E-TEST' esconde a conta das pessoas reais (Explorar, Comunidade,
+-- Admin) e é exigido pela trava de tests/e2e/globalSetup.js.
 UPDATE public.profiles
 SET speaks = 'Português',
-    learns = 'Inglês'
+    learns = 'Inglês',
+    hub = 'E2E-TEST'
 WHERE id = (
   SELECT id FROM auth.users WHERE email = 'teste.e2e@seudominio.com'
 );

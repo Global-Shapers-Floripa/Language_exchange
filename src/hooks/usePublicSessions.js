@@ -105,8 +105,15 @@ export const usePublicSessions = () => {
         };
       });
 
-      setPublicSessions(formatted);
-      setCachedPublicSessions(formatted);
+      // Contas de teste E2E (hub "E2E-TEST", ver E2E_TEST_DATA_SETUP.sql) não
+      // aparecem no feed — hoje as sessões de teste são privadas, isso é só
+      // uma garantia a mais caso alguma vire pública por engano.
+      const visible = formatted.filter(
+        (session) => session.owner.hub !== "E2E-TEST" && session.partner.hub !== "E2E-TEST",
+      );
+
+      setPublicSessions(visible);
+      setCachedPublicSessions(visible);
       setError(null);
     } catch (err) {
       console.error("Erro ao buscar feed de sessões públicas:", err);

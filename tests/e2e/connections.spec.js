@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { login } from "./helpers";
 
 // Alvo fixo criado em E2E_TEST_DATA_SETUP.sql — evita enviar solicitações de

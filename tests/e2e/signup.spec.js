@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 // Prefixo/hub identificáveis para permitir localizar e limpar essas contas
 // depois pelo painel Admin (busca por "e2e" já encontra pelo hub ou e-mail).
@@ -18,6 +18,13 @@ test.describe("Signup", () => {
   test("cadastro com dados válidos mostra modal de sucesso", async ({
     page,
   }) => {
+    // Cria uma conta de verdade no Supabase de produção a cada execução (e
+    // ninguém apaga depois) — só roda quando pedido explicitamente.
+    test.skip(
+      !process.env.E2E_ALLOW_SIGNUP,
+      "Cria conta real: rode com E2E_ALLOW_SIGNUP=1 para incluir este teste.",
+    );
+
     await page.goto("/signup");
 
     await fillSignupForm(page, {
