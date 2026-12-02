@@ -494,6 +494,25 @@ MODAL TERMOS
   line-height: 1.6;
 
   font-size: 14px;
+
+  /* O link do site (https://languageexchange.globalshapersflorianopolis...)
+     e o e-mail do DPO na Política são "palavras" sem espaço mais largas que
+     o modal — sem isso não quebram e geram rolagem horizontal. */
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+}
+
+/* Por garantia, caso um dia o Markdown traga imagem/tabela: nunca mais
+   largas que o modal (tabela rola só dentro dela mesma). */
+.terms-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.terms-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* Cabeçalhos/listas/citação vindos do Markdown da Política de Privacidade
