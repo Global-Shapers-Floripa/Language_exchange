@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { supabase } from "../../services/supabaseClient";
 import { useChatSummary } from "../../hooks/useChatSummary";
+import { useChatViewport } from "../../hooks/useChatViewport";
 import ConversationList from "./ConversationList";
 import ChatThread from "./ChatThread";
 import "./messages.css";
@@ -31,6 +32,8 @@ const Messages = () => {
   // Aviso "Conversa não encontrada." depois de um redirecionamento (some na
   // próxima navegação, porque vem no state do endereço)
   const showNotFound = location.state?.chatNotFound === true;
+  // Conversa aberta: tela presa à área visível no celular (teclado)
+  useChatViewport(Boolean(partnerId));
 
   const [myProfile, setMyProfile] = useState(null);
   const [profilesById, setProfilesById] = useState({});

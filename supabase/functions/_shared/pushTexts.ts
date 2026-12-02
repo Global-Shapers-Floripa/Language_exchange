@@ -14,7 +14,8 @@ export type PushKind =
   | "call_cancelled"
   | "call_invite_cancelled"
   | "call_reminder"
-  | "chat_message";
+  | "chat_message"
+  | "chat_message_no_preview";
 
 type Texts = Record<Lang, { title: string; body: string }>;
 
@@ -60,12 +61,19 @@ const TEXTS: Record<PushKind, Texts> = {
     en: { title: "Your call is in 1 hour ⏰", body: "With {{name}} at {{time}}. Enjoy!" },
     es: { title: "Tu llamada es en 1 hora ⏰", body: "Con {{name}} a las {{time}}. ¡Disfruta!" },
   },
-  // O corpo é o começo da própria mensagem (notify-chat-message corta em
-  // ~100 caracteres)
+  // Como no WhatsApp: o título é só o nome de quem mandou (aparece mesmo
+  // com o aviso encolhido) e o corpo é o começo da mensagem
+  // (notify-chat-message corta em ~100 caracteres)
   chat_message: {
-    pt: { title: "Nova mensagem de {{name}}", body: "{{text}}" },
-    en: { title: "New message from {{name}}", body: "{{text}}" },
-    es: { title: "Nuevo mensaje de {{name}}", body: "{{text}}" },
+    pt: { title: "{{name}}", body: "{{text}}" },
+    en: { title: "{{name}}", body: "{{text}}" },
+    es: { title: "{{name}}", body: "{{text}}" },
+  },
+  // Mesma coisa quando não dá para mostrar a prévia
+  chat_message_no_preview: {
+    pt: { title: "{{name}}", body: "te mandou uma mensagem" },
+    en: { title: "{{name}}", body: "sent you a message" },
+    es: { title: "{{name}}", body: "te envió un mensaje" },
   },
 };
 
@@ -82,6 +90,7 @@ const URLS: Record<PushKind, string> = {
   call_reminder: "/sessions#calls",
   // notify-chat-message troca pelo link da conversa (/messages/<id>)
   chat_message: "/messages",
+  chat_message_no_preview: "/messages",
 };
 
 // A tag agrupa avisos do mesmo tipo: um aviso novo substitui o anterior com

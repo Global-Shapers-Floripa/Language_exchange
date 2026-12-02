@@ -15,7 +15,10 @@ const isDesktopPointer = () => window.matchMedia("(hover: hover) and (pointer: f
 const ChatComposer = ({ onSend, onProposeTime }) => {
   const { t } = useTranslation("messages");
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
+  // Marca interna (e não estado) contra clique duplo: o botão não fica
+  // desativado durante o envio — um botão que se desativa com foco tira o
+  // foco do campo e fecha o teclado no celular.
+  const sendingRef = useRef(false);
   const [errorKey, setErrorKey] = useState(null);
   const textareaRef = useRef(null);
 
@@ -42,16 +45,17 @@ const ChatComposer = ({ onSend, onProposeTime }) => {
 
   const submit = async () => {
     const trimmed = text.trim();
-    if (!trimmed || sending) return;
+    if (!trimmed || sendingRef.current) return;
     if (trimmed.length > CHAT_MAX_LENGTH) {
       setErrorKey("maxLength");
       return;
     }
 
-    setSending(true);
+    sendingRef.current = true;
     const result = await onSend(trimmed);
-    setSending(false);
+    sendingRef.current = false;
 
+    // Erro (ex.: limite de 20 por minuto): o texto continua no campo
     if (result) {
       setErrorKey(result);
       return;
@@ -60,8 +64,15 @@ const ChatComposer = ({ onSend, onProposeTime }) => {
     setText("");
     // Espera o React limpar o campo antes de medir de novo
     requestAnimationFrame(resize);
+    // Por garantia: o campo nunca perde o foco (ver keepFocus), mas se
+    // perder, o teclado continua aberto
     textareaRef.current?.focus();
   };
+
+  // O botão Enviar não "rouba" o foco do campo ao ser tocado/clicado — sem
+  // isso o teclado do celular fechava e abria de novo a cada mensagem. O
+  // clique continua acontecendo normalmente.
+  const keepFocus = (e) => e.preventDefault();
 
   const handleKeyDown = (e) => {
     // isComposing: Enter que confirma um acento/ideograma não envia
@@ -111,7 +122,13 @@ const ChatComposer = ({ onSend, onProposeTime }) => {
           aria-label={t("placeholder")}
         />
 
-        <button type="submit" className="btn chat-send-btn" disabled={!text.trim() || sending}>
+        <button
+          type="submit"
+          className="btn chat-send-btn"
+          disabled={!text.trim()}
+          onPointerDown={keepFocus}
+          onMouseDown={keepFocus}
+        >
           <SendHorizontal size={18} />
           <span className="chat-send-label">{t("send")}</span>
         </button>
