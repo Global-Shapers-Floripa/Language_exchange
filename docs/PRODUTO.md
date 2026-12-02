@@ -15,10 +15,13 @@ Alguns termos aparecem várias vezes neste documento sem explicação — aqui e
 - **Sessão de prática** — um registro de que duas pessoas praticaram idiomas juntas (data, duração, idiomas praticados, uma nota opcional e, opcionalmente, uma foto como prova).
 - **Sessão pública** — uma sessão de prática que, com a concordância das duas pessoas envolvidas, passa a aparecer no feed da Comunidade para todo mundo ver.
 - **Badge** (conquista) — um selo visual que aparece no perfil de alguém no mural da Comunidade, ganho automaticamente ao atingir algum critério (ex: praticar em vários idiomas diferentes). Não dá nenhum benefício funcional — é só reconhecimento social.
-- **Nomes dos badges ativos hoje**:
-  - **Poliglota** — para quem já registrou sessões públicas em vários idiomas diferentes (tem níveis, quanto mais idiomas, mais alto o nível).
-  - **Photo Memory** — para quem já registrou pelo menos uma sessão pública com foto.
-  (Os demais nomes de badge que aparecem no mural — Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo — ainda não têm lógica nenhuma por trás; veja a seção 5.)
+- **Nomes dos badges ativos hoje** (detalhes e critérios na seção 5):
+  - **Poliglota** — sessões públicas em vários idiomas diferentes (com níveis).
+  - **Photo Memory** — pelo menos uma sessão pública com foto.
+  - **Praticante** — número de sessões públicas registradas (com níveis).
+  - **Dedicação** — horas somadas em sessões públicas (com níveis).
+  - **Parceiro Fiel** — várias sessões públicas com a mesma pessoa.
+  - **Quebra-Gelo** — sessões públicas com muitas pessoas diferentes.
 
 ---
 
@@ -194,12 +197,27 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 
 ## 5. Sistema de badges — o que está ativo vs. planejado
 
-Hoje, apenas **dois badges têm lógica funcionando de verdade**:
+**Seis badges têm lógica funcionando.** Todos contam só **sessões públicas** — sessão privada nunca conta para badge nenhum.
 
-- **Poliglota** — ganho por praticar sessões públicas em vários idiomas diferentes; tem níveis (quanto mais idiomas diferentes, mais alto o nível do badge).
-- **Photo Memory** — ganho por ter pelo menos uma sessão pública registrada com foto.
+| Badge | Como ganha | Níveis | Conta sessões em que a pessoa foi só parceira? |
+|---|---|---|---|
+| **Poliglota** | Idiomas diferentes praticados | 3, 4 e 6 idiomas | Não, só as que ela registrou |
+| **Photo Memory** | Ao menos uma sessão com foto | — (tem ou não tem) | Não, só as que ela registrou |
+| **Praticante** | Número de sessões | 1, 5, 10 e 25 sessões | Não, só as que ela registrou |
+| **Dedicação** | Horas somadas (duração das sessões) | 10, 25 e 50 horas | Não, só as que ela registrou |
+| **Parceiro Fiel** | Sessões com a **mesma** pessoa | — (5 sessões) | **Sim**, registradas ou como parceira |
+| **Quebra-Gelo** | Pessoas **diferentes** com quem praticou | — (10 pessoas) | **Sim**, registradas ou como parceira |
 
-Os outros nomes de badge que já aparecem visualmente no mural da Comunidade — **Praticante**, **Dedicação**, **Parceiro Fiel**, **Quebra-Gelo** — **ainda não têm nenhuma lógica de avaliação implementada**. Existe até um rascunho de consulta ao banco para eles (uma migration marcada explicitamente como "proposta, não aplicar sem revisão", ainda não executada no banco), mas nada no código hoje calcula ou concede esses badges — eles ficam como "backlog" visual, não como feature funcionando. Se alguém perguntar por que aparecem no design mas ninguém nunca ganha, essa é a resposta.
+Onde aparecem:
+
+- **Perfil** — grade com os seis, coloridos quando conquistados (com bolinhas de nível) e cinza quando ainda não. Ao clicar, abre o detalhe com a descrição e, quando ainda há uma meta pela frente, o progresso ("3 de 5 sessões").
+- **Comunidade** — mural de conquistas, uma medalha por pessoa por badge conquistado (só os conquistados aparecem).
+
+Os badges refletem o **estado atual**: se uma sessão pública deixar de ser pública ou for apagada, o badge pode sumir. Não existe "conquista guardada para sempre".
+
+Se o banco não conseguir responder sobre algum badge (por exemplo, uma consulta do banco ainda não foi criada), o Perfil e a Comunidade continuam funcionando: aquele badge só aparece cinza, sem progresso.
+
+Ainda **sem lógica** (só ícone e cor reservados no código, não aparecem para ninguém): países alcançados, continentes alcançados e número de conexões.
 
 ---
 
@@ -210,7 +228,6 @@ Estas são limitações conhecidas e intencionalmente deixadas de lado por ora (
 - **Feed da Comunidade não atualiza instantaneamente.** Depois que uma sessão pública é aprovada, ela pode demorar até 5 minutos para aparecer no feed de quem já tinha carregado a página antes, por causa de um cache (ver detalhes técnicos em ARQUITETURA.md). Recarregar a página resolve na hora.
 - **Fotos em GIF nas sessões não são comprimidas.** Todas as outras fotos são comprimidas automaticamente antes de subir; GIFs sobem do tamanho original (para não perder a animação), respeitando só um limite máximo de tamanho de arquivo.
 - **Fotos antigas órfãs.** Antes de uma correção aplicada, algumas fotos de sessão ficaram "penduradas" no armazenamento sem sessão associada (por falhas no meio do processo de salvar). Essas fotos antigas não foram limpas manualmente ainda — não afeta o funcionamento do app, só ocupa espaço de armazenamento.
-- **Badges "wave 2" (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo)** — ver seção 5.
 - **E-mails em inglês para contas antigas que nunca trocaram o idioma.** Desde dezembro de 2026, o cadastro salva o idioma em que a tela estava, e ativar as notificações também atualiza essa preferência. Quem se cadastrou antes disso continua com inglês até trocar o idioma no seletor do painel ou ativar as notificações (de propósito, ninguém foi alterado em massa).
 - **Lembrete de 1 hora só por notificação.** Não há e-mail de lembrete; quem não ativou as notificações não recebe lembrete. Calls confirmadas a menos de 1h30 do início também não têm lembrete (quem confirmou acabou de ver o horário, e o lembrete chegaria logo depois do aviso de confirmada).
 - **Notificações no iPhone dependem do app instalado** (regra da Apple), e não funcionam em iOS anterior ao 16.4.

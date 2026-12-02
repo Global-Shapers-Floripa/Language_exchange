@@ -214,9 +214,21 @@ Limpeza: pg_cron `chat-cleanup`, todo dia às 03:00 UTC, roda `cleanup_old_chat_
 
 ### Views de badges
 
-`badge_polyglot_holders` (conta idiomas distintos praticados em sessões públicas próprias) e `badge_photo_memory_holders` (quem tem ao menos uma sessão pública com foto) alimentam os dois badges ativos hoje (ver PRODUTO.md, seção 5).
+Uma view por badge (ou uma compartilhada, quando dois badges precisam da mesma conta), sempre agregando só sessões com `status = 'publica'` (ver PRODUTO.md, seção 5):
 
-Existe também uma migration (`20260722090000_add_badge_wave2_views.sql`) com views para 4 badges futuros (contagem de sessões, horas praticadas, "parceiro fiel", "quebra-gelo") — está marcada no próprio arquivo como **"PROPOSTA — NÃO APLICAR sem revisão"** e, confirmado com a dona do projeto, **ainda não foi aplicada ao banco**. Trate como rascunho, não como schema existente, até que alguém decida aplicá-la (e, nesse momento, também escrever a lógica correspondente em `badgeService.js`, que hoje não usa nada dessas views).
+| View | Devolve (por `user_id`) | Badge |
+|---|---|---|
+| `badge_polyglot_holders` | `distinct_language_count`, idiomas distintos em sessões públicas próprias | Poliglota |
+| `badge_photo_memory_holders` | só o `user_id` de quem tem sessão pública própria com foto | Photo Memory |
+| `badge_sessions_count_holders` | `session_count`, sessões públicas próprias | Praticante |
+| `badge_hours_practiced_holders` | `total_minutes`, soma de `duration` (minutos) das sessões públicas próprias; a conversão para horas é feita em `badgeService.js` | Dedicação |
+| `badge_partner_stats` | `max_partner_sessions` (mais sessões com uma mesma pessoa) e `distinct_partners_count`, contando a pessoa como dona **ou** parceira | Parceiro Fiel e Quebra-Gelo |
+
+"Própria" = `user_id` da sessão (quem registrou); só `badge_partner_stats` conta também `partner_id`. Nada disso expõe dado novo: são números tirados de sessões que já são públicas, e uma sessão só fica pública com a concordância do parceiro.
+
+**Origem no banco:** as 3 views da leva 2 foram escritas em `20260722090000_add_badge_wave2_views.sql`, mas a fonte oficial agora é `20261205120000_badge_views_security_invoker.sql`. Essa migration usa `CREATE OR REPLACE`, então cria as 3 views mesmo que a de julho nunca tenha sido aplicada (antes havia dúvida se tinha sido), e também liga `security_invoker = on` nas 6 views (as 5 acima + `session_reaction_counts`). Sem essa opção, uma view no Postgres roda com as permissões do dono e **ignora a RLS** das tabelas (o Advisor do Supabase marca isso como "Security Definer View"); com ela, a RLS de `sessions` continua valendo dentro da view. O resultado é o mesmo, porque a policy de `sessions` já libera sessões públicas para todo mundo.
+
+**No front:** `badgeService.js` tem um `get*` (uma consulta em lote por lista de ids, devolve `Map`/`Set`) e um `evaluate*` (puro) por badge. `fetchBadgeData(userIds)` roda todos os `get*` com `Promise.allSettled`: se uma view falhar (não existe, erro de rede), os badges dela ficam bloqueados e sem progresso, e o resto da página segue normal. `evaluateAllBadges(userId, data)` monta a lista dos 6 badges ativos, usada pelos dois lugares que mostram badges: `EditProfile.jsx` (grade do perfil) e `useCommunityBadges.js` (mural da Comunidade).
 
 ### RLS explicado do zero
 
@@ -408,7 +420,6 @@ Lista única, consolidando tudo já sinalizado como gap/pendência (no CLAUDE.md
 - **`src/routes/index.jsx` existe mas está vazio** e não é usado — candidato a remoção, ou a efetivamente virar a definição de rotas no futuro.
 - **Migrations duplicando SQL da raiz.** As migrations tracked de 2026-07-04/07-09 (`add_profile_contacts_table`, `add_connection_requests_delete_policies`, `sessions_public_visibility`) espelham exatamente arquivos `.sql` soltos na raiz do repo, aplicados antes de existir a pasta `migrations/`. Não é duplicação acidental — é a mesma mudança documentada duas vezes por causa de quando cada convenção passou a existir. Novas mudanças de schema/RLS devem ir só em `migrations/`, sem repetir na raiz.
 - **`Cache-Control` de Storage não customizado.** Nem `profile-photos` nem `session-proofs` passam uma opção `cacheControl` explícita no upload — usam o padrão do Supabase Storage (1h). Poderia valer um `max-age` mais longo, já que os paths são estáveis e trocas de foto de perfil já fazem cache-busting via `?t=` na URL — não implementado ainda.
-- **Badges "wave 2"** (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo) — views propostas em migration não aplicada, sem lógica em `badgeService.js`. Ver PRODUTO.md seção 5.
 - **`user_id` da desenvolvedora hardcoded** em `Admin.jsx` (controla a visibilidade de contas de teste `E2E-TEST` para além dos admins comuns) — até outubro de 2026 era o e-mail pessoal dela; trocado por `user_id` quando o repositório se tornou público, para não deixar um e-mail pessoal em texto puro no código-fonte (ver seção 13). Continua não sendo configurável via env/banco, é uma constante fixa no código.
 - **Erros das funções de call reconhecidos pelo texto.** `respond_call_invite`/`cancel_call_invite` lançam todas as recusas com o mesmo código (`P0001`), e o front identifica os casos "convite mudou de estado" procurando trechos da mensagem (`STALE_ERROR_PATTERNS` em `CallInviteCard.jsx`). Se alguém mudar esses textos no SQL, a lista precisa mudar junto. A correção definitiva seria uma migration nova dando um `ERRCODE` próprio para cada caso.
 - **`preferred_language` de contas antigas é um palpite pelo país.** A migration `20261204120000_preferred_language_set_at.sql` corrigiu uma vez as contas que nunca escolheram idioma (país de língua portuguesa → `pt`, espanhola → `es`, resto `en`). Quem escolheu `en` de propósito antes de 2026-12 não era distinguível do padrão e pode ter sido trocado — se corrige sozinho no próximo login (o site salva o idioma da tela enquanto `preferred_language_set_at` for nulo).
