@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { getFlagUrl } from "../../utils/countryFlag";
+import { savePreferredLanguage } from "../../utils/preferredLanguage";
 import "./LanguageSwitcher.css";
 
 // Bandeirinhas em vez de emoji de bandeira (Windows não renderiza esses
@@ -12,13 +13,15 @@ const LANGUAGE_OPTIONS = [
   { lng: "es", flagCode: "es", label: "Español" },
 ];
 
-const LanguageSwitcher = ({ className = "", onLanguageChange }) => {
+const LanguageSwitcher = ({ className = "" }) => {
   const { i18n } = useTranslation();
   const currentLng = i18n.resolvedLanguage || i18n.language;
 
+  // Se houver alguém logado (painel ou landing), também salva no perfil —
+  // best-effort, a troca na tela não depende disso
   const handleClick = (lng) => {
     i18n.changeLanguage(lng);
-    onLanguageChange?.(lng);
+    savePreferredLanguage(lng);
   };
 
   return (

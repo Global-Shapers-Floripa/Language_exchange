@@ -1,5 +1,5 @@
 import { supabase } from "../services/supabaseClient";
-import { SUPPORTED_LANGUAGES } from "../i18n";
+import { savePreferredLanguage } from "./preferredLanguage";
 
 // Notificações push (Web Push) NESTE aparelho/navegador. Cada aparelho em
 // que a pessoa ativa vira uma linha em push_subscriptions; quem envia os
@@ -145,13 +145,7 @@ export const enablePush = async (lang) => {
   }
 
   // Best-effort: o push já está ativo mesmo se isso falhar
-  if (SUPPORTED_LANGUAGES.includes(lang)) {
-    const { error: langError } = await supabase
-      .from("profiles")
-      .update({ preferred_language: lang })
-      .eq("id", user.id);
-    if (langError) console.error("Erro ao salvar idioma preferido:", langError);
-  }
+  await savePreferredLanguage(lang);
 
   return "enabled";
 };
