@@ -18,6 +18,7 @@ import Lupa from "../../assets/lupa.png";
 import Megafone from "../../assets/megafone.png";
 import Boca from "../../assets/boca.png";
 import PrivacyPolicyContent from "../../legal/PrivacyPolicyContent";
+import TermsOfUseContent from "../../legal/TermsOfUseContent";
 
 const SignUp = () => {
   const { t, i18n } = useTranslation("auth");
@@ -393,39 +394,11 @@ const SignUp = () => {
           <div className="terms-modal">
             <h3>{t("signup.termsModal.title")}</h3>
 
-            {/* Termos de Uso: ainda hardcoded em PT — texto legal final
-                dessa parte não foi entregue nesta fase (só a Política de
-                Privacidade), fica pra uma fase futura. */}
             <div className="terms-content">
-              <h4>TERMOS DE USO DA PLATAFORMA</h4>
-              <p><strong>Versão 1.0 | Maio de 2026</strong></p>
-
-              <h5>APRESENTAÇÃO DA PLATAFORMA</h5>
-              <p>
-                A Plataforma do Projeto Language Exchange é um ambiente digital colaborativo criado por membros da rede Global Shapers Community, mais especificamente o Hub Florianópolis com a finalidade de promover intercâmbio linguístico e cultural entre seus participantes. A Plataforma possui natureza voluntária, colaborativa, educacional, internacional e sem finalidade lucrativa. Seu objetivo é conectar participantes interessados em ensinar e aprender idiomas reciprocamente, promovendo troca cultural e desenvolvimento pessoal.
-              </p>
-
-              <h5>ACEITAÇÃO DOS TERMOS</h5>
-              <p>
-                Ao realizar cadastro e utilizar a Plataforma, o usuário declara que leu integralmente estes Termos de Uso, compreendeu suas disposições, concorda integralmente com suas regras, possui capacidade legal para utilizar a Plataforma e compromete-se a agir em conformidade com os valores da comunidade Global Shapers. Caso o usuário não concorde com estes Termos, deverá se abster de utilizar a Plataforma.
-              </p>
-
-              <h5>ELEGIBILIDADE</h5>
-              <p>
-                A utilização da Plataforma é restrita a membros ativos da Global Shapers Community, alumnis e participantes autorizados pela equipe gestora do projeto.
-              </p>
-
-              <h5>REGRAS DE CONDUTA</h5>
-              <p>
-                Os usuários comprometem-se a agir com respeito, cordialidade e boa-fé, respeitar diferenças culturais, linguísticas, religiosas, étnicas, políticas e sociais e utilizar a Plataforma exclusivamente para fins compatíveis com sua proposta educacional e comunitária. É expressamente proibido praticar assédio, discriminação ou violência, sob qualquer forma; divulgar conteúdo ofensivo, ilegal ou abusivo; utilizar a Plataforma para fins comerciais; solicitar pagamentos ou vantagens financeiras; compartilhar dados pessoais de terceiros sem autorização; realizar gravações sem consentimento expresso; utilizar a Plataforma para perseguição, spam ou captação indevida de informações.
-              </p>
-
-              {/* Versões en/es deste item (para quando os Termos forem
-                  traduzidos) estão no CLAUDE.md, seção "Chat". */}
-              <h5>USO DO CHAT</h5>
-              <p>
-                O chat da Plataforma deve ser usado com respeito, principalmente para combinar as sessões de prática. Mensagens ofensivas, assédio, spam ou divulgação comercial não são permitidos e podem levar à suspensão ou exclusão da Conta. Situações desconfortáveis podem ser reportadas à equipe pela opção "Reportar" da conversa.
-              </p>
+              {/* Termos de Uso: carregados de
+                  src/legal/terms-of-use.{lang}.md conforme o idioma atual —
+                  ver TermsOfUseContent.jsx. */}
+              <TermsOfUseContent />
 
               <hr style={{ margin: "20px 0", borderTop: "1px solid #ddd" }} />
 
