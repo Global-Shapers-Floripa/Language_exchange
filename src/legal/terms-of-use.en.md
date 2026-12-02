@@ -18,7 +18,7 @@ Use of the Platform is restricted to active members of the Global Shapers Commun
 
 ##### CODE OF CONDUCT
 
-Users undertake to act with respect, courtesy and good faith, to respect cultural, linguistic, religious, ethnic, political and social differences, and to use the Platform exclusively for purposes compatible with its educational and community purpose. It is expressly forbidden to engage in harassment, discrimination or violence in any form; to post offensive, illegal or abusive content; to use the Platform for commercial purposes; to request payments or financial advantages; to share third parties' personal data without authorization; to make recordings without express consent; or to use the Platform for stalking, spam or the improper collection of information.
+Users undertake to act with respect, courtesy and good faith, to respect cultural, linguistic, religious, ethnic, political and social differences, and to use the Platform exclusively for purposes compatible with its educational and community mission. It is expressly forbidden to engage in harassment, discrimination or violence in any form; to post offensive, illegal or abusive content; to use the Platform for commercial purposes; to request payments or financial advantages; to share third parties' personal data without authorization; to make recordings without express consent; or to use the Platform for stalking, spam or the improper collection of information.
 
 ##### USE OF THE CHAT
 
