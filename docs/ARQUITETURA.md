@@ -254,7 +254,7 @@ Regras desde a migration `20261206120000_security_advisor_fixes.sql` (só para l
 
 | Bucket | Arquivo que cada pessoa pode ler/enviar/atualizar/apagar | Quem grava |
 |---|---|---|
-| `profile-photos` | exatamente `profiles/<meu-id>.jpg` | `EditProfile.jsx` (apaga o antigo e envia com `upsert`) |
+| `profile-photos` | exatamente `profiles/<meu-id>.jpg` | `EditProfile.jsx` (envia com `upsert`, que sobrescreve o mesmo arquivo; não apaga antes) |
 | `session-proofs` | nomes que começam com `sessions/session_<meu-id>_` | `useAddSession.js` (envia; apaga se a sessão não for salva) |
 | `email-assets` | nenhum: só pelo painel do Supabase | — |
 

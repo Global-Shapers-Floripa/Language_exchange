@@ -344,8 +344,8 @@ const EditProfile = () => {
       const filePath = `profiles/${fileName}`;
       const bucketName = "profile-photos";
 
-      await supabase.storage.from(bucketName).remove([filePath]);
-
+      // Sem remove() antes: o upsert já sobrescreve profiles/<id>.jpg, e
+      // apagar primeiro deixaria a pessoa sem foto se o upload falhasse.
       const { error: uploadError } = await supabase.storage
         .from(bucketName)
         .upload(filePath, croppedImage, {
