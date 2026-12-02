@@ -16,6 +16,7 @@ import Profile from './pages/Profile/EditProfile';
 import ProjectPartners from './pages/Partners/ProjectsPartners';
 import Help from './pages/Help/Help';
 import Comunidade from './pages/Community/Comunidade';
+import Messages from './pages/Messages/Messages';
 import UpdatePrompt from './components/common/UpdatePrompt';
 import PushPromptHost from './components/common/PushPromptModal';
 import './App.css';
@@ -37,6 +38,8 @@ function App() {
         <Route path="/admin" element={<AdminDashboard />} />
 
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/messages" element={<Messages />} />
+        <Route path="/messages/:partnerId" element={<Messages />} />
         <Route path="/partners" element={<Partner />} />
         <Route path="/sessions" element={<Sessoes />} />
         <Route path="/comunidade" element={<Comunidade />} />

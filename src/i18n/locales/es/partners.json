@@ -16,7 +16,8 @@
       "connected": "Conectado",
       "pending": "Pendiente",
       "connect": "Conectar",
-      "session": "Sesión"
+      "session": "Sesión",
+      "message": "Mensaje"
     }
   },
   "modal": {
@@ -34,7 +35,8 @@
       "cancelRequest": "Cancelar Solicitud",
       "cancelling": "Cancelando...",
       "undoConnection": "Deshacer conexión",
-      "undoing": "Deshaciendo..."
+      "undoing": "Deshaciendo...",
+      "message": "Mensaje"
     },
     "review": {
       "title": "Solicitud de Conexión",
@@ -80,7 +82,7 @@
       "rejectedText": "La solicitud de {{name}} fue rechazada.",
       "rejectErrorText": "No se pudo rechazar la solicitud.",
       "undoConfirmTitle": "¿Deshacer conexión?",
-      "undoConfirmText": "¿Estás seguro de que deseas deshacer la conexión con {{name}}? Esto eliminará la conexión para ambos lados.",
+      "undoConfirmText": "¿Estás seguro de que deseas deshacer la conexión con {{name}}? Esto eliminará la conexión para ambos lados. Ya no podrán enviarse mensajes. La conversación quedará solo de lectura hasta borrarse después de 90 días.",
       "undoConfirmYes": "Sí, deshacer",
       "undoConfirmCancel": "Cancelar",
       "undoneTitle": "Conexión deshecha",

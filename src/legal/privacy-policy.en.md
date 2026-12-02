@@ -6,7 +6,7 @@
 
 **PRIVACY AND PERSONAL DATA PROCESSING POLICY**
 
-Version 1.0 | May 2026
+Version 1.1 | December 2026
 
 *In compliance with Federal Law No. 13,709/2018 (Brazilian General Data Protection Law -- LGPD) and Federal Law No. 12,965/2014 (Brazilian Civil Rights Framework for the Internet)*
 
@@ -64,6 +64,11 @@ b) Data for Language-Learning and Educational purposes:
 - Languages the User wishes to learn;
 - Schedule availability;
 - History of sessions held (dates, duration, Language Partner).
+
+c) Communication Data (Platform chat):
+
+- Content of the text messages exchanged in the Platform chat with Language Partners with whom the User has an accepted connection;
+- Date and time each message was sent, and a record of how far the User has read each conversation (used to show unread messages).
 
 ## Clause 4 - Data Not Collected
 
@@ -130,6 +135,8 @@ a) With other users (for the purpose of forming language pairs):
 
 When forming a Language Partnership, the following data will be visible to the partner: name, profile photo (if provided), country/city of residence, languages spoken, and learning goals. The User is aware of, and consents to, this sharing upon accepting the Platform's Terms of Use.
 
+Chat messages are shown on the Platform only to the two people taking part in the conversation: they are not shown to other Users or to the administrative team. Technical access to the database is restricted and only happens when necessary for maintenance, Platform security, or compliance with a legal obligation. If the connection between the two people is undone, the conversation remains available as read-only until it is deleted, as set out in Clause 10. If the User enables notifications on their device, the sender's name and the beginning of the message (up to about 100 characters) may appear in the notification, including on the lock screen, depending on the device settings.
+
 b) With Service Providers (Processors):
 
 The Florianópolis Hub may engage service providers for technological operations (security, analytics). These providers will act as Processors, bound by the Hub's instructions and required to observe equivalent levels of data protection.
@@ -161,6 +168,8 @@ ii. for as long as the User's relationship with the Platform continues;
 iii. as required by legal obligations.
 
 After this period, the data may be deleted or anonymized.
+
+Chat messages are automatically deleted 90 (ninety) days after being sent, including in conversations between people who have undone their connection. They are also deleted when the Account of either person in the conversation is deleted.
 
 ## Clause 11 - Incident Notification
 
@@ -243,4 +252,4 @@ This Policy is governed by the laws of the Federative Republic of Brazil, in par
 
 **Global Shapers | Florianópolis Hub | Language Exchange**
 
-*Version 1.0 | May 2026 | In compliance with LGPD and GDPR*
+*Version 1.1 | December 2026 | In compliance with LGPD and GDPR*

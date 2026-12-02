@@ -1,0 +1,615 @@
+/* =========================
+   PÁGINA MENSAGENS
+   Desktop: lista (esquerda) + conversa (direita), ocupando a altura toda
+   do card branco (DashboardLayout com fillHeight). Celular: um painel por
+   vez (ver @media no fim).
+========================= */
+.messages-page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  /* Uma linha que ocupa a altura toda — cada painel rola por dentro */
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.messages-list-pane,
+.messages-thread-pane {
+  background: var(--bg-white, #ffffff);
+  border: 1px solid #e8ebf0;
+  border-radius: 20px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.messages-title {
+  font-size: 1.5rem;
+  color: var(--blue-primary, #0A3251);
+  font-weight: 700;
+  margin: 0;
+  padding: 16px 18px 10px;
+}
+
+.messages-empty-list {
+  padding: 12px 18px;
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.messages-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--support-blue, #8FA0D8);
+  text-align: center;
+  padding: 24px;
+}
+
+.messages-placeholder p {
+  margin: 0;
+  color: #64748b;
+}
+
+/* =========================
+   LISTA DE CONVERSAS
+========================= */
+.conversation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--dark-navy, #0B0829);
+  transition: background-color 0.2s ease;
+}
+
+.conversation-item:hover {
+  background-color: color-mix(in srgb, var(--support-peach, #F9DFC6) 40%, white);
+}
+
+.conversation-item--active {
+  background-color: color-mix(in srgb, var(--support-peach, #F9DFC6) 70%, white);
+}
+
+.conversation-item .person-avatar-img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.conversation-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conversation-item-top,
+.conversation-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.conversation-item-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation-item-time {
+  font-size: 0.75rem;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.conversation-item-snippet {
+  font-size: 0.85rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversation-item--unread .conversation-item-snippet {
+  color: var(--dark-navy, #0B0829);
+  font-weight: 600;
+}
+
+/* Bolinha de não lidas (lista; o menu usa .nav-badge) */
+.chat-unread-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand-orange, #FF8400);
+  color: var(--dark-navy, #0B0829);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* =========================
+   CONVERSA
+========================= */
+.chat-thread {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e8ebf0;
+  flex-shrink: 0;
+}
+
+/* Voltar: só no celular (ver @media) */
+.chat-back-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--dark-navy, #0B0829);
+  flex-shrink: 0;
+}
+
+.chat-header-person {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--dark-navy, #0B0829);
+}
+
+.chat-header-person:hover {
+  background-color: color-mix(in srgb, var(--support-peach, #F9DFC6) 40%, white);
+}
+
+.chat-header-person .person-avatar-img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Nome: texto pequeno, Poppins (a fonte condensada fica só nos títulos
+   grandes de seção) */
+.chat-header-name {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chat-menu-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--dark-navy, #0B0829);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.chat-menu-btn:hover {
+  background-color: #f1f5f9;
+}
+
+.chat-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 160px;
+  background: white;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(11, 8, 41, 0.15);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-menu button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--dark-navy, #0B0829);
+  cursor: pointer;
+}
+
+.chat-menu button:hover {
+  background-color: #f1f5f9;
+}
+
+/* Linha fixa com o aviso dos 90 dias */
+.chat-notice {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--dark-navy, #0B0829);
+  background: color-mix(in srgb, var(--support-peach, #F9DFC6) 60%, white);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.chat-notice svg {
+  flex-shrink: 0;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* A posição ao "carregar anteriores" é mantida à mão (ChatThread.jsx);
+     sem isto o navegador também corrigiria e a tela pularia em dobro */
+  overflow-anchor: none;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-cream, #FBF1E7);
+}
+
+.chat-load-more {
+  align-self: center;
+  background: white;
+  border: 1px solid var(--support-blue, #8FA0D8);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--dark-navy, #0B0829);
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+
+.chat-load-more:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.chat-status {
+  margin: auto;
+  max-width: 320px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.chat-day-separator {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 4px;
+}
+
+.chat-day-separator span {
+  background: white;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #e8ebf0;
+}
+
+/* Balões */
+.chat-bubble-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.chat-bubble-row--mine {
+  justify-content: flex-end;
+}
+
+.chat-bubble {
+  max-width: min(75%, 560px);
+  background: white;
+  color: var(--dark-navy, #0B0829);
+  border: 1px solid #e8ebf0;
+  border-radius: 16px 16px 16px 4px;
+  padding: 8px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-bubble-row--mine .chat-bubble {
+  background: var(--dark-navy, #0B0829);
+  color: white;
+  border-color: var(--dark-navy, #0B0829);
+  border-radius: 16px 16px 4px 16px;
+}
+
+.chat-bubble-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  /* Mantém as quebras de linha e quebra palavras/URLs longas */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble-time {
+  align-self: flex-end;
+  font-size: 0.68rem;
+  opacity: 0.65;
+}
+
+/* Cartões de convite de call dentro da conversa */
+.chat-card-row {
+  display: flex;
+  justify-content: flex-start;
+  margin: 4px 0;
+}
+
+.chat-card-row--mine {
+  justify-content: flex-end;
+}
+
+.chat-card-row .call-item {
+  width: min(100%, 380px);
+  box-sizing: border-box;
+}
+
+/* =========================
+   CAMPO DE TEXTO
+========================= */
+.chat-composer {
+  border-top: 1px solid #e8ebf0;
+  padding: 10px 12px;
+  background: white;
+  flex-shrink: 0;
+}
+
+.chat-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-composer-input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 1px solid #d5dbe6;
+  border-radius: 18px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--dark-navy, #0B0829);
+  background: #f8fafc;
+  /* ~5 linhas; depois disso rola dentro do campo */
+  max-height: calc(1.4em * 5 + 18px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.chat-composer-input:focus {
+  outline: none;
+  border-color: var(--brand-orange, #FF8400);
+  background: white;
+}
+
+.chat-propose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--support-blue, #8FA0D8);
+  background: white;
+  color: var(--dark-navy, #0B0829);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.chat-propose-btn:hover {
+  border-color: var(--brand-orange, #FF8400);
+}
+
+.chat-send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: var(--brand-orange, #FF8400);
+  color: var(--dark-navy, #0B0829);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-send-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chat-counter {
+  margin: 6px 4px 0;
+  font-size: 0.75rem;
+  color: #64748b;
+  text-align: right;
+}
+
+.chat-counter--limit {
+  color: var(--color-error, #C6483A);
+}
+
+.chat-composer-error {
+  margin: 0 4px 8px;
+  font-size: 0.82rem;
+  color: var(--color-error, #C6483A);
+}
+
+/* Conexão desfeita: aviso no lugar do campo */
+.chat-readonly {
+  margin: 0;
+  padding: 14px;
+  border-top: 1px solid #e8ebf0;
+  background: var(--color-pending-bg, #FBF1DE);
+  color: var(--dark-navy, #0B0829);
+  font-size: 0.88rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Formulário "Propor horário" por cima da conversa */
+.chat-propose-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(11, 8, 41, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.chat-propose-modal {
+  background: white;
+  border-radius: 20px;
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* =========================
+   CELULAR / TABLET
+========================= */
+@media (max-width: 900px) {
+  .messages-page {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  /* Um painel por vez: a lista, ou a conversa aberta */
+  .messages-page .messages-thread-pane {
+    display: none;
+  }
+
+  .messages-page--thread-open .messages-list-pane {
+    display: none;
+  }
+
+  .messages-page--thread-open .messages-thread-pane {
+    display: flex;
+    border: none;
+    border-radius: 0;
+  }
+
+  .messages-title {
+    font-size: 1.2rem;
+    text-align: center;
+  }
+
+  .chat-back-btn {
+    display: inline-flex;
+  }
+
+  .chat-bubble {
+    max-width: 85%;
+  }
+
+  /* 16px: com menos que isso o iPhone dá zoom na página ao tocar no campo */
+  .chat-composer-input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Só o 📅 e o ícone de enviar, pra sobrar espaço para o texto */
+  .chat-propose-label,
+  .chat-send-label {
+    display: none;
+  }
+
+  .chat-propose-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .chat-send-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .chat-composer {
+    /* Respiro para a barra de gestos do iPhone */
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}

@@ -4,7 +4,7 @@
 
 **POLÍTICA DE PRIVACIDADE E TRATAMENTO DE DADOS PESSOAIS**
 
-Versão 1.0 | Maio de 2026
+Versão 1.1 | Dezembro de 2026
 
 *Em conformidade com a Lei Federal n. 13.709/2018 (Lei Geral de Proteção de Dados Pessoais -- LGPD) e com a Lei Federal n. 12.965/2014 (Marco Civil da Internet)*
 
@@ -62,6 +62,11 @@ b) Dados para fins Linguísticos e Educacionais:
 - Idiomas que o Usuário deseja aprender;
 - Disponibilidade de horários;
 - Histórico de sessões realizadas (datas, duração, Par Linguístico).
+
+c) Dados de Comunicação (chat da Plataforma):
+
+- Conteúdo das mensagens de texto trocadas no chat da Plataforma com Pares Linguísticos com quem o Usuário tem conexão aceita;
+- Data e hora de envio de cada mensagem e o registro de até onde o Usuário leu cada conversa (usado para mostrar as mensagens não lidas).
 
 ## Cláusula 4ª - Dados Não Coletados
 
@@ -128,6 +133,8 @@ a) Com outros usuários (Para fins de formação de pares linguísticos):
 
 Ao formar um Par Linguístico, os seguintes dados serão visíveis ao parceiro: nome, foto de perfil (se fornecida), país/cidade de residência, idiomas falados e objetivos de aprendizado. O Usuário está ciente e consente com esse compartilhamento ao aceitar os Termos de Uso da Plataforma.
 
+As mensagens do chat são exibidas na Plataforma somente às duas pessoas que participam da conversa: não são mostradas a outros Usuários nem à equipe administradora. O acesso técnico ao banco de dados é restrito e só ocorre quando necessário para manutenção, segurança da Plataforma ou cumprimento de obrigação legal. Caso a conexão entre as duas pessoas seja desfeita, a conversa permanece disponível apenas para leitura até ser apagada, conforme a Cláusula 10ª. Se o Usuário ativar as notificações no aparelho, o nome de quem enviou a mensagem e o começo do texto (até cerca de 100 caracteres) podem aparecer na notificação, inclusive na tela de bloqueio, de acordo com as configurações do aparelho.
+
 b) Com Prestadores de Serviço (Operadores):
 
 O Hub Florianópolis poderá contratar prestadores de serviço para operações tecnológicas (segurança, *analytics*). Esses prestadores atuarão como Operadores, vinculados a instruções do Hub e obrigados a observar níveis equivalentes de proteção de dados.
@@ -159,6 +166,8 @@ ii. enquanto perdurar a relação do Usuário com a Plataforma;
 iii. conforme exigido por obrigações legais.
 
 Após esse período, os dados poderão ser excluídos ou anonimizados.
+
+As mensagens do chat são apagadas automaticamente 90 (noventa) dias após o envio, inclusive nas conversas entre pessoas que desfizeram a conexão. Elas também são apagadas quando a Conta de qualquer uma das duas pessoas da conversa é excluída.
 
 ## Cláusula 11ª - Comunicação de Incidentes
 
@@ -241,4 +250,4 @@ Esta Política é regida pelas leis da República Federativa do Brasil, em espec
 
 **Global Shapers | Hub Florianópolis | Language Exchange**
 
-*Versão 1.0 | Maio de 2026 | Em conformidade com a LGPD e o GDPR*
+*Versão 1.1 | Dezembro de 2026 | Em conformidade com a LGPD e o GDPR*

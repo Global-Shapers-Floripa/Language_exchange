@@ -456,3 +456,41 @@ border-left: none;
 .tag-card-more {
   opacity: 0.8;
 }
+
+/* =========================
+   "MINHAS CONEXÕES" COM MENSAGEM
+   "Mensagem" largo em cima; "Dados" e "Sessão" lado a lado embaixo
+========================= */
+.card-footer--with-message {
+  gap: 8px;
+}
+
+.card-footer-row {
+  display: flex;
+  gap: 8px;
+}
+
+.connect-btn--message {
+  width: 100%;
+  margin: 0;
+  background: var(--brand-orange, #FF8400);
+  color: var(--dark-navy, #0B0829);
+}
+
+.connect-btn--message:hover:not(:disabled) {
+  box-shadow: 3px 3px 0 var(--dark-navy, #0B0829);
+}
+
+.partner-card--compact .card-footer--with-message {
+  gap: 6px;
+}
+
+.partner-card--compact .card-footer-row {
+  gap: 6px;
+}
+
+/* No card compacto, a linha de baixo (Dados/Sessão) não precisa da margem
+   inferior padrão do botão */
+.partner-card--compact .card-footer--with-message .connect-btn {
+  margin-bottom: 0;
+}

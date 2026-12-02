@@ -477,3 +477,77 @@
     font-size: 1.5rem;
   }
 }
+/* =========================
+   MENSAGENS (bolinha de não lidas + página do chat)
+========================= */
+/* Número de mensagens não lidas no canto do ícone "Mensagens" */
+.icon-wrapper {
+  position: relative;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--brand-orange, #FF8400);
+  color: var(--dark-navy, #0B0829);
+  border: 2px solid var(--dark-navy, #0B0829);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+}
+
+/* Aba ativa já é laranja: a bolinha vira azul-escura pra continuar visível */
+.nav-item.active .nav-badge {
+  background: var(--dark-navy, #0B0829);
+  color: var(--brand-orange, #FF8400);
+  border-color: var(--brand-orange, #FF8400);
+}
+
+/* fillHeight (DashboardLayout): o card branco não rola; quem rola é o
+   conteúdo por dentro (lista de conversas e mensagens) */
+.main-content--fill {
+  overflow-y: hidden;
+}
+
+.main-content--fill .page-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .nav-badge {
+    top: -5px;
+    right: -10px;
+  }
+
+  .main-content--fill .page-body {
+    padding-bottom: 0;
+  }
+
+  /* Conversa aberta no celular: tela cheia, sem a barra de menu de baixo
+     nem o cabeçalho — a conversa tem o próprio botão Voltar */
+  .dashboard-root--chat-open {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .dashboard-root--chat-open .sidebar,
+  .dashboard-root--chat-open .top-header {
+    display: none;
+  }
+
+  .dashboard-root--chat-open .main-content {
+    padding: 0;
+  }
+}

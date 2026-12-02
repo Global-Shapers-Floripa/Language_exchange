@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MapPin, Globe, Mail, Phone, Lock, UserPlus, Clock, Check, X, Info, CalendarClock } from "lucide-react";
+import { MapPin, Globe, Mail, Phone, Lock, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries"; // Ajuste o caminho se necessário
 import { getLanguageCodeByName } from "../../constants/languages";
 import { getInterestCodeByName } from "../../constants/interests";
@@ -18,6 +18,8 @@ import "./PartnerModal.css";
 
 // mode="connect" (padrão): fluxo de solicitar/cancelar conexão ao navegar pela rede.
 // mode="review": fluxo de aceitar/rejeitar uma solicitação já recebida (prop `request`).
+// hideMessageButton: aberto de dentro da própria conversa (chat) — o botão
+// "Mensagem" não faria sentido ali.
 const PartnerModal = ({
   partner,
   currentUser,
@@ -27,6 +29,7 @@ const PartnerModal = ({
   onCallChange,
   mode = "connect",
   request,
+  hideMessageButton = false,
 }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
@@ -670,6 +673,23 @@ const PartnerModal = ({
                       myProfile={myProfile}
                       contactInfo={contactInfo}
                     />
+                  )}
+
+                  {/* ========================= */}
+                  {/* MENSAGEM (abre a conversa no chat) */}
+                  {/* ========================= */}
+                  {!hideMessageButton && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-message-partner"
+                      onClick={() => {
+                        onClose();
+                        navigate(`/messages/${partner.id}`);
+                      }}
+                    >
+                      <MessageCircle size={18} />
+                      {tp("modal.actions.message")}
+                    </button>
                   )}
 
                   {/* ========================= */}

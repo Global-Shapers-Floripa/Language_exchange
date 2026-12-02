@@ -13,7 +13,8 @@ export type PushKind =
   | "call_declined"
   | "call_cancelled"
   | "call_invite_cancelled"
-  | "call_reminder";
+  | "call_reminder"
+  | "chat_message";
 
 type Texts = Record<Lang, { title: string; body: string }>;
 
@@ -59,6 +60,13 @@ const TEXTS: Record<PushKind, Texts> = {
     en: { title: "Your call is in 1 hour ⏰", body: "With {{name}} at {{time}}. Enjoy!" },
     es: { title: "Tu llamada es en 1 hora ⏰", body: "Con {{name}} a las {{time}}. ¡Disfruta!" },
   },
+  // O corpo é o começo da própria mensagem (notify-chat-message corta em
+  // ~100 caracteres)
+  chat_message: {
+    pt: { title: "Nova mensagem de {{name}}", body: "{{text}}" },
+    en: { title: "New message from {{name}}", body: "{{text}}" },
+    es: { title: "Nuevo mensaje de {{name}}", body: "{{text}}" },
+  },
 };
 
 // Caminho (sempre relativo ao domínio do app) aberto ao tocar no aviso —
@@ -72,6 +80,8 @@ const URLS: Record<PushKind, string> = {
   call_cancelled: "/sessions#calls",
   call_invite_cancelled: "/sessions#calls",
   call_reminder: "/sessions#calls",
+  // notify-chat-message troca pelo link da conversa (/messages/<id>)
+  chat_message: "/messages",
 };
 
 // A tag agrupa avisos do mesmo tipo: um aviso novo substitui o anterior com

@@ -84,6 +84,12 @@
   background: color-mix(in srgb, var(--support-peach) 45%, white);
 }
 
+/* Recusada/cancelada — só aparece nos cartões do chat (CallInviteCard) */
+.call-item--finished {
+  opacity: 0.75;
+  border-style: dashed;
+}
+
 .call-item-person {
   display: flex;
   align-items: center;

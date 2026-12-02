@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { MessageSquare, MapPin, Globe, Clock, UserCheck, Eye, CalendarPlus, Star } from "lucide-react";
+import { MessageSquare, MessageCircle, MapPin, Globe, Clock, UserCheck, Eye, CalendarPlus, Star } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries";
 import { getLanguageCodeByName } from "../../constants/languages";
 import PersonAvatar from "./PersonAvatar";
@@ -17,9 +17,11 @@ import "./partner-card.css";
 // compact: versão menor usada na grade de "Minhas conexões" — foto/bandeira
 // reduzidas e no máximo COMPACT_MAX_LANGUAGES idiomas por grupo (o resto vira
 // "+N"); o modal (botão Dados) continua mostrando tudo.
+// onMessage: só em "Minhas conexões" — botão largo "Mensagem" em cima, com
+// "Dados" e "Sessão" lado a lado embaixo.
 const COMPACT_MAX_LANGUAGES = 2;
 
-const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite, compact }) => {
+const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite, compact }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
   // Comparação com o valor bruto calculado por matchService.js — não é
@@ -163,7 +165,30 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, sentRequest, isCon
       </div>
 
       {/* Footer (Botão) — não existe no modo exploreOnly (preview do Dashboard) */}
-      {!exploreOnly && (
+      {!exploreOnly && viewOnly && onMessage && (
+        <div className="card-footer card-footer--with-message">
+          <button className="connect-btn connect-btn--message" onClick={onMessage}>
+            <MessageCircle size={18} />
+            {tp("card.actions.message")}
+          </button>
+
+          <div className="card-footer-row">
+            <button className="connect-btn connect-btn--half" onClick={onConnect}>
+              <Eye size={18} />
+              {tp("card.actions.data")}
+            </button>
+
+            {onRegisterSession && (
+              <button className="connect-btn connect-btn--half" onClick={onRegisterSession}>
+                <CalendarPlus size={18} />
+                {tp("card.actions.session")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!exploreOnly && !(viewOnly && onMessage) && (
         <div className={`card-footer ${viewOnly && onRegisterSession ? "card-footer--split" : ""}`}>
           <button
             className={`connect-btn ${viewOnly && onRegisterSession ? "connect-btn--half" : ""} ${!viewOnly && isConnected ? "connect-btn-connected" : !viewOnly && isPending ? "connect-btn-pending" : ""}`}
