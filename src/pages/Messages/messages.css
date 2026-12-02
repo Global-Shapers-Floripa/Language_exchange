@@ -613,3 +613,13 @@
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 }
+
+/* "Conversa não encontrada." depois de um link inválido */
+.messages-notice {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--color-pending-bg, #FBF1DE);
+  color: var(--dark-navy, #0B0829);
+  font-size: 0.85rem;
+}

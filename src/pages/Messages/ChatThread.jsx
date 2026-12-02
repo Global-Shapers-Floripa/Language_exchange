@@ -20,7 +20,10 @@ const LOAD_OLDER_PX = 60;
 
 // Conversa aberta: cabeçalho, aviso dos 90 dias, mensagens com separadores
 // de dia, cartões de convite de call e o campo de texto.
-const ChatThread = ({ userId, partnerId, partner, myProfile }) => {
+// onNotFound: chamado uma vez, depois da primeira carga, se nunca houve
+// conexão nem mensagem com essa pessoa (o chat só existe entre quem já se
+// conectou). Conversa de conexão desfeita, com mensagens, abre normalmente.
+const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
   const { t, i18n } = useTranslation("messages");
   const {
     messages,
@@ -51,10 +54,22 @@ const ChatThread = ({ userId, partnerId, partner, myProfile }) => {
   const prevFirstIdRef = useRef(null);
   const prevLastIdRef = useRef(null);
   const prevScrollHeightRef = useRef(0);
+  const existenceCheckedRef = useRef(false);
 
   const partnerName = partner?.full_name || "";
   // Objeto estável: o PartnerModal rebusca a conexão quando ele muda
   const currentUser = useMemo(() => (userId ? { id: userId } : null), [userId]);
+
+  // =========================
+  // CONVERSA QUE NÃO EXISTE
+  // =========================
+  // Só na primeira carga: depois disso, desfazer a conexão pelo perfil
+  // deixa a conversa aberta, em modo só leitura.
+  useEffect(() => {
+    if (loading || existenceCheckedRef.current) return;
+    existenceCheckedRef.current = true;
+    if (!error && isConnected === false && messages.length === 0) onNotFound?.();
+  }, [loading, error, isConnected, messages.length, onNotFound]);
 
   // =========================
   // ROLAGEM

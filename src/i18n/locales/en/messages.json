@@ -23,5 +23,6 @@
   "loading": "Loading...",
   "loadError": "Couldn't load the messages.",
   "callDeclined": "None of the times worked",
-  "callEnded": "Call with {{name}}"
+  "callEnded": "Call with {{name}}",
+  "notFound": "Conversation not found."
 }

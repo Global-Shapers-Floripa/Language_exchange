@@ -55,6 +55,12 @@ const PartnerModal = ({
 
     const fetchConnectionStatus = async () => {
       if (!partner || !currentUser) return;
+      // Próprio perfil: não existe conexão consigo mesma (ver isOwnProfile)
+      if (partner.id === currentUser.id) {
+        setConnectionData(null);
+        setLoadingConnection(false);
+        return;
+      }
 
       setLoadingConnection(true);
       try {
@@ -151,6 +157,8 @@ const PartnerModal = ({
   // ENVIAR SOLICITAÇÃO
   // =========================
   const handleRequestConnection = async () => {
+    // O banco já barra pedido para si mesma; aqui nem chega a chamar
+    if (!partner || !currentUser || partner.id === currentUser.id) return;
     setIsRequesting(true);
     try {
       // Verifica se o outro usuário já tem uma solicitação pendente para mim
@@ -463,6 +471,12 @@ const PartnerModal = ({
   // Variável para facilitar a checagem se o contato deve ser mostrado
   const showContactInfo = effectiveConnectionData?.status === "aceito";
 
+  // Próprio perfil: sem "Solicitar Conexão", "Mensagem" nem "Propor uma
+  // call" — o modal vira só leitura do perfil. Nenhuma tela abre o próprio
+  // perfil aqui hoje (a grade de parceiros exclui a pessoa logada), mas o
+  // chat aceitava /messages/<meu id> antes da correção.
+  const isOwnProfile = Boolean(currentUser && partner.id === currentUser.id);
+
   return (
     <div className="partner-modal-overlay" onClick={onClose}>
       <div className="partner-modal" onClick={(e) => e.stopPropagation()}>
@@ -554,7 +568,7 @@ const PartnerModal = ({
           {/* ========================= */}
           {/* LÓGICA DE CONEXÃO/CONTATO */}
           {/* ========================= */}
-          {!effectiveLoadingConnection && mode === "review" && (
+          {!effectiveLoadingConnection && mode === "review" && !isOwnProfile && (
             <div className="partner-modal-section connection-action-wrapper">
               <div className="request-connection-box review-request-box">
                 <h3>{tp("modal.review.title")}</h3>
@@ -583,7 +597,7 @@ const PartnerModal = ({
             </div>
           )}
 
-          {!effectiveLoadingConnection && mode !== "review" && (
+          {!effectiveLoadingConnection && mode !== "review" && !isOwnProfile && (
             <div className={`partner-modal-section connection-action-wrapper ${showContactInfo ? 'partner-modal-contact-section' : ''}`}>
 
               {/* CASO 1: NÃO HÁ CONEXÃO AINDA */}
