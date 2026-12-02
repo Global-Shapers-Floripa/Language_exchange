@@ -22,9 +22,14 @@ import PersonAvatar from "../common/PersonAvatar";
 import LanguageSwitcher from "../common/LanguageSwitcher";
 import InstallAppButton from "../common/InstallAppButton";
 import { disablePushOnThisDevice } from "../../utils/push";
+import { savePreferredLanguage } from "../../utils/preferredLanguage";
 import logoLE from "../../assets/logo-azul-claro.png";
 import BannerSidebar from "../../assets/banner-sidebar.png";
 import "./styles.css";
+
+// Fora do componente: cada página monta o próprio DashboardLayout, então a
+// trava precisa sobreviver à troca de página (ver "CARREGAR PERFIL" abaixo)
+let languageSyncedFor = null;
 
 // fillHeight: o conteúdo ocupa a altura toda do card branco e rola por
 // dentro (página Mensagens), em vez de o card inteiro rolar.
@@ -32,7 +37,7 @@ import "./styles.css";
 // o cabeçalho (a conversa tem o próprio botão Voltar).
 const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => {
   const navigate = useNavigate();
-  const { t } = useTranslation("dashboard");
+  const { t, i18n } = useTranslation("dashboard");
   const { totalUnread } = useChatSummary();
 
   const [userData, setUserData] = useState({
@@ -60,7 +65,9 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
 
         const { data, error } = await supabase
           .from("profiles")
-          .select("full_name, hub, photo_url, is_admin, is_approved")
+          .select(
+            "full_name, hub, photo_url, is_admin, is_approved, preferred_language_set_at",
+          )
           .eq("id", user.id)
           .single();
 
@@ -77,6 +84,15 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
         if (data) {
           // Resumo do chat + Realtime (não faz nada se já está ligado)
           startChat(user.id);
+
+          // Nunca escolheu idioma (conta antiga): salva o da tela, uma vez.
+          // Depois disso o banco marca preferred_language_set_at e isto não
+          // roda mais; a trava evita repetir enquanto várias páginas montam.
+          if (!data.preferred_language_set_at && languageSyncedFor !== user.id) {
+            languageSyncedFor = user.id;
+            savePreferredLanguage(i18n.resolvedLanguage || i18n.language);
+          }
+
           setUserData({
             id: user.id,
             name: data.full_name || t("defaultUserName"),
@@ -91,7 +107,7 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
     };
 
     getUserProfile();
-  }, [navigate, t]);
+  }, [navigate, t, i18n]);
 
   // =========================
   // LOGOUT
@@ -103,30 +119,6 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
     await disablePushOnThisDevice();
     await supabase.auth.signOut();
     navigate("/");
-  };
-
-  // =========================
-  // IDIOMA PREFERIDO
-  // =========================
-  // Best-effort: não bloqueia nem afeta a troca de idioma na UI (que já
-  // aconteceu via i18n.changeLanguage dentro do LanguageSwitcher) se o
-  // update falhar — só persiste a preferência para os e-mails transacionais
-  // lerem depois.
-  const handleLanguageChange = async (lng) => {
-    if (!userData.id) return;
-
-    try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ preferred_language: lng })
-        .eq("id", userData.id);
-
-      if (error) {
-        console.error("Erro ao salvar idioma preferido:", error);
-      }
-    } catch (err) {
-      console.error("Erro ao salvar idioma preferido:", err);
-    }
   };
 
   // =========================
@@ -350,7 +342,7 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
               </button>
               */}
 
-              <LanguageSwitcher onLanguageChange={handleLanguageChange} />
+              <LanguageSwitcher />
 
               <div
                 className="user-profile clickable-profile"
