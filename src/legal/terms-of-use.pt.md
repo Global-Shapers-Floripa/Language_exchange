@@ -12,7 +12,7 @@ Ao realizar cadastro e utilizar a Plataforma, o usuário declara que leu integra
 
 ##### ELEGIBILIDADE
 
-A utilização da Plataforma é restrita a membros ativos da Global Shapers Community, alumnis e participantes autorizados pela equipe gestora do projeto.
+A utilização da Plataforma é restrita a membros ativos da Global Shapers Community, alumni e participantes autorizados pela equipe gestora do projeto.
 
 ##### REGRAS DE CONDUTA
 
