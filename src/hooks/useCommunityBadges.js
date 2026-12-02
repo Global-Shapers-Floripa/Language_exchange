@@ -2,10 +2,8 @@ import { useState, useEffect } from "react";
 
 import { supabase } from "../services/supabaseClient";
 import {
-  getPolyglotCounts,
-  evaluatePolyglot,
-  evaluatePhotoMemory,
-  getPhotoMemoryHolders,
+  fetchBadgeData,
+  evaluateAllBadges,
 } from "../services/badgeService";
 
 // Quantas medalhas mostrar de início / a cada "carregar mais". A lista
@@ -17,7 +15,7 @@ const PAGE_SIZE = 12;
 // Mural de conquistas da Comunidade: uma entrada por combinação (pessoa,
 // badge conquistado) — se 8 pessoas têm Photo Memory, são 8 entradas, uma
 // por pessoa, não uma seção agrupada. Só usa dado PÚBLICO (profiles
-// aprovados + a view de badges), nunca sessão privada.
+// aprovados + as views de badges), nunca sessão privada.
 export const useCommunityBadges = () => {
   const [allAchievements, setAllAchievements] = useState([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -29,9 +27,7 @@ export const useCommunityBadges = () => {
       setLoading(true);
 
       // Contas de teste E2E (hub "E2E-TEST", ver E2E_TEST_DATA_SETUP.sql) não
-      // devem aparecer no mural público da comunidade. speaks/learns não são
-      // mais buscados aqui — Poliglota agora vem de badge_polyglot_holders,
-      // não mais de profiles (ver badgeService.js).
+      // devem aparecer no mural público da comunidade.
       const { data: profiles, error: profilesError } = await supabase
         .from("profiles")
         .select("id, full_name, photo_url")
@@ -41,35 +37,25 @@ export const useCommunityBadges = () => {
       if (profilesError) throw profilesError;
 
       const profileIds = (profiles || []).map((p) => p.id);
-      const [polyglotCounts, photoMemoryHolders] = await Promise.all([
-        getPolyglotCounts(profileIds),
-        getPhotoMemoryHolders(profileIds),
-      ]);
+      // Uma busca por view pra todo mundo de uma vez (nenhuma query por
+      // pessoa/por badge). View que falhar (ex: ainda não aplicada) só
+      // tira os badges dela do mural — ver fetchBadgeData.
+      const badgeData = await fetchBadgeData(profileIds);
 
       const achievements = [];
 
       (profiles || []).forEach((profile) => {
-        const polyglot = evaluatePolyglot(profile.id, polyglotCounts);
-        if (polyglot.achieved) {
-          achievements.push({
-            profileId: profile.id,
-            name: profile.full_name,
-            photoUrl: profile.photo_url,
-            badgeId: "polyglot",
-            level: polyglot.level,
-          });
-        }
-
-        const photoMemory = evaluatePhotoMemory(profile.id, photoMemoryHolders);
-        if (photoMemory.achieved) {
-          achievements.push({
-            profileId: profile.id,
-            name: profile.full_name,
-            photoUrl: profile.photo_url,
-            badgeId: "photoMemory",
-            level: null,
-          });
-        }
+        evaluateAllBadges(profile.id, badgeData).forEach((badge) => {
+          if (badge.achieved) {
+            achievements.push({
+              profileId: profile.id,
+              name: profile.full_name,
+              photoUrl: profile.photo_url,
+              badgeId: badge.id,
+              level: badge.level,
+            });
+          }
+        });
       });
 
       // Embaralhada, sem critério fixo (ver decisão de produto) — Fisher-Yates.

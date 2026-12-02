@@ -9,7 +9,9 @@ import "./BadgeDetailModal.css";
 // Comunidade (BadgeWall). Recebe o mesmo formato de `achievement` usado
 // pelo mural ({ profileId, name, photoUrl, badgeId, level }); no perfil,
 // quem chama monta esse objeto a partir dos dados da própria conta.
-const BadgeDetailModal = ({ achievement, onClose }) => {
+// 'progressText' (opcional, ex: "3 de 5 sessões") só vem da grade do
+// perfil — o mural só mostra badges já conquistados.
+const BadgeDetailModal = ({ achievement, progressText, onClose }) => {
   const { t } = useTranslation("constants");
 
   if (!achievement) return null;
@@ -42,6 +44,9 @@ const BadgeDetailModal = ({ achievement, onClose }) => {
         <h3 className="badge-detail-modal-name">{badgeName}</h3>
         <p className="badge-detail-modal-person">{achievement.name}</p>
         <p className="badge-detail-modal-description">{description}</p>
+        {progressText && (
+          <p className="badge-detail-modal-progress">{progressText}</p>
+        )}
       </div>
     </div>
   );

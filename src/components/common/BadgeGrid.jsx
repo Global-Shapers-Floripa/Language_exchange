@@ -19,6 +19,21 @@ const BadgeGrid = ({ badges, person }) => {
   const { t: tp } = useTranslation("profile");
   const [selectedBadge, setSelectedBadge] = useState(null);
 
+  // "3 de 5 sessões" — só quando ainda existe um próximo alvo. Some quando
+  // o badge não tem métrica (Photo Memory), quando a view não pôde ser lida
+  // (progresso null, ver badgeService.js) ou quando o último nível já foi
+  // atingido.
+  const getProgressText = (badge) => {
+    const { progressCurrent, progressTarget } = badge;
+    if (progressCurrent == null || progressTarget == null) return null;
+    if (progressCurrent >= progressTarget) return null;
+
+    return tp(`badges.${badge.id}Progress`, {
+      current: progressCurrent,
+      target: progressTarget,
+    });
+  };
+
   return (
     <div className="badge-grid">
       {badges.map((badge) => {
@@ -83,6 +98,7 @@ const BadgeGrid = ({ badges, person }) => {
             level: selectedBadge.achieved ? selectedBadge.level : null,
           }
         }
+        progressText={selectedBadge && getProgressText(selectedBadge)}
         onClose={() => setSelectedBadge(null)}
       />
     </div>
