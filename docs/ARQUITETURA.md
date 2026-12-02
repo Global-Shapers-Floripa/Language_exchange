@@ -86,7 +86,7 @@ As Edge Functions (`supabase/functions/`, runtime Deno) **não fazem parte do bu
 
 - `RESEND_API_KEY` — `send-email`, para enviar via Resend.
 - `VAPID_PRIVATE_KEY` (JWK, JSON de uma linha) e `VAPID_CONTACT` (e-mail de contato) — push, usados por `_shared/push.ts`. Sem eles, o push fica desligado e só os e-mails saem.
-- `CRON_SECRET` — `call-reminders`; o **mesmo valor** fica no Vault do banco com o nome `call_reminders_cron_secret`, de onde o agendamento lê.
+- `CRON_SECRET` — `call-reminders` e `notify-chat-message`; o **mesmo valor** fica no Vault do banco com o nome `call_reminders_cron_secret`, de onde o agendamento e o trigger do chat leem.
 - `APP_URL` (opcional) — domínio usado nos links dos e-mails.
 
 Código compartilhado entre funções fica em `supabase/functions/_shared/` (`format.ts` datas/fusos/idioma, `push.ts` envio de push e proteção contra repetição, `pushTexts.ts` textos dos avisos). O deploy de cada função empacota o que ela importa de lá — **mudou algo em `_shared`, faça deploy de novo de todas as funções que importam o arquivo.**
@@ -102,6 +102,13 @@ Código compartilhado entre funções fica em `supabase/functions/_shared/` (`fo
 7. Redeploy do front na Vercel (para pegar `VITE_VAPID_PUBLIC_KEY`).
 
 Trocar as chaves VAPID depois invalida todas as inscrições existentes (as pessoas precisam ativar de novo).
+
+#### Ligar o chat (uma vez por projeto, depois do push configurado)
+
+1. Aplicar `supabase/migrations/20261203120000_add_chat.sql` no SQL Editor (tabelas, RLS, triggers, funções, Realtime e a limpeza diária `chat-cleanup`). Não precisa ligar o Realtime pelo painel: a migration adiciona `chat_messages` e `call_invites` à publicação `supabase_realtime`.
+2. Deploy de `notify-chat-message` (e de novo de todas as funções que importam `_shared/pushTexts.ts`: `notify-connection-request`, `notify-connection-accepted`, `notify-call-invite`, `call-reminders`).
+3. Aplicar `supabase/migrations/20261203120100_chat_push_trigger.sql` (o trigger que chama a função). Sem segredo novo: usa o `CRON_SECRET`/`call_reminders_cron_secret` que já existe.
+4. Redeploy do front na Vercel.
 
 ---
 
@@ -139,6 +146,8 @@ tests/e2e/                Testes Playwright
 ```
 
 Componentes da "Primeira call" em `components/common/`: `FirstContactActions.jsx` (botões "Mandar oi"), `FirstCallGuide.jsx` (roteiro recolhível), `ProposeCallForm.jsx` (formulário "Propor uma call", dentro do `PartnerModal`) e `CallsSection.jsx` (seção "Calls", no topo da página Sessões), com os dados vindos de `hooks/useCallInvites.js`. O mesmo hook alimenta o quadro "O que precisa de você" do Início (`NeedsYouCard.jsx`). Ver o fluxo completo na seção 6.
+
+Chat: a página fica em `pages/Messages/` (`Messages.jsx` monta lista + conversa; `ConversationList.jsx`, `ChatThread.jsx`, `ChatComposer.jsx` e `chatFormat.js` com as datas). Dados em `hooks/useChatSummary.js` (resumo + canal Realtime, no nível do módulo) e `hooks/useChatThread.js` (uma conversa). O cartão de convite de call (`components/common/CallInviteCard.jsx`) é o mesmo na seção Calls e no chat. Ver o fluxo na seção 6.
 
 **`src/components/common/PersonAvatar.jsx`** merece nota especial: é o único lugar onde a foto de uma pessoa deve ser renderizada em todo o app (mostra `photo_url` se existir, ou um avatar gerado deterministicamente a partir do ID do usuário, caso contrário). Toda tela que mostra avatar (grade de parceiros, cabeçalho, tabela de admin, editor de perfil, listas de conexões) passa por esse componente — uma mudança futura de estilo de avatar toca um arquivo só, não seis.
 
@@ -186,6 +195,23 @@ Notificações push (migration `20261201120000_add_push_notifications.sql`). `pu
 
 Lembrete de 1 hora: `call_reminder_is_due(call_invites)` (a regra, usada pelo agendamento e pela função abaixo) e `claim_due_call_reminders()` (marca `reminder_sent_at` e devolve só as calls marcadas por aquela chamada) — as duas executáveis só pela `service_role`. Regra: `confirmado`, `reminder_sent_at` nulo, começa nos próximos 60 minutos e foi confirmada com pelo menos 90 minutos de antecedência (`updated_at <= chosen_time - 90 min`, migration `20261202120000_call_reminder_90_min.sql` — antes eram 60, e uma call confirmada ~61 minutos antes recebia o lembrete 1 minuto depois do aviso de confirmada; depois de confirmada, a linha só muda de novo se for cancelada). O agendamento `call-reminders` (pg_cron, a cada 5 minutos, migration `20261201120100_schedule_call_reminders.sql`) só chama a Edge Function via pg_net quando existe alguma call na regra — minutos sem call não gastam invocação.
 
+### `chat_messages` e `chat_reads`
+
+Chat (migration `20261203120000_add_chat.sql`). A conversa é identificada pelo **par de pessoas**, não pela linha de `connection_requests` — por isso "Desfazer conexão" (que apaga essa linha) não apaga a conversa.
+
+`chat_messages`: `id` (`bigint` sequencial — ocupa menos que UUID e serve de cursor para "carregar anteriores"), `sender_id`/`recipient_id` (→ `profiles`, `ON DELETE CASCADE`), `kind` (`text` ou `call_invite`), `body` (texto de 1 a 1.000 caracteres, com pelo menos um que não seja espaço; nulo nos cartões), `call_invite_id` (→ `call_invites`, `ON DELETE CASCADE`; só nos cartões), `created_at` (sempre `now()`, forçado pelo trigger — o site não escolhe a data). Índices: (`recipient_id`, `sender_id`, `id`), (`sender_id`, `recipient_id`, `id`), (`sender_id`, `created_at`) para o limite anti-abuso e um parcial em `call_invite_id`. ~300-400 bytes por mensagem com índices. RLS: SELECT só para as duas pessoas (admin não lê pelo site); INSERT só em nome próprio, só `kind = 'text'`, os dois aprovados e uma `connection_requests` `aceito` entre eles — sem conexão, a conversa fica só para leitura; **sem UPDATE/DELETE**.
+
+Triggers:
+- `chat_messages_before_insert` (BEFORE INSERT): força `created_at = now()` e, para texto, recusa a 21ª mensagem da mesma pessoa no mesmo minuto com o código **`CH429`** (o front reconhece pelo código, não pelo texto — diferente das funções de call).
+- `call_invites_add_chat_card` (AFTER INSERT em `call_invites`, função `chat_add_call_invite_card`, `SECURITY DEFINER`): cria a mensagem `call_invite` na conversa. O cartão lê o estado **atual** do convite pela junção na leitura, então não precisa de trigger nas mudanças de estado.
+- `chat_messages_push` (AFTER INSERT, só texto; migration `20261203120100_chat_push_trigger.sql`): ver "Chat" na seção 6.
+
+`chat_reads`: (`user_id`, `partner_id`) PK, `last_read_at` (tudo até aqui conta como lido; nulo = nunca abriu), `active_until` (até quando a conversa está aberta na tela), `updated_at`. RLS: só SELECT da própria linha — escrita só pelas funções `mark_chat_read`/`set_chat_viewing` (relógio do servidor).
+
+`get_chat_conversations()` (roda como o usuário, sem `SECURITY DEFINER`): uma linha por conversa com a última mensagem (texto cortado em 120 caracteres), `unread_count` (mensagens recebidas depois de `last_read_at`, incluindo cartões) e `is_connected`. Alimenta a lista, a bolinha do menu e o Início.
+
+Limpeza: pg_cron `chat-cleanup`, todo dia às 03:00 UTC, roda `cleanup_old_chat_messages()` (apaga mensagens com mais de 90 dias e linhas de `chat_reads` paradas há 90 dias; devolve quantas mensagens apagou — dá para chamar à mão no SQL Editor para testar).
+
 ### Views de badges
 
 `badge_polyglot_holders` (conta idiomas distintos praticados em sessões públicas próprias) e `badge_photo_memory_holders` (quem tem ao menos uma sessão pública com foto) alimentam os dois badges ativos hoje (ver PRODUTO.md, seção 5).
@@ -207,6 +233,8 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 - **`respond_call_invite(invite_id, chosen_time, timezone)`** — só o `receiver_id` do convite, só se `pendente`. `chosen_time` precisa estar em `proposed_times` e no futuro (e a conexão ainda precisa existir) → `confirmado`; `NULL` → `recusado` ("Nenhum horário serve"). Guarda o fuso de quem respondeu.
 - **`cancel_call_invite(invite_id)`** — convite `pendente`: só quem propôs cancela (quem recebeu usa "Nenhum horário serve"). Convite `confirmado`: qualquer uma das duas pessoas cancela, enquanto a call não terminou. Grava `cancelled_by`.
 - As duas devolvem a linha atualizada ou lançam **erro explícito** — diferente de um `.update()` barrado por RLS, não existe o "sucesso com zero linhas" aqui. Todas as recusas usam o mesmo código de erro genérico do Postgres (`P0001`); o que diferencia o motivo é só o **texto** da mensagem (ex.: "Este convite não está mais pendente", "Esse horário já passou"). O front depende desses textos — ver seção 10.
+- **`mark_chat_read(partner_id, viewing)`** / **`set_chat_viewing(partner_id, viewing)`** — gravam a linha de `chat_reads` de quem chama (`auth.uid()`), com o relógio do servidor: a primeira marca a conversa como lida (e, com `viewing = true`, "aberta" pelos próximos 45 s); a segunda só liga/desliga o "aberta". Devolvem a linha gravada.
+- **`chat_add_call_invite_card()`** e **`chat_message_push()`** — funções de trigger do chat (não chamáveis pelo site): a primeira cria o cartão do convite (a policy de INSERT só aceita texto); a segunda lê `push_subscriptions`, `chat_reads` e o segredo do Vault para decidir se chama `notify-chat-message`.
 - **`is_admin()`** — função auxiliar usada dentro de outras políticas de RLS, para checar se quem está fazendo a consulta é admin sem cair em recursão (uma política de RLS em `profiles` que precisasse consultar `profiles` de novo para checar `is_admin` entraria em loop).
 
 ---
@@ -237,7 +265,7 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 
 ### Quadro "O que precisa de você" (Início)
 
-`NeedsYouCard.jsx`, no topo do Dashboard (abaixo do pop-up/banner da pesquisa). Usa `useCallInvites` para a próxima call confirmada e os convites recebidos pendentes, e uma consulta de contagem (`head: true`, o banco devolve só o número) em `connection_requests` para os pedidos de conexão recebidos pendentes — leitura que a RLS já permitia. Não aparece até os dois carregarem, pra não piscar "Tudo em dia!".
+`NeedsYouCard.jsx`, no topo do Dashboard (abaixo do pop-up/banner da pesquisa). Usa `useCallInvites` para a próxima call confirmada e os convites recebidos pendentes, uma consulta de contagem (`head: true`, o banco devolve só o número) em `connection_requests` para os pedidos de conexão recebidos pendentes — leitura que a RLS já permitia — e `useChatSummary().totalUnread` para as mensagens não lidas. Não aparece até os três carregarem, pra não piscar "Tudo em dia!" (o resumo do chat conta como carregado mesmo se a busca falhar).
 
 ### Propor uma call ("Primeira call")
 
@@ -245,7 +273,7 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
    - A mensagem pronta é a mesma nos dois canais, com uma diferença: no link do WhatsApp o emoji 🙂 é trocado por ponto final, porque o redirecionamento `wa.me` → WhatsApp Web troca alguns emojis por "�" (o texto já ia em UTF-8 correto via `encodeURIComponent`).
 2. O formulário faz `INSERT` direto em `call_invites` (a RLS confere conexão, aprovação e horários no futuro) e chama a Edge Function `notify-call-invite` com `{ invite_id, event: "invite" }` — best-effort, como os outros e-mails. Antes do INSERT, o próprio formulário exige **pelo menos 1 hora de antecedência** em cada horário (regra só do front; o banco só exige "no futuro"). A mensagem de sucesso tem o botão "Ver em Sessões" — quem navega é o `PartnerModal` (prop `onViewCalls`), porque nessa hora o formulário já se fechou.
 3. Quem recebe vê o convite na seção "Calls" no topo de `/sessions` (`CallsSection.jsx` + `useCallInvites.js`, **sem** o cache de 5 minutos). O contêiner `<div id="calls">` existe sempre (mesmo sem calls) e a página rola até ele quando o endereço tem `#calls`, depois que os convites carregam — o react-router não faz isso sozinho. A página Sessões tem o próprio `PartnerModal` para o "Mandar oi" que aparece depois de recusar. Quem recebe e escolhe um horário ou "Nenhum horário serve" — RPC `respond_call_invite`, seguida de `notify-call-invite` (`confirmed`/`declined`). Ao recusar, a tela sugere mandar um oi pela parte de mensagem pronta. A seção tem um relógio próprio que reavalia os horários a cada 30 segundos — sem ele, um horário que vence com a página aberta continuaria aparecendo como opção (o "agora" do hook é o momento da última busca).
-   - **Convite que mudou com a página aberta:** se a ação (confirmar, recusar ou cancelar) falhar porque o convite já mudou de estado — já cancelado/confirmado/recusado, horário vencido, call já terminada — `CallsSection` reconhece o texto do erro (`STALE_ERROR_PATTERNS`), mostra uma mensagem específica (`callInvites.alreadyChanged` ou `callInvites.slotPast`) e recarrega a lista na hora. Qualquer outro erro mostra a mensagem genérica.
+   - **Convite que mudou com a página aberta:** se a ação (confirmar, recusar ou cancelar) falhar porque o convite já mudou de estado — já cancelado/confirmado/recusado, horário vencido, call já terminada — `CallInviteCard` (o cartão de cada convite, usado pela `CallsSection` e pelo chat) reconhece o texto do erro (`STALE_ERROR_PATTERNS`), mostra uma mensagem específica (`callInvites.alreadyChanged` ou `callInvites.slotPast`) e recarrega a lista na hora. Qualquer outro erro mostra a mensagem genérica.
 4. Call confirmada: os dois recebem e-mail com data no idioma e no fuso de cada um (ex.: "segunda-feira, 30/11, 21h51 (horário de Brasília)"), botão "Adicionar ao Google Calendar" e "Entrar na call" (se houver link). No app, os botões de Google Calendar e "Baixar convite (.ics)" são gerados no navegador (`src/utils/calendar.js`, Blob, sem servidor).
 5. Cancelamento: RPC `cancel_call_invite` + `notify-call-invite` (`cancelled`) — o e-mail vai sempre para a **outra** pessoa, dizendo quem cancelou.
 6. Horários são sempre exibidos no fuso local de quem está vendo, com o nome do fuso.
@@ -256,7 +284,16 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 1. **Ativar** (`src/utils/push.js` → `enablePush`, chamado direto no clique, porque no iPhone o pedido de permissão só abre a partir de um toque): pede permissão ao navegador → `pushManager.subscribe` com a chave pública VAPID → apaga uma linha antiga com o mesmo `endpoint` e insere em `push_subscriptions` → grava o idioma da tela em `preferred_language`. Se o `endpoint` ainda estiver registrado para **outra** conta (`23505` — o logout dela não conseguiu apagar), troca a inscrição do navegador por uma nova.
 2. **Onde o site oferece:** `PushPromptHost` (montado uma vez em `App.jsx`) escuta o evento disparado por `requestPushInvite()` depois de enviar um pedido de conexão (`PartnerModal`) ou um convite de call (`ProposeCallForm`) e mostra `PushPromptModal` se o status for `available` (ou `ios-needs-install`) e a pessoa não disse "Agora não" nos últimos 30 dias (`localStorage`, chave `pushPromptDismissedAt`, com try/catch). `PushCard` no Início (abaixo do `NeedsYouCard`) e `PushSetting` no Perfil usam o mesmo hook, `usePushNotifications`. Status possíveis (`getPushStatus`): `ios-needs-install`, `unsupported`, `denied`, `enabled`, `available`.
 3. **Logout** (`DashboardLayout`): `disablePushOnThisDevice()` **antes** do `signOut` — apaga a linha deste aparelho (a RLS só permite logado) e cancela a inscrição no navegador.
-4. **Envio** (`supabase/functions/_shared/push.ts`, biblioteca `@pushforge/builder`, que usa só Web Crypto): depois do e-mail, em `notify-connection-request`, `notify-connection-accepted`, `notify-call-invite` e `call-reminders`. Nunca lança erro. Respostas 404/410 do serviço de push apagam a inscrição; sucesso atualiza `last_used_at`. O conteúdo é `{ title, body, url, tag }`; o Service Worker só abre caminhos do próprio app (começando com `/`). Avisos com a mesma `tag` (uma por tipo) se substituem, sempre com `renotify` (tocam de novo, nunca em silêncio). Exceção: o lembrete de call usa a tag `call-reminder-<id do convite>`, uma por call.
+4. **Envio** (`supabase/functions/_shared/push.ts`, biblioteca `@pushforge/builder`, que usa só Web Crypto): depois do e-mail, em `notify-connection-request`, `notify-connection-accepted`, `notify-call-invite` e `call-reminders`, e sozinho (sem e-mail) em `notify-chat-message`. Nunca lança erro. Respostas 404/410 do serviço de push apagam a inscrição; sucesso atualiza `last_used_at`. O conteúdo é `{ title, body, url, tag }`; o Service Worker só abre caminhos do próprio app (começando com `/`). Avisos com a mesma `tag` (uma por tipo) se substituem, sempre com `renotify` (tocam de novo, nunca em silêncio). Exceções: o lembrete de call usa a tag `call-reminder-<id do convite>`, uma por call; a mensagem do chat usa `chat-<id de quem mandou>`, uma por conversa.
+
+### Chat (Mensagens)
+
+1. **Ligar:** `DashboardLayout`, depois de confirmar que a pessoa está aprovada, chama `startChat(userId)` (`hooks/useChatSummary.js`). O resumo e o canal ficam **no nível do módulo** (como `useCache.js`), porque cada página monta o próprio `DashboardLayout` — num estado de componente, a bolinha recarregaria a cada clique no menu. `clearListCaches()` chama `resetChat()`, então todos os pontos de logout já desligam o chat.
+2. **Realtime:** **um canal por aba**, com dois ouvintes: INSERT em `chat_messages` filtrado por `recipient_id = eu`, e UPDATE em `call_invites` (sem filtro; a RLS já limita às minhas calls). O Realtime respeita a RLS de SELECT antes de entregar cada linha. Com a aba escondida por 2 minutos, o canal fecha (libera uma das 200 conexões simultâneas do plano Free); ao voltar, reabre, rebusca o resumo e a conversa aberta busca o que chegou (`resync`). Mensagens que **eu** mandei de outro aparelho só aparecem nesse momento.
+3. **Conversa aberta** (`hooks/useChatThread.js`): 50 mais recentes (`order id desc`), "carregar anteriores" com `id < o mais antigo` (botão ou rolar até o topo; o CSS desliga o `overflow-anchor` e a posição é mantida à mão). Enviar = INSERT + `.select()` e conferir que a linha voltou; `CH429` → "Calma!", `42501` (RLS) → só leitura. Depois de propor uma call pelo 📅, a conversa busca as mensagens novas (o cartão é criado pelo trigger).
+4. **"Estou com a conversa aberta":** enquanto a conversa está visível **e** a janela em foco, `mark_chat_read(partner, true)` ao abrir/voltar e a cada mensagem que chega, e `set_chat_viewing(partner, true)` a cada 20 s (`active_until` = agora + 45 s). Ao esconder a aba, perder o foco ou sair da conversa, `set_chat_viewing(partner, false)`. Se o navegador fechar de repente, a marca vence sozinha em até 45 s.
+5. **Push:** o trigger `chat_messages_push` (só texto) chama `notify-chat-message` via pg_net **só se** quem recebe tem linha em `push_subscriptions` **e** não tem `active_until` no futuro para essa conversa. A decisão fica no servidor porque, no Chrome, todo push recebido precisa mostrar um aviso — não dá para "receber e esconder" no Service Worker. A função confere de novo, monta "Nova mensagem de {{name}}" + começo da mensagem (~100 caracteres) no idioma de quem recebe e envia com tag por conversa. Uma falha no pg_net nunca impede a mensagem de ser gravada (vira `WARNING` no log).
+6. **Contas:** ~250 pessoas mandando 5 a 20 mensagens/dia dão ~40 a 180 MB guardados (90 dias), até ~150 mil mensagens Realtime e no máximo ~150 mil invocações de `notify-chat-message` por mês (só quando há push e a conversa está fechada) — dentro do plano Free.
 
 ### Cache de 5 minutos (`src/hooks/useCache.js`)
 
@@ -319,6 +356,10 @@ E-mail `connection_accepted` + push "Conexão aceita!", chamada pelo `PartnerMod
 
 Lembrete push "Sua call é daqui a 1 hora" para as duas pessoas. Chamada **só pelo pg_cron** (via pg_net), nunca pelo site: confere o header `x-cron-secret` contra o secret `CRON_SECRET` (`verify_jwt = false`, já que o banco não tem JWT de usuário). Pega as calls com `claim_due_call_reminders()` — que já garante "uma vez só" — e formata o horário no idioma e fuso de cada pessoa. O aviso expira (TTL) na hora da call. Não manda e-mail. Usar um segredo próprio, e não a chave de serviço, é de propósito: enquanto o pedido está na fila do pg_net, o header fica visível em `net.http_request_queue`; esse segredo só serve para adiantar lembretes que já iam sair.
 
+### `notify-chat-message`
+
+Push "Nova mensagem de {{name}}" do chat. Chamada **só pelo trigger** `chat_messages_push` (via pg_net), nunca pelo site: confere o header `x-cron-secret` contra o mesmo `CRON_SECRET` do `call-reminders` (`verify_jwt = false`). Recebe só `{ message_id }` e lê tudo do banco com a chave de serviço; ignora cartões de convite (esses avisos já saem pela `notify-call-invite`) e confere de novo se a conversa não foi aberta nesse meio tempo. Sem e-mail. Se o segredo vazar, o máximo que alguém consegue é reenviar o aviso de uma mensagem que já existe.
+
 ### `notify-call-invite`
 
 Avisos por e-mail dos convites de call. O site manda **só** `{ invite_id, event }` (`invite`/`confirmed`/`declined`/`cancelled`); a função:
@@ -334,7 +375,7 @@ Link da videochamada, horários e fusos vêm **do banco**, nunca de quem chama �
 Exclusão de conta via chave de serviço, chamada pelo painel Admin (com confirmação explícita na UI). Passos, na ordem:
 1. Confirma que quem chamou é admin (`profiles.is_admin = true`) e bloqueia auto-exclusão.
 2. Envia o e-mail `user_deleted` **antes** de apagar qualquer coisa — porque o e-mail e o idioma preferido da pessoa deixam de existir depois do passo seguinte.
-3. Apaga a linha de `profiles` primeiro (isso já apaga em cascata os `call_invites` da pessoa).
+3. Apaga a linha de `profiles` primeiro (isso já apaga em cascata os `call_invites`, as mensagens do chat — as conversas inteiras, dos dois lados — e `chat_reads` da pessoa).
 4. Só depois chama `auth.admin.deleteUser()` — que aí sim cascateia a remoção de `sessions`, `connection_requests` e `profile_contacts` (todas ligadas, direta ou indiretamente, a `auth.users.id`).
 
 **Por que essa ordem:** não existe `ON DELETE CASCADE` de `auth.users` para `profiles` (porque `profiles` nunca teve uma migration formal de criação — ver seção 5), então apagar só `auth.users` deixaria uma linha de `profiles` órfã para trás. A função trata explicitamente o cenário "perfil já apagado, mas o usuário de auth não" como um estado inconsistente que exigiria intervenção manual, caso o passo 4 falhe depois do passo 3 ter dado certo.
@@ -343,7 +384,7 @@ Exclusão de conta via chave de serviço, chamada pelo painel Admin (com confirm
 
 ## 9. Convenções de código
 
-- **i18n obrigatório.** Textos visíveis ao usuário não devem ser hardcoded em português no JSX — vão como chave de tradução nos três idiomas (`pt`/`en`/`es`), no namespace apropriado (`common`, `landing`, `auth`, `dashboard`, `profile`, `partners`, `constants`). Componentes usam `useTranslation("namespace")`.
+- **i18n obrigatório.** Textos visíveis ao usuário não devem ser hardcoded em português no JSX — vão como chave de tradução nos três idiomas (`pt`/`en`/`es`), no namespace apropriado (`common`, `landing`, `auth`, `dashboard`, `profile`, `partners`, `constants`, `messages`). Componentes usam `useTranslation("namespace")`.
 - **Comentários em português, identificadores em inglês.** Nomes de variável/função seguem inglês; comentários explicativos no código são em português.
 - **Padrão `try/catch/finally`** para chamadas assíncronas ao Supabase, com estado `loading`/`error` e `console.error` no catch — não há um error boundary global capturando erros não tratados.
 - **Divisores de seção** (`// =========================` / `// LABEL` / `// =========================`) organizam blocos lógicos dentro de hooks/services/components maiores (busca de dados, formatação, handlers). Seguir esse padrão ao adicionar blocos grandes em arquivos parecidos.
@@ -368,10 +409,11 @@ Lista única, consolidando tudo já sinalizado como gap/pendência (no CLAUDE.md
 - **`Cache-Control` de Storage não customizado.** Nem `profile-photos` nem `session-proofs` passam uma opção `cacheControl` explícita no upload — usam o padrão do Supabase Storage (1h). Poderia valer um `max-age` mais longo, já que os paths são estáveis e trocas de foto de perfil já fazem cache-busting via `?t=` na URL — não implementado ainda.
 - **Badges "wave 2"** (Praticante, Dedicação, Parceiro Fiel, Quebra-Gelo) — views propostas em migration não aplicada, sem lógica em `badgeService.js`. Ver PRODUTO.md seção 5.
 - **`user_id` da desenvolvedora hardcoded** em `Admin.jsx` (controla a visibilidade de contas de teste `E2E-TEST` para além dos admins comuns) — até outubro de 2026 era o e-mail pessoal dela; trocado por `user_id` quando o repositório se tornou público, para não deixar um e-mail pessoal em texto puro no código-fonte (ver seção 13). Continua não sendo configurável via env/banco, é uma constante fixa no código.
-- **Erros das funções de call reconhecidos pelo texto.** `respond_call_invite`/`cancel_call_invite` lançam todas as recusas com o mesmo código (`P0001`), e o front identifica os casos "convite mudou de estado" procurando trechos da mensagem (`STALE_ERROR_PATTERNS` em `CallsSection.jsx`). Se alguém mudar esses textos no SQL, a lista precisa mudar junto. A correção definitiva seria uma migration nova dando um `ERRCODE` próprio para cada caso.
+- **Erros das funções de call reconhecidos pelo texto.** `respond_call_invite`/`cancel_call_invite` lançam todas as recusas com o mesmo código (`P0001`), e o front identifica os casos "convite mudou de estado" procurando trechos da mensagem (`STALE_ERROR_PATTERNS` em `CallInviteCard.jsx`). Se alguém mudar esses textos no SQL, a lista precisa mudar junto. A correção definitiva seria uma migration nova dando um `ERRCODE` próprio para cada caso.
 - **`preferred_language` em `en` para contas antigas.** Desde 2026-12 o cadastro grava o idioma da tela e ativar as notificações atualiza a coluna. Contas anteriores continuam com o default `en` até a pessoa usar o seletor de idioma ou ativar as notificações — de propósito, sem atualização em massa.
 - **Push — limites conhecidos:** (1) tocar num aviso com o app já aberto em `/sessions` pode não rolar até a seção Calls (a navegação muda só o `#`); (2) quem não clicou em "Atualizar" depois do deploy não vê o convite para ativar até atualizar (ver PWA, seção 1); (3) logout sem internet não apaga a linha de `push_subscriptions` — o navegador também cancela a inscrição, então o próximo envio recebe 410 e a linha é apagada; (4) lembrete de 1 hora é só push (sem e-mail); (5) no plano Free, um projeto pausado por inatividade para o pg_cron.
 - **Nome do fuso em inglês fora de São Paulo** nos e-mails de call: `America/Sao_Paulo` tem rótulo próprio em cada idioma ("horário de Brasília", "São Paulo time", "hora de São Paulo"); os outros fusos usam o nome da cidade tirado do identificador IANA, em inglês ("horário de Lisbon"). Ver `zoneLabel` em `supabase/functions/_shared/format.ts` (vale também para o push).
+- **Chat — limites conhecidos:** (1) mensagens que eu mandei de outro aparelho só aparecem ao recarregar/voltar para a aba (o canal só escuta `recipient_id = eu`); (2) com mais de 200 abas abertas ao mesmo tempo, as excedentes ficam sem "aparecer na hora" (continuam funcionando ao recarregar); (3) convites de call criados antes da migration do chat não têm cartão na conversa; (4) o "estou com a conversa aberta" exige janela em foco — com o chat visível num segundo monitor e o foco em outro programa, o aviso de mensagem nova sai.
 - **Testes E2E desatualizados** — ver seção 11.
 - **Schema de `profiles` sem migration de criação versionada** — documentado por inferência (ver seção 5). Se algum dia for feita uma migration de "captura do estado atual" (baseline), ela fecharia essa lacuna.
 

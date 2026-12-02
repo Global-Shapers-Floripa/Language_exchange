@@ -49,6 +49,7 @@ Depois de aprovado, um usuário pode:
 - enviar e receber solicitações de conexão;
 - ver o contato (e-mail/telefone) de quem aceitou se conectar com ele;
 - mandar um oi com mensagem pronta e propor, aceitar, recusar ou cancelar calls com suas conexões;
+- trocar mensagens de texto com suas conexões pelo chat (para combinar as calls);
 - registrar sessões de prática, com ou sem foto;
 - pedir para tornar uma sessão pública (sujeito à aprovação da outra pessoa envolvida);
 - ver e curtir sessões públicas de outras pessoas no feed da Comunidade;
@@ -118,11 +119,26 @@ Depois de proposto:
 
 **Notificações (push).**
 Além dos e-mails, a pessoa pode ativar avisos no aparelho — eles aparecem como notificação do celular ou do computador, mesmo com o app fechado. Os e-mails continuam saindo do mesmo jeito; o aviso é um extra.
-- **O que avisa:** pedido de conexão recebido, conexão aceita, convite de call, call confirmada, "nenhum horário serviu", call cancelada e o lembrete 1 hora antes da call. Nada de curtidas nem do feed. Avisos do mesmo tipo se substituem em vez de empilhar (e tocam de novo). O lembrete de call é separado por call e nunca substitui outro aviso. Tocar no aviso abre a tela certa (Conexões ou a seção Calls de Sessões).
+- **O que avisa:** pedido de conexão recebido, conexão aceita, convite de call, call confirmada, "nenhum horário serviu", call cancelada, o lembrete 1 hora antes da call e mensagem nova no chat (só com a conversa fechada; uma notificação por conversa). Nada de curtidas nem do feed. Avisos do mesmo tipo se substituem em vez de empilhar (e tocam de novo). O lembrete de call é separado por call e nunca substitui outro aviso. Tocar no aviso abre a tela certa (Conexões ou a seção Calls de Sessões).
 - **Como ativa:** o app nunca pede ao abrir. Depois de enviar um pedido de conexão ou um convite de call, aparece um convite "Quer ser avisado quando responderem?" com "Ativar" e "Agora não" (que só volta depois de 30 dias). No Início, abaixo de "O que precisa de você", há um cartão "Não perca nenhuma call" para quem ainda não ativou (fechar no × também esconde por 30 dias). No Perfil fica a chave **"Notificações neste aparelho"**, para ligar e desligar.
 - **Vale por aparelho:** ativar no celular não ativa no computador, e vice-versa. Ao sair da conta, os avisos daquele aparelho são desligados (para outra pessoa que entrar no mesmo navegador não receber os avisos da anterior).
 - **iPhone/iPad:** só funciona com o app **instalado** na Tela de Início (exigência da Apple, iOS 16.4 ou mais novo). Fora do app instalado, no lugar do "Ativar" aparece "No iPhone, instale o app primeiro" com o passo a passo.
 - Ao ativar, o idioma da tela é salvo no perfil — avisos e e-mails passam a sair nesse idioma.
+
+**Chat (Mensagens).**
+Um chat simples entre conexões aceitas, feito para **combinar calls** (não para conversar à toa). Fica no item **"Mensagens"** do menu (logo abaixo de Início).
+- **Como abre:** pelo botão **"Mensagem"** no card de cada conexão (em "Minhas conexões") ou no perfil de uma conexão aceita, ou pela lista de conversas em Mensagens. No computador, a lista fica à esquerda e a conversa à direita; no celular, a conversa abre em tela cheia com o botão Voltar (a barra de menu de baixo some enquanto ela está aberta).
+- **Lista de conversas:** foto, nome, começo da última mensagem, hora/data e a bolinha de não lidas, da conversa mais recente para a mais antiga. Uma conexão sem nenhuma mensagem não aparece na lista — só ao abrir pelo botão "Mensagem".
+- **Só texto**, de 1 a 1.000 caracteres (o contador aparece a partir de 900). Sem fotos, arquivos, áudio nem links clicáveis. No computador, Enter envia e Shift+Enter pula linha; no celular, envia pelo botão.
+- **Mensagens ficam 90 dias** e depois são apagadas automaticamente — a conversa tem um aviso fixo lembrando disso. Abre com as 50 mais recentes; "Carregar mensagens anteriores" (ou rolar até o topo) traz mais 50. Separadores de dia ("Hoje", "Ontem" ou a data).
+- **Aparecem na hora** para a outra pessoa, se ela estiver com o app aberto. Não há "visto" nem "digitando...".
+- **Não lidas:** bolinha com o número no item "Mensagens" do menu, em cada conversa da lista e "N mensagens não lidas" no quadro "O que precisa de você" do Início.
+- **Propor horário (📅):** ao lado do campo de texto, abre o mesmo formulário de "Propor uma call". Todo convite de call entre as duas pessoas — feito pelo chat ou pelo perfil — aparece como um **cartão** na conversa, no momento em que foi criado, mostrando o estado atual (aguardando, confirmada, recusada, cancelada) e com as mesmas ações da seção Calls. O convite continua aparecendo em Sessões também.
+- **Menu ⋯** no topo da conversa: "Ver perfil" e "Reportar" (o mesmo aviso de "Precisa falar com a gente?", com o e-mail do hub).
+- **Notificação:** quem ativou as notificações recebe "Nova mensagem de Fulano" com o começo da mensagem — **só se não estiver com aquela conversa aberta na tela**. Várias mensagens seguidas da mesma pessoa viram um aviso só (atualizado). Tocar abre a conversa. Não há e-mail de mensagem nova.
+- **Limite:** no máximo 20 mensagens por minuto por pessoa ("Calma! Você mandou muitas mensagens seguidas...").
+- **Conexão desfeita:** a conversa fica **só para leitura** ("Vocês não estão mais conectados...") até as mensagens serem apagadas pelos 90 dias. Se as duas pessoas se conectarem de novo, a conversa volta a aceitar mensagens. A confirmação do "Desfazer conexão" avisa isso.
+- **Privacidade:** só as duas pessoas leem a conversa pelo app — nem os admins. A política de privacidade (versão 1.1) explica o chat.
 
 **8. "Vocês praticaram?"**
 Depois que uma call confirmada termina, ela aparece em "Calls que já passaram" por até 14 dias com a pergunta "Vocês praticaram com Fulano?" e um botão "Registrar esta sessão", que abre o registro de sessão já preenchido (parceiro, data, duração, idiomas). O lembrete é de cada pessoa: some para quem registrou a sessão, mas continua aparecendo para o parceiro até ele registrar a dele — de propósito, porque as estatísticas do Dashboard de cada um só contam as sessões que a própria pessoa registrou. Não precisa de nenhuma configuração: é calculado na hora em que a página abre, sem e-mail.
@@ -147,6 +163,10 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 - **Botão "Mandar oi no WhatsApp" não aparece:** o telefone do parceiro está salvo sem o código do país. O botão de e-mail e o telefone (com botão de copiar) continuam disponíveis.
 - **E-mail de call chegou em inglês para alguém que usa o app em português:** a conta é anterior a dezembro de 2026 e a pessoa nunca trocou o idioma pelo seletor do painel nem ativou as notificações (ver gap na seção 6). Trocar o idioma no seletor resolve.
 - **"Não recebo as notificações":** conferir se ativou **naquele aparelho** (chave no Perfil). Se o Perfil diz que estão bloqueadas, a pessoa recusou no navegador e precisa liberar nas configurações do site. No iPhone, só funciona com o app instalado na Tela de Início. Depois de sair da conta e entrar de novo, é preciso ativar outra vez.
+- **"Vocês não estão mais conectados" no chat:** a conexão foi desfeita (por qualquer uma das duas pessoas). A conversa fica só para leitura — é esperado.
+- **"Calma! Você mandou muitas mensagens seguidas":** passou de 20 mensagens em 1 minuto. Basta esperar um minuto.
+- **Mensagem que eu mandei pelo celular não aparece no computador:** aparece ao recarregar a página ou voltar para a aba — de propósito, o "aparecer na hora" é só para mensagens recebidas.
+- **"Não recebi notificação de uma mensagem":** se a conversa estava aberta na tela naquele momento (até ~45 segundos depois de fechar), o aviso não sai — de propósito.
 - **Pedido de sessão pública recusado:** ao contrário da conexão, aqui *existe* um e-mail avisando quem pediu que foi recusado.
 - **Tentativa de login sem estar aprovado ainda:** a pessoa é redirecionada para a tela de "aguardando aprovação" e deslogada — não é um erro de senha, é o comportamento esperado até um admin aprovar a conta.
 - **Tentar acessar `/admin` sem ser admin:** a pessoa é redirecionada para fora, silenciosamente (sem mensagem de "acesso negado" explícita).
@@ -156,9 +176,10 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 
 ## 4. Funcionalidades hoje
 
-- **Início (Dashboard)** — no topo, o quadro **"O que precisa de você"**: a próxima call confirmada (data no fuso da pessoa + nome do parceiro) e o que está esperando resposta (convites de call e pedidos de conexão recebidos, com link direto para cada um; "Tudo em dia!" quando não há nada). Abaixo, o resumo de atividade: total de sessões, tempo praticado, quantos países diferentes já praticou com parceiros de lá, e um mapa/lista de bandeiras representando esse progresso.
+- **Início (Dashboard)** — no topo, o quadro **"O que precisa de você"**: a próxima call confirmada (data no fuso da pessoa + nome do parceiro) e o que está esperando resposta (mensagens não lidas, convites de call e pedidos de conexão recebidos, com link direto para cada um; "Tudo em dia!" quando não há nada). Abaixo, o resumo de atividade: total de sessões, tempo praticado, quantos países diferentes já praticou com parceiros de lá, e um mapa/lista de bandeiras representando esse progresso.
 - **Conexões** — duas abas: "Minhas conexões" (pedidos de conexão + conexões) e "Explorar a rede" (lista ordenada por compatibilidade de idiomas, com filtros por idioma falado, país e texto).
 - **Conexões e privacidade de contato** — contato só visível depois de conexão aceita.
+- **Mensagens (chat)** — só texto, entre conexões aceitas, para combinar calls; mensagens apagadas após 90 dias, cartões dos convites de call dentro da conversa, notificação de mensagem nova (ver "Chat" na seção 3).
 - **Primeira call** — mensagem pronta para mandar oi (WhatsApp/e-mail), roteiro da primeira call, convites de call com horários (aceitar, recusar, cancelar, com e-mails), Google Calendar/.ics e o lembrete "Vocês praticaram?".
 - **Sessões de prática** — privadas por padrão, com opção de foto. A seção "Calls" (convites, próximas calls e o lembrete "Vocês praticaram?") fica no topo desta página.
 - **Sessões públicas** — sujeitas a aprovação mútua, aparecem no feed.
@@ -166,7 +187,7 @@ Vale saber isso ao dar suporte, para diferenciar comportamento esperado de bug r
 - **Perfil e foto** — edição com recorte/compressão de imagem antes de salvar.
 - **Painel Admin** — aprovação de contas, exclusão de usuário.
 - **Idiomas da interface** — a plataforma inteira (não o conteúdo dos perfis, mas os textos da interface) está disponível em português, inglês e espanhol, com troca em tempo real.
-- **Notificações push** — avisos no aparelho para pedidos, conexões aceitas, calls e lembrete 1 hora antes (ver "Notificações" na seção 3).
+- **Notificações push** — avisos no aparelho para pedidos, conexões aceitas, calls, lembrete 1 hora antes e mensagens novas (ver "Notificações" na seção 3).
 - **App instalável (PWA)** — o Language Exchange pode ser "instalado" no celular ou computador como se fosse um app nativo (ícone na tela inicial, abre em janela própria sem barra de navegador). O menu lateral tem um botão **"Instalar app"** (no celular, na barra de baixo), que só aparece com o app ainda não instalado: no Android/computador abre a instalação do navegador; no iPhone/iPad mostra o passo a passo (Compartilhar → Adicionar à Tela de Início). Também funciona parcialmente offline: se a internet cair, a pessoa ainda consegue ver páginas já visitadas antes (o conteúdo dinâmico, tipo dados vindos do banco, não funciona offline — só a "casca" visual do app). Quando sai uma atualização nova do site, aparece um aviso perguntando se a pessoa quer atualizar o app instalado.
 
 ---
@@ -193,6 +214,7 @@ Estas são limitações conhecidas e intencionalmente deixadas de lado por ora (
 - **E-mails em inglês para contas antigas que nunca trocaram o idioma.** Desde dezembro de 2026, o cadastro salva o idioma em que a tela estava, e ativar as notificações também atualiza essa preferência. Quem se cadastrou antes disso continua com inglês até trocar o idioma no seletor do painel ou ativar as notificações (de propósito, ninguém foi alterado em massa).
 - **Lembrete de 1 hora só por notificação.** Não há e-mail de lembrete; quem não ativou as notificações não recebe lembrete. Calls confirmadas a menos de 1h30 do início também não têm lembrete (quem confirmou acabou de ver o horário, e o lembrete chegaria logo depois do aviso de confirmada).
 - **Notificações no iPhone dependem do app instalado** (regra da Apple), e não funcionam em iOS anterior ao 16.4.
+- **Chat sem "visto", "digitando...", fotos ou e-mail** — decisões de propósito (o chat é para combinar calls). Convites de call criados antes do chat existir não aparecem como cartão nas conversas (continuam em Sessões).
 - **Nome do fuso em inglês fora de São Paulo.** Nos e-mails de call, o fuso de São Paulo aparece como "horário de Brasília" / "São Paulo time" / "hora de São Paulo"; os outros fusos usam o nome da cidade em inglês (ex.: "horário de Lisbon").
 
 ---
