@@ -301,6 +301,8 @@
   /* A posição ao "carregar anteriores" é mantida à mão (ChatThread.jsx);
      sem isto o navegador também corrigiria e a tela pularia em dobro */
   overflow-anchor: none;
+  /* A rolagem da lista não "vaza" para a página ao chegar no topo/fim */
+  overscroll-behavior: contain;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -591,6 +593,23 @@
   .chat-composer-input {
     font-size: 16px;
   }
+
+  /* App instalado: cabeçalho abaixo da barra de status/entalhe e campo
+     acima da barra de gestos (env() só vale com viewport-fit=cover, que
+     useChatViewport liga enquanto a conversa está aberta) */
+  .chat-header {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  }
+
+  .chat-composer {
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Com o teclado aberto, a barra de gestos fica escondida atrás dele —
+     sem esse respiro extra entre o campo e o teclado */
+  html.chat-keyboard-open .chat-composer {
+    padding-bottom: 10px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -611,11 +630,6 @@
     width: 40px;
     padding: 0;
     justify-content: center;
-  }
-
-  .chat-composer {
-    /* Respiro para a barra de gestos do iPhone */
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 }
 

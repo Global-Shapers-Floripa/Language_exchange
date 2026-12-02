@@ -2,11 +2,12 @@
 /// <reference lib="deno.ns" />
 
 import { createClient } from "@supabase/supabase-js";
-import { firstName, resolveLang } from "../_shared/format.ts";
+import { resolveLang } from "../_shared/format.ts";
 import { sendPushToUser } from "../_shared/push.ts";
 import { buildPush } from "../_shared/pushTexts.ts";
 
-// Push "Nova mensagem de {{name}}" do chat. Quem chama esta função é só o
+// Push de mensagem nova do chat (título = nome de quem mandou, corpo =
+// começo da mensagem). Quem chama esta função é só o
 // trigger chat_messages_push (migration 20261203120100_chat_push_trigger.sql),
 // via pg_net, depois de cada mensagem de texto — e só quando quem recebe tem
 // push ativado e não está com a conversa aberta. Não é chamada pelo site.
@@ -22,6 +23,8 @@ import { buildPush } from "../_shared/pushTexts.ts";
 
 // Tamanho máximo do trecho da mensagem mostrado no aviso
 const PREVIEW_MAX_CHARS = 100;
+// Título quando a pessoa não tem nome no perfil
+const FALLBACK_NAME = "Language Exchange";
 
 // Corta em caracteres "de verdade" ([...texto] não parte um emoji ao meio)
 // e junta as quebras de linha num espaço só.
@@ -82,10 +85,14 @@ Deno.serve(async (req: Request) => {
     const recipient = profiles?.find((p) => p.id === message.recipient_id);
     const lang = resolveLang(recipient?.preferred_language);
 
+    // Nome completo, o mesmo do cabeçalho da conversa no app
+    const name = (sender?.full_name || "").trim() || FALLBACK_NAME;
+    const preview = buildPreview(message.body);
+
     await sendPushToUser(adminClient, message.recipient_id, {
-      ...buildPush("chat_message", lang, {
-        name: firstName(sender?.full_name),
-        text: buildPreview(message.body),
+      ...buildPush(preview ? "chat_message" : "chat_message_no_preview", lang, {
+        name,
+        text: preview,
       }),
       // Uma tag por conversa: 5 mensagens seguidas viram 1 aviso atualizado
       // (o service worker usa renotify, então cada troca ainda avisa).

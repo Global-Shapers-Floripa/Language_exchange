@@ -536,10 +536,24 @@
   }
 
   /* Conversa aberta no celular: tela cheia, sem a barra de menu de baixo
-     nem o cabeçalho — a conversa tem o próprio botão Voltar */
+     nem o cabeçalho — a conversa tem o próprio botão Voltar.
+     Presa à área visível (position: fixed + altura/posição do
+     visualViewport, ver src/hooks/useChatViewport.js): com o teclado
+     aberto, a página não desliza — o cabeçalho continua em cima, o campo
+     fica logo acima do teclado e só a lista de mensagens rola. */
   .dashboard-root--chat-open {
-    height: 100vh;
-    height: 100dvh;
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: auto;
+    top: var(--chat-vv-top, 0px);
+    height: var(--chat-vv-height, 100vh);
+  }
+
+  @supports (height: 100dvh) {
+    .dashboard-root--chat-open {
+      height: var(--chat-vv-height, 100dvh);
+    }
   }
 
   .dashboard-root--chat-open .sidebar,

@@ -100,6 +100,18 @@ const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
     prevScrollHeightRef.current = el.scrollHeight;
   }, [messages, userId]);
 
+  // Teclado abrindo/fechando (ou a janela mudando de tamanho) muda a altura
+  // da lista: quem estava no fim continua vendo a última mensagem.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(() => {
+      if (nearBottomRef.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
