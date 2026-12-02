@@ -159,9 +159,11 @@ const MySessions = () => {
   };
 
   const handleMakePublic = async (session) => {
+    // "text" e não "html": o nome vem do perfil do parceiro, e no Swal
+    // "html"/"title" viram HTML de verdade (o i18next não escapa nada).
     const confirmResult = await Swal.fire({
       title: t("sessions.makePublicSwal.title"),
-      html: t("sessions.makePublicSwal.html", { partner: session.partner }),
+      text: t("sessions.makePublicSwal.html", { partner: session.partner }),
       icon: "question",
       showCancelButton: true,
       confirmButtonText: t("sessions.makePublicSwal.confirmText"),
@@ -180,7 +182,12 @@ const MySessions = () => {
         icon: "success",
       });
     } else {
-      Swal.fire(t("sessions.swalErrorTitle"), result.error || t("sessions.makePublicError"), "error");
+      // Formato objeto: no Swal.fire(título, X, ícone), o X é tratado como HTML
+      Swal.fire({
+        title: t("sessions.swalErrorTitle"),
+        text: result.error || t("sessions.makePublicError"),
+        icon: "error",
+      });
     }
   };
 
@@ -191,7 +198,11 @@ const MySessions = () => {
       // Sessões" de quem só participou como parceiro.
       refetch();
     } else {
-      Swal.fire(t("sessions.swalErrorTitle"), result.error || t("sessions.approveError"), "error");
+      Swal.fire({
+        title: t("sessions.swalErrorTitle"),
+        text: result.error || t("sessions.approveError"),
+        icon: "error",
+      });
     }
     return result;
   };
@@ -199,7 +210,11 @@ const MySessions = () => {
   const handleReject = async (sessionId) => {
     const result = await reject(sessionId);
     if (!result.success) {
-      Swal.fire(t("sessions.swalErrorTitle"), result.error || t("sessions.rejectError"), "error");
+      Swal.fire({
+        title: t("sessions.swalErrorTitle"),
+        text: result.error || t("sessions.rejectError"),
+        icon: "error",
+      });
     }
     return result;
   };
