@@ -94,11 +94,15 @@ WHERE session_photo_url IS NOT NULL AND btrim(session_photo_url) = '';
 -- Criados como NOT VALID e validados logo em seguida: o VALIDATE confere as
 -- linhas antigas com uma trava mais leve na tabela. Depois do PASSO 2 não
 -- sobra nenhuma linha fora da regra, então o VALIDATE passa.
+-- "" continua aceito (= sem foto / sem link) de propósito: o site antigo —
+-- inclusive em aparelhos que ainda não clicaram em "Atualizar" — salva ""
+-- ao gravar um perfil sem foto ou sem WeForum; sem isso, essas pessoas
+-- passariam a ver erro ao salvar o perfil. O site novo já grava NULL.
 ALTER TABLE public.profile_contacts
   DROP CONSTRAINT IF EXISTS profile_contacts_weforum_link_check;
 ALTER TABLE public.profile_contacts
   ADD CONSTRAINT profile_contacts_weforum_link_check CHECK (
-    weforum_link IS NULL
+    weforum_link IS NULL OR weforum_link = ''
     OR (char_length(weforum_link) <= 500
         AND weforum_link ~* '^https://([a-z0-9-]+\.)*weforum\.org(/[^\s"''<>]*)?$')
   ) NOT VALID;
@@ -109,7 +113,7 @@ ALTER TABLE public.profiles
   DROP CONSTRAINT IF EXISTS profiles_photo_url_check;
 ALTER TABLE public.profiles
   ADD CONSTRAINT profiles_photo_url_check CHECK (
-    photo_url IS NULL
+    photo_url IS NULL OR photo_url = ''
     OR (char_length(photo_url) <= 1000
         AND photo_url ~ '^https://ndiadfadpicgppzvlynk\.supabase\.co/storage/v1/object/public/profile-photos/[^\s"''<>]+$')
   ) NOT VALID;
@@ -120,7 +124,7 @@ ALTER TABLE public.sessions
   DROP CONSTRAINT IF EXISTS sessions_session_photo_url_check;
 ALTER TABLE public.sessions
   ADD CONSTRAINT sessions_session_photo_url_check CHECK (
-    session_photo_url IS NULL
+    session_photo_url IS NULL OR session_photo_url = ''
     OR (char_length(session_photo_url) <= 1000
         AND session_photo_url ~ '^https://ndiadfadpicgppzvlynk\.supabase\.co/storage/v1/object/public/(session-proofs|session-photos)/[^\s"''<>]+$')
   ) NOT VALID;
