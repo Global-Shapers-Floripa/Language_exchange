@@ -38,7 +38,8 @@
     "interestsEmpty": "No interest selected",
     "hub": "Hub",
     "hubNotSet": "Not set",
-    "hubHint": "Hub set upon account approval, cannot be changed."
+    "hubHint": "Hub set upon account approval, cannot be changed.",
+    "emailLoginHint": "This is your login email. To change it, contact the team."
   },
   "languageSelect": {
     "placeholder": "Select languages...",

@@ -874,6 +874,15 @@
   background: var(--color-pending);
 }
 
+/* Aviso "e-mail não confirmado" nos pendentes (approve_profile recusa) */
+.admin-email-unconfirmed {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-error, #b91c1c);
+}
+
 /* Botões — tela só usada em desktop, então compacta (sem preocupação com
    área de toque de mobile) */
 .actions-cell {

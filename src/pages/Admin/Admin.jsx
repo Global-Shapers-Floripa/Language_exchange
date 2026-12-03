@@ -265,8 +265,25 @@ const Admin = () => {
           (contactsData || []).map((c) => [c.user_id, c]),
         );
 
+        // Pendentes que ainda não clicaram no link de confirmação do
+        // cadastro. O site não enxerga auth.users; a função só responde para
+        // admin. Best-effort: se falhar, só não aparece o aviso.
+        const { data: unconfirmedData, error: unconfirmedError } =
+          await supabase.rpc("admin_unconfirmed_email_ids");
+
+        if (unconfirmedError) {
+          console.error("Erro ao buscar e-mails não confirmados:", unconfirmedError);
+        }
+
+        const unconfirmedIds = new Set(
+          (unconfirmedData || []).map((row) =>
+            typeof row === "string" ? row : Object.values(row)[0],
+          ),
+        );
+
         const profilesWithContact = profilesData.map((p) => ({
           ...p,
+          email_unconfirmed: unconfirmedIds.has(p.id),
           email: contactsByUserId.get(p.id)?.email,
           phone: contactsByUserId.get(p.id)?.phone,
           weforum_link: contactsByUserId.get(p.id)?.weforum_link,
@@ -461,6 +478,11 @@ const Admin = () => {
       }));
     } catch (err) {
       console.error("Erro ao aprovar usuário:", err.message);
+      // EMNC1 = conta ainda não confirmou o e-mail (approve_profile)
+      if (err?.code === "EMNC1") {
+        alert(td("adminPage.approveEmailNotConfirmed"));
+        return;
+      }
       alert(err.message || "Ocorreu um erro ao tentar aprovar o usuário.");
     }
   };
@@ -1070,6 +1092,11 @@ const Admin = () => {
                                 <span className="dot"></span> PENDENTE
                               </span>
                             )}
+                            {!user.is_approved && user.email_unconfirmed && (
+                              <span className="admin-email-unconfirmed">
+                                {td("adminPage.emailNotConfirmed")}
+                              </span>
+                            )}
                           </td>
                           <td>
                             <div className="actions-cell">
@@ -1189,6 +1216,11 @@ const Admin = () => {
                   )}
                 </h2>
                 <p>{selectedUser.email}</p>
+                {!selectedUser.is_approved && selectedUser.email_unconfirmed && (
+                  <span className="admin-email-unconfirmed">
+                    {td("adminPage.emailNotConfirmed")}
+                  </span>
+                )}
               </div>
             </div>
             <div className="modal-body">

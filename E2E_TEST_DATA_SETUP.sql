@@ -11,12 +11,16 @@
 -- parceiros do AddSessionModal (só lista conexões aceitas) já vir populado,
 -- sem depender de connections.spec.js ter rodado antes na mesma sessão.
 --
--- PASSO 0 (fora deste script, feito pela UI): cadastre um segundo usuário
--- pelo formulário normal em /signup, com um e-mail dedicado, ex:
+-- PASSO 0 (fora deste script, feito no painel do Supabase): crie o segundo
+-- usuário em Authentication → Users → Add user → Create new user, com um
+-- e-mail dedicado, ex:
 --   e2e.partner@e2etest.local
--- Nome/senha não importam — serão sobrescritos/ignorados pelos comandos
--- abaixo. Sem esse cadastro prévio, o PASSO 2 não encontra o auth.users
--- correspondente e não atualiza nada.
+-- e com "Auto Confirm User" MARCADO. Não use o /signup do site: com
+-- "Confirm email" ligado o cadastro exige clicar no link do e-mail, que não
+-- chega em @e2etest.local (e o envio volta como bounce no Resend). A senha
+-- não importa. Contas criadas pelo painel não ganham perfil automático — o
+-- PASSO 2 cria. Sem esse usuário, o PASSO 2 não encontra o auth.users
+-- correspondente e não faz nada.
 
 
 -- =========================================================
@@ -40,15 +44,22 @@ WHERE id = (
 -- Ajuste o e-mail abaixo se você cadastrou com um endereço diferente do
 -- sugerido no PASSO 0.
 
-UPDATE public.profiles
+-- INSERT ... ON CONFLICT: cria o perfil se a conta veio do painel (sem
+-- perfil) ou atualiza se já existir. O e-mail de contato é preenchido
+-- sozinho com o de login (gatilho profile_contacts_force_login_email).
+INSERT INTO public.profiles (id, full_name, hub, is_approved, speaks, learns)
+SELECT id, 'E2E Test Partner', 'E2E-TEST', true, 'Português', 'Inglês'
+FROM auth.users WHERE email = 'e2e.partner@e2etest.local'
+ON CONFLICT (id) DO UPDATE
 SET is_approved = true,
     full_name = 'E2E Test Partner',
     hub = 'E2E-TEST',
     speaks = 'Português',
-    learns = 'Inglês'
-WHERE id = (
-  SELECT id FROM auth.users WHERE email = 'e2e.partner@e2etest.local'
-);
+    learns = 'Inglês';
+
+INSERT INTO public.profile_contacts (user_id)
+SELECT id FROM auth.users WHERE email = 'e2e.partner@e2etest.local'
+ON CONFLICT (user_id) DO NOTHING;
 
 
 -- =========================================================

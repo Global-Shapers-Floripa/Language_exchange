@@ -587,3 +587,13 @@ MODAL TERMOS
 /* O modal de sucesso do cadastro usa as classes globais .info-modal-overlay
    e .info-modal-box (src/styles/components.css), reaproveitadas também no
    modal de "link de recuperação enviado" do Login. */
+/* Modal "confira seu e-mail" (cadastro com confirmação de e-mail ligada) */
+.info-modal-box .check-email-text {
+  margin-bottom: 4px;
+}
+
+.info-modal-box .check-email-address {
+  margin-bottom: 12px;
+  opacity: 1;
+  overflow-wrap: anywhere;
+}

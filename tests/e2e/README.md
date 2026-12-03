@@ -23,6 +23,13 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
   - `call-reminders` (pg_cron, push de 1 hora antes): só vale para calls
     **confirmadas**. O teste de calls cria e cancela o convite, nunca confirma.
   - Nenhum gatilho do banco manda e-mail.
+- **Supabase Auth interceptado no cadastro** (`signup.spec.js`): com "Confirm
+  email" ligado, todo cadastro e todo "reenviar" mandam e-mail de verdade pelo
+  SMTP (Resend) — e `@e2etest.local` volta como bounce, o que prejudica a
+  reputação do domínio. Por isso `/auth/v1/signup`, `/auth/v1/resend` e o login
+  "e-mail não confirmado" são respondidos pelo próprio teste: nenhuma conta é
+  criada e nenhum e-mail sai. Nunca rode um cadastro de verdade com e-mail de
+  teste.
 - **Idioma fixo** em `pt-BR` e fuso `America/Sao_Paulo` (`playwright.config.js`).
 - **Pop-up da pesquisa** do Início marcado como dispensado (cobria a tela).
 
@@ -31,6 +38,11 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
 - Login: e-mail/senha em `.env.test` (ver `.env.test.example`), hub `E2E-TEST`.
 - Alvo fixo: "E2E Test Partner" (hub `E2E-TEST`), conexão já aceita com a
   conta de login. Preparação em `E2E_TEST_DATA_SETUP.sql` (na raiz).
+- Conta de teste nova: **só pelo painel do Supabase** (Authentication → Users →
+  Add user → Create new user, com **Auto Confirm User** marcado). O cadastro
+  pelo site exige clicar no link do e-mail, que não chega em `@e2etest.local`.
+  Contas criadas pelo painel não ganham perfil automático — o
+  `E2E_TEST_DATA_SETUP.sql` cria.
 
 ## O que cada teste deixa no banco
 
@@ -41,14 +53,11 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
 | chat | 1 mensagem `[E2E] …` | não dá para apagar pelo site; somem em 90 dias |
 | language | `preferred_language` da conta de teste | volta para `pt` no fim |
 | profilePhoto | `profile-photos/profiles/<id>.jpg` da conta de teste | sobrescrito a cada execução |
-| signup (válido) | 1 conta nova não aprovada | nenhuma — por isso só roda com `E2E_ALLOW_SIGNUP=1` |
+| signup | nada (Supabase Auth interceptado) | — |
 
 ## Rodar
 
 ```
 npm run test:e2e                       # suíte normal
-E2E_ALLOW_SIGNUP=1 npm run test:e2e    # inclui o cadastro que cria conta
 npx playwright test tests/e2e/chat.spec.js   # um arquivo só
 ```
-
-No PowerShell: `$env:E2E_ALLOW_SIGNUP=1; npm run test:e2e`.

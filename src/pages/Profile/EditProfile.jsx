@@ -391,10 +391,6 @@ const EditProfile = () => {
       Swal.fire(tp("errors.genericTitle"), tp("errors.nameRequired"), "warning");
       return false;
     }
-    if (!formData.email.trim()) {
-      Swal.fire(tp("errors.genericTitle"), tp("errors.emailRequired"), "warning");
-      return false;
-    }
     if (!formData.country) {
       Swal.fire(tp("errors.genericTitle"), tp("errors.countryRequired"), "warning");
       return false;
@@ -454,7 +450,6 @@ const EditProfile = () => {
         .from("profile_contacts")
         .upsert({
           user_id: currentUser.id,
-          email: formData.email,
           phone: formData.phone,
           weforum_link: normalizeWeforumLink(formData.weforum_link),
           updated_at: new Date().toISOString(),
@@ -740,15 +735,16 @@ const EditProfile = () => {
                     />
                   </div>
 
+                  {/* Sempre o e-mail de login: o banco copia de auth.users e
+                      ignora qualquer valor mandado (migration 20261210120000) */}
                   <div className="form-group">
                     <label>{tp("fields.email")}</label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      className="form-input"
-                    />
+                    <p className="info-value">
+                      {formData.email || tp("fields.emailNotInformed")}
+                    </p>
+                    <span className="form-hint">
+                      {tp("fields.emailLoginHint")}
+                    </span>
                   </div>
 
                   <div className="form-group">

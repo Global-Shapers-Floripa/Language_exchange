@@ -1,0 +1,76 @@
+<!--
+  Magic link — Authentication > Emails > Magic link (o site não usa login por link hoje; template só para não ficar o padrão em inglês)
+  Colar no campo "Message body" do painel do Supabase. O idioma vem de
+  user_metadata.preferred_language (gravado no cadastro e ao trocar o idioma
+  no site); sem ele, vai em português. Mesmo layout dos e-mails do
+  send-email (supabase/functions/send-email/index.ts).
+-->
+<!DOCTYPE html>
+<html>
+  <body style="margin:0; padding:0; background-color:#F9DFC6; font-family: Arial, Helvetica, sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F9DFC6;">
+      <tr>
+        <td align="center" style="padding: 32px 16px;">
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px; width:100%; background-color:#ffffff; border-radius:12px; overflow:hidden;">
+            <tr>
+              <td align="center" style="background-color:#0B0829; padding: 28px 24px;">
+                <img src="https://ndiadfadpicgppzvlynk.supabase.co/storage/v1/object/public/email-assets/logo.png" alt="Language Exchange" width="120" style="display:block; width:120px; max-width:120px;" />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px 28px; color:#0B0829; font-size:15px; line-height:1.6;">
+                {{ if eq .Data.preferred_language "en" }}
+                <h1 style="margin:0 0 16px; font-size:22px; color:#0B0829;">Your sign-in link</h1>
+                <p style="margin:0 0 14px;">Use the button below to sign in to your <strong>Language Exchange</strong> account. The link is valid for a short time and can only be used once.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px auto 24px;">
+                  <tr>
+                    <td align="center" style="border-radius:999px; background-color:#FF8400;">
+                      <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding: 14px 32px; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none; border-radius:999px;">Sign in</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 6px; font-size:13px; color:#555555;">If the button doesn't work, copy and paste this address into your browser:</p>
+                <p style="margin:0 0 20px; font-size:12px; word-break:break-all;"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#0B0829;">{{ .ConfirmationURL }}</a></p>
+                <p style="margin:0; font-size:13px; color:#555555;">If you didn't request this link, you can safely ignore this message.</p>
+                {{ else if eq .Data.preferred_language "es" }}
+                <h1 style="margin:0 0 16px; font-size:22px; color:#0B0829;">Tu enlace de acceso</h1>
+                <p style="margin:0 0 14px;">Usa el botón de abajo para entrar a tu cuenta de <strong>Language Exchange</strong>. El enlace es válido por poco tiempo y solo se puede usar una vez.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px auto 24px;">
+                  <tr>
+                    <td align="center" style="border-radius:999px; background-color:#FF8400;">
+                      <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding: 14px 32px; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none; border-radius:999px;">Entrar</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 6px; font-size:13px; color:#555555;">Si el botón no funciona, copia y pega esta dirección en tu navegador:</p>
+                <p style="margin:0 0 20px; font-size:12px; word-break:break-all;"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#0B0829;">{{ .ConfirmationURL }}</a></p>
+                <p style="margin:0; font-size:13px; color:#555555;">Si no pediste este enlace, simplemente ignora este mensaje.</p>
+                {{ else }}
+                <h1 style="margin:0 0 16px; font-size:22px; color:#0B0829;">Seu link de acesso</h1>
+                <p style="margin:0 0 14px;">Use o botão abaixo para entrar na sua conta do <strong>Language Exchange</strong>. O link vale por pouco tempo e só pode ser usado uma vez.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px auto 24px;">
+                  <tr>
+                    <td align="center" style="border-radius:999px; background-color:#FF8400;">
+                      <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding: 14px 32px; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none; border-radius:999px;">Entrar</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 6px; font-size:13px; color:#555555;">Se o botão não funcionar, copie e cole este endereço no navegador:</p>
+                <p style="margin:0 0 20px; font-size:12px; word-break:break-all;"><a href="{{ .ConfirmationURL }}" target="_blank" style="color:#0B0829;">{{ .ConfirmationURL }}</a></p>
+                <p style="margin:0; font-size:13px; color:#555555;">Se você não pediu este link, é só ignorar esta mensagem.</p>
+                {{ end }}
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="background-color:#0B0829; padding: 20px 24px;">
+                <p style="margin:0; font-size:12px; color:#8FA0D8;">
+                  Global Shapers Florianópolis
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
