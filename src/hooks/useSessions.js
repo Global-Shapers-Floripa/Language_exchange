@@ -249,52 +249,18 @@ export const useSessions = () => {
 
       await fetchSessions();
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      // A Edge Function confere que sou a dona da sessão e tira destinatário,
+      // nomes, idioma e link do banco — o site só manda o id.
+      const { error: emailError } = await supabase.functions.invoke(
+        "notify-session-public",
+        { body: { session_id: session.id, event: "request" } },
+      );
 
-      const [{ data: ownProfile }, { data: partnerProfile }, { data: partnerContact }] =
-        await Promise.all([
-          supabase
-            .from("profiles")
-            .select("full_name")
-            .eq("id", user.id)
-            .single(),
-          supabase
-            .from("profiles")
-            .select("preferred_language")
-            .eq("id", session.partner_id)
-            .single(),
-          supabase
-            .from("profile_contacts")
-            .select("email")
-            .eq("user_id", session.partner_id)
-            .single(),
-        ]);
-
-      if (partnerContact?.email) {
-        const { error: emailError } = await supabase.functions.invoke(
-          "send-email",
-          {
-            body: {
-              template: "session_public_request",
-              to: partnerContact.email,
-              lang: partnerProfile?.preferred_language,
-              data: {
-                recipientName: session.partner,
-                senderName: ownProfile?.full_name || "",
-                appUrl: `${window.location.origin}/sessions`,
-              },
-            },
-          },
+      if (emailError) {
+        console.error(
+          "Erro ao enviar e-mail de pedido de sessão pública:",
+          emailError,
         );
-
-        if (emailError) {
-          console.error(
-            "Erro ao enviar e-mail de pedido de sessão pública:",
-            emailError,
-          );
-        }
       }
 
       return { success: true };

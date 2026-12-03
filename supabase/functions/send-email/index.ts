@@ -1,6 +1,17 @@
 /// <reference no-default-lib="true"/>
 /// <reference lib="deno.ns" />
 
+// Remetente genérico de e-mails (Resend). Só aceita chamadas INTERNAS: das
+// outras Edge Functions (notify-*, admin-delete-user), que mandam
+// "Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>". O site nunca chama
+// esta função direto — antes chamava, e como ela aceita qualquer
+// destinatário e qualquer link, qualquer pessoa podia mandar e-mail com o
+// nosso domínio para qualquer endereço. Quem chama é que confere se o
+// aviso faz sentido e tira destinatário/nomes/link do banco.
+//
+// verify_jwt continua false (config.toml): se a chave do projeto estiver no
+// formato novo (sb_secret_...), ela não é um JWT e a gateway recusaria.
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -12,6 +23,32 @@ const jsonResponse = (body: unknown, status: number) =>
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+
+// =========================
+// SÓ CHAMADAS INTERNAS
+// =========================
+// Compara o header com "Bearer <service role>" em tempo constante: os dois
+// lados viram SHA-256 (sempre 32 bytes) e todos os bytes são comparados,
+// sem parar no primeiro diferente — assim o tempo de resposta não revela
+// quanto da chave alguém acertou.
+const sha256 = async (value: string) =>
+  new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+
+const isInternalCall = async (req: Request) => {
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!serviceRoleKey) return false;
+
+  const [received, expected] = await Promise.all([
+    sha256(req.headers.get("Authorization") ?? ""),
+    sha256(`Bearer ${serviceRoleKey}`),
+  ]);
+
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) {
+    diff |= received[i] ^ expected[i];
+  }
+  return diff === 0;
+};
 
 const FROM_ADDRESS =
   "Language Exchange <naoresponda@languageexchange.globalshapersflorianopolis.com.br>";
@@ -642,6 +679,10 @@ Deno.serve(async (req: Request) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  if (!(await isInternalCall(req))) {
+    return jsonResponse({ error: "Não autorizado." }, 401);
+  }
+
   try {
     const { template, to, data, lang } = await req.json();
 
@@ -652,8 +693,8 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (!to) {
-      return jsonResponse({ error: "'to' é obrigatório." }, 400);
+    if (!to || typeof to !== "string") {
+      return jsonResponse({ error: "'to' é obrigatório (um endereço só)." }, 400);
     }
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");

@@ -436,23 +436,11 @@ const Admin = () => {
 
       if (error) throw error;
 
-      // userToApprove.email e userToApprove.preferred_language já vêm do
-      // carregamento da lista via checkAccessAndFetchData (join com
-      // profile_contacts + select("*") em profiles) — a RLS de admin já
-      // libera essa leitura, não precisa buscar de novo aqui.
+      // A Edge Function confere que sou admin e que a pessoa já está
+      // aprovada, e tira e-mail, nome, idioma e link do banco.
       const { error: emailError } = await supabase.functions.invoke(
-        "send-email",
-        {
-          body: {
-            template: "approval",
-            to: userToApprove.email,
-            lang: userToApprove.preferred_language,
-            data: {
-              recipientName: userToApprove.full_name,
-              appUrl: window.location.origin,
-            },
-          },
-        },
+        "notify-user-approved",
+        { body: { user_id: userToApprove.id } },
       );
 
       if (emailError) {

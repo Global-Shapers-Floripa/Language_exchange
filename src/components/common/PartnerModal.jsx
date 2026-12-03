@@ -227,10 +227,8 @@ const PartnerModal = ({
       // enviou (conexão ainda está pendente, não aceita).
       supabase.functions
         .invoke("notify-connection-request", {
-          body: {
-            request_id: created.id,
-            app_url: `${window.location.origin}/partners?tab=connections&requests=received`,
-          },
+          // O link do e-mail é decidido pela Edge Function (APP_URL)
+          body: { request_id: created.id },
         })
         .then(({ error: notifyError }) => {
           if (notifyError) {
