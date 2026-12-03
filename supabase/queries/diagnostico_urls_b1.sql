@@ -4,17 +4,21 @@
 -- profiles.photo_url e sessions.session_photo_url em categorias, com
 -- quantos registros e até 3 exemplos (cortados em 80 caracteres) de cada.
 --
--- Como ler:
---   "ok"           → já passa na regra nova
---   "vazio"        → texto vazio ou só espaços; a migration troca por NULL
---                    (a tela de perfil salvava "" quando o campo ficava em branco)
---   "corrigível"   → a migration arruma sozinha (WeForum sem "https://" ou
---                    com "http://")
---   qualquer outra → a migration se RECUSA a rodar enquanto existir alguma;
---                    me mande o resultado para decidirmos o que fazer
+-- Como ler (o que a migration faz com cada categoria):
+--   "0. nulo" / "2. ok" → nada, já passa na regra
+--   "1. vazio"          → vira NULL (a tela de perfil salvava "" quando o
+--                          campo ficava em branco)
+--   "3. corrigível"     → a migration arruma sozinha (link do perfil sem
+--                          "https://", com "http://" ou com espaços)
+--   "4. vai para o backup e vira NULL" → só no link do perfil: não é de
+--                          weforum.org nem de globalshapers.org; o valor
+--                          antigo fica guardado em backup_weforum_link_20261203
+--   "5./6." (só fotos)  → a migration se RECUSA a rodar enquanto existir
+--                          alguma; me mande o resultado
 --
--- A Q14 da auditoria contava "vazio" como fora do esperado, por isso os
--- números dela (79 WeForum, 34 fotos) devem ser quase todos "vazio".
+-- Link do perfil aceito: https e domínio (ou subdomínio) de weforum.org ou
+-- globalshapers.org — ex.: https://my.weforum.org/...,
+-- https://www.globalshapers.org/member-details/...
 
 WITH classificado AS (
   SELECT
@@ -22,13 +26,11 @@ WITH classificado AS (
     CASE
       WHEN weforum_link IS NULL THEN '0. nulo'
       WHEN btrim(weforum_link) = '' THEN '1. vazio'
-      WHEN weforum_link ~* '^https://([a-z0-9-]+\.)*weforum\.org(/[^\s"''<>]*)?$'
+      WHEN weforum_link ~* '^https://([a-z0-9-]+\.)*(weforum|globalshapers)\.org(/[^\s"''<>]*)?$'
         THEN '2. ok'
-      WHEN btrim(weforum_link) ~* '^(https?://)?([a-z0-9-]+\.)*weforum\.org(/[^\s"''<>]*)?$'
+      WHEN btrim(weforum_link) ~* '^(https?://)?([a-z0-9-]+\.)*(weforum|globalshapers)\.org(/[^\s"''<>]*)?$'
         THEN '3. corrigível (sem https://, http:// ou espaços)'
-      WHEN weforum_link ~* 'weforum' THEN '4. menciona weforum, mas formato estranho'
-      WHEN weforum_link ~* '^https?://' THEN '5. link de outro site'
-      ELSE '6. texto que não é link'
+      ELSE '4. vai para o backup e vira NULL'
     END AS categoria,
     weforum_link AS valor
   FROM public.profile_contacts
@@ -43,9 +45,8 @@ WITH classificado AS (
       WHEN photo_url ~ '^https://ndiadfadpicgppzvlynk\.supabase\.co/storage/v1/object/public/profile-photos/[^\s"''<>]+$'
         THEN '2. ok'
       WHEN photo_url LIKE 'https://ndiadfadpicgppzvlynk.supabase.co/storage/%'
-        THEN '4. nosso Storage, mas outro bucket/caminho'
-      WHEN photo_url ~* '^https?://' THEN '5. link de outro site'
-      ELSE '6. texto que não é link'
+        THEN '5. nosso Storage, mas outro bucket/caminho (trava a migration)'
+      ELSE '6. outro site ou texto (trava a migration)'
     END,
     photo_url
   FROM public.profiles
@@ -60,9 +61,8 @@ WITH classificado AS (
       WHEN session_photo_url ~ '^https://ndiadfadpicgppzvlynk\.supabase\.co/storage/v1/object/public/(session-proofs|session-photos)/[^\s"''<>]+$'
         THEN '2. ok'
       WHEN session_photo_url LIKE 'https://ndiadfadpicgppzvlynk.supabase.co/storage/%'
-        THEN '4. nosso Storage, mas outro bucket/caminho'
-      WHEN session_photo_url ~* '^https?://' THEN '5. link de outro site'
-      ELSE '6. texto que não é link'
+        THEN '5. nosso Storage, mas outro bucket/caminho (trava a migration)'
+      ELSE '6. outro site ou texto (trava a migration)'
     END,
     session_photo_url
   FROM public.sessions
