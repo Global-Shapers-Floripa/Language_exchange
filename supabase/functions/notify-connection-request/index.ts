@@ -18,6 +18,11 @@ const jsonResponse = (body: unknown, status: number) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+// O link do botão do e-mail não vem de quem chama — vem do secret APP_URL
+// ou do domínio de produção (mesmo padrão do notify-call-invite).
+const APP_URL =
+  Deno.env.get("APP_URL") ?? "https://languageexchange.globalshapersflorianopolis.com.br";
+
 Deno.serve(async (req: Request) => {
   // Lida com o preflight do CORS
   if (req.method === "OPTIONS") {
@@ -30,7 +35,10 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Token de autenticação ausente." }, 401);
     }
 
-    const { request_id: requestId, app_url: appUrl } = await req.json();
+    // Um "app_url" vindo do site é ignorado de propósito: o link do e-mail
+    // sai sempre do APP_URL (antes, quem chamava podia apontar o botão de um
+    // e-mail legítimo nosso para qualquer site).
+    const { request_id: requestId } = await req.json();
     if (!requestId) {
       return jsonResponse({ error: "request_id é obrigatório." }, 400);
     }
@@ -143,7 +151,7 @@ Deno.serve(async (req: Request) => {
             data: {
               recipientName: receiverProfile?.full_name || "",
               senderName: senderProfile?.full_name || "",
-              appUrl: appUrl || "",
+              appUrl: `${APP_URL}/partners?tab=connections&requests=received`,
             },
           }),
         },

@@ -1,6 +1,9 @@
 
 [functions.send-email]
 enabled = true
+# false de propósito: só aceita chamadas internas, conferindo dentro da
+# function o "Bearer <SUPABASE_SERVICE_ROLE_KEY>" (que pode não ser um JWT
+# no formato novo de chaves, e aí a gateway recusaria).
 verify_jwt = false
 import_map = "./functions/send-email/deno.json"
 entrypoint = "./functions/send-email/index.ts"
@@ -55,3 +58,19 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/notify-chat-message/deno.json"
 entrypoint = "./functions/notify-chat-message/index.ts"
+
+[functions.notify-session-public]
+enabled = true
+# false pelo mesmo motivo do admin-delete-user (preflight OPTIONS sem JWT);
+# a autenticação real acontece dentro da function via auth.getUser().
+verify_jwt = false
+import_map = "./functions/notify-session-public/deno.json"
+entrypoint = "./functions/notify-session-public/index.ts"
+
+[functions.notify-user-approved]
+enabled = true
+# false pelo mesmo motivo do admin-delete-user (preflight OPTIONS sem JWT);
+# a autenticação real acontece dentro da function via auth.getUser().
+verify_jwt = false
+import_map = "./functions/notify-user-approved/deno.json"
+entrypoint = "./functions/notify-user-approved/index.ts"

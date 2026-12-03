@@ -290,9 +290,9 @@ São funções do Postgres que rodam com o privilégio de quem *criou* a funçã
 
 ### Tornar uma sessão pública
 
-1. Sessão já existe como `privada`. O dono pede aprovação — status muda para `pendente_aprovacao`, e um e-mail (`session_public_request`) avisa o parceiro (best-effort: se o e-mail falhar, a mudança de status não é desfeita).
+1. Sessão já existe como `privada`. O dono pede aprovação — status muda para `pendente_aprovacao`, e o site chama `notify-session-public` com `{ session_id, event: "request" }`, que manda o e-mail `session_public_request` para o parceiro (best-effort: se o e-mail falhar, a mudança de status não é desfeita). Também vale quando a sessão já é criada pedindo para ser pública.
 2. O parceiro vê o pedido em "pendências" (`usePendingApprovals`) e decide, chamando a RPC `approve_public_session` — não um UPDATE direto (a RLS não deixaria o parceiro atualizar a linha inteira).
-3. Um segundo e-mail (`session_public_decision`) avisa quem pediu qual foi a decisão.
+3. O site chama `notify-session-public` com `event: "decision"`, que manda o e-mail `session_public_decision` para quem registrou — aprovada ou não sai do status real da sessão.
 4. Se aprovada, a sessão passa a ser lida por `usePublicSessions` e aparece no feed — sujeita ao cache de 5 minutos (ver abaixo).
 
 ### Página Conexões (`/partners`)
@@ -382,11 +382,19 @@ Todas em Deno, com headers de CORS configurados manualmente (sem framework tipo 
 
 Sender genérico de e-mail transacional via API do Resend. Suporta 10 templates: `approval`, `connection_request`, `connection_accepted`, `user_deleted`, `session_public_request`, `session_public_decision`, `call_invite`, `call_confirmed`, `call_declined`, `call_cancelled` — cada um com texto em pt/en/es (resolvido pelo `preferred_language` do destinatário, com fallback para inglês). Usa um layout de e-mail compartilhado com a paleta visual da marca.
 
-**Importante:** essa função não valida por si só *quem* pode pedir o envio de qual e-mail para quem — qualquer chamada com um `template` e um `to` válidos é aceita. A responsabilidade de só disparar e-mail quando faz sentido (ex: só notificar sobre uma conexão que realmente existe) fica com quem chama essa função (as outras Edge Functions, ou o client autenticado nos fluxos mais simples como aprovação/decisão de sessão).
+**Só aceita chamadas internas:** quem chama precisa mandar `Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>` — ou seja, só as outras Edge Functions (`notify-*`, `admin-delete-user`); qualquer outra chamada leva 401 antes de o corpo ser lido. A comparação é em tempo constante (SHA-256 dos dois lados, todos os bytes comparados). `verify_jwt` continua `false` porque a chave de serviço no formato novo (`sb_secret_…`) não é um JWT. A função em si continua sem saber *quem* pode receber o quê — essa responsabilidade é de quem chama, que confere o JWT da pessoa, o papel dela (dona, parceira, admin…) e tira destinatário, nomes, idioma e link do banco. **O site nunca chama a `send-email` direto:** até dezembro de 2026 chamava (aprovação de conta e e-mails de sessão pública), e como ela aceitava qualquer `to` e qualquer link, qualquer pessoa conseguia mandar e-mail com o nosso domínio para qualquer endereço (achado C2 da auditoria de 2026-12-02). E-mail novo disparado pelo site = função `notify-*` nova (ou ampliar uma existente) que recebe só ids.
+
+### `notify-session-public`
+
+E-mails do fluxo "tornar sessão pública" (ver seção 6). Recebe `{ session_id, event }`: `"request"` (quem chama precisa ser o dono, sessão em `pendente_aprovacao`, e-mail para o parceiro) ou `"decision"` (quem chama precisa ser o parceiro, sessão `publica` ou `privada`, e-mail para o dono; aprovada/rejeitada sai do status). A sessão é lida com o JWT de quem chama, mas o papel é conferido no código, porque a RLS também deixa qualquer logado ler sessões públicas. Anti-spam em `push_dedup`: `session_public_<event>:<id>:<dia UTC>` — no máximo 1 e-mail por sessão, por tipo, por dia (não "para sempre", porque o dono pode pedir de novo depois de uma recusa). Sem push.
+
+### `notify-user-approved`
+
+E-mail "seu perfil foi aprovado", chamado pelo `/admin` logo depois da RPC `approve_profile`, com `{ user_id }`. Quem chama precisa ser admin (como no `admin-delete-user`) e a pessoa já precisa estar aprovada. Uma vez só por pessoa (`push_dedup` `user_approved:<id>`). O e-mail vai para `profile_contacts.email`.
 
 ### `notify-connection-request`
 
-Existe separada da `send-email` porque precisa **ler dados sob RLS que uma função genérica não teria acesso** — ela confirma a posse do pedido de conexão usando o JWT de quem chamou (respeitando RLS normal), e só então usa a chave de serviço para ler o e-mail do destinatário em `profile_contacts` (que RLS bloquearia nesse momento, já que a conexão ainda não foi aceita). Disparada pelo front-end logo depois do `INSERT` de uma nova solicitação de conexão. Depois do e-mail, manda o push "Novo pedido de conexão" (se a pessoa ativou). Protegida contra repetição por `push_dedup` (`connection_request:<id>`): chamar de novo com o mesmo `request_id` não reenvia nada.
+Existe separada da `send-email` porque precisa **ler dados sob RLS que uma função genérica não teria acesso** — ela confirma a posse do pedido de conexão usando o JWT de quem chamou (respeitando RLS normal), e só então usa a chave de serviço para ler o e-mail do destinatário em `profile_contacts` (que RLS bloquearia nesse momento, já que a conexão ainda não foi aceita). Disparada pelo front-end logo depois do `INSERT` de uma nova solicitação de conexão. O link do e-mail é sempre `APP_URL/partners?tab=connections&requests=received` — um `app_url` vindo do site é ignorado (antes era usado, e dava para apontar o botão de um e-mail legítimo nosso para qualquer site). Depois do e-mail, manda o push "Novo pedido de conexão" (se a pessoa ativou). Protegida contra repetição por `push_dedup` (`connection_request:<id>`): chamar de novo com o mesmo `request_id` não reenvia nada.
 
 ### `notify-connection-accepted`
 

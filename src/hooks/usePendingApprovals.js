@@ -55,7 +55,7 @@ export const usePendingApprovals = () => {
       const { data: requesterProfiles, error: profilesError } = requesterIds.length
         ? await supabase
             .from("profiles")
-            .select("id, full_name, hub, preferred_language")
+            .select("id, full_name, hub")
             .in("id", requesterIds)
         : { data: [], error: null };
 
@@ -82,7 +82,6 @@ export const usePendingApprovals = () => {
           user_id: session.user_id,
           requester: requesterProfile?.full_name || "Desconhecido",
           hub: requesterProfile?.hub || "N/A",
-          preferred_language: requesterProfile?.preferred_language,
           date: formatSessionDate(session.date, i18n.resolvedLanguage),
           duration: session.duration,
           languages: languageNames || "N/A",
@@ -130,10 +129,6 @@ export const usePendingApprovals = () => {
 
       if (rpcError) throw rpcError;
 
-      const decidedItem = pendingApprovals.find(
-        (item) => item.id === sessionId,
-      );
-
       // Atualiza a lista local em vez de refetchar tudo — a sessão já foi
       // decidida, então só precisa sumir da lista de pendências.
       setPendingApprovals((prev) =>
@@ -143,61 +138,18 @@ export const usePendingApprovals = () => {
       // Avisa quem registrou por e-mail (aprovada ou rejeitada). Best-effort,
       // mesmo padrão de requestPublicApproval em useSessions.js: a decisão já
       // foi confirmada pela RPC, então uma falha aqui é só logada, sem
-      // bloquear o fluxo principal.
-      if (decidedItem) {
-        try {
-          const [
-            {
-              data: { user },
-            },
-            { data: registrantContact },
-          ] = await Promise.all([
-            supabase.auth.getUser(),
-            supabase
-              .from("profile_contacts")
-              .select("email")
-              .eq("user_id", decidedItem.user_id)
-              .single(),
-          ]);
+      // bloquear o fluxo principal. A Edge Function confere que sou a
+      // parceira da sessão e deduz aprovada/rejeitada do status real.
+      const { error: emailError } = await supabase.functions.invoke(
+        "notify-session-public",
+        { body: { session_id: sessionId, event: "decision" } },
+      );
 
-          if (registrantContact?.email) {
-            const { data: ownProfile } = await supabase
-              .from("profiles")
-              .select("full_name")
-              .eq("id", user.id)
-              .single();
-
-            const { error: emailError } = await supabase.functions.invoke(
-              "send-email",
-              {
-                body: {
-                  template: "session_public_decision",
-                  to: registrantContact.email,
-                  lang: decidedItem.preferred_language,
-                  data: {
-                    recipientName: decidedItem.requester,
-                    partnerName: ownProfile?.full_name || "",
-                    decision:
-                      decision === "publica" ? "aprovada" : "rejeitada",
-                    appUrl: `${window.location.origin}/sessions`,
-                  },
-                },
-              },
-            );
-
-            if (emailError) {
-              console.error(
-                "Erro ao enviar e-mail de decisão de sessão pública:",
-                emailError,
-              );
-            }
-          }
-        } catch (notifyErr) {
-          console.error(
-            "Erro ao notificar decisão de sessão pública:",
-            notifyErr,
-          );
-        }
+      if (emailError) {
+        console.error(
+          "Erro ao enviar e-mail de decisão de sessão pública:",
+          emailError,
+        );
       }
 
       return { success: true };

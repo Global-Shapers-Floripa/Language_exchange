@@ -153,31 +153,15 @@ export const useAddSession = () => {
       // com sucesso, então uma falha aqui não deve virar erro pro usuário —
       // mesmo padrão de requestPublicApproval em useSessions.js, usado
       // quando o pedido é feito depois em vez de na criação.
+      // A Edge Function confere que sou a dona da sessão e tira destinatário,
+      // nomes, idioma e link do banco — o site só manda o id.
       if (sessionData.makePublic) {
-        const [{ data: ownProfile }, { data: partnerProfile }, { data: partnerContact }] =
-          await Promise.all([
-            supabase.from('profiles').select('full_name').eq('id', user.id).single(),
-            supabase.from('profiles').select('full_name, preferred_language').eq('id', sessionData.partner_id).single(),
-            supabase.from('profile_contacts').select('email').eq('user_id', sessionData.partner_id).single(),
-          ]);
+        const { error: emailError } = await supabase.functions.invoke('notify-session-public', {
+          body: { session_id: insertedRows[0].id, event: 'request' },
+        });
 
-        if (partnerContact?.email) {
-          const { error: emailError } = await supabase.functions.invoke('send-email', {
-            body: {
-              template: 'session_public_request',
-              to: partnerContact.email,
-              lang: partnerProfile?.preferred_language,
-              data: {
-                recipientName: partnerProfile?.full_name || '',
-                senderName: ownProfile?.full_name || '',
-                appUrl: `${window.location.origin}/sessions`,
-              },
-            },
-          });
-
-          if (emailError) {
-            console.error('Erro ao enviar e-mail de pedido de sessão pública:', emailError);
-          }
+        if (emailError) {
+          console.error('Erro ao enviar e-mail de pedido de sessão pública:', emailError);
         }
       }
 
