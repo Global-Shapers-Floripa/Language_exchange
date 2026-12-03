@@ -22,6 +22,7 @@ import {
 } from "../../utils/languageLevel";
 import { getFlagUrl } from "../../utils/countryFlag";
 import { drawToResizedBlob } from "../../utils/imageResize";
+import { isValidWeforumLink, normalizeWeforumLink } from "../../utils/weforumLink";
 import { useCountryProgress } from "../../hooks/useCountryProgress";
 import {
   fetchBadgeData,
@@ -398,6 +399,10 @@ const EditProfile = () => {
       Swal.fire(tp("errors.genericTitle"), tp("errors.countryRequired"), "warning");
       return false;
     }
+    if (!isValidWeforumLink(normalizeWeforumLink(formData.weforum_link))) {
+      Swal.fire(tp("errors.genericTitle"), tp("errors.invalidWeforumLink"), "warning");
+      return false;
+    }
     if (formData.speaks.length === 0) {
       Swal.fire(
         tp("errors.genericTitle"),
@@ -437,7 +442,8 @@ const EditProfile = () => {
           speaks: formatLanguageString(formData.speaks),
           learns: formatLanguageString(formData.learns),
           interests: formData.interests.join(", "),
-          photo_url: formData.photo_url,
+          // "Sem foto" é NULL no banco (o CHECK só aceita a URL do nosso Storage)
+          photo_url: formData.photo_url || null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", currentUser.id);
@@ -450,7 +456,7 @@ const EditProfile = () => {
           user_id: currentUser.id,
           email: formData.email,
           phone: formData.phone,
-          weforum_link: formData.weforum_link,
+          weforum_link: normalizeWeforumLink(formData.weforum_link),
           updated_at: new Date().toISOString(),
         });
 

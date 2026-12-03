@@ -83,6 +83,29 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
+    // Admin não exclui outra conta admin por aqui: uma conta admin
+    // comprometida não conseguiria apagar as outras. Para remover um admin,
+    // primeiro tirar o is_admin dele à mão no SQL Editor.
+    const { data: targetProfile, error: targetProfileError } = await adminClient
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", targetId)
+      .maybeSingle();
+
+    if (targetProfileError) {
+      return jsonResponse(
+        { error: `Falha ao conferir o perfil: ${targetProfileError.message}` },
+        500,
+      );
+    }
+
+    if (targetProfile?.is_admin) {
+      return jsonResponse(
+        { error: "Não é possível excluir uma conta de admin por aqui." },
+        403,
+      );
+    }
+
     // E-mail de aviso é best-effort e PRECISA ser buscado/disparado antes do
     // delete: depois que o profile (e, em cascata, o profile_contacts) for
     // apagado, nem o e-mail nem o preferred_language existem mais no banco.

@@ -85,6 +85,7 @@
     "nameRequired": "Escribe tu nombre",
     "emailRequired": "Escribe tu email",
     "countryRequired": "Selecciona tu país",
+    "invalidWeforumLink": "Enlace inválido. Usa la dirección de tu perfil en WeForum o en el sitio de Global Shapers (ej.: https://my.weforum.org/... o https://www.globalshapers.org/member-details/...).",
     "speaksRequired": "Selecciona al menos un idioma que hablas",
     "learnsRequired": "Selecciona al menos un idioma que deseas aprender"
   },

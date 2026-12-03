@@ -12,6 +12,7 @@ import {
   validateEmail,
   logSecurityEvent,
 } from "../../utils/securityUtils";
+import { isValidWeforumLink, normalizeWeforumLink } from "../../utils/weforumLink";
 
 import Brain from "../../assets/brain.png";
 import Lupa from "../../assets/lupa.png";
@@ -88,6 +89,13 @@ const SignUp = () => {
       return;
     }
 
+    // Opcional; mesma regra do CHECK do banco (https + weforum.org)
+    const weforumLink = normalizeWeforumLink(formData.weforumLink);
+    if (!isValidWeforumLink(weforumLink)) {
+      setError(t("signup.errors.invalidWeforumLink"));
+      return;
+    }
+
     if (!acceptedTerms) {
       return;
     }
@@ -96,7 +104,7 @@ const SignUp = () => {
       name: sanitizeInput(formData.name),
       email: formData.email.toLowerCase().trim(),
       hub: sanitizeInput(formData.hub),
-      weforumLink: sanitizeInput(formData.weforumLink),
+      weforumLink,
       password: formData.password,
     };
 
