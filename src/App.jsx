@@ -4,6 +4,7 @@ import Login from './pages/Login/Login';
 import SignUp from './pages/Login/SignUp';
 import PendingApproval from './pages/Login/PendingApproval';
 import ResetPassword from './pages/Login/ResetPassword';
+import EmailConfirmed from './pages/Login/EmailConfirmed';
 
 import AdminDashboard from './pages/Admin/Admin';
 
@@ -34,6 +35,7 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/pending-approval" element={<PendingApproval />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/email-confirmed" element={<EmailConfirmed />} />
 
         <Route path="/admin" element={<AdminDashboard />} />
 

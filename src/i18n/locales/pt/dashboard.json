@@ -317,6 +317,8 @@
       "all": "Todos",
       "approved": "Aprovados",
       "pending": "Pendentes"
-    }
+    },
+    "emailNotConfirmed": "E-mail não confirmado",
+    "approveEmailNotConfirmed": "Esta conta ainda não confirmou o e-mail. Ela só pode ser aprovada depois que a pessoa clicar no link de confirmação."
   }
 }

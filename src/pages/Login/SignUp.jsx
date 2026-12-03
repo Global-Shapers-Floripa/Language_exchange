@@ -20,6 +20,8 @@ import Megafone from "../../assets/megafone.png";
 import Boca from "../../assets/boca.png";
 import PrivacyPolicyContent from "../../legal/PrivacyPolicyContent";
 import TermsOfUseContent from "../../legal/TermsOfUseContent";
+import ResendConfirmationButton from "./ResendConfirmationButton";
+import { getEmailRedirectTo, markConfirmationEmailSent } from "./confirmationEmail";
 
 const SignUp = () => {
   const { t, i18n } = useTranslation("auth");
@@ -38,6 +40,8 @@ const SignUp = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [successModalOpen, setSuccessModalOpen] = useState(false);
+  // E-mail para onde o link de confirmação foi enviado (abre o modal)
+  const [confirmEmailFor, setConfirmEmailFor] = useState("");
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -109,9 +113,26 @@ const SignUp = () => {
     };
 
     try {
+      // O perfil (profiles + profile_contacts) é criado pelo gatilho do banco
+      // a partir destes metadados (migration 20261210120000) — com "Confirm
+      // email" ligado o signUp não devolve sessão, então o navegador não
+      // consegue mais inserir nada. O e-mail de contato é sempre o de login.
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: sanitizedData.email,
         password: sanitizedData.password,
+        options: {
+          emailRedirectTo: getEmailRedirectTo(),
+          data: {
+            full_name: sanitizedData.name,
+            hub: sanitizedData.hub,
+            weforum_link: sanitizedData.weforumLink || null,
+            // Idioma em que a tela de cadastro está — e-mails (confirmação,
+            // aprovação etc.) e notificações saem nele.
+            preferred_language: SUPPORTED_LANGUAGES.includes(i18n.resolvedLanguage)
+              ? i18n.resolvedLanguage
+              : "en",
+          },
+        },
       });
 
       if (authError) {
@@ -122,55 +143,22 @@ const SignUp = () => {
         throw authError;
       }
 
-      if (authData.user) {
-        const { error: profileError } = await supabase.from("profiles").insert([
-          {
-            id: authData.user.id,
-            full_name: sanitizedData.name,
-            hub: sanitizedData.hub,
-            is_approved: false,
-            // Idioma em que a tela de cadastro está — e-mails (aprovação etc.)
-            // e notificações saem nele. Sem isso, a coluna começaria em 'en'.
-            preferred_language: SUPPORTED_LANGUAGES.includes(i18n.resolvedLanguage)
-              ? i18n.resolvedLanguage
-              : "en",
-          },
-        ]);
-
-        if (profileError) {
-          logSecurityEvent("signup_profile_failed", {
-            email: sanitizedData.email,
-            error: profileError.message,
-          });
-          throw profileError;
-        }
-
-        // Email/link do WeForum vivem em profile_contacts (RLS restrita), não em profiles
-        const { error: contactError } = await supabase
-          .from("profile_contacts")
-          .insert([
-            {
-              user_id: authData.user.id,
-              email: sanitizedData.email,
-              weforum_link: sanitizedData.weforumLink || null,
-            },
-          ]);
-
-        if (contactError) {
-          logSecurityEvent("signup_contact_failed", {
-            email: sanitizedData.email,
-            error: contactError.message,
-          });
-          throw contactError;
-        }
-
-        // Garante que o cadastro recém-criado não fique navegando com sessão
-        // ativa antes da aprovação — só a tela de Login checa is_approved.
+      if (authData.session) {
+        // "Confirm email" desligado: o Supabase já loga a conta. Garante que
+        // o cadastro recém-criado não fique navegando com sessão ativa antes
+        // da aprovação — só a tela de Login checa is_approved.
         clearListCaches();
         await supabase.auth.signOut();
 
         logSecurityEvent("signup_success", { email: sanitizedData.email });
         setSuccessModalOpen(true);
+      } else {
+        // "Confirm email" ligado: o Supabase mandou o link. Se o e-mail já
+        // tinha conta, a resposta é igual de propósito (não revela quem é
+        // cadastrado) — a tela também é a mesma.
+        markConfirmationEmailSent(sanitizedData.email);
+        logSecurityEvent("signup_confirmation_sent", { email: sanitizedData.email });
+        setConfirmEmailFor(sanitizedData.email);
       }
     } catch (err) {
       setError(err.message || t("signup.errors.signupFailed"));
@@ -434,6 +422,21 @@ const SignUp = () => {
             <p>
               {t("signup.successModal.text")}
             </p>
+            <button onClick={() => navigate("/")}>{t("common.gotIt")}</button>
+          </div>
+        </div>
+      )}
+
+      {confirmEmailFor && (
+        <div className="info-modal-overlay">
+          <div className="info-modal-box dotted-texture">
+            <h3>{t("signup.checkEmail.title")}</h3>
+            <p className="check-email-text">{t("signup.checkEmail.sentTo")}</p>
+            <p className="check-email-address">
+              <strong>{confirmEmailFor}</strong>
+            </p>
+            <p>{t("signup.checkEmail.text")}</p>
+            <ResendConfirmationButton email={confirmEmailFor} />
             <button onClick={() => navigate("/")}>{t("common.gotIt")}</button>
           </div>
         </div>

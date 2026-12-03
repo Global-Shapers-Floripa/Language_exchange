@@ -38,7 +38,8 @@
     "interestsEmpty": "Ningún interés seleccionado",
     "hub": "Hub",
     "hubNotSet": "No definido",
-    "hubHint": "Hub definido en la aprobación de la cuenta, no se puede cambiar."
+    "hubHint": "Hub definido en la aprobación de la cuenta, no se puede cambiar.",
+    "emailLoginHint": "Es el correo de tu inicio de sesión. Para cambiarlo, habla con el equipo."
   },
   "languageSelect": {
     "placeholder": "Selecciona idiomas...",

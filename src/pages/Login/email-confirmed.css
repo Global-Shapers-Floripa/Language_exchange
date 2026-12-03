@@ -1,0 +1,36 @@
+/* /email-confirmed — reaproveita o cartão de pending-approval.css */
+.email-confirmed-loading {
+  text-align: center;
+  margin: 0;
+}
+
+.email-confirmed-resend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.email-confirmed-resend label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dark-navy, #0B0829);
+}
+
+.email-confirmed-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.email-confirmed-resend .resend-confirmation {
+  margin-bottom: 0;
+}
+
+/* O botão "Ir para o login" logo abaixo do reenviar não precisa do
+   espaçamento grande padrão do cartão */
+.email-confirmed-resend + .btn {
+  margin-top: 20px;
+}

@@ -14,6 +14,7 @@ import Brain from "../../assets/brain.png";
 import Lupa from "../../assets/lupa.png";
 import Megafone from "../../assets/megafone.png";
 import Boca from "../../assets/boca.png";
+import ResendConfirmationButton from "./ResendConfirmationButton";
 import "./login.css";
 
 const Login = () => {
@@ -24,11 +25,14 @@ const Login = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [resetEmailModalOpen, setResetEmailModalOpen] = useState(false);
+  // Preenchido quando o login falha por e-mail ainda não confirmado
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
+    setUnconfirmedEmail("");
     setLoading(true);
 
     try {
@@ -59,6 +63,16 @@ const Login = () => {
           throw new Error(
             t("login.errors.invalidCredentials"),
           );
+        }
+
+        // Senha certa, mas o link de confirmação do cadastro ainda não foi
+        // clicado ("Confirm email" ligado) — mostra o botão de reenviar
+        if (
+          authError.code === "email_not_confirmed" ||
+          authError.message === "Email not confirmed"
+        ) {
+          setUnconfirmedEmail(email.trim().toLowerCase());
+          throw new Error(t("login.errors.emailNotConfirmed"));
         }
         throw authError;
       }
@@ -184,6 +198,7 @@ const Login = () => {
               <span>{errorMsg}</span>
             </div>
           )}
+          {unconfirmedEmail && <ResendConfirmationButton email={unconfirmedEmail} />}
 
           <form onSubmit={handleSubmit}>
             <div className="input-group">

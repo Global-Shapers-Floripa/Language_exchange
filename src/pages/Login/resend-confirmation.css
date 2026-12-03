@@ -1,0 +1,63 @@
+/* Botão "Reenviar e-mail" de confirmação — usado no cadastro (modal
+   escuro), no login e em /email-confirmed (fundo claro). */
+.resend-confirmation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.resend-confirmation-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B0829);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.resend-confirmation-btn:hover:not(:disabled) {
+  background: rgba(255, 132, 0, 0.12);
+}
+
+.resend-confirmation-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dentro do modal escuro (.info-modal-box pinta todo <button> de laranja):
+   aqui vira o botão secundário, contornado. */
+.info-modal-box .resend-confirmation-btn {
+  background: transparent;
+  border: 1px solid var(--brand-orange, #FF8400);
+  color: #fff;
+}
+
+.info-modal-box .resend-confirmation-btn:hover:not(:disabled) {
+  background: rgba(255, 132, 0, 0.15);
+}
+
+.resend-confirmation-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.resend-confirmation-status.is-success {
+  color: #15803d;
+}
+
+.resend-confirmation-status.is-error {
+  color: var(--color-error, #b91c1c);
+}
+
+.info-modal-box .resend-confirmation-status {
+  margin-bottom: 0;
+  color: #F9DFC6;
+  opacity: 1;
+}
