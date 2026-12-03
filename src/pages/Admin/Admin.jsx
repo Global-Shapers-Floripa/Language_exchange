@@ -10,6 +10,7 @@ import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import { getFlagUrl } from "../../utils/countryFlag";
 import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
+import { isValidWeforumLink } from "../../utils/weforumLink";
 import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download } from "lucide-react";
 import "./admin.css";
 
@@ -1208,7 +1209,11 @@ const Admin = () => {
               </div>
               <div className="admin-info-group">
                 <label>Link do WeForum</label>
-                {selectedUser.weforum_link ? (
+                {/* Só vira link clicável se for https em weforum.org; dado
+                    antigo fora da regra aparece como texto, sem link */}
+                {selectedUser.weforum_link && !isValidWeforumLink(selectedUser.weforum_link) ? (
+                  <p>{selectedUser.weforum_link}</p>
+                ) : selectedUser.weforum_link ? (
                   <p>
                     <a
                       href={selectedUser.weforum_link}

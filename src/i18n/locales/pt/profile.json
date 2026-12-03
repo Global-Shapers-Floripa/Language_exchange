@@ -85,6 +85,7 @@
     "nameRequired": "Digite seu nome",
     "emailRequired": "Digite seu email",
     "countryRequired": "Selecione seu país",
+    "invalidWeforumLink": "Link do WeForum inválido. Cole o endereço do seu perfil (ex.: https://my.weforum.org/...).",
     "speaksRequired": "Selecione pelo menos um idioma que você fala",
     "learnsRequired": "Selecione pelo menos um idioma que deseja aprender"
   },

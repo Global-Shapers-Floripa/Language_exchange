@@ -72,26 +72,23 @@ export const resetRateLimit = (email) => {
   delete loginAttempts[email];
 };
 
-// Log de eventos de segurança
+// Log de eventos de segurança — só no console, sem o e-mail.
+// Antes também gravava no localStorage ('securityLogs'), com o e-mail de quem
+// tentou logar/cadastrar: num computador compartilhado, isso ficava guardado
+// para a próxima pessoa ver. Ninguém lia esses registros. A limpeza abaixo
+// apaga o que ficou nos navegadores de quem já usou o site.
+try {
+  localStorage.removeItem('securityLogs');
+} catch {
+  // localStorage indisponível (modo privado etc.) — nada a limpar
+}
+
 export const logSecurityEvent = (eventType, details) => {
-  const timestamp = new Date().toISOString();
-  const event = {
+  // eslint-disable-next-line no-unused-vars
+  const { email, ...safeDetails } = details || {};
+  console.log('[SECURITY EVENT]', {
     type: eventType,
-    timestamp,
-    details,
-    userAgent: navigator.userAgent,
-  };
-  
-  // Em produção, enviar para um serviço de logging
-  console.log('[SECURITY EVENT]', event);
-  
-  // Opcional: armazenar no localStorage para auditoria
-  try {
-    const logs = JSON.parse(localStorage.getItem('securityLogs') || '[]');
-    logs.push(event);
-    // Manter apenas os últimos 100 eventos
-    localStorage.setItem('securityLogs', JSON.stringify(logs.slice(-100)));
-  } catch (err) {
-    console.error('Erro ao registrar evento de segurança', err);
-  }
+    timestamp: new Date().toISOString(),
+    details: safeDetails,
+  });
 };
