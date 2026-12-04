@@ -388,7 +388,11 @@ BEGIN
   END;
 
   RESET ROLE;
-  UPDATE public.sessions SET status = 'publica' WHERE id = s_pub;   -- parceiro "aprovou" de novo
+  -- Parceiro "aprovou" de novo — e a sessão passa a TER foto, senão o teste
+  -- 28 tiraria uma foto que não existe (NULL → NULL não é mudança)
+  UPDATE public.sessions
+  SET status = 'publica', session_photo_url = v_photo || v_a || '_2_def.jpg'
+  WHERE id = s_pub;
   SET LOCAL ROLE authenticated;
 
   BEGIN
@@ -399,6 +403,21 @@ BEGIN
       ELSE E'\n❌ 28. Pública sem foto ficou com status ' || coalesce(v_status, 'NULL') END;
   EXCEPTION WHEN OTHERS THEN
     r := r || E'\n❌ 28. Remover foto da pública falhou (' || SQLSTATE || ' ' || SQLERRM || ')';
+  END;
+
+  RESET ROLE;
+  UPDATE public.sessions SET status = 'publica' WHERE id = s_pub;
+  SET LOCAL ROLE authenticated;
+
+  -- Descrição apagada (texto → NULL) também é mudança visível
+  BEGIN
+    UPDATE public.sessions SET notes = NULL WHERE id = s_pub;
+    SELECT status INTO v_status FROM public.sessions WHERE id = s_pub;
+    r := r || CASE WHEN v_status = 'pendente_aprovacao'
+      THEN E'\n✅ 28b. Apagar a descrição de uma pública também volta para aguardando'
+      ELSE E'\n❌ 28b. Pública sem descrição ficou com status ' || coalesce(v_status, 'NULL') END;
+  EXCEPTION WHEN OTHERS THEN
+    r := r || E'\n❌ 28b. Apagar descrição da pública falhou (' || SQLSTATE || ' ' || SQLERRM || ')';
   END;
 
   RESET ROLE;
