@@ -76,7 +76,7 @@ const SessionCardCaptionPerson = ({ person, align = "left" }) => {
         photoUrl={person.photoUrl}
         seed={person.id}
         name={person.name}
-        size={28}
+        size={38}
         className="session-card-caption-avatar"
       />
       <span className="session-card-caption-name">{person.name}</span>

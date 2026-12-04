@@ -43,12 +43,142 @@
   background-size: 18px 18px, 100% 100%, 100% 100%;
 }
 
+/* Etiqueta de status (Minhas Sessões) */
+.session-card-badge {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.session-card-badge--pending {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.session-card-badge--public {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.session-card-badge--private {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+.session-card-v2-people {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.session-card-person {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+
+.session-card-person-avatar {
+  border: 2px solid #f1f5f9;
+  margin-bottom: 4px;
+}
+
+.session-card-person-name {
+  font-weight: 700;
+  color: #0A3251;
+  font-size: 0.85rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.session-card-person-hub {
+  color: #64748b;
+  font-size: 0.75rem;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.session-card-person-flag {
+  width: 24px;
+  height: 17px;
+  object-fit: cover;
+  border-radius: 2px;
+  margin-top: 3px;
+}
+
+.session-card-v2-swap-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #ffedd5;
+  color: var(--brand-orange, #FF8400);
+}
+
+/* Variante "lg" — usada só dentro dos modais de detalhe (Sessoes.jsx e
+   CommunitySessionModal), pra dar mais destaque ao bloco de participantes
+   em relação à faixa de informações gerais logo abaixo. O card da lista/
+   grade continua usando o tamanho padrão (sem essas classes). */
+.session-card-v2-people--lg {
+  padding: 24px 12px;
+  gap: 16px;
+}
+
+.session-card-person--lg {
+  gap: 4px;
+}
+
+.session-card-person--lg .session-card-person-name {
+  font-size: 1.2rem;
+}
+
+.session-card-person--lg .session-card-person-hub {
+  font-size: 0.9rem;
+}
+
+.session-card-person--lg .session-card-person-flag {
+  width: 34px;
+  height: 24px;
+}
+
+.session-card-v2-swap-icon--lg {
+  width: 46px;
+  height: 46px;
+}
+
+/* Até aqui, .session-card-v2-people / .session-card-person-* são do bloco
+   "participantes" dos MODAIS de detalhe (SessionCardPeople). O card da grade
+   usa só as classes .session-card-caption-* abaixo — um não afeta o outro. */
+
 /* =========================
    LEGENDA SOBRE A FOTO
 ========================= */
 /* Faixa com degradê na parte de baixo da foto: pessoa A à esquerda, ⇄ no
    meio, pessoa B à direita. Cada pessoa em coluna: avatar, nome,
-   bandeira + hub. O degradê só escurece o necessário (~40% da foto) */
+   bandeira + hub (avatar 38px). Padding enxuto pra faixa ficar em ~40% da
+   foto no card de 4 colunas; o degradê só escurece de verdade embaixo */
 .session-card-caption {
   position: absolute;
   left: 0;
@@ -58,7 +188,7 @@
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 14px 10px 8px;
+  padding: 8px 10px 6px;
   background: linear-gradient(to bottom, transparent, rgba(10, 8, 41, 0.6) 30%, rgba(10, 8, 41, 0.82));
   color: white;
 }
@@ -69,7 +199,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
 }
 
 .session-card-caption-person--right {
@@ -79,9 +209,8 @@
 
 .session-card-caption-avatar {
   flex-shrink: 0;
-  border: 2px solid white;
+  border: 1px solid white;
   box-sizing: border-box;
-  margin-bottom: 1px;
 }
 
 .session-card-caption-name {
@@ -123,7 +252,7 @@
 .session-card-caption-swap {
   flex-shrink: 0;
   display: flex;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   color: #FF8400;
 }
 
