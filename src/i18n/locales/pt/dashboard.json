@@ -31,6 +31,7 @@
     "justNow": "agora",
     "items": {
       "connectionRequest": "{{name}} quer se conectar com você",
+      "connectionRequestReminder": "{{name}} está esperando sua resposta ao pedido de conexão",
       "callInvite": "{{name}} propôs uma call",
       "unreadMessages_one": "{{name}} te mandou mensagem",
       "unreadMessages_other": "{{name}} te mandou {{count}} mensagens",
@@ -39,6 +40,7 @@
       "callSoonToday": "Call com {{name}} hoje às {{time}}",
       "callSoonTomorrow": "Call com {{name}} amanhã às {{time}}",
       "connectionAccepted": "{{name}} aceitou seu pedido de conexão",
+      "connectionNotAvailable": "{{name}} não pode aceitar sua conexão agora. Que tal conhecer outras pessoas da comunidade?",
       "sessionApproved": "Sua sessão com {{name}} foi aprovada e está na Comunidade",
       "sessionDeclined": "{{name}} preferiu não mostrar a sessão de vocês na Comunidade",
       "callAccepted": "{{name}} aceitou sua proposta de call",

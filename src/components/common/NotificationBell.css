@@ -228,6 +228,27 @@
   color: #8a96a8;
 }
 
+/* Mensagem do pedido de conexão: até 2 linhas, entre aspas */
+.notif-item-quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #5b6779;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.notif-item-quote::before {
+  content: "“";
+}
+
+.notif-item-quote::after {
+  content: "”";
+}
+
 .notif-item-dot {
   flex-shrink: 0;
   width: 9px;

@@ -337,9 +337,31 @@
   color: var(--color-success);
 }
 
-.status-rejeitado {
-  background-color: var(--color-error-bg);
-  color: var(--color-error);
+/* Não aceito / expirado: tom neutro, sem cara de erro */
+.status-rejeitado,
+.status-expirado {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+/* Pedido com mensagem: a mensagem ocupa a linha de baixo inteira */
+.request-item--stacked {
+  flex-wrap: wrap;
+}
+
+.request-message {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--brand-orange);
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .btn-view-request {

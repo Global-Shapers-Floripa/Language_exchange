@@ -6,6 +6,7 @@ import {
   X,
   UserPlus,
   UserCheck,
+  UserX,
   CalendarClock,
   CalendarCheck,
   CalendarX,
@@ -28,6 +29,8 @@ import "./NotificationBell.css";
 
 const TYPE_ICONS = {
   connectionRequest: UserPlus,
+  connectionRequestReminder: UserPlus,
+  connectionNotAvailable: UserX,
   callInvite: CalendarClock,
   unreadMessages: MessageCircle,
   sessionApproval: Globe2,
@@ -176,6 +179,8 @@ const NotificationBell = () => {
           </span>
           <span className="notif-item-body">
             <span className="notif-item-text">{itemText(item, t, i18n.language)}</span>
+            {/* Mensagem do pedido de conexão (texto puro, cortado no CSS) */}
+            {item.extra?.message && <span className="notif-item-quote">{item.extra.message}</span>}
             <span className="notif-item-time">{formatRelativeTime(item.time, i18n.language, t)}</span>
           </span>
           {highlighted && (

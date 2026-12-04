@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MapPin, Globe, Mail, Phone, Lock, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle } from "lucide-react";
+import { MapPin, Globe, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle, MessageSquareText, Users } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries"; // Ajuste o caminho se necessário
 import { getLanguageCodeByName } from "../../constants/languages";
 import { getInterestCodeByName } from "../../constants/interests";
 import { supabase } from "../../services/supabaseClient"; // Adicionado para buscar/inserir a conexão
 import PersonAvatar from "./PersonAvatar";
-import CopyButton from "./CopyButton";
-import FirstContactActions from "./FirstContactActions";
+import ConnectionRequestForm from "./ConnectionRequestForm";
 import FirstCallGuide from "./FirstCallGuide";
 import ProposeCallForm from "./ProposeCallForm";
 import Swal from "sweetalert2";
@@ -21,6 +20,27 @@ import "./PartnerModal.css";
 // mode="review": fluxo de aceitar/rejeitar uma solicitação já recebida (prop `request`).
 // hideMessageButton: aberto de dentro da própria conversa (chat) — o botão
 // "Mensagem" não faria sentido ali.
+// Códigos de erro de send_connection_request (migration
+// 20261216120000_connection_request_message.sql) → texto da tela
+const SEND_ERROR_KEYS = {
+  CR422: "modal.swal.messageLengthText",
+  CR409: "modal.swal.alreadyRequestedText",
+  CR423: "modal.swal.unavailableText",
+  CR429: "modal.swal.dailyLimitText",
+};
+
+// Entre duas pessoas pode haver mais de uma linha (uma em cada direção):
+// o que vale para a tela é a conexão aceita, senão o pedido pendente, senão
+// o meu pedido mais recente (recusado/expirado). Pedido que EU recusei ou
+// deixei expirar não conta — posso pedir normalmente.
+const pickConnectionRow = (rows, myId) =>
+  rows.find((r) => r.status === "aceito") ||
+  rows.find((r) => r.status === "pendente") ||
+  rows
+    .filter((r) => r.sender_id === myId)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] ||
+  null;
+
 const PartnerModal = ({
   partner,
   currentUser,
@@ -41,6 +61,12 @@ const PartnerModal = ({
   const [isCancelling, setIsCancelling] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
+  // Formulário do pedido aberto (guarda o id do parceiro, como o da call)
+  const [requestFormPartnerId, setRequestFormPartnerId] = useState(null);
+  const showRequestForm = !!partner && requestFormPartnerId === partner.id;
+  // false = não dá para pedir agora ("Agora não" há menos de 30 dias ou
+  // bloqueio — o banco responde igual nos dois casos)
+  const [canRequest, setCanRequest] = useState(true);
   // Guarda o id do parceiro cujo formulário de call está aberto — ao trocar
   // de parceiro, o formulário volta fechado sozinho, sem precisar de efeito.
   const [callFormPartnerId, setCallFormPartnerId] = useState(null);
@@ -64,22 +90,34 @@ const PartnerModal = ({
       }
 
       setLoadingConnection(true);
+      setCanRequest(true);
       try {
-        // Busca se existe alguma requisição entre os dois usuários (ida ou volta)
-        const { data } = await supabase
+        // Busca as requisições entre os dois usuários (ida e volta)
+        const { data, error } = await supabase
           .from("connection_requests")
           .select("*")
           .or(
             `and(sender_id.eq.${currentUser.id},receiver_id.eq.${partner.id}),and(sender_id.eq.${partner.id},receiver_id.eq.${currentUser.id})`
-          )
-          .single();
+          );
+        if (error) throw error;
 
         // Sempre reflete o resultado desta busca (mesmo quando não há conexão),
         // para não manter o status de um parceiro anterior exibido na tela.
-        setConnectionData(data ?? null);
+        const row = pickConnectionRow(data || [], currentUser.id);
+        setConnectionData(row);
+
+        // Sem pedido ativo: o banco diz se dá para pedir agora. Se a função
+        // ainda não existir (migration não aplicada), o botão fica liberado.
+        if (!row || (row.status !== "aceito" && row.status !== "pendente")) {
+          const { data: allowed, error: canError } = await supabase.rpc(
+            "can_send_connection_request",
+            { p_receiver: partner.id },
+          );
+          if (canError) console.error("Erro ao conferir se dá para pedir conexão:", canError);
+          else setCanRequest(allowed !== false);
+        }
       } catch (err) {
-        // .single() lança erro quando não encontra nenhuma linha — nesse caso não há conexão
-        console.log("Nenhuma conexão prévia encontrada.", err);
+        console.error("Erro ao buscar conexão:", err);
         setConnectionData(null);
       } finally {
         setLoadingConnection(false);
@@ -94,46 +132,6 @@ const PartnerModal = ({
   // o usuário abre a revisão de uma solicitação diferente.
   const effectiveConnectionData = mode === "review" ? (request ?? null) : connectionData;
   const effectiveLoadingConnection = mode === "review" ? false : loadingConnection;
-
-  // =========================
-  // BUSCAR CONTATO (só quando a conexão está aceita)
-  // =========================
-  // Email/telefone não vêm mais junto com o perfil (ver profile_contacts) —
-  // são buscados sob demanda aqui, e a RLS da tabela garante que só retornam
-  // dado de verdade se existir conexão aceita entre os dois usuários.
-  const [contactInfo, setContactInfo] = useState(null);
-  const [loadingContact, setLoadingContact] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const syncContact = async () => {
-      const isAccepted = effectiveConnectionData?.status === "aceito";
-
-      if (!isAccepted || !partner) {
-        setContactInfo(null);
-        return;
-      }
-
-      setLoadingContact(true);
-      try {
-        const { data } = await supabase
-          .from("profile_contacts")
-          .select("email, phone")
-          .eq("user_id", partner.id)
-          .single();
-
-        if (!cancelled) setContactInfo(data ?? null);
-      } finally {
-        if (!cancelled) setLoadingContact(false);
-      }
-    };
-
-    syncContact();
-    return () => {
-      cancelled = true;
-    };
-  }, [effectiveConnectionData, partner]);
 
   // =========================
   // AVISO DE CONEXÃO ACEITA (best-effort)
@@ -157,45 +155,49 @@ const PartnerModal = ({
   };
 
   // =========================
-  // ENVIAR SOLICITAÇÃO
+  // ENVIAR SOLICITAÇÃO (com mensagem)
   // =========================
-  const handleRequestConnection = async () => {
+  // Tudo acontece em send_connection_request (SECURITY DEFINER): valida a
+  // mensagem, o limite de 10 por dia e o "Agora não"/bloqueio, e resolve o
+  // match mútuo (a outra pessoa já tinha me pedido → aceita na hora, e as
+  // duas mensagens entram no chat).
+  const handleRequestConnection = async (message) => {
     // O banco já barra pedido para si mesma; aqui nem chega a chamar
     if (!partner || !currentUser || partner.id === currentUser.id) return;
     setIsRequesting(true);
     try {
-      // Verifica se o outro usuário já tem uma solicitação pendente para mim
-      const { data: reverseRequest } = await supabase
-        .from("connection_requests")
-        .select("*")
-        .eq("sender_id", partner.id)
-        .eq("receiver_id", currentUser.id)
-        .eq("status", "pendente")
-        .single();
+      const { data, error } = await supabase.rpc("send_connection_request", {
+        p_receiver: partner.id,
+        p_message: message,
+      });
 
-      if (reverseRequest) {
-        // Match mútuo: aceita a solicitação existente em vez de criar uma segunda
-        const { data: updated, error: updateError } = await supabase
-          .from("connection_requests")
-          .update({ status: "aceito" })
-          .eq("id", reverseRequest.id)
-          .select()
-          .single();
-
-        if (updateError) throw updateError;
-
-        // .single() já lançaria erro se o UPDATE não afetasse nenhuma linha (ex: bloqueado por RLS),
-        // mas checamos explicitamente para deixar a intenção clara e não confiar em efeito colateral.
-        if (!updated) {
-          throw new Error(
-            "Não foi possível confirmar a conexão (permissão negada).",
-          );
+      if (error) {
+        const key = SEND_ERROR_KEYS[error.code];
+        if (!key) throw error;
+        if (error.code === "CR423") {
+          setCanRequest(false);
+          setRequestFormPartnerId(null);
         }
+        Swal.fire({
+          title: tp("modal.swal.notSentTitle"),
+          text: tp(key),
+          icon: error.code === "CR429" ? "info" : "warning",
+          confirmButtonColor: "#0A3251",
+        });
+        return;
+      }
 
-        setConnectionData(updated);
-        onConnectionChange?.(updated);
-        notifyConnectionAccepted(updated.id, true);
+      const row = data?.request;
+      if (!row?.id) {
+        throw new Error("Não foi possível confirmar o envio do pedido.");
+      }
 
+      setConnectionData(row);
+      setRequestFormPartnerId(null);
+      onConnectionChange?.(row);
+
+      if (data.mutual) {
+        notifyConnectionAccepted(row.id, true);
         Swal.fire({
           title: tp("modal.swal.mutualMatchTitle"),
           text: tp("modal.swal.mutualMatchText", { name: partner.full_name }),
@@ -205,33 +207,13 @@ const PartnerModal = ({
         return;
       }
 
-      const { data: created, error } = await supabase
-        .from("connection_requests")
-        .insert([
-          {
-            sender_id: currentUser.id,
-            receiver_id: partner.id,
-            status: "pendente",
-          },
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      // Atualiza o estado local para refletir a nova requisição
-      setConnectionData(created);
-      onConnectionChange?.(created);
-
       // E-mail de notificação é best-effort: a solicitação já foi criada com
       // sucesso, então uma falha aqui não deve virar erro pro usuário. A
-      // Edge Function busca o contato do destinatário com service role,
-      // porque a RLS de profile_contacts não libera essa leitura pra quem
-      // enviou (conexão ainda está pendente, não aceita).
+      // Edge Function busca o contato do destinatário com service role.
       supabase.functions
         .invoke("notify-connection-request", {
           // O link do e-mail é decidido pela Edge Function (APP_URL)
-          body: { request_id: created.id },
+          body: { request_id: row.id },
         })
         .then(({ error: notifyError }) => {
           if (notifyError) {
@@ -342,29 +324,56 @@ const PartnerModal = ({
   };
 
   // =========================
-  // REJEITAR SOLICITAÇÃO RECEBIDA
+  // RECUSAR SOLICITAÇÃO RECEBIDA ("Agora não" ou bloqueio)
   // =========================
+  // Pela função decline_connection_request. Quem pediu recebe o MESMO aviso
+  // gentil nas duas opções (sininho + push) e nunca fica sabendo qual foi.
+  // inputOptions viram HTML no Swal: só textos fixos de tradução ali; o nome
+  // vai em titleText/text.
   const handleRejectRequest = async () => {
     if (!request) return;
 
+    const choice = await Swal.fire({
+      titleText: tp("modal.decline.title", { name: partner.full_name }),
+      text: tp("modal.decline.hint", { name: partner.full_name }),
+      input: "radio",
+      inputOptions: {
+        later: tp("modal.decline.later"),
+        block: tp("modal.decline.block"),
+      },
+      inputValidator: (value) => (!value ? tp("modal.decline.choose") : undefined),
+      showCancelButton: true,
+      confirmButtonText: tp("modal.decline.confirm"),
+      cancelButtonText: tp("modal.decline.back"),
+      confirmButtonColor: "#0A3251",
+      customClass: { input: "decline-choice-radios" },
+    });
+
+    if (!choice.isConfirmed) return;
+
     setIsReviewing(true);
     try {
-      // Mesma blindagem usada no cancelamento: confere se a linha foi
-      // realmente apagada antes de atualizar a UI como sucesso.
-      const { data: deleted, error } = await supabase
-        .from("connection_requests")
-        .delete()
-        .eq("id", request.id)
-        .select();
+      const { data: updated, error } = await supabase.rpc("decline_connection_request", {
+        p_request_id: request.id,
+        p_block: choice.value === "block",
+      });
 
+      // Já respondido (ex.: em outra aba): só some da lista
+      if (error?.code === "CR410") {
+        onConnectionChange?.({ ...request, status: "rejeitado" });
+        requestNotificationsRefresh();
+        Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.alreadyAnsweredText"), "info");
+        onClose();
+        return;
+      }
       if (error) throw error;
-      if (!deleted || deleted.length === 0) {
+      if (!updated?.id) {
         throw new Error(
-          "Não foi possível rejeitar a solicitação (permissão negada).",
+          "Não foi possível recusar a solicitação (permissão negada).",
         );
       }
 
-      onConnectionChange?.({ id: request.id, _removed: true });
+      onConnectionChange?.(updated);
       requestNotificationsRefresh();
 
       Swal.fire({
@@ -470,8 +479,13 @@ const PartnerModal = ({
     return code ? t(`interests.${code}`) : name;
   };
 
-  // Variável para facilitar a checagem se o contato deve ser mostrado
-  const showContactInfo = effectiveConnectionData?.status === "aceito";
+  const isConnected = effectiveConnectionData?.status === "aceito";
+  // Pedido que eu mandei e não foi aceito (recusado ou expirado) vale como
+  // "sem pedido": dá para pedir de novo se o banco deixar (canRequest)
+  const isClosedSent =
+    connectionData?.sender_id === currentUser?.id &&
+    (connectionData?.status === "rejeitado" || connectionData?.status === "expirado");
+  const canStartRequest = !connectionData || isClosedSent;
 
   // Próprio perfil: sem "Solicitar Conexão", "Mensagem" nem "Propor uma
   // call" — o modal vira só leitura do perfil. Nenhuma tela abre o próprio
@@ -577,6 +591,9 @@ const PartnerModal = ({
                 <p>
                   {tp("modal.review.description", { name: partner.full_name })}
                 </p>
+                {request?.message && (
+                  <blockquote className="conn-request-quote">{request.message}</blockquote>
+                )}
                 <div className="review-actions">
                   <button
                     className="btn btn-danger"
@@ -584,7 +601,7 @@ const PartnerModal = ({
                     disabled={isReviewing}
                   >
                     <X size={18} />
-                    {tp("modal.actions.reject")}
+                    {tp("modal.actions.decline")}
                   </button>
                   <button
                     className="btn btn-primary"
@@ -600,23 +617,31 @@ const PartnerModal = ({
           )}
 
           {!effectiveLoadingConnection && mode !== "review" && !isOwnProfile && (
-            <div className={`partner-modal-section connection-action-wrapper ${showContactInfo ? 'partner-modal-contact-section' : ''}`}>
+            <div className={`partner-modal-section connection-action-wrapper ${isConnected ? 'partner-modal-contact-section' : ''}`}>
 
-              {/* CASO 1: NÃO HÁ CONEXÃO AINDA */}
-              {!connectionData && (
+              {/* CASO 1: SEM PEDIDO ATIVO — pedir com mensagem */}
+              {canStartRequest && canRequest && !showRequestForm && (
                 <div className="request-connection-box">
-                  <Lock size={24} className="lock-icon" />
-                  <h3>{tp("modal.connect.privateDataTitle")}</h3>
-                  <p>{tp("modal.connect.privateDataText", { name: partner.full_name })}</p>
+                  <MessageSquareText size={24} className="lock-icon" />
+                  <h3>{tp("modal.connect.title")}</h3>
+                  <p>{tp("modal.connect.text", { name: partner.full_name })}</p>
                   <button
                     className="btn btn-primary btn-request-connect"
-                    onClick={handleRequestConnection}
-                    disabled={isRequesting}
+                    onClick={() => setRequestFormPartnerId(partner.id)}
                   >
                     <UserPlus size={18} />
-                    {isRequesting ? tp("modal.actions.sending") : tp("modal.actions.requestConnection")}
+                    {tp("modal.actions.requestConnection")}
                   </button>
                 </div>
+              )}
+
+              {canStartRequest && canRequest && showRequestForm && (
+                <ConnectionRequestForm
+                  partnerName={partner.full_name}
+                  sending={isRequesting}
+                  onSubmit={handleRequestConnection}
+                  onCancel={() => setRequestFormPartnerId(null)}
+                />
               )}
 
               {/* CASO 2: CONEXÃO PENDENTE */}
@@ -629,6 +654,9 @@ const PartnerModal = ({
                       ? tp("modal.pending.sentText", { name: partner.full_name })
                       : tp("modal.pending.receivedText", { name: partner.full_name })}
                   </p>
+                  {connectionData.message && (
+                    <blockquote className="conn-request-quote">{connectionData.message}</blockquote>
+                  )}
                   {connectionData.sender_id === currentUser.id && (
                     <button
                       className="btn btn-danger"
@@ -641,55 +669,30 @@ const PartnerModal = ({
                 </div>
               )}
 
-              {/* CASO 3: CONEXÃO REJEITADA */}
-              {connectionData?.status === "rejeitado" && (
-                <div className="request-connection-box rejected-box">
-                  <h3>{tp("modal.rejected.title")}</h3>
-                  <p>{tp("modal.rejected.text")}</p>
+              {/* CASO 3: NÃO DÁ PARA PEDIR AGORA — texto neutro, igual para
+                  "Agora não" e bloqueio */}
+              {canStartRequest && !canRequest && (
+                <div className="request-connection-box unavailable-box">
+                  <h3>{tp("modal.unavailable.title")}</h3>
+                  <p>{tp("modal.unavailable.text", { name: partner.full_name })}</p>
+                  <button type="button" className="btn btn-primary btn-request-connect" disabled>
+                    <UserPlus size={18} />
+                    {tp("modal.actions.requestConnection")}
+                  </button>
                 </div>
               )}
 
-              {/* CASO 4: CONEXÃO ACEITA (Mostra os contatos!) */}
-              {showContactInfo && (
+              {/* CASO 4: CONEXÃO ACEITA — a conversa é pelo chat (e-mail e
+                  telefone não aparecem mais) */}
+              {isConnected && (
                 <>
-                  <h3>{tp("modal.contact.title")}</h3>
-                  <div className="contact-info-list">
-                    {loadingContact ? (
-                      <p>{tp("modal.contact.loading")}</p>
-                    ) : (
-                      <>
-                        <p>
-                          <Mail size={16} />
-                          <strong>{tp("modal.contact.emailLabel")}</strong>{" "}
-                          <span className="contact-value">
-                            {contactInfo?.email || tp("card.notInformed")}
-                          </span>
-                          {contactInfo?.email && (
-                            <CopyButton value={contactInfo.email} label={tp("modal.contact.emailCopyLabel")} />
-                          )}
-                        </p>
-                        {contactInfo?.phone && contactInfo.phone.trim() !== "" && (
-                          <p>
-                            <Phone size={16} />
-                            <strong>{tp("modal.contact.phoneLabel")}</strong>{" "}
-                            <span className="contact-value">{contactInfo.phone}</span>
-                            <CopyButton value={contactInfo.phone} label={tp("modal.contact.phoneCopyLabel")} />
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  {/* ========================= */}
-                  {/* PRIMEIRO CONTATO + ROTEIRO DA PRIMEIRA CALL */}
-                  {/* ========================= */}
-                  {!loadingContact && (
-                    <FirstContactActions
-                      partner={partner}
-                      myProfile={myProfile}
-                      contactInfo={contactInfo}
-                    />
-                  )}
+                  <h3 className="partner-modal-connected-title">
+                    <Users size={18} aria-hidden="true" />
+                    {tp("modal.connected.title")}
+                  </h3>
+                  <p className="partner-modal-connected-text">
+                    {tp("modal.connected.text", { name: partner.full_name })}
+                  </p>
 
                   {/* ========================= */}
                   {/* MENSAGEM (abre a conversa no chat) */}

@@ -239,66 +239,6 @@
 
 }
 
-.contact-info-list {
-  display: flex;
-  text-align: center;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contact-info-list p {
-  margin: 0;
-  width: 100%;
-  color: #334155;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 0.95rem;
-}
-
-.contact-info-list svg {
-  color: #64748b;
-  flex-shrink: 0;
-}
-
-/* E-mail/telefone são um "texto" só, sem espaços, então o navegador não
-   tem onde quebrar por padrão e o texto estoura a borda do card em vez de
-   ir pra linha seguinte. min-width:0 libera o item flex pra encolher
-   (senão o padrão é não encolher além do próprio conteúdo) e o
-   overflow-wrap permite quebrar no meio da palavra quando precisar. */
-.contact-value {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.contact-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: #64748b;
-  cursor: pointer;
-  transition: color 0.2s, background-color 0.2s;
-}
-
-.contact-copy-btn:hover {
-  background-color: rgba(0, 0, 0, 0.06);
-  color: var(--blue-primary, #1A2747);
-}
-
-.contact-copy-btn.copied {
-  color: var(--color-success, #3F9D6B);
-}
-
 /* Responsividade */
 @media (max-width: 480px) {
   .modal-grid-sections {
@@ -328,11 +268,6 @@
     width: 28px;
     height: 28px;
     font-size: 14px;
-  }
-
-  .contact-value {
-    font-size: .8rem;
-    margin-bottom: 1rem;
   }
 }
 
@@ -535,4 +470,153 @@
 .btn-message-partner:hover:not(:disabled) {
   transform: translate(1px, 1px);
   box-shadow: 2px 2px 0 var(--dark-navy);
+}
+
+/* ================================= */
+/* CONEXÃO ACEITA (sem contatos: a conversa é pelo chat) */
+/* ================================= */
+.partner-modal-connected-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: #0A3251;
+  font-size: 1.05rem;
+  text-transform: none;
+}
+
+.partner-modal-connected-text {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ================================= */
+/* PEDIDO DE CONEXÃO COM MENSAGEM    */
+/* ================================= */
+/* Mensagem de apresentação mostrada na revisão, no pendente e nas listas */
+.conn-request-quote {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--brand-orange);
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.conn-request-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.conn-request-label {
+  color: #0A3251;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.conn-request-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.conn-request-textarea:focus {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 1px;
+}
+
+.conn-request-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.conn-request-min--ok {
+  color: var(--color-success, #3F9D6B);
+}
+
+.conn-request-tips {
+  padding: 12px 14px;
+  border: 1px dashed #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+.conn-request-tips-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: #0A3251;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.conn-request-tips ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #334155;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.conn-request-note {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.conn-request-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.conn-request-actions .btn {
+  border-radius: 12px;
+}
+
+/* Não dá para pedir agora: tom neutro (não é erro de quem vê) */
+.unavailable-box {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.unavailable-box h3 {
+  color: #475569;
+}
+
+/* Swal da recusa: as duas opções uma embaixo da outra */
+.decline-choice-radios {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
 }

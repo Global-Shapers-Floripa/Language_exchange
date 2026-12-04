@@ -144,7 +144,8 @@ Deno.serve(async (req: Request) => {
           data: {
             recipientName: firstName(to.fullName),
             partnerName: firstName(other.fullName),
-            appUrl: `${APP_URL}/partners?tab=connections`,
+            // A mensagem do pedido já está no chat (trigger do aceite)
+            appUrl: `${APP_URL}/messages/${other.id}`,
           },
         }),
       });
@@ -162,7 +163,10 @@ Deno.serve(async (req: Request) => {
         sendPushToUser(
           adminClient,
           to.id,
-          buildPush("connection_accepted", to.lang, { name: firstName(other.fullName) }),
+          {
+            ...buildPush("connection_accepted", to.lang, { name: firstName(other.fullName) }),
+            url: `/messages/${other.id}`,
+          },
         ),
       ),
     );

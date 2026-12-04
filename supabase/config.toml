@@ -74,3 +74,12 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/notify-user-approved/deno.json"
 entrypoint = "./functions/notify-user-approved/index.ts"
+
+[functions.connection-request-notices]
+enabled = true
+# false porque quem chama é o banco (trigger de recusa e agendamento
+# connection-request-deadlines, via pg_net), sem JWT de usuário; a function
+# confere o header x-cron-secret contra o secret CRON_SECRET.
+verify_jwt = false
+import_map = "./functions/connection-request-notices/deno.json"
+entrypoint = "./functions/connection-request-notices/index.ts"

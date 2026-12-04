@@ -12,7 +12,8 @@ import { NOTIFICATIONS_REFRESH_EVENT } from "../utils/notificationEvents";
 // - PENDÊNCIAS: ficam na lista até serem resolvidas (pedido de conexão
 //   recebido, convite de call recebido, mensagens não lidas, sessão
 //   aguardando minha aprovação, "Você praticou?", call hoje/amanhã);
-// - NOVIDADES: ficam na lista por NEWS_WINDOW_DAYS.
+// - NOVIDADES: ficam na lista por NEWS_WINDOW_DAYS (pedido aceito, pedido
+//   não aceito/expirado, sessão decidida, resposta a convite de call).
 // A bolinha segue o padrão de apps: conta só os itens (dos dois tipos) que
 // SURGIRAM depois do último "visto" (notification_reads.seen_at). Abrir o
 // painel marca tudo como visto e zera a bolinha na hora. Cada item tem um
@@ -47,6 +48,7 @@ const emptyData = {
   callData: null,
   pendingRequests: [],
   acceptedRequests: [],
+  closedRequests: [],
   sessionsToApprove: [],
   decidedSessions: [],
 };
@@ -143,7 +145,7 @@ export const refreshNotifications = async () => {
   const since = new Date(Date.now() - NEWS_WINDOW_DAYS * DAY_MS);
   const sinceIso = since.toISOString();
 
-  const [seen, callData, pendingRequests, acceptedRequests, sessionsToApprove, decidedSessions] =
+  const [seen, callData, pendingRequests, acceptedRequests, closedRequests, sessionsToApprove, decidedSessions] =
     await Promise.all([
       settle(
         "visto",
@@ -154,7 +156,7 @@ export const refreshNotifications = async () => {
         "pedidos recebidos",
         supabase
           .from("connection_requests")
-          .select("id, sender_id, created_at")
+          .select("id, sender_id, created_at, message, reminder_sent_at")
           .eq("receiver_id", userId)
           .eq("status", "pendente"),
       ),
@@ -166,6 +168,17 @@ export const refreshNotifications = async () => {
           .eq("sender_id", userId)
           .eq("status", "aceito")
           .gte("accepted_at", sinceIso),
+      ),
+      // Recusados ("Agora não" ou bloqueio) e expirados: o mesmo aviso
+      // gentil. closed_at NULL (expirados em silêncio na migration) fica de fora.
+      settle(
+        "pedidos não aceitos",
+        supabase
+          .from("connection_requests")
+          .select("id, receiver_id, closed_at")
+          .eq("sender_id", userId)
+          .in("status", ["rejeitado", "expirado"])
+          .gte("closed_at", sinceIso),
       ),
       settle(
         "sessões para aprovar",
@@ -193,6 +206,7 @@ export const refreshNotifications = async () => {
   if (callData.ok) patch.callData = callData.data;
   if (pendingRequests.ok) patch.pendingRequests = pendingRequests.data || [];
   if (acceptedRequests.ok) patch.acceptedRequests = acceptedRequests.data || [];
+  if (closedRequests.ok) patch.closedRequests = closedRequests.data || [];
   if (sessionsToApprove.ok) patch.sessionsToApprove = sessionsToApprove.data || [];
   if (decidedSessions.ok) patch.decidedSessions = decidedSessions.data || [];
   setState(patch);
@@ -201,6 +215,7 @@ export const refreshNotifications = async () => {
   fetchProfiles([
     ...state.pendingRequests.map((r) => r.sender_id),
     ...state.acceptedRequests.map((r) => r.receiver_id),
+    ...state.closedRequests.map((r) => r.receiver_id),
     ...state.sessionsToApprove.map((s) => s.user_id),
     ...state.decidedSessions.map((s) => s.partner_id),
   ]);
@@ -304,13 +319,19 @@ const buildItems = (snapshot, conversations) => {
   };
 
   // ----- Pedidos de conexão recebidos -----
+  // Com o lembrete de 3 dias (reminder_sent_at), o item "surge de novo":
+  // acende a bolinha uma vez e muda o texto
   snapshot.pendingRequests.forEach((r) =>
     addPending({
       key: `request-${r.id}`,
-      type: "connectionRequest",
+      type: r.reminder_sent_at ? "connectionRequestReminder" : "connectionRequest",
       person: profiles[r.sender_id],
       time: new Date(r.created_at).getTime(),
+      arrivedAt: r.reminder_sent_at
+        ? new Date(r.reminder_sent_at).getTime()
+        : new Date(r.created_at).getTime(),
       to: "/partners?tab=connections&requests=received",
+      extra: { message: r.message || null },
     }),
   );
 
@@ -424,6 +445,18 @@ const buildItems = (snapshot, conversations) => {
       person: profiles[r.receiver_id],
       time: new Date(r.accepted_at).getTime(),
       to: "/partners?tab=connections",
+    }),
+  );
+
+  // ----- Novidades: meus pedidos não aceitos (recusa ou expiração) -----
+  // Um texto só para os dois casos — nunca revela se foi bloqueio
+  snapshot.closedRequests.forEach((r) =>
+    addNews({
+      key: `not-available-${r.id}`,
+      type: "connectionNotAvailable",
+      person: profiles[r.receiver_id],
+      time: new Date(r.closed_at).getTime(),
+      to: "/partners?tab=explore",
     }),
   );
 
