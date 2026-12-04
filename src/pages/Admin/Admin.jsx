@@ -1470,7 +1470,7 @@ const Admin = () => {
 
                     <div className="stat-column">
                       <span className="stat-label">{td("adminPage.sessionsTab.totalTime")}</span>
-                      <div className="stat-number admin-stat-number--time">
+                      <div className="stat-number">
                         {formatPracticeTime(totalPracticeMinutes)}
                       </div>
                     </div>

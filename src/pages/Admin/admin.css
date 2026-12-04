@@ -73,8 +73,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* 4 contagens estreitas + o tempo com o dobro da largura ("1234 h 5 min"
+   cabe numa linha só sem diminuir a fonte) */
 .admin-stats-row.admin-stats-row--sessions {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr);
 }
 
 /* Colunas iguais: rótulo reserva 2 linhas e o número tem caixa de altura
@@ -95,12 +97,6 @@
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-}
-
-/* "152 h 30 min" é mais largo que os outros números: só ele encolhe a fonte
-   conforme a largura da tela, sempre numa linha só */
-.admin-stats-row--sessions .admin-stat-number--time {
-  font-size: clamp(1.3rem, 1.8vw, 2.2rem);
 }
 
 .admin-top-avatar {
@@ -1176,6 +1172,11 @@
 
   .admin-stats-row.admin-stats-row--sessions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Em 3 colunas o tempo (último card) ocupa 2 na segunda linha */
+  .admin-stats-row--sessions .stat-column:last-child {
+    grid-column: span 2;
   }
 }
 
