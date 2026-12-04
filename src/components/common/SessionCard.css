@@ -4,15 +4,19 @@
   flex-direction: column;
 }
 
+/* Foto 4:3 (antes 110px fixos, muito comprida, cortava rostos). Só CSS: as
+   fotos já enviadas não mudam, o recorte é feito na exibição. center 30%
+   puxa o enquadramento um pouco pra cima, onde costumam estar os rostos. */
 .session-card-v2-photo {
   position: relative;
-  height: 110px;
+  aspect-ratio: 4 / 3;
 }
 
 .session-card-v2-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
   display: block;
 }
 

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import ProficiencyTestBanner from "../../components/common/ProficiencyTestBanner";
@@ -45,7 +46,10 @@ const canEmbedPdf = () => {
 
 const Resources = () => {
   const { t, i18n } = useTranslation("dashboard");
-  const [selectedResource, setSelectedResource] = useState(null);
+  // ?open=<pdfKey> abre a página já com o recurso aberto (cards da prévia
+  // no Dashboard). Guarda só a chave; o recurso sai de resourceList abaixo.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedKey, setSelectedKey] = useState(() => searchParams.get("open"));
   const pdfLang = i18n.resolvedLanguage || i18n.language;
 
   // Exatamente 4 recursos mapeando para os 4 PDFs da sua pasta — mesmo
@@ -77,6 +81,18 @@ const Resources = () => {
       pdfKey: "guia-agendamento",
     },
   ];
+
+  const selectedResource =
+    resourceList.find((item) => item.pdfKey === selectedKey) || null;
+
+  const closeResource = () => {
+    setSelectedKey(null);
+    if (searchParams.has("open")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("open");
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   // Nomes de ferramentas são marcas/nomes próprios — não traduzidos, só a descrição.
   const tools = [
@@ -153,7 +169,7 @@ const Resources = () => {
               <div className="resource-actions">
                 <button
                   className="btn btn-ghost resource-link"
-                  onClick={() => setSelectedResource(item)}
+                  onClick={() => setSelectedKey(item.pdfKey)}
                 >
                   {t("resourcesPage.accessNow")} <ExternalLink size={14} />
                 </button>
@@ -197,7 +213,7 @@ const Resources = () => {
         return (
           <div
             className="resources-modal-overlay"
-            onClick={() => setSelectedResource(null)}
+            onClick={closeResource}
           >
             <div
               className="resources-modal-content"
@@ -205,7 +221,7 @@ const Resources = () => {
             >
               <button
                 className="resources-modal-close"
-                onClick={() => setSelectedResource(null)}
+                onClick={closeResource}
               >
                 <X size={24} color="#64748b" />
               </button>

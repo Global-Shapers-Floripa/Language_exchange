@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, Download, Video, Clock } from "lucide-react";
+import { CalendarPlus, Video, Clock } from "lucide-react";
 import Swal from "sweetalert2";
 import PersonAvatar from "./PersonAvatar";
 import {
   buildGoogleCalendarUrl,
-  downloadIcsFile,
   formatCallDate,
   getCallEnd,
 } from "../../utils/calendar";
@@ -304,10 +303,6 @@ const CallInviteCard = ({
             <CalendarPlus size={16} />
             {t("calls.addGoogle")}
           </a>
-          <button type="button" className="btn calls-btn-secondary" onClick={() => downloadIcsFile(event)}>
-            <Download size={16} />
-            {t("calls.downloadIcs")}
-          </button>
         </div>
         <button
           type="button"

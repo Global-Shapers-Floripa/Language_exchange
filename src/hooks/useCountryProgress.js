@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { supabase } from "../services/supabaseClient";
+import { useSessionUserId } from "./useSessionUserId";
 
 // =========================
 // PROGRESSO POR PAÍS (sessões do usuário agrupadas por país do parceiro)
@@ -12,6 +13,7 @@ import { supabase } from "../services/supabaseClient";
 // com quem, por país).
 export const useCountryProgress = () => {
   const { t } = useTranslation("dashboard");
+  const userId = useSessionUserId();
   const [countries, setCountries] = useState([]); // [{ code, count, people: [{ name, hub, sessionCount }] }]
   const [sessionsCount, setSessionsCount] = useState(0);
   const [totalMinutes, setTotalMinutes] = useState(0);
@@ -20,22 +22,21 @@ export const useCountryProgress = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Sessão ainda carregando: continua em "carregando", sem buscar
+    if (userId === undefined) return;
+
+    // Deslogado: o DashboardLayout já manda para /login (loading vira
+    // false no retorno, abaixo)
+    if (userId === null) return;
+
     const fetchCountryProgress = async () => {
       try {
         setLoading(true);
 
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        if (!user) {
-          throw new Error("Usuário não autenticado");
-        }
-
         const { data: sessions, error: sessionsError } = await supabase
           .from("sessions")
           .select("partner_id, duration, profiles!partner_id(country, hub, full_name)")
-          .eq("user_id", user.id);
+          .eq("user_id", userId);
 
         if (sessionsError) throw sessionsError;
 
@@ -96,13 +97,13 @@ export const useCountryProgress = () => {
     };
 
     fetchCountryProgress();
-  }, [t]);
+  }, [t, userId]);
 
   return {
     countries,
     sessionsCount,
     totalMinutes,
-    loading,
+    loading: userId === null ? false : loading,
     error,
   };
 };

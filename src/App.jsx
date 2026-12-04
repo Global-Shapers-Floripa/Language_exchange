@@ -14,7 +14,8 @@ import Partner from './pages/FindPartners/Parceiros';
 import Sessoes from './pages/MySessions/Sessoes';
 import Recursos from './pages/Resources/Recursos';
 import Profile from './pages/Profile/EditProfile';
-import ProjectPartners from './pages/Partners/ProjectsPartners';
+// Página "Parceiros" desativada (projeto parado); arquivos mantidos em src/pages/Partners/
+// import ProjectPartners from './pages/Partners/ProjectsPartners';
 import Help from './pages/Help/Help';
 import Comunidade from './pages/Community/Comunidade';
 import Messages from './pages/Messages/Messages';
@@ -47,7 +48,7 @@ function App() {
         <Route path="/comunidade" element={<Comunidade />} />
         <Route path="/resources" element={<Recursos />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/project-partners" element={<ProjectPartners />} />
+        {/* Desativada (projeto parado): <Route path="/project-partners" element={<ProjectPartners />} /> */}
         <Route path="/help" element={<Help />} />
       </Routes>
 

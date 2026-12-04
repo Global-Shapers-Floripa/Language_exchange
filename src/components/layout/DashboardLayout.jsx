@@ -8,7 +8,6 @@ import {
   Calendar,
   BookOpen,
   LogOut,
-  Handshake,
   UserStar,
   HelpCircle,
   ArrowUpRight,
@@ -23,6 +22,7 @@ import LanguageSwitcher from "../common/LanguageSwitcher";
 import InstallAppButton from "../common/InstallAppButton";
 import { disablePushOnThisDevice } from "../../utils/push";
 import { savePreferredLanguage } from "../../utils/preferredLanguage";
+import { PROFILE_UPDATED_EVENT } from "../../utils/profileEvents";
 import logoLE from "../../assets/logo-azul-claro.png";
 import BannerSidebar from "../../assets/banner-sidebar.png";
 import "./styles.css";
@@ -110,6 +110,24 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
   }, [navigate, t, i18n]);
 
   // =========================
+  // PERFIL SALVO EM /profile (atualiza nome e foto do topo na hora)
+  // =========================
+  useEffect(() => {
+    const handleProfileUpdated = (e) => {
+      const { full_name, photo_url } = e.detail || {};
+      setUserData((prev) => ({
+        ...prev,
+        name: full_name || t("defaultUserName"),
+        photo_url: photo_url || "",
+      }));
+    };
+
+    window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
+    return () =>
+      window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
+  }, [t]);
+
+  // =========================
   // LOGOUT
   // =========================
   const handleLogout = async () => {
@@ -157,6 +175,18 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
             </NavLink>
 
             <NavLink
+              to="/partners"
+              className={({ isActive }) =>
+                isActive ? "nav-item active" : "nav-item"
+              }
+            >
+              <div className="icon-wrapper">
+                <Users size={18} />
+              </div>
+              {t("sidebar.connections")}
+            </NavLink>
+
+            <NavLink
               to="/messages"
               className={({ isActive }) =>
                 isActive ? "nav-item active" : "nav-item"
@@ -171,18 +201,6 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
                 )}
               </div>
               {t("sidebar.messages")}
-            </NavLink>
-
-            <NavLink
-              to="/partners"
-              className={({ isActive }) =>
-                isActive ? "nav-item active" : "nav-item"
-              }
-            >
-              <div className="icon-wrapper">
-                <Users size={18} />
-              </div>
-              {t("sidebar.connections")}
             </NavLink>
 
             <NavLink
@@ -221,6 +239,8 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
               {t("sidebar.resources")}
             </NavLink>
 
+            {/* Aba "Parceiros" (/project-partners) desativada: projeto parado.
+                Os arquivos da página continuam em src/pages/Partners/.
             <NavLink
               to="/project-partners"
               className={({ isActive }) =>
@@ -230,8 +250,9 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
               <div className="icon-wrapper">
                 <Handshake size={18} />
               </div>
-              {t("sidebar.projectPartners")}
+              t("sidebar.projectPartners")
             </NavLink>
+            */}
 
             <NavLink
               to="/profile"
