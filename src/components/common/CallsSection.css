@@ -56,6 +56,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
+  align-items: stretch;
 }
 
 .call-item {
@@ -68,6 +69,14 @@
   gap: 10px;
   color: var(--dark-navy);
   min-width: 0;
+}
+
+/* Cards lado a lado com alturas diferentes: conteúdo colado em cima e os
+   botões colados no fundo (o card esticado não deixa sobra embaixo).
+   Confirmada: o bloco de ações + link + "Cancelar call" desce junto */
+.call-item > .call-item-actions,
+.call-item > .call-text-btn {
+  margin-top: auto;
 }
 
 /* Convite recebido: destaque laranja, é o que pede ação */

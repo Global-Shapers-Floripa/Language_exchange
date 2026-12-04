@@ -165,7 +165,10 @@
   height: 46px;
 }
 
+/* Data/duração/idiomas + curtir = rodapé do card: fica colado no fundo
+   quando o card estica até a altura do vizinho mais alto da grade */
 .session-card-v2-info {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

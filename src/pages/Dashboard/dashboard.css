@@ -130,7 +130,6 @@ DASHBOARD (ESTATÍSTICAS)
   display: flex;
   flex-direction: column;
   align-items: self-start;
-  justify-content: center;
   gap: 10px;
   color: white;
 
@@ -162,6 +161,12 @@ DASHBOARD (ESTATÍSTICAS)
 .dashboard-cta-btn {
   position: relative;
   z-index: 1;
+}
+
+/* Texto em cima, botão colado no fundo (o card estica até a altura dos
+   cards de números da mesma linha) */
+.dashboard-cta-btn {
+  margin-top: auto;
 }
 
 .dashboard-cta-text h4 {
