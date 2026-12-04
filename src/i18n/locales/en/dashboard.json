@@ -314,6 +314,49 @@
     "cta": "I want to report something"
   },
   "adminPage": {
+    "sessionsTab": {
+      "total": "Total sessions",
+      "public": "Public",
+      "private": "Private",
+      "awaiting": "Awaiting approval",
+      "totalTime": "Time practiced",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "topPeople": "Top practicers",
+      "topLanguages": "Most practiced languages",
+      "sessionsCount_one": "{{count}} session",
+      "sessionsCount_other": "{{count}} sessions",
+      "noData": "No sessions logged yet.",
+      "noneInFilter": "No sessions match this filter.",
+      "filterLabel": "Filter sessions by visibility",
+      "filter": {
+        "all": "All",
+        "publica": "Public",
+        "privada": "Private",
+        "pendente_aprovacao": "Awaiting approval"
+      },
+      "remindPartner": "Remind partner",
+      "remindedToday": "Reminded today",
+      "remindAll": "Remind everyone",
+      "sending": "Sending...",
+      "remindAllConfirm_one": "Send a reminder to {{count}} person?",
+      "remindAllConfirm_other": "Send a reminder to {{count}} people?",
+      "remindAllConfirmText": "Each person gets a single email (and a push, if enabled) saying how many sessions are waiting for their approval.",
+      "remindConfirmButton": "Send",
+      "remindCancelButton": "Cancel",
+      "reminderSentTitle": "Reminder sent",
+      "reminderSent_one": "{{count}} person was reminded.",
+      "reminderSent_other": "{{count}} people were reminded.",
+      "reminderNothingSent": "No new reminders: these sessions were already reminded today or are no longer awaiting approval.",
+      "reminderErrorTitle": "Couldn't send the reminder",
+      "reminderErrorGeneric": "Something went wrong while sending the reminder. Please try again later."
+    },
+    "tabs": {
+      "label": "Admin panel sections",
+      "data": "Data",
+      "users": "Users",
+      "sessions": "Sessions"
+    },
+    "loadMore": "Show more",
     "statusFilter": {
       "label": "Filter by status",
       "all": "All",

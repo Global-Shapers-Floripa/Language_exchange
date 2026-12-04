@@ -295,7 +295,6 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
         </button>
       </div>
       <p className="propose-call-hint">{t("calls.meetHint")}</p>
-      {!meetingLink.trim() && <p className="propose-call-hint">{t("calls.noLink")}</p>}
 
       {error && <p className="propose-call-error">{error}</p>}
 

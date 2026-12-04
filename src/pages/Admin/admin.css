@@ -14,6 +14,128 @@
 }
 
 /* =========================
+   ABAS (Dados / Usuários / Sessões) — mesmo visual das abas de
+   Conexões (.partners-tabs), com nome próprio pra não colidir
+========================= */
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 1300px;
+  margin: 0 auto 16px;
+  box-shadow: inset 0 -2px 0 #e2e8f0;
+  /* Rola pro lado se não couber, sem barra visível */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.admin-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-tab {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 16px;
+  font-family: "Poppins", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.admin-tab:hover {
+  color: #0B0829;
+}
+
+.admin-tab--active {
+  color: #0B0829;
+  border-bottom-color: #FF8400;
+}
+
+.admin-tab-count {
+  color: #FF8400;
+}
+
+/* Sessões agora é o primeiro bloco dentro do container (aba própria) */
+.admin-container > .sessions-section {
+  margin-top: 0;
+}
+
+/* Aba Sessões: linha de totais (5 números) + 2 cards de top 5 lado a lado.
+   Seletores com duas classes de propósito: .stats-grid (3 colunas) e
+   .admin-stats-row (6 colunas) vêm depois neste arquivo e, com o mesmo
+   peso, ganhariam. */
+.stats-grid.admin-sessions-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 4 contagens estreitas + o tempo com o dobro da largura ("1234 h 5 min"
+   cabe numa linha só sem diminuir a fonte) */
+.admin-stats-row.admin-stats-row--sessions {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr);
+}
+
+/* Colunas iguais: rótulo reserva 2 linhas e o número tem caixa de altura
+   fixa, então todos ficam alinhados mesmo com rótulo/valor de tamanhos
+   diferentes */
+.admin-stats-row--sessions .stat-column {
+  justify-content: flex-start;
+}
+
+.admin-stats-row--sessions .stat-label {
+  min-height: 2.4em;
+  align-items: flex-end;
+}
+
+.admin-stats-row--sessions .stat-number {
+  height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.admin-top-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+/* Filtro da lista + "Lembrar todos" (só no filtro Aguardando aprovação) */
+.admin-sessions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-reminder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.session-info .admin-reminder-btn {
+  margin-top: 8px;
+}
+
+.admin-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* =========================
    CARDS DE ESTATÍSTICAS
 ========================= */
 .stats-grid {
@@ -1041,6 +1163,20 @@
 
   .admin-stats-row {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Aba Sessões: top 5 um embaixo do outro; números em 3 colunas */
+  .stats-grid.admin-sessions-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-stats-row.admin-stats-row--sessions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Em 3 colunas o tempo (último card) ocupa 2 na segunda linha */
+  .admin-stats-row--sessions .stat-column:last-child {
+    grid-column: span 2;
   }
 }
 

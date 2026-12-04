@@ -314,6 +314,49 @@
     "cta": "Quiero reportar algo"
   },
   "adminPage": {
+    "sessionsTab": {
+      "total": "Total de sesiones",
+      "public": "Públicas",
+      "private": "Privadas",
+      "awaiting": "Esperando aprobación",
+      "totalTime": "Tiempo practicado",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "topPeople": "Quienes más practican",
+      "topLanguages": "Idiomas más practicados",
+      "sessionsCount_one": "{{count}} sesión",
+      "sessionsCount_other": "{{count}} sesiones",
+      "noData": "Aún no hay sesiones registradas.",
+      "noneInFilter": "Ninguna sesión en este filtro.",
+      "filterLabel": "Filtrar sesiones por visibilidad",
+      "filter": {
+        "all": "Todas",
+        "publica": "Públicas",
+        "privada": "Privadas",
+        "pendente_aprovacao": "Esperando aprobación"
+      },
+      "remindPartner": "Recordar al compañero",
+      "remindedToday": "Recordado hoy",
+      "remindAll": "Recordar a todos",
+      "sending": "Enviando...",
+      "remindAllConfirm_one": "¿Enviar un recordatorio a {{count}} persona?",
+      "remindAllConfirm_other": "¿Enviar un recordatorio a {{count}} personas?",
+      "remindAllConfirmText": "Cada persona recibe un solo correo (y un push, si lo tiene activado) diciendo cuántas sesiones esperan su aprobación.",
+      "remindConfirmButton": "Enviar",
+      "remindCancelButton": "Cancelar",
+      "reminderSentTitle": "Recordatorio enviado",
+      "reminderSent_one": "Se recordó a {{count}} persona.",
+      "reminderSent_other": "Se recordó a {{count}} personas.",
+      "reminderNothingSent": "Ningún recordatorio nuevo: estas sesiones ya fueron recordadas hoy o ya no esperan aprobación.",
+      "reminderErrorTitle": "No se pudo enviar el recordatorio",
+      "reminderErrorGeneric": "Ocurrió un error al enviar el recordatorio. Inténtalo de nuevo más tarde."
+    },
+    "tabs": {
+      "label": "Secciones del panel de administración",
+      "data": "Datos",
+      "users": "Usuarios",
+      "sessions": "Sesiones"
+    },
+    "loadMore": "Ver más",
     "statusFilter": {
       "label": "Filtrar por estado",
       "all": "Todos",

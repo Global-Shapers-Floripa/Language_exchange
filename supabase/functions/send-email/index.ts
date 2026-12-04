@@ -183,6 +183,7 @@ type Template =
   | "user_deleted"
   | "session_public_request"
   | "session_public_decision"
+  | "session_approval_reminder"
   | "call_invite"
   | "call_confirmed"
   | "call_declined"
@@ -485,6 +486,51 @@ const TEMPLATES: Record<
     };
   },
 
+  // Lembrete disparado pelo Admin (notify-session-public, evento
+  // approval_reminder): um e-mail por pessoa, com a quantidade de sessões
+  // esperando a aprovação dela. Com 1 sessão cita quem registrou.
+  session_approval_reminder: (data, lang) => {
+    const recipientName = escapeHtml(data.recipientName || "");
+    const senderName = escapeHtml(data.senderName || "");
+    const count = Math.max(1, Number(data.count) || 1);
+    const appUrl = data.appUrl || "";
+
+    const STRINGS: Record<
+      Lang,
+      { subject: string; bodyOne: string; bodyMany: string; ctaText: string }
+    > = {
+      pt: {
+        subject: "Uma sessão está esperando sua aprovação",
+        bodyOne: `<p>Oi, ${recipientName}! ${senderName} registrou uma sessão com você e ela está esperando sua aprovação para aparecer na Comunidade.</p>`,
+        bodyMany: `<p>Oi, ${recipientName}! Você tem ${count} sessões esperando sua aprovação para aparecer na Comunidade.</p>`,
+        ctaText: "Ver minhas sessões",
+      },
+      en: {
+        subject: "A session is waiting for your approval",
+        bodyOne: `<p>Hi, ${recipientName}! ${senderName} logged a session with you and it's waiting for your approval to appear in the Community.</p>`,
+        bodyMany: `<p>Hi, ${recipientName}! You have ${count} sessions waiting for your approval to appear in the Community.</p>`,
+        ctaText: "View my sessions",
+      },
+      es: {
+        subject: "Una sesión está esperando tu aprobación",
+        bodyOne: `<p>¡Hola, ${recipientName}! ${senderName} registró una sesión contigo y está esperando tu aprobación para aparecer en la Comunidad.</p>`,
+        bodyMany: `<p>¡Hola, ${recipientName}! Tienes ${count} sesiones esperando tu aprobación para aparecer en la Comunidad.</p>`,
+        ctaText: "Ver mis sesiones",
+      },
+    };
+
+    const t = STRINGS[lang];
+    return {
+      subject: t.subject,
+      html: renderEmailShell({
+        bodyHtml: count > 1 ? t.bodyMany : t.bodyOne,
+        ctaText: t.ctaText,
+        ctaUrl: appUrl,
+        lang,
+      }),
+    };
+  },
+
   call_invite: (data, lang) => {
     const recipientName = escapeHtml(data.recipientName || "");
     const partnerName = escapeHtml(data.partnerName || "");
@@ -554,7 +600,7 @@ const TEMPLATES: Record<
       pt: {
         subject: `Call confirmada com ${data.partnerName || ""}`,
         body: `<p>Oi, ${recipientName}! Está marcado: <strong>${date}</strong>, ${duration} minutos.</p>`,
-        noLink: "Sem link ainda: combinem pelo WhatsApp ou e-mail.",
+        noLink: "Combinem o link pelo chat do Language Exchange.",
         calendarTitle: `Language Exchange: call com ${data.partnerName || ""}`,
         calendarDetails: "Call de prática de idiomas marcada pelo Language Exchange do Global Shapers Floripa.",
         calendarCta: "Adicionar ao Google Calendar",
@@ -563,7 +609,7 @@ const TEMPLATES: Record<
       en: {
         subject: `Call confirmed with ${data.partnerName || ""}`,
         body: `<p>Hi, ${recipientName}! You're all set: <strong>${date}</strong>, ${duration} minutes.</p>`,
-        noLink: "No link yet: sort it out over WhatsApp or email.",
+        noLink: "Agree on the call link in the Language Exchange chat.",
         calendarTitle: `Language Exchange: call with ${data.partnerName || ""}`,
         calendarDetails: "Language practice call scheduled through the Global Shapers Floripa Language Exchange.",
         calendarCta: "Add to Google Calendar",
@@ -572,7 +618,7 @@ const TEMPLATES: Record<
       es: {
         subject: `Llamada confirmada con ${data.partnerName || ""}`,
         body: `<p>¡Hola, ${recipientName}! Ya está agendada: <strong>${date}</strong>, ${duration} minutos.</p>`,
-        noLink: "Aún sin enlace: acuérdenlo por WhatsApp o correo.",
+        noLink: "Acuerden el enlace en el chat de Language Exchange.",
         calendarTitle: `Language Exchange: llamada con ${data.partnerName || ""}`,
         calendarDetails: "Llamada de práctica de idiomas agendada en el Language Exchange de Global Shapers Floripa.",
         calendarCta: "Añadir a Google Calendar",

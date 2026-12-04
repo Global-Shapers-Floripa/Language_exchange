@@ -156,7 +156,7 @@
     "generateJitsi": "Crear sala de Jitsi",
     "openMeet": "Crear en Google Meet",
     "meetHint": "En Meet, haz clic en Nueva reunión → Crear una reunión para más tarde, copia el enlace y pégalo aquí.",
-    "noLink": "Aún sin enlace: acuérdenlo por WhatsApp o correo.",
+    "calendarChatLink": "Acuerden el enlace en el chat de Language Exchange.",
     "createMeetLink": "Crear enlace en Meet",
     "pasteLinkLabel": "Pega el enlace de la llamada",
     "saveLink": "Guardar",

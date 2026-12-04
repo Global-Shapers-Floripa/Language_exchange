@@ -3,7 +3,8 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { resolveLang } from "../_shared/format.ts";
-import { claimNotification } from "../_shared/push.ts";
+import { claimNotification, sendPushToUser } from "../_shared/push.ts";
+import { buildPush } from "../_shared/pushTexts.ts";
 
 // E-mails do fluxo "tornar sessão pública". Antes o navegador chamava a
 // send-email direto, escolhendo destinatário, nomes e link — e isso deixava
@@ -20,6 +21,17 @@ import { claimNotification } from "../_shared/push.ts";
 // Anti-spam: no máximo 1 e-mail por sessão, por tipo, por dia (UTC), via
 // push_dedup. Não é "uma vez para sempre" porque o dono pode pedir de novo
 // depois de uma recusa.
+//
+// Eventos do Admin (aba Sessões), recebem { session_ids: [...] } em vez de
+// session_id — quem chama precisa ter profiles.is_admin = true:
+// - "approval_reminder": lembra o PARCEIRO de sessões 'pendente_aprovacao'
+//   (é ele quem aprova, na página Sessões). Agrupa por pessoa: cada uma
+//   recebe UM e-mail + push dizendo quantas sessões esperam por ela. No
+//   máximo 1 lembrete por sessão por dia (UTC), via push_dedup
+//   (session_approval_reminder:<id>:<dia>).
+// - "approval_reminder_status": só diz quais dessas sessões já foram
+//   lembradas hoje (o site não lê push_dedup, que não tem policies) — usado
+//   pro botão "Lembrado hoje".
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +51,15 @@ const APP_URL =
   Deno.env.get("APP_URL") ?? "https://languageexchange.globalshapersflorianopolis.com.br";
 
 type Event = "request" | "decision";
+type AdminEvent = "approval_reminder" | "approval_reminder_status";
+
+const ADMIN_EVENTS: string[] = ["approval_reminder", "approval_reminder_status"];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Teto por chamada (o "Lembrar todos" manda todas as pendentes de uma vez)
+const MAX_REMINDER_SESSIONS = 200;
+
+const reminderKey = (sessionId: string, day: string) =>
+  `session_approval_reminder:${sessionId}:${day}`;
 
 // Para cada evento: quem pode chamar, em quais status, e quem recebe
 const EVENT_RULES: Record<
@@ -47,6 +68,190 @@ const EVENT_RULES: Record<
 > = {
   request: { actor: "user_id", statuses: ["pendente_aprovacao"], recipient: "partner_id" },
   decision: { actor: "partner_id", statuses: ["publica", "privada"], recipient: "user_id" },
+};
+
+// =========================
+// LEMBRETE DE APROVAÇÃO (ADMIN)
+// =========================
+const handleAdminReminder = async (
+  authHeader: string,
+  event: AdminEvent,
+  rawSessionIds: unknown,
+) => {
+  const sessionIds = Array.isArray(rawSessionIds)
+    ? [...new Set(rawSessionIds.filter((id) => typeof id === "string" && UUID_PATTERN.test(id)))]
+    : [];
+
+  if (sessionIds.length === 0 || sessionIds.length > MAX_REMINDER_SESSIONS) {
+    return jsonResponse(
+      { error: `session_ids deve ter de 1 a ${MAX_REMINDER_SESSIONS} ids válidos.` },
+      400,
+    );
+  }
+
+  const callerClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+    { global: { headers: { Authorization: authHeader } } },
+  );
+
+  const {
+    data: { user: caller },
+    error: callerError,
+  } = await callerClient.auth.getUser();
+
+  if (callerError || !caller) {
+    return jsonResponse({ error: "Não foi possível identificar o usuário chamador." }, 401);
+  }
+
+  const adminClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+
+  // is_admin conferido no servidor — esconder o botão no site não basta
+  const { data: callerProfile } = await adminClient
+    .from("profiles")
+    .select("is_admin")
+    .eq("id", caller.id)
+    .maybeSingle();
+
+  if (!callerProfile?.is_admin) {
+    return jsonResponse({ error: "Apenas admins podem enviar lembretes." }, 403);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (event === "approval_reminder_status") {
+    const { data: rows, error } = await adminClient
+      .from("push_dedup")
+      .select("key")
+      .in("key", sessionIds.map((id) => reminderKey(id, today)));
+
+    if (error) {
+      return jsonResponse({ error: "Não foi possível ler os lembretes de hoje." }, 500);
+    }
+
+    const remindedKeys = new Set((rows || []).map((row) => row.key));
+    return jsonResponse(
+      { reminded_today: sessionIds.filter((id) => remindedKeys.has(reminderKey(id, today))) },
+      200,
+    );
+  }
+
+  // Só sessões que ainda esperam aprovação; destinatário = parceiro, sempre
+  // tirado do banco (nunca de quem chama)
+  const { data: sessions, error: sessionsError } = await adminClient
+    .from("sessions")
+    .select("id, user_id, partner_id")
+    .in("id", sessionIds)
+    .eq("status", "pendente_aprovacao");
+
+  if (sessionsError) {
+    return jsonResponse({ error: "Não foi possível ler as sessões." }, 500);
+  }
+
+  // Reserva o lembrete de hoje de cada sessão; as já lembradas ficam de fora
+  const claimedByPartner = new Map<
+    string,
+    { sessionIds: string[]; keys: string[]; ownerIds: string[] }
+  >();
+  for (const session of sessions || []) {
+    const key = reminderKey(session.id, today);
+    if (!(await claimNotification(adminClient, key))) continue;
+    const entry = claimedByPartner.get(session.partner_id) ||
+      { sessionIds: [], keys: [], ownerIds: [] };
+    entry.sessionIds.push(session.id);
+    entry.keys.push(key);
+    entry.ownerIds.push(session.user_id);
+    claimedByPartner.set(session.partner_id, entry);
+  }
+
+  if (claimedByPartner.size === 0) {
+    return jsonResponse({ success: true, reminded_people: 0, reminded_sessions: [] }, 200);
+  }
+
+  const partnerIds = [...claimedByPartner.keys()];
+  const ownerIds = [...new Set([...claimedByPartner.values()].flatMap((e) => e.ownerIds))];
+
+  const [{ data: profiles }, { data: contacts }] = await Promise.all([
+    adminClient
+      .from("profiles")
+      .select("id, full_name, preferred_language")
+      .in("id", [...new Set([...partnerIds, ...ownerIds])]),
+    adminClient.from("profile_contacts").select("user_id, email").in("user_id", partnerIds),
+  ]);
+
+  const profilesById = new Map((profiles || []).map((p) => [p.id, p]));
+  const emailsById = new Map((contacts || []).map((c) => [c.user_id, c.email]));
+
+  const remindedSessionIds: string[] = [];
+  let remindedPeople = 0;
+  let failedPeople = 0;
+
+  // Um e-mail + push por pessoa, com a quantidade de sessões dela
+  for (const [partnerId, entry] of claimedByPartner) {
+    const recipient = profilesById.get(partnerId);
+    const email = emailsById.get(partnerId);
+    const lang = resolveLang(recipient?.preferred_language);
+    const count = entry.sessionIds.length;
+    const senderName = profilesById.get(entry.ownerIds[0])?.full_name || "";
+
+    let sent = false;
+    if (email) {
+      const emailResponse = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+        },
+        body: JSON.stringify({
+          template: "session_approval_reminder",
+          to: email,
+          lang,
+          data: {
+            recipientName: recipient?.full_name || "",
+            senderName,
+            count: String(count),
+            appUrl: `${APP_URL}/sessions`,
+          },
+        }),
+      });
+      sent = emailResponse.ok;
+      if (!sent) {
+        console.error(`Falha no e-mail de lembrete para ${partnerId}:`, await emailResponse.text());
+      }
+    }
+
+    if (!sent) {
+      // Libera a reserva de hoje para o admin poder tentar de novo
+      await adminClient.from("push_dedup").delete().in("key", entry.keys);
+      failedPeople += 1;
+      continue;
+    }
+
+    // Push depois do e-mail, best-effort (só chega se a pessoa ativou)
+    await sendPushToUser(
+      adminClient,
+      partnerId,
+      count > 1
+        ? buildPush("session_approval_reminder_many", lang, { count: String(count) })
+        : buildPush("session_approval_reminder", lang, { name: senderName }),
+    );
+
+    remindedPeople += 1;
+    remindedSessionIds.push(...entry.sessionIds);
+  }
+
+  return jsonResponse(
+    {
+      success: failedPeople === 0,
+      reminded_people: remindedPeople,
+      reminded_sessions: remindedSessionIds,
+      failed_people: failedPeople,
+    },
+    failedPeople > 0 && remindedPeople === 0 ? 502 : 200,
+  );
 };
 
 Deno.serve(async (req: Request) => {
@@ -61,7 +266,13 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Token de autenticação ausente." }, 401);
     }
 
-    const { session_id: sessionId, event } = await req.json();
+    const body = await req.json();
+    const { session_id: sessionId, event } = body;
+
+    if (ADMIN_EVENTS.includes(event)) {
+      return await handleAdminReminder(authHeader, event as AdminEvent, body.session_ids);
+    }
+
     if (!sessionId || !EVENT_RULES[event as Event]) {
       return jsonResponse({ error: "session_id e event válidos são obrigatórios." }, 400);
     }
@@ -139,7 +350,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ success: true, skipped: true }, 200);
     }
 
-    const recipient =profiles?.find((p) => p.id === recipientId);
+    const recipient = profiles?.find((p) => p.id === recipientId);
     const other = profiles?.find((p) => p.id === otherId);
 
     // =========================

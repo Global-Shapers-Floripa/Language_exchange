@@ -15,7 +15,9 @@ export type PushKind =
   | "call_invite_cancelled"
   | "call_reminder"
   | "chat_message"
-  | "chat_message_no_preview";
+  | "chat_message_no_preview"
+  | "session_approval_reminder"
+  | "session_approval_reminder_many";
 
 type Texts = Record<Lang, { title: string; body: string }>;
 
@@ -75,6 +77,18 @@ const TEXTS: Record<PushKind, Texts> = {
     en: { title: "{{name}}", body: "sent you a message" },
     es: { title: "{{name}}", body: "te envió un mensaje" },
   },
+  // Lembrete do Admin (notify-session-public, approval_reminder): 1 sessão
+  // cita quem registrou; várias mostram só a quantidade
+  session_approval_reminder: {
+    pt: { title: "Sessão esperando sua aprovação", body: "{{name}} registrou uma sessão com você e ela está esperando sua aprovação para aparecer na Comunidade." },
+    en: { title: "Session waiting for your approval", body: "{{name}} logged a session with you and it's waiting for your approval to appear in the Community." },
+    es: { title: "Sesión esperando tu aprobación", body: "{{name}} registró una sesión contigo y está esperando tu aprobación para aparecer en la Comunidad." },
+  },
+  session_approval_reminder_many: {
+    pt: { title: "Sessões esperando sua aprovação", body: "Você tem {{count}} sessões esperando sua aprovação para aparecer na Comunidade." },
+    en: { title: "Sessions waiting for your approval", body: "You have {{count}} sessions waiting for your approval to appear in the Community." },
+    es: { title: "Sesiones esperando tu aprobación", body: "Tienes {{count}} sesiones esperando tu aprobación para aparecer en la Comunidad." },
+  },
 };
 
 // Caminho (sempre relativo ao domínio do app) aberto ao tocar no aviso —
@@ -91,12 +105,15 @@ const URLS: Record<PushKind, string> = {
   // notify-chat-message troca pelo link da conversa (/messages/<id>)
   chat_message: "/messages",
   chat_message_no_preview: "/messages",
+  session_approval_reminder: "/sessions",
+  session_approval_reminder_many: "/sessions",
 };
 
 // A tag agrupa avisos do mesmo tipo: um aviso novo substitui o anterior com
 // a mesma tag em vez de empilhar. Os dois tipos de cancelamento contam como um.
 const TAGS: Partial<Record<PushKind, string>> = {
   call_invite_cancelled: "call_cancelled",
+  session_approval_reminder_many: "session_approval_reminder",
 };
 
 const fill = (text: string, vars: Record<string, string>) =>
