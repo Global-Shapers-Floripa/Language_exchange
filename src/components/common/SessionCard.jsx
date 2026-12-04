@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeftRight, Globe2, Lock, Heart } from "lucide-react";
 import PersonAvatar from "./PersonAvatar";
@@ -65,9 +65,6 @@ export const SessionCardPeople = ({ personA, personB, size = "md" }) => (
 // =========================
 // LEGENDA SOBRE A FOTO (só no card)
 // =========================
-// Idiomas visíveis no card; o resto vira "+N" (o detalhe mostra todos)
-const MAX_CARD_LANGUAGES = 2;
-
 const SessionCardCaptionPerson = ({ person, align = "left" }) => {
   const flagUrl = getFlagUrl(person.countryCode);
   // "N/A" é o valor de quando o hub não veio (usePublicSessions/useSessions)
@@ -79,19 +76,123 @@ const SessionCardCaptionPerson = ({ person, align = "left" }) => {
         photoUrl={person.photoUrl}
         seed={person.id}
         name={person.name}
-        size={26}
+        size={28}
         className="session-card-caption-avatar"
       />
-      <div className="session-card-caption-text">
-        <span className="session-card-caption-name">{person.name}</span>
-        {(flagUrl || hub) && (
-          <span className="session-card-caption-place">
-            {flagUrl && <img src={flagUrl} alt={person.countryCode} />}
-            {hub && <span>{hub}</span>}
-          </span>
-        )}
-      </div>
+      <span className="session-card-caption-name">{person.name}</span>
+      {(flagUrl || hub) && (
+        <span className="session-card-caption-place">
+          {flagUrl && <img src={flagUrl} alt={person.countryCode} />}
+          {hub && <span>{hub}</span>}
+        </span>
+      )}
     </div>
+  );
+};
+
+// =========================
+// IDIOMAS (só chips inteiros)
+// =========================
+// Até MAX_CARD_LANGUAGES chips com o nome inteiro (nunca cortado) e o resto
+// vira "+N" (o detalhe mostra todos). Quantos cabem depende da largura do
+// card, então mede: uma cópia invisível de cada chip (normal e menor) fica
+// no próprio contêiner e, a cada mudança de largura, escolhe a maior
+// combinação que cabe. Se nem um chip inteiro couber, usa a fonte menor.
+const MAX_CARD_LANGUAGES = 2;
+const CHIP_GAP = 4;
+
+const pickLanguageFit = (container, total) => {
+  const available = container.clientWidth;
+  const widthOf = (variant, key) =>
+    container.querySelector(`[data-measure="${variant}-${key}"]`)?.offsetWidth || 0;
+  const fits = (variant, visible) => {
+    const hidden = total - visible;
+    const chips = [...Array(visible).keys()].map((i) => widthOf(variant, i));
+    if (hidden > 0) chips.push(widthOf(variant, `plus${hidden}`));
+    const width = chips.reduce((sum, w) => sum + w, 0) + CHIP_GAP * (chips.length - 1);
+    return width <= available;
+  };
+
+  const max = Math.min(total, MAX_CARD_LANGUAGES);
+  for (let visible = max; visible >= 1; visible -= 1) {
+    if (fits("normal", visible)) return { visible, compact: false };
+  }
+  for (let visible = max; visible >= 1; visible -= 1) {
+    if (fits("compact", visible)) return { visible, compact: true };
+  }
+  return { visible: 1, compact: true };
+};
+
+const SessionCardLanguages = ({ languages }) => {
+  const containerRef = useRef(null);
+  const total = languages.length;
+  const max = Math.min(total, MAX_CARD_LANGUAGES);
+  const [fit, setFit] = useState({ visible: max, compact: false });
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+    let active = true;
+    const measure = () => {
+      if (!active) return;
+      const next = pickLanguageFit(container, total);
+      setFit((prev) =>
+        prev.visible === next.visible && prev.compact === next.compact ? prev : next,
+      );
+    };
+    // O ResizeObserver também avisa logo ao começar a observar; a fonte do
+    // site (Poppins) pode chegar depois e mudar a largura dos chips
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    document.fonts?.ready.then(measure);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [total]);
+
+  const hidden = total - fit.visible;
+  const plusCounts = [...new Set([...Array(max).keys()].map((i) => total - (i + 1)))].filter(
+    (n) => n > 0,
+  );
+  const measureChips = (variant) => (
+    <>
+      {languages.slice(0, max).map((lang, index) => (
+        <span key={index} className="lang-badge" data-measure={`${variant}-${index}`}>
+          {lang}
+        </span>
+      ))}
+      {plusCounts.map((n) => (
+        <span key={`plus${n}`} className="lang-badge" data-measure={`${variant}-plus${n}`}>
+          +{n}
+        </span>
+      ))}
+    </>
+  );
+
+  return (
+    <span
+      ref={containerRef}
+      className={`session-card-v2-languages${fit.compact ? " session-card-v2-languages--compact" : ""}`}
+      title={languages.join(", ")}
+    >
+      {languages.slice(0, fit.visible).map((lang, index) => (
+        <span key={index} className="lang-badge">
+          {lang}
+        </span>
+      ))}
+      {hidden > 0 && <span className="lang-badge">+{hidden}</span>}
+
+      <span className="session-card-v2-languages-measure" aria-hidden="true">
+        {measureChips("normal")}
+      </span>
+      <span
+        className="session-card-v2-languages-measure session-card-v2-languages-measure--compact"
+        aria-hidden="true"
+      >
+        {measureChips("compact")}
+      </span>
+    </span>
   );
 };
 
@@ -134,9 +235,6 @@ const SessionCard = ({
   const badge = statusBadge ? getStatusBadges(t)[statusBadge] : null;
   const BadgeIcon = badge?.icon;
 
-  const visibleLanguages = languageList.slice(0, MAX_CARD_LANGUAGES);
-  const hiddenLanguages = languageList.length - visibleLanguages.length;
-
   return (
     <div
       className="card card--session card--hoverable session-card-v2"
@@ -166,15 +264,11 @@ const SessionCard = ({
           {date} · {duration} min
         </span>
 
-        {languageList.length > 0 && (
-          <span className="session-card-v2-languages" title={languageList.join(", ")}>
-            {visibleLanguages.map((lang, index) => (
-              <span key={index} className="lang-badge">
-                {lang}
-              </span>
-            ))}
-            {hiddenLanguages > 0 && <span className="lang-badge">+{hiddenLanguages}</span>}
-          </span>
+        {languageList.length > 0 ? (
+          // key: lista nova = medição do zero
+          <SessionCardLanguages key={languageList.join(",")} languages={languageList} />
+        ) : (
+          <span className="session-card-v2-languages" />
         )}
 
         {reaction && (

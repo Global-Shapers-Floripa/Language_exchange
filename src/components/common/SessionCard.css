@@ -19,7 +19,9 @@
   flex-shrink: 0;
 }
 
-.session-card-v2-photo img {
+/* Só a foto da sessão (filho direto) — sem o ">", a regra pegava também o
+   avatar e a bandeira da legenda e esticava os dois sobre a foto */
+.session-card-v2-photo > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -29,21 +31,24 @@
   display: block;
 }
 
-/* Sem foto: azul-escuro da marca indo para um laranja suave, com o mesmo
-   pontilhado leve do card de parceiro; a legenda fica igual por cima */
+/* Sem foto: fundo creme claro com pontilhado laranja e duas manchas
+   suaves (laranja e azul) bem transparentes; a legenda fica sem a faixa
+   escura e com texto azul-escuro (ver o fim da seção da legenda) */
 .session-card-v2-photo--empty {
-  background-color: #0A0829;
+  background-color: #FAF0E6;
   background-image:
-    radial-gradient(rgba(249, 223, 198, 0.16) 1.5px, transparent 1.5px),
-    linear-gradient(160deg, #0A0829 0%, #2B1E57 50%, #C86A2A 100%);
-  background-size: 18px 18px, 100% 100%;
+    radial-gradient(rgba(255, 132, 0, 0.22) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 85% 15%, rgba(255, 132, 0, 0.18), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(143, 160, 216, 0.3), transparent 50%);
+  background-size: 18px 18px, 100% 100%, 100% 100%;
 }
 
 /* =========================
    LEGENDA SOBRE A FOTO
 ========================= */
 /* Faixa com degradê na parte de baixo da foto: pessoa A à esquerda, ⇄ no
-   meio, pessoa B à direita. Fica bem abaixo de 40% da altura da foto */
+   meio, pessoa B à direita. Cada pessoa em coluna: avatar, nome,
+   bandeira + hub. O degradê só escurece o necessário (~40% da foto) */
 .session-card-caption {
   position: absolute;
   left: 0;
@@ -53,8 +58,8 @@
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 26px 10px 9px;
-  background: linear-gradient(to bottom, transparent, rgba(10, 8, 41, 0.78) 55%);
+  padding: 14px 10px 8px;
+  background: linear-gradient(to bottom, transparent, rgba(10, 8, 41, 0.6) 30%, rgba(10, 8, 41, 0.82));
   color: white;
 }
 
@@ -62,34 +67,26 @@
   flex: 1 1 0;
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .session-card-caption-person--right {
-  flex-direction: row-reverse;
+  align-items: flex-end;
   text-align: right;
 }
 
 .session-card-caption-avatar {
   flex-shrink: 0;
   border: 2px solid white;
-}
-
-.session-card-caption-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.session-card-caption-person--right .session-card-caption-text {
-  align-items: flex-end;
+  box-sizing: border-box;
+  margin-bottom: 1px;
 }
 
 .session-card-caption-name {
   max-width: 100%;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.2;
   overflow: hidden;
@@ -102,13 +99,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   line-height: 1.2;
   opacity: 0.9;
-}
-
-.session-card-caption-person--right .session-card-caption-place {
-  flex-direction: row-reverse;
 }
 
 .session-card-caption-place img {
@@ -126,135 +119,23 @@
   white-space: nowrap;
 }
 
+/* Na altura dos nomes: sobe o equivalente à linha de bandeira + hub */
 .session-card-caption-swap {
   flex-shrink: 0;
   display: flex;
-  align-self: center;
+  margin-bottom: 15px;
   color: #FF8400;
 }
 
-.session-card-badge {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+/* Sem foto: sem faixa escura, texto azul-escuro e hub em cinza */
+.session-card-v2-photo--empty .session-card-caption {
+  background: none;
+  color: #0A2A4A;
 }
 
-.session-card-badge--pending {
-  background-color: #fef3c7;
-  color: #b45309;
-}
-
-.session-card-badge--public {
-  background-color: #dcfce7;
-  color: #15803d;
-}
-
-.session-card-badge--private {
-  background-color: #e2e8f0;
-  color: #475569;
-}
-
-.session-card-v2-people {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 14px 12px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.session-card-person {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 1px;
-}
-
-.session-card-person-avatar {
-  border: 2px solid #f1f5f9;
-  margin-bottom: 4px;
-}
-
-.session-card-person-name {
-  font-weight: 700;
-  color: #0A3251;
-  font-size: 0.85rem;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin: 0;
-  line-height: 1.2;
-}
-
-.session-card-person-hub {
+.session-card-v2-photo--empty .session-card-caption-place {
   color: #64748b;
-  font-size: 0.75rem;
-  margin: 0;
-  line-height: 1.2;
-}
-
-.session-card-person-flag {
-  width: 24px;
-  height: 17px;
-  object-fit: cover;
-  border-radius: 2px;
-  margin-top: 3px;
-}
-
-.session-card-v2-swap-icon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: #ffedd5;
-  color: var(--brand-orange, #FF8400);
-}
-
-/* Variante "lg" — usada só dentro dos modais de detalhe (Sessoes.jsx e
-   CommunitySessionModal), pra dar mais destaque ao bloco de participantes
-   em relação à faixa de informações gerais logo abaixo. O card da lista/
-   grade continua usando o tamanho padrão (sem essas classes). */
-.session-card-v2-people--lg {
-  padding: 24px 12px;
-  gap: 16px;
-}
-
-.session-card-person--lg {
-  gap: 4px;
-}
-
-.session-card-person--lg .session-card-person-name {
-  font-size: 1.2rem;
-}
-
-.session-card-person--lg .session-card-person-hub {
-  font-size: 0.9rem;
-}
-
-.session-card-person--lg .session-card-person-flag {
-  width: 34px;
-  height: 24px;
-}
-
-.session-card-v2-swap-icon--lg {
-  width: 46px;
-  height: 46px;
+  opacity: 1;
 }
 
 /* Linha única embaixo da foto: data · duração | idiomas | curtidas */
@@ -274,8 +155,10 @@
   white-space: nowrap;
 }
 
+/* Ocupa o espaço que sobra (largura não depende dos chips, só do card) */
 .session-card-v2-languages {
-  flex: 1 1 auto;
+  position: relative;
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   justify-content: flex-end;
@@ -283,10 +166,9 @@
   overflow: hidden;
 }
 
+/* Chips nunca encolhem nem cortam o nome; o que não cabe vira "+N" */
 .session-card-v2-languages .lang-badge {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
   white-space: nowrap;
   background-color: #ffedd5;
   color: #ea580c;
@@ -296,9 +178,22 @@
   font-weight: 700;
 }
 
-/* "+N" nunca encolhe */
-.session-card-v2-languages .lang-badge:last-child:not(:first-child) {
-  flex-shrink: 0;
+.session-card-v2-languages--compact > .lang-badge,
+.session-card-v2-languages-measure--compact .lang-badge {
+  padding: 2px 6px;
+  font-size: 0.6rem;
+}
+
+/* Cópias invisíveis usadas só para medir quantos chips cabem */
+.session-card-v2-languages-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  display: flex;
+  gap: 4px;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .session-card-v2-reaction {
