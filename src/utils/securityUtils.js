@@ -83,7 +83,10 @@ try {
   // localStorage indisponível (modo privado etc.) — nada a limpar
 }
 
+// Só aparece no `npm run dev`: em produção era só ruído no console
+// ("[SECURITY EVENT] Object" a cada login) e ninguém lia.
 export const logSecurityEvent = (eventType, details) => {
+  if (!import.meta.env.DEV) return;
   // eslint-disable-next-line no-unused-vars
   const { email, ...safeDetails } = details || {};
   console.log('[SECURITY EVENT]', {

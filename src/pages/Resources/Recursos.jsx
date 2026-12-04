@@ -33,6 +33,16 @@ const getPdfUrl = (pdfKey, lang) => {
   return `/Recursos-PDF/${pdfKey}.${safeLang}.pdf`;
 };
 
+// Celular/tablet não mostra PDF direito dentro de iframe: o Chrome do Android
+// deixa o quadro vazio (pdfViewerEnabled = false) e o Safari do iPhone mostra
+// só a primeira página, sem rolar. Nesses casos o modal troca o iframe por um
+// aviso e os botões "Abrir em nova aba" / "Baixar PDF".
+const canEmbedPdf = () => {
+  if (typeof navigator === "undefined") return false;
+  if (navigator.pdfViewerEnabled === false) return false;
+  return !window.matchMedia?.("(pointer: coarse)").matches;
+};
+
 const Resources = () => {
   const { t, i18n } = useTranslation("dashboard");
   const [selectedResource, setSelectedResource] = useState(null);
@@ -211,16 +221,31 @@ const Resources = () => {
               </div>
 
               {/* Container do PDF */}
-              <div className="modal-body-pdf">
-                <iframe
-                  src={`${pdfUrl}#toolbar=0&view=FitH`}
-                  title={selectedResource.title}
-                  className="pdf-viewer"
-                />
-              </div>
+              {canEmbedPdf() ? (
+                <div className="modal-body-pdf">
+                  <iframe
+                    src={`${pdfUrl}#toolbar=0&view=FitH`}
+                    title={selectedResource.title}
+                    className="pdf-viewer"
+                  />
+                </div>
+              ) : (
+                <p className="modal-pdf-no-preview">
+                  {t("resourcesPage.pdfNoPreview")}
+                </p>
+              )}
 
-              {/* Novo rodapé com o botão de download centralizado */}
+              {/* Rodapé: abrir em nova aba (saída para quem não vê o PDF
+                  no quadro) e baixar */}
               <div className="resources-modal-footer">
+                <a
+                  href={pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="modal-open-action"
+                >
+                  <ExternalLink size={18} /> {t("resourcesPage.openPdf")}
+                </a>
                 <a
                   href={pdfUrl}
                   download

@@ -237,6 +237,8 @@
     "accessNow": "Access now",
     "recommendedToolsTitle": "Recommended Tools",
     "downloadPdf": "Download PDF",
+    "openPdf": "Open in new tab",
+    "pdfNoPreview": "This browser can't show the PDF here. Open it in a new tab or download the file.",
     "tools": {
       "googleMeet": "Great for video calls with your language partner. Works directly in the browser, no installation needed.",
       "googleAgenda": "Use it to schedule conversation sessions, get automatic reminders, and never forget your meetups.",

@@ -295,8 +295,42 @@
 /* Novo footer para centralizar o botão */
 .resources-modal-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px;
   width: 100%;
+}
+
+/* Aviso no lugar do iframe quando o navegador não mostra PDF embutido */
+.modal-pdf-no-preview {
+  background-color: #f1f5f9;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 0 0 25px;
+  color: #475569;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Botão secundário "Abrir em nova aba" */
+.modal-open-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: white;
+  color: var(--dark-navy, #0B0829);
+  border: 2px solid var(--dark-navy, #0B0829);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 12px 28px;
+  border-radius: 12px;
+  transition: background 0.2s;
+}
+
+.modal-open-action:hover {
+  background-color: #f1f5f9;
 }
 
 /* Botão de destaque para o Download no footer do Modal */
@@ -361,7 +395,8 @@
     min-height: 400px;
   }
 
-  .modal-download-action {
+  .modal-download-action,
+  .modal-open-action {
     width: 100%;
   }
 
