@@ -240,7 +240,11 @@
     }
   },
   "communityPage": {
-    "subtitle": "Sesiones de práctica que la comunidad hizo públicas.",
+    "subtitle": "Sesiones y logros de la comunidad.",
+    "tabs": {
+      "sessions": "Sesiones",
+      "badges": "Insignias"
+    },
     "loading": "Cargando feed...",
     "loadError": "Error al cargar el feed: {{error}}",
     "empty": "Todavía no hay sesiones públicas. Cuando alguien haga una sesión pública, aparecerá aquí."

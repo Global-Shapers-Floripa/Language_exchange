@@ -19,26 +19,118 @@
   flex-shrink: 0;
 }
 
-.session-card-v2-photo img,
-.session-card-v2-photo-placeholder {
+.session-card-v2-photo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.session-card-v2-photo img {
   object-fit: cover;
   object-position: center 30%;
   display: block;
 }
 
-.session-card-v2-photo-placeholder {
+/* Sem foto: azul-escuro da marca indo para um laranja suave, com o mesmo
+   pontilhado leve do card de parceiro; a legenda fica igual por cima */
+.session-card-v2-photo--empty {
+  background-color: #0A0829;
+  background-image:
+    radial-gradient(rgba(249, 223, 198, 0.16) 1.5px, transparent 1.5px),
+    linear-gradient(160deg, #0A0829 0%, #2B1E57 50%, #C86A2A 100%);
+  background-size: 18px 18px, 100% 100%;
+}
+
+/* =========================
+   LEGENDA SOBRE A FOTO
+========================= */
+/* Faixa com degradê na parte de baixo da foto: pessoa A à esquerda, ⇄ no
+   meio, pessoa B à direita. Fica bem abaixo de 40% da altura da foto */
+.session-card-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 26px 10px 9px;
+  background: linear-gradient(to bottom, transparent, rgba(10, 8, 41, 0.78) 55%);
+  color: white;
+}
+
+.session-card-caption-person {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: #f8fafc;
-  color: #94a3b8;
+  gap: 6px;
+}
+
+.session-card-caption-person--right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.session-card-caption-avatar {
+  flex-shrink: 0;
+  border: 2px solid white;
+}
+
+.session-card-caption-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.session-card-caption-person--right .session-card-caption-text {
+  align-items: flex-end;
+}
+
+.session-card-caption-name {
+  max-width: 100%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card-caption-place {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+
+.session-card-caption-person--right .session-card-caption-place {
+  flex-direction: row-reverse;
+}
+
+.session-card-caption-place img {
+  flex-shrink: 0;
+  width: 14px;
+  height: 10px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.session-card-caption-place span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card-caption-swap {
+  flex-shrink: 0;
+  display: flex;
+  align-self: center;
+  color: #FF8400;
 }
 
 .session-card-badge {
@@ -165,30 +257,37 @@
   height: 46px;
 }
 
-/* Data/duração/idiomas + curtir = rodapé do card: fica colado no fundo
-   quando o card estica até a altura do vizinho mais alto da grade */
+/* Linha única embaixo da foto: data · duração | idiomas | curtidas */
 .session-card-v2-info {
   margin-top: auto;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 10px 12px;
+  background: white;
   color: #64748b;
   font-size: 0.75rem;
 }
 
-.session-card-v2-info > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.session-card-v2-meta {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .session-card-v2-languages {
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  overflow: hidden;
 }
 
 .session-card-v2-languages .lang-badge {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   background-color: #ffedd5;
   color: #ea580c;
   padding: 2px 8px;
@@ -197,27 +296,29 @@
   font-weight: 700;
 }
 
+/* "+N" nunca encolhe */
+.session-card-v2-languages .lang-badge:last-child:not(:first-child) {
+  flex-shrink: 0;
+}
+
 .session-card-v2-reaction {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  padding: 4px 8px;
+  padding: 4px 6px;
   border: none;
   border-radius: 20px;
   background: transparent;
-  color: #94a3b8;
+  color: #e11d48;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .session-card-v2-reaction:hover {
-  background-color: #f1f5f9;
-}
-
-.session-card-v2-reaction--liked {
-  color: #e11d48;
+  background-color: #fff1f2;
 }
 
 @media (max-width: 480px) {

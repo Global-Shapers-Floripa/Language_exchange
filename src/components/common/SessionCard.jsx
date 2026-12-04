@@ -1,15 +1,17 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeftRight, Calendar, Clock, Languages, Globe2, Lock, Heart } from "lucide-react";
+import { ArrowLeftRight, Globe2, Lock, Heart } from "lucide-react";
 import PersonAvatar from "./PersonAvatar";
 import { getFlagUrl } from "../../utils/countryFlag";
 import "./SessionCard.css";
 
 // Card de sessão compartilhado entre Comunidade.jsx (feed público) e
-// Sessoes.jsx (Minhas Sessões) — mesmo layout nos dois lugares: foto em
-// cima, os dois participantes no meio (com ícone de troca no centro) e
-// data/duração/idiomas no rodapé. Extraído pra não duplicar esse layout,
-// mesmo cuidado já tomado com matchService.js/usePartners.js.
+// Sessoes.jsx (Minhas Sessões) — mesmo layout nos dois lugares: a foto é o
+// destaque, com a "legenda" dos dois participantes sobre a parte de baixo
+// dela (degradê escuro), e uma linha só embaixo com data · duração, idiomas
+// e curtidas. Sem foto, um fundo com as cores da plataforma no lugar.
+// Extraído pra não duplicar esse layout, mesmo cuidado já tomado com
+// matchService.js/usePartners.js.
 const AVATAR_SIZE = {
   md: 60,
   lg: 88,
@@ -60,6 +62,39 @@ export const SessionCardPeople = ({ personA, personB, size = "md" }) => (
   </div>
 );
 
+// =========================
+// LEGENDA SOBRE A FOTO (só no card)
+// =========================
+// Idiomas visíveis no card; o resto vira "+N" (o detalhe mostra todos)
+const MAX_CARD_LANGUAGES = 2;
+
+const SessionCardCaptionPerson = ({ person, align = "left" }) => {
+  const flagUrl = getFlagUrl(person.countryCode);
+  // "N/A" é o valor de quando o hub não veio (usePublicSessions/useSessions)
+  const hub = person.hub && person.hub !== "N/A" ? person.hub : "";
+
+  return (
+    <div className={`session-card-caption-person session-card-caption-person--${align}`}>
+      <PersonAvatar
+        photoUrl={person.photoUrl}
+        seed={person.id}
+        name={person.name}
+        size={26}
+        className="session-card-caption-avatar"
+      />
+      <div className="session-card-caption-text">
+        <span className="session-card-caption-name">{person.name}</span>
+        {(flagUrl || hub) && (
+          <span className="session-card-caption-place">
+            {flagUrl && <img src={flagUrl} alt={person.countryCode} />}
+            {hub && <span>{hub}</span>}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // Recebe `t` (useTranslation "dashboard") porque é definida fora do
 // componente, sem acesso direto ao hook.
 const getStatusBadges = (t) => ({
@@ -99,17 +134,16 @@ const SessionCard = ({
   const badge = statusBadge ? getStatusBadges(t)[statusBadge] : null;
   const BadgeIcon = badge?.icon;
 
+  const visibleLanguages = languageList.slice(0, MAX_CARD_LANGUAGES);
+  const hiddenLanguages = languageList.length - visibleLanguages.length;
+
   return (
     <div
       className="card card--session card--hoverable session-card-v2"
       onClick={onClick}
     >
-      <div className="session-card-v2-photo">
-        {photoUrl ? (
-          <img src={photoUrl} alt={t("sessions.sessionCardPhotoAlt")} loading="lazy" />
-        ) : (
-          <div className="session-card-v2-photo-placeholder">{t("sessions.noPhoto")}</div>
-        )}
+      <div className={`session-card-v2-photo${photoUrl ? "" : " session-card-v2-photo--empty"}`}>
+        {photoUrl && <img src={photoUrl} alt={t("sessions.sessionCardPhotoAlt")} loading="lazy" />}
 
         {badge && (
           <span className={`session-card-badge ${badge.className}`}>
@@ -117,27 +151,29 @@ const SessionCard = ({
             {badge.label}
           </span>
         )}
+
+        <div className="session-card-caption">
+          <SessionCardCaptionPerson person={personA} />
+          <span className="session-card-caption-swap" aria-hidden="true">
+            <ArrowLeftRight size={16} />
+          </span>
+          <SessionCardCaptionPerson person={personB} align="right" />
+        </div>
       </div>
 
-      <SessionCardPeople personA={personA} personB={personB} />
-
       <div className="session-card-v2-info">
-        <span>
-          <Calendar size={14} />
-          {date}
+        <span className="session-card-v2-meta">
+          {date} · {duration} min
         </span>
-        <span>
-          <Clock size={14} />
-          {duration} min
-        </span>
+
         {languageList.length > 0 && (
-          <span className="session-card-v2-languages">
-            <Languages size={14} />
-            {languageList.map((lang, index) => (
+          <span className="session-card-v2-languages" title={languageList.join(", ")}>
+            {visibleLanguages.map((lang, index) => (
               <span key={index} className="lang-badge">
                 {lang}
               </span>
             ))}
+            {hiddenLanguages > 0 && <span className="lang-badge">+{hiddenLanguages}</span>}
           </span>
         )}
 
