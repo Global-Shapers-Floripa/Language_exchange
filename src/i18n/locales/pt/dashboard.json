@@ -35,7 +35,7 @@
       "unreadMessages_one": "{{name}} te mandou mensagem",
       "unreadMessages_other": "{{name}} te mandou {{count}} mensagens",
       "sessionApproval": "{{name}} quer mostrar a sessão de vocês na Comunidade",
-      "didYouPractice": "Vocês praticaram com {{name}}?",
+      "didYouPractice": "Você praticou com {{name}}?",
       "callSoonToday": "Call com {{name}} hoje às {{time}}",
       "callSoonTomorrow": "Call com {{name}} amanhã às {{time}}",
       "connectionAccepted": "{{name}} aceitou seu pedido de conexão",

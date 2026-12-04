@@ -209,7 +209,7 @@ const CallsSection = ({
                     <span>{`${formatDate(invite.chosen_time)} · ${callMeta(invite)}`}</span>
                   </div>
                 </div>
-                <div className="call-item-actions">
+                <div className="call-item-actions call-item-actions--even">
                   <button
                     type="button"
                     className="btn calls-btn-primary"

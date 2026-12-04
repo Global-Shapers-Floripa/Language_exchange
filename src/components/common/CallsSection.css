@@ -187,6 +187,14 @@
   text-decoration: none;
 }
 
+/* "Você praticou?": os dois botões lado a lado com a mesma largura/altura;
+   só quebram pra linha de baixo quando não cabem (celular estreito) */
+.call-item-actions--even .btn {
+  flex: 1 1 140px;
+  justify-content: center;
+  text-align: center;
+}
+
 .calls-btn-primary {
   background-color: var(--brand-orange);
   color: white;
