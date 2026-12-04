@@ -314,6 +314,27 @@
     "cta": "Quiero reportar algo"
   },
   "adminPage": {
+    "sessionsTab": {
+      "total": "Total de sesiones",
+      "public": "Públicas",
+      "private": "Privadas",
+      "awaiting": "Esperando aprobación",
+      "totalTime": "Tiempo total practicado",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "topPeople": "Quienes más practican",
+      "topLanguages": "Idiomas más practicados",
+      "sessionsCount_one": "{{count}} sesión",
+      "sessionsCount_other": "{{count}} sesiones",
+      "noData": "Aún no hay sesiones registradas.",
+      "noneInFilter": "Ninguna sesión en este filtro.",
+      "filterLabel": "Filtrar sesiones por visibilidad",
+      "filter": {
+        "all": "Todas",
+        "publica": "Públicas",
+        "privada": "Privadas",
+        "pendente_aprovacao": "Esperando"
+      }
+    },
     "tabs": {
       "label": "Secciones del panel de administración",
       "data": "Datos",

@@ -12,7 +12,7 @@ import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLe
 import { getFlagUrl } from "../../utils/countryFlag";
 import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { isValidWeforumLink } from "../../utils/weforumLink";
-import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download } from "lucide-react";
+import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users } from "lucide-react";
 import "./admin.css";
 
 // Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
@@ -54,6 +54,62 @@ const formatLanguages = (languages, t) => {
       return language ? t(`languages.${language.code}`) : code;
     })
     .join(", ");
+};
+
+// =========================
+// ESTATÍSTICAS DA ABA SESSÕES
+// =========================
+// Status de sessions: "publica", "pendente_aprovacao" ou "privada" (default
+// da coluna) — qualquer valor fora dos dois primeiros conta como privada.
+const SESSION_STATUS_FILTERS = ["all", "publica", "privada", "pendente_aprovacao"];
+
+const sessionVisibility = (session) =>
+  session.status === "publica" || session.status === "pendente_aprovacao"
+    ? session.status
+    : "privada";
+
+// Top 5 pessoas: conta toda sessão em que a pessoa aparece (quem registrou
+// ou parceiro). Ordena por tempo total, desempate por nº de sessões. Só
+// entra quem ainda tem perfil carregado (contas excluídas ficam de fora).
+const getTopPracticePeople = (sessionsList, profiles) => {
+  const profilesById = new Map(profiles.map((p) => [p.id, p]));
+  const totals = new Map();
+
+  sessionsList.forEach((session) => {
+    new Set([session.user_id, session.partner_id]).forEach((id) => {
+      if (!profilesById.has(id)) return;
+      const entry = totals.get(id) || { profile: profilesById.get(id), sessions: 0, minutes: 0 };
+      entry.sessions += 1;
+      entry.minutes += session.duration || 0;
+      totals.set(id, entry);
+    });
+  });
+
+  return [...totals.values()]
+    .sort((a, b) => b.minutes - a.minutes || b.sessions - a.sessions)
+    .slice(0, 5);
+};
+
+// Top 5 idiomas: sessions.languages guarda CODES separados por vírgula —
+// sessão com 2 idiomas conta pros dois (e soma o tempo inteiro pros dois).
+const getTopPracticeLanguages = (sessionsList) => {
+  const totals = new Map();
+
+  sessionsList.forEach((session) => {
+    const codes = new Set(
+      (session.languages || "").split(",").map((code) => code.trim()).filter(Boolean),
+    );
+    codes.forEach((code) => {
+      const entry = totals.get(code) || { code, sessions: 0, minutes: 0 };
+      entry.sessions += 1;
+      entry.minutes += session.duration || 0;
+      totals.set(code, entry);
+    });
+  });
+
+  return [...totals.values()]
+    .sort((a, b) => b.sessions - a.sessions || b.minutes - a.minutes)
+    .slice(0, 5);
 };
 
 // profiles.speaks/learns armazenam o NOME em português (não o code) — ver
@@ -232,7 +288,9 @@ const Admin = () => {
   // clicado — mudou filtro/busca/ordem, volta sozinho pras 25 primeiras
   // (sem useEffect resetando estado).
   const [userPage, setUserPage] = useState({ filterKey: "", count: PAGE_SIZE });
-  const [visibleSessionsCount, setVisibleSessionsCount] = useState(PAGE_SIZE);
+  // Mesmo esquema pras sessões, com o filtro Todas/Públicas/Privadas/Aguardando
+  const [sessionStatusFilter, setSessionStatusFilter] = useState("all");
+  const [sessionPage, setSessionPage] = useState({ filterKey: "all", count: PAGE_SIZE });
 
   useEffect(() => {
     const checkAccessAndFetchData = async () => {
@@ -667,7 +725,37 @@ const Admin = () => {
   const loadMoreUsers = () =>
     setUserPage({ filterKey: userFilterKey, count: visibleUsersCount + PAGE_SIZE });
 
-  const visibleSessions = sessions.slice(0, visibleSessionsCount);
+  // Aba Sessões — tudo calculado sobre `sessions`, que já vem sem as
+  // sessões de contas de teste (hub E2E-TEST, ver checkAccessAndFetchData)
+  const filteredSessions =
+    sessionStatusFilter === "all"
+      ? sessions
+      : sessions.filter((s) => sessionVisibility(s) === sessionStatusFilter);
+  const visibleSessionsCount =
+    sessionPage.filterKey === sessionStatusFilter ? sessionPage.count : PAGE_SIZE;
+  const visibleSessions = filteredSessions.slice(0, visibleSessionsCount);
+
+  const loadMoreSessions = () =>
+    setSessionPage({ filterKey: sessionStatusFilter, count: visibleSessionsCount + PAGE_SIZE });
+
+  const sessionCountsByStatus = { publica: 0, privada: 0, pendente_aprovacao: 0 };
+  sessions.forEach((s) => {
+    sessionCountsByStatus[sessionVisibility(s)] += 1;
+  });
+
+  // Cada sessão conta uma vez só (duração registrada, não por pessoa)
+  const totalPracticeMinutes = sessions.reduce((acc, s) => acc + (s.duration || 0), 0);
+
+  const formatPracticeTime = (minutes) =>
+    td("adminPage.sessionsTab.hoursMinutes", {
+      hours: Math.floor(minutes / 60),
+      minutes: minutes % 60,
+    });
+
+  const topPracticePeople = getTopPracticePeople(sessions, users);
+  const topPracticeLanguages = getTopPracticeLanguages(sessions);
+  const maxPeopleMinutes = topPracticePeople.length ? topPracticePeople[0].minutes || 1 : 1;
+  const maxLanguageSessions = topPracticeLanguages.length ? topPracticeLanguages[0].sessions : 1;
 
   // Sessões públicas — usa o array `sessions` que a Admin já busca inteiro
   // via .select("*") (ver checkAccessAndFetchData). Não usa
@@ -1225,14 +1313,140 @@ const Admin = () => {
             )}
 
             {activeTab === "sessoes" && (
+              <>
+              {/* NÚMEROS DAS SESSÕES — mesmo visual da linha de totais da aba Dados */}
+              <div className="stats-grid admin-sessions-stats">
+                <div className="card card--stat total-card">
+                  <div className="admin-stats-row admin-stats-row--sessions">
+                    <div className="stat-column">
+                      <span className="stat-label">{td("adminPage.sessionsTab.total")}</span>
+                      <div className="stat-number sessions">{sessions.length}</div>
+                    </div>
+
+                    <div className="stat-column">
+                      <span className="stat-label">{td("adminPage.sessionsTab.public")}</span>
+                      <div className="stat-number">{sessionCountsByStatus.publica}</div>
+                    </div>
+
+                    <div className="stat-column">
+                      <span className="stat-label">{td("adminPage.sessionsTab.private")}</span>
+                      <div className="stat-number">{sessionCountsByStatus.privada}</div>
+                    </div>
+
+                    <div className="stat-column">
+                      <span className="stat-label">{td("adminPage.sessionsTab.awaiting")}</span>
+                      <div className="stat-number pending">
+                        {sessionCountsByStatus.pendente_aprovacao}
+                      </div>
+                    </div>
+
+                    <div className="stat-column">
+                      <span className="stat-label">{td("adminPage.sessionsTab.totalTime")}</span>
+                      <div className="stat-number admin-stat-number--time">
+                        {formatPracticeTime(totalPracticeMinutes)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Top 5 pessoas que mais praticam */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>{td("adminPage.sessionsTab.topPeople")}</h3>
+                    <Users size={20} color="#64748b" />
+                  </div>
+                  {topPracticePeople.length === 0 ? (
+                    <p className="empty-sessions">{td("adminPage.sessionsTab.noData")}</p>
+                  ) : (
+                    <ul>
+                      {topPracticePeople.map(({ profile, sessions: count, minutes }) => (
+                        <li key={profile.id}>
+                          <div className="list-item-content">
+                            <PersonAvatar
+                              photoUrl={profile.photo_url}
+                              seed={profile.id}
+                              name={profile.full_name}
+                              className="admin-top-avatar"
+                            />
+                            <span className="item-name">{profile.full_name || "Sem nome"}</span>
+                            <span className="item-count">
+                              {td("adminPage.sessionsTab.sessionsCount", { count })} ·{" "}
+                              {formatPracticeTime(minutes)}
+                            </span>
+                          </div>
+                          <div className="list-bar">
+                            <div
+                              className="list-bar-fill dark"
+                              style={{ width: `${(minutes / maxPeopleMinutes) * 100}%` }}
+                            ></div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Top 5 idiomas mais praticados */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>{td("adminPage.sessionsTab.topLanguages")}</h3>
+                    <Languages size={20} color="#64748b" />
+                  </div>
+                  {topPracticeLanguages.length === 0 ? (
+                    <p className="empty-sessions">{td("adminPage.sessionsTab.noData")}</p>
+                  ) : (
+                    <ul>
+                      {topPracticeLanguages.map(({ code, sessions: count, minutes }) => (
+                        <li key={code}>
+                          <div className="list-item-content">
+                            <span className="item-name">{formatLanguages(code, t)}</span>
+                            <span className="item-count">
+                              {td("adminPage.sessionsTab.sessionsCount", { count })} ·{" "}
+                              {formatPracticeTime(minutes)}
+                            </span>
+                          </div>
+                          <div className="list-bar">
+                            <div
+                              className="list-bar-fill orange"
+                              style={{ width: `${(count / maxLanguageSessions) * 100}%` }}
+                            ></div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
               <div className="sessions-section">
                 <div className="card-top">
                   <h3>ÚLTIMAS SESSÕES</h3>
                 </div>
 
+                {/* Filtro por visibilidade — reaproveita o visual do filtro
+                    de status da aba Usuários */}
+                <div
+                  className="admin-status-filter admin-sessions-filter"
+                  role="group"
+                  aria-label={td("adminPage.sessionsTab.filterLabel")}
+                >
+                  {SESSION_STATUS_FILTERS.map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      className={`admin-status-filter-btn${status === "pendente_aprovacao" ? " pending" : ""}${sessionStatusFilter === status ? " active" : ""}`}
+                      onClick={() => setSessionStatusFilter(status)}
+                    >
+                      {td(`adminPage.sessionsTab.filter.${status}`)}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="sessions-list">
                   {sessions.length === 0 ? (
                     <p className="empty-sessions">Nenhuma sessão registrada.</p>
+                  ) : filteredSessions.length === 0 ? (
+                    <p className="empty-sessions">{td("adminPage.sessionsTab.noneInFilter")}</p>
                   ) : (
                     visibleSessions.map((session) => (
                       <div key={session.id} className="session-item dotted-texture">
@@ -1266,18 +1480,15 @@ const Admin = () => {
                   )}
                 </div>
 
-                {visibleSessions.length < sessions.length && (
+                {visibleSessions.length < filteredSessions.length && (
                   <div className="admin-load-more">
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => setVisibleSessionsCount((count) => count + PAGE_SIZE)}
-                    >
+                    <button type="button" className="btn btn-secondary" onClick={loadMoreSessions}>
                       {td("adminPage.loadMore")}
                     </button>
                   </div>
                 )}
               </div>
+              </>
             )}
           </>
         )}

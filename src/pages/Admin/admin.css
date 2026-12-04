@@ -65,6 +65,34 @@
   margin-top: 0;
 }
 
+/* Aba Sessões: linha de totais (5 números) + 2 cards de top 5 lado a lado */
+.admin-sessions-stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.admin-stats-row--sessions {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* "152 h 30 min" é mais largo que os outros números */
+.admin-stats-row .admin-stat-number--time {
+  font-size: 1.6rem;
+  line-height: 1.4;
+}
+
+.admin-top-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.admin-sessions-filter {
+  margin-bottom: 20px;
+}
+
 .admin-load-more {
   display: flex;
   justify-content: center;
