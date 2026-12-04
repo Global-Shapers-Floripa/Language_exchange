@@ -1,5 +1,4 @@
 // Utilidades de data/calendário dos convites de call (call_invites).
-// Tudo roda no navegador — o .ics é gerado como Blob, sem servidor.
 //
 // O link do Google Calendar também é montado na Edge Function send-email
 // (template call_confirmed); os dois precisam do mesmo formato de datas
@@ -63,48 +62,6 @@ export const buildGoogleCalendarUrl = ({ title, start, durationMinutes, details,
   });
   if (location) params.set("location", location);
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
-};
-
-// Escapa texto conforme a RFC 5545 (vírgula, ponto e vírgula, barra e
-// quebra de linha têm significado especial dentro do .ics)
-const escapeIcsText = (value) =>
-  String(value || "")
-    .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,")
-    .replace(/\r?\n/g, "\\n");
-
-export const downloadIcsFile = ({ uid, title, start, durationMinutes, details, location }) => {
-  const startDate = new Date(start);
-  const endDate = new Date(startDate.getTime() + durationMinutes * 60_000);
-
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Global Shapers Floripa//Language Exchange//PT",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    "BEGIN:VEVENT",
-    `UID:${uid}@languageexchange.globalshapersflorianopolis.com.br`,
-    `DTSTAMP:${toCalendarStamp(new Date())}`,
-    `DTSTART:${toCalendarStamp(startDate)}`,
-    `DTEND:${toCalendarStamp(endDate)}`,
-    `SUMMARY:${escapeIcsText(title)}`,
-    `DESCRIPTION:${escapeIcsText(details)}`,
-    ...(location ? [`LOCATION:${escapeIcsText(location)}`, `URL:${location}`] : []),
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ];
-
-  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "language-exchange-call.ics";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 };
 
 // =========================

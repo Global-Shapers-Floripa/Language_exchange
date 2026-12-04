@@ -294,3 +294,55 @@
     font-size: 1.2rem;
   }
 }
+
+/* Call confirmada sem link: dica do Meet + campo "Colar link da call" */
+.call-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.call-link-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
+}
+
+.call-link-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--dark-navy) 75%, transparent);
+}
+
+.call-link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.call-link-row .input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.call-link-row .btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.call-link-row .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.call-link-error {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-error);
+}
