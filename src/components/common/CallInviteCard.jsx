@@ -334,7 +334,6 @@ const CallInviteCard = ({
     return (
       <Tag className="call-item call-item--confirmed">
         {renderPerson(t("calls.withName", { name }), `${formatDate(invite.chosen_time)} · ${callMeta}`)}
-        {!invite.meeting_link && <p className="call-item-label">{t("calls.noLink")}</p>}
         <div className="call-item-actions">
           {invite.meeting_link ? (
             <a
