@@ -17,6 +17,34 @@
     "greetingPrefix": "Olá,",
     "editPhoto": "Editar"
   },
+  "notifications": {
+    "title": "Notificações",
+    "open": "Abrir notificações",
+    "openWithCount_one": "Abrir notificações ({{count}} nova)",
+    "openWithCount_other": "Abrir notificações ({{count}} novas)",
+    "close": "Fechar notificações",
+    "loading": "Carregando...",
+    "empty": "Tudo em dia! 🎉",
+    "pendingTitle": "Para você",
+    "newsTitle": "Novidades",
+    "newLabel": "Nova",
+    "justNow": "agora",
+    "items": {
+      "connectionRequest": "{{name}} quer se conectar com você",
+      "callInvite": "{{name}} propôs uma call",
+      "unreadMessages_one": "{{name}} te mandou mensagem",
+      "unreadMessages_other": "{{name}} te mandou {{count}} mensagens",
+      "sessionApproval": "{{name}} quer mostrar a sessão de vocês na Comunidade",
+      "didYouPractice": "Vocês praticaram com {{name}}?",
+      "callSoonToday": "Call com {{name}} hoje às {{time}}",
+      "callSoonTomorrow": "Call com {{name}} amanhã às {{time}}",
+      "connectionAccepted": "{{name}} aceitou seu pedido de conexão",
+      "sessionApproved": "Sua sessão com {{name}} foi aprovada e está na Comunidade",
+      "sessionDeclined": "{{name}} preferiu não mostrar a sessão de vocês na Comunidade",
+      "callAccepted": "{{name}} aceitou sua proposta de call",
+      "callDeclined": "{{name}} recusou sua proposta de call"
+    }
+  },
   "defaultUserName": "Usuário",
   "searchableSelect": {
     "placeholder": "Selecione...",
@@ -209,20 +237,6 @@
           "desc": "Como lidar com diferentes fusos horários globalmente."
         }
       }
-    },
-    "needsYou": {
-      "title": "O que precisa de você",
-      "nextCall": "Próxima call",
-      "nextCallValue": "{{date}} com {{name}}",
-      "noCalls": "Nenhuma call marcada",
-      "waiting": "Esperando sua resposta",
-      "callInvites_one": "{{count}} convite de call",
-      "callInvites_other": "{{count}} convites de call",
-      "connectionRequests_one": "{{count}} pedido de conexão",
-      "connectionRequests_other": "{{count}} pedidos de conexão",
-      "unreadMessages_one": "{{count}} mensagem não lida",
-      "unreadMessages_other": "{{count}} mensagens não lidas",
-      "allCaughtUp": "Tudo em dia!"
     }
   },
   "communityPage": {

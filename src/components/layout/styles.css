@@ -290,14 +290,6 @@
   gap: 24px;
 }
 
-.notification-btn {
-  color: #64748b;
-}
-
-.notification-btn:hover {
-  color: #17253b;
-}
-
 /* =========================
    PERFIL & AVATAR
 ========================= */
@@ -471,6 +463,11 @@
   .top-header {
     margin-bottom: 5px;
     padding: 5px 0;
+  }
+
+  /* Idioma + sininho + foto cabem lado a lado no celular */
+  .header-actions {
+    gap: 12px;
   }
 
   .greeting-text {

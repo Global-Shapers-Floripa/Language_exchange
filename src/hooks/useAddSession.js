@@ -5,6 +5,7 @@ import { compressImageFile } from '../utils/imageResize';
 import { MAX_PHOTO_SIZE } from '../constants/languages';
 import { sessionDay } from '../utils/sessionDate';
 import { setCachedPublicSessions } from './useCache';
+import { requestNotificationsRefresh } from '../utils/notificationEvents';
 
 // Fotos de celular sem tratamento facilmente passam de vários MB — reduzimos
 // pro maior lado caber em 1600px antes do upload. A validação de tamanho
@@ -182,6 +183,9 @@ export const useAddSession = () => {
           console.error('Erro ao enviar e-mail de pedido de sessão pública:', emailError);
         }
       }
+
+      // Registrar a sessão resolve o "Vocês praticaram?" do sininho
+      requestNotificationsRefresh();
 
       setLoading(false);
       return { success: true };

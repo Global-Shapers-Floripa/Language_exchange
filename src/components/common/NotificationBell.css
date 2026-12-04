@@ -1,0 +1,298 @@
+/* =========================
+   SININHO (cabeçalho do DashboardLayout)
+   Classes com prefixo notif- (o CSS é global, ver CLAUDE.md)
+========================= */
+.notif-bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.notif-bell-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.notif-bell-btn:hover,
+.notif-bell-btn[aria-expanded="true"] {
+  background: #f1f5f9;
+  color: #17253b;
+}
+
+.notif-bell-btn:focus-visible {
+  outline: 2px solid var(--brand-orange, #FF8400);
+  outline-offset: 2px;
+}
+
+.notif-bell-badge {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--brand-orange, #FF8400);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+}
+
+/* =========================
+   PAINEL (dropdown no computador)
+========================= */
+.notif-backdrop {
+  display: none;
+}
+
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -8px;
+  z-index: 1001;
+  width: 380px;
+  max-height: min(560px, 75vh);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e8ebf0;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(11, 8, 41, 0.18);
+  overflow: hidden;
+  text-align: left;
+}
+
+.notif-panel:focus {
+  outline: none;
+}
+
+.notif-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px 18px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.notif-panel-title {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #17253b;
+}
+
+.notif-panel-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.notif-panel-close:hover {
+  background: #f1f5f9;
+  color: #17253b;
+}
+
+.notif-panel-close:focus-visible {
+  outline: 2px solid var(--brand-orange, #FF8400);
+}
+
+.notif-panel-body {
+  overflow-y: auto;
+  padding: 6px 0 10px;
+}
+
+.notif-panel-message {
+  margin: 0;
+  padding: 28px 18px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.92rem;
+}
+
+.notif-panel-empty {
+  font-weight: 600;
+  color: #17253b;
+}
+
+.notif-group-title {
+  margin: 10px 18px 4px;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #8a96a8;
+}
+
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 18px;
+  color: #17253b;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.notif-item:hover {
+  background: #f8fafc;
+}
+
+.notif-item:focus-visible {
+  outline: none;
+  background: #f1f5f9;
+  box-shadow: inset 3px 0 0 var(--brand-orange, #FF8400);
+}
+
+.notif-item--new {
+  background: #fff7ee;
+}
+
+.notif-item--new:hover {
+  background: #ffefdc;
+}
+
+.notif-item-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.notif-item-icon--pending {
+  background: #fff1e0;
+  color: #d96f00;
+}
+
+.notif-item-icon--news {
+  background: #e9edf9;
+  color: #4b5fa8;
+}
+
+.notif-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notif-item-text {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.notif-item-time {
+  font-size: 0.76rem;
+  color: #8a96a8;
+}
+
+.notif-item-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--brand-orange, #FF8400);
+}
+
+.notif-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* =========================
+   CELULAR: painel de baixo para cima
+========================= */
+@media (max-width: 900px) {
+  .notif-bell-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .notif-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(11, 8, 41, 0.45);
+  }
+
+  .notif-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1101;
+    width: auto;
+    max-height: 85vh;
+    border: none;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: notif-sheet-up 0.2s ease-out;
+  }
+
+  .notif-item {
+    padding: 12px 18px;
+  }
+}
+
+@keyframes notif-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif-panel {
+    animation: none;
+  }
+}

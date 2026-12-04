@@ -17,6 +17,34 @@
     "greetingPrefix": "¡Hola,",
     "editPhoto": "Editar"
   },
+  "notifications": {
+    "title": "Notificaciones",
+    "open": "Abrir notificaciones",
+    "openWithCount_one": "Abrir notificaciones ({{count}} nueva)",
+    "openWithCount_other": "Abrir notificaciones ({{count}} nuevas)",
+    "close": "Cerrar notificaciones",
+    "loading": "Cargando...",
+    "empty": "¡Todo al día! 🎉",
+    "pendingTitle": "Para ti",
+    "newsTitle": "Novedades",
+    "newLabel": "Nueva",
+    "justNow": "ahora",
+    "items": {
+      "connectionRequest": "{{name}} quiere conectar contigo",
+      "callInvite": "{{name}} propuso una llamada",
+      "unreadMessages_one": "{{name}} te envió un mensaje",
+      "unreadMessages_other": "{{name}} te envió {{count}} mensajes",
+      "sessionApproval": "{{name}} quiere mostrar su sesión en la Comunidad",
+      "didYouPractice": "¿Practicaron con {{name}}?",
+      "callSoonToday": "Llamada con {{name}} hoy a las {{time}}",
+      "callSoonTomorrow": "Llamada con {{name}} mañana a las {{time}}",
+      "connectionAccepted": "{{name}} aceptó tu solicitud de conexión",
+      "sessionApproved": "Tu sesión con {{name}} fue aprobada y está en la Comunidad",
+      "sessionDeclined": "{{name}} prefirió no mostrar su sesión en la Comunidad",
+      "callAccepted": "{{name}} aceptó tu propuesta de llamada",
+      "callDeclined": "{{name}} rechazó tu propuesta de llamada"
+    }
+  },
   "defaultUserName": "Usuario",
   "searchableSelect": {
     "placeholder": "Seleccionar...",
@@ -209,20 +237,6 @@
           "desc": "Cómo lidiar con diferentes zonas horarias a nivel mundial."
         }
       }
-    },
-    "needsYou": {
-      "title": "Lo que te espera",
-      "nextCall": "Próxima llamada",
-      "nextCallValue": "{{date}} con {{name}}",
-      "noCalls": "No hay llamadas agendadas",
-      "waiting": "Esperando tu respuesta",
-      "callInvites_one": "{{count}} invitación de llamada",
-      "callInvites_other": "{{count}} invitaciones de llamada",
-      "connectionRequests_one": "{{count}} solicitud de conexión",
-      "connectionRequests_other": "{{count}} solicitudes de conexión",
-      "unreadMessages_one": "{{count}} mensaje sin leer",
-      "unreadMessages_other": "{{count}} mensajes sin leer",
-      "allCaughtUp": "¡Todo al día!"
     }
   },
   "communityPage": {

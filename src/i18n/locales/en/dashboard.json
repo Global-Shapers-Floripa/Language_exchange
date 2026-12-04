@@ -17,6 +17,34 @@
     "greetingPrefix": "Hi,",
     "editPhoto": "Edit"
   },
+  "notifications": {
+    "title": "Notifications",
+    "open": "Open notifications",
+    "openWithCount_one": "Open notifications ({{count}} new)",
+    "openWithCount_other": "Open notifications ({{count}} new)",
+    "close": "Close notifications",
+    "loading": "Loading...",
+    "empty": "All caught up! 🎉",
+    "pendingTitle": "For you",
+    "newsTitle": "What's new",
+    "newLabel": "New",
+    "justNow": "just now",
+    "items": {
+      "connectionRequest": "{{name}} wants to connect with you",
+      "callInvite": "{{name}} proposed a call",
+      "unreadMessages_one": "{{name}} sent you a message",
+      "unreadMessages_other": "{{name}} sent you {{count}} messages",
+      "sessionApproval": "{{name}} wants to show your session in the Community",
+      "didYouPractice": "Did you practice with {{name}}?",
+      "callSoonToday": "Call with {{name}} today at {{time}}",
+      "callSoonTomorrow": "Call with {{name}} tomorrow at {{time}}",
+      "connectionAccepted": "{{name}} accepted your connection request",
+      "sessionApproved": "Your session with {{name}} was approved and is in the Community",
+      "sessionDeclined": "{{name}} chose not to show your session in the Community",
+      "callAccepted": "{{name}} accepted your call proposal",
+      "callDeclined": "{{name}} declined your call proposal"
+    }
+  },
   "defaultUserName": "User",
   "searchableSelect": {
     "placeholder": "Select...",
@@ -209,20 +237,6 @@
           "desc": "How to deal with different time zones globally."
         }
       }
-    },
-    "needsYou": {
-      "title": "What needs you",
-      "nextCall": "Next call",
-      "nextCallValue": "{{date}} with {{name}}",
-      "noCalls": "No calls scheduled",
-      "waiting": "Waiting for your reply",
-      "callInvites_one": "{{count}} call invite",
-      "callInvites_other": "{{count}} call invites",
-      "connectionRequests_one": "{{count}} connection request",
-      "connectionRequests_other": "{{count}} connection requests",
-      "unreadMessages_one": "{{count}} unread message",
-      "unreadMessages_other": "{{count}} unread messages",
-      "allCaughtUp": "All caught up!"
     }
   },
   "communityPage": {
