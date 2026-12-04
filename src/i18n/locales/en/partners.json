@@ -197,7 +197,24 @@
     "past": "Past calls",
     "didYouPractice": "Did you practice with {{name}}?",
     "logSession": "Log this session",
-    "viewInSessions": "See in Sessions"
+    "viewInSessions": "See in Sessions",
+    "notPracticed": "We didn't practice",
+    "notPracticedTitle": "What happened with your call with {{name}}?",
+    "notPracticedHint": "Your answer is only for the Language Exchange team — {{name}} won't see it.",
+    "notPracticedReasons": {
+      "outro_nao_apareceu": "The other person didn't show up",
+      "eu_nao_pude": "I couldn't make it",
+      "remarcamos": "We rescheduled",
+      "problema_tecnico": "Technical problem (internet, link, audio)",
+      "outro": "Other"
+    },
+    "notPracticedChoose": "Choose a reason.",
+    "notPracticedNext": "Continue",
+    "notPracticedOtherTitle": "Want to tell us more? (optional)",
+    "notPracticedOtherPlaceholder": "Up to 300 characters",
+    "notPracticedSend": "Send",
+    "notPracticedThanks": "Thanks for letting us know! This call is off the list.",
+    "notPracticedError": "We couldn't save your answer. Please try again."
   },
   "callInvites": {
     "slotPast": "This time has already passed. Pick another one or ask for new times.",

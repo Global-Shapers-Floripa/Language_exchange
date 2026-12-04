@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Upload, FilePlus } from 'lucide-react';
+import { X, Upload, FilePlus, Pencil } from 'lucide-react';
+import Swal from 'sweetalert2';
 import { useAddSession } from '../../hooks/useAddSession';
 import SearchableSelect from './SearchableSelect';
-import { todayLocal } from '../../utils/sessionDate';
+import { sessionDay, todayLocal } from '../../utils/sessionDate';
 import { LANGUAGES, MAX_PHOTO_SIZE, MAX_UPLOAD_SANITY_SIZE, ALLOWED_PHOTO_TYPES } from '../../constants/languages';
 import './AddSessionModal.css';
 
@@ -12,22 +13,51 @@ import './AddSessionModal.css';
 // esse valor muda, então basta usá-lo no estado inicial do formulário.
 // initialValues (opcional): { date, duration, languages } vindos do lembrete
 // de uma call que já passou — só pré-preenchem, a pessoa pode editar tudo.
-const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialValues, onSessionAdded }) => {
+// editingSession (opcional): uma sessão de useSessions (com .raw) — o modal
+// vira "Editar sessão": mesmo formulário, parceiro fixo, e onSessionSaved
+// recebe o resultado de updateSession. O Sessoes.jsx remonta o modal com uma
+// `key` por sessão, então o estado inicial basta.
+const AddSessionModal = ({
+  isOpen,
+  onClose,
+  partners,
+  initialPartnerId,
+  initialValues,
+  onSessionAdded,
+  editingSession,
+  onSessionSaved,
+}) => {
   const { t } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
-  const [formData, setFormData] = useState({
-    partner_id: initialPartnerId || '',
-    date: initialValues?.date || todayLocal(),
-    duration: initialValues?.duration || 60,
-    languages: initialValues?.languages || [],
-    notes: '',
-    sessionPhoto: null,
-    makePublic: false,
-  });
+  const isEditing = Boolean(editingSession);
+  const original = editingSession?.raw;
+  const wasPublic = editingSession?.status === 'publica';
+  const [formData, setFormData] = useState(() =>
+    isEditing
+      ? {
+          partner_id: editingSession.partner_id,
+          date: sessionDay(original.date) || todayLocal(),
+          duration: original.duration || 60,
+          languages: original.languageCodes,
+          notes: original.notes,
+          sessionPhoto: null,
+          removeExistingPhoto: false,
+          makePublic: editingSession.status === 'publica' || editingSession.status === 'pendente_aprovacao',
+        }
+      : {
+          partner_id: initialPartnerId || '',
+          date: initialValues?.date || todayLocal(),
+          duration: initialValues?.duration || 60,
+          languages: initialValues?.languages || [],
+          notes: '',
+          sessionPhoto: null,
+          makePublic: false,
+        },
+  );
 
-  const { addSession, loading, error } = useAddSession();
+  const { addSession, updateSession, loading, error } = useAddSession();
   const [submitError, setSubmitError] = useState('');
-  const [photoPreview, setPhotoPreview] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(() => original?.session_photo_url || null);
 
   // Converter lista de Conexões para formato esperado pelo SearchableSelect
   const partnerOptions = partners.map(p => ({
@@ -130,13 +160,67 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
     setFormData(prev => ({
       ...prev,
       sessionPhoto: null,
+      // Editando: tirar a foto mostrada também apaga a que já estava salva
+      ...(isEditing ? { removeExistingPhoto: true } : {}),
     }));
     setPhotoPreview(null);
+  };
+
+  // =========================
+  // EDITAR
+  // =========================
+  // O que aparece na Comunidade mudou? (mesmas colunas que o trigger do
+  // banco compara para mandar uma sessão pública de volta à aprovação)
+  const hasVisibleChange = () =>
+    formData.date !== sessionDay(original.date) ||
+    formData.duration !== original.duration ||
+    formData.notes !== original.notes ||
+    formData.languages.length !== original.languageCodes.length ||
+    formData.languages.some((code) => !original.languageCodes.includes(code)) ||
+    Boolean(formData.sessionPhoto) ||
+    (formData.removeExistingPhoto && Boolean(original.session_photo_url));
+
+  const handleEditSubmit = async () => {
+    // Pública que continua pública: avisa antes que vai precisar de nova
+    // aprovação. "text" (nunca "html"): o nome vem do perfil do parceiro.
+    if (wasPublic && formData.makePublic && hasVisibleChange()) {
+      const confirmResult = await Swal.fire({
+        titleText: td('sessions.editModal.republishTitle'),
+        text: td('sessions.editModal.republishText', { partner: editingSession.partner }),
+        icon: 'info',
+        showCancelButton: true,
+        confirmButtonText: td('sessions.editModal.republishConfirm'),
+        cancelButtonText: td('confirmModal.cancel'),
+      });
+      if (!confirmResult.isConfirmed) return;
+    }
+
+    const result = await updateSession(
+      editingSession.id,
+      { ...original, status: editingSession.status },
+      formData,
+    );
+
+    if (result.success) {
+      onSessionSaved?.(result);
+      onClose();
+    } else {
+      setSubmitError(result.error);
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
+
+    if (isEditing) {
+      if (!formData.languages || formData.languages.length === 0) {
+        setSubmitError(td('sessions.addModal.errors.languageRequired'));
+        return;
+      }
+      await handleEditSubmit();
+      return;
+    }
 
     if (!formData.partner_id) {
       setSubmitError(td('sessions.addModal.errors.partnerRequired'));
@@ -184,8 +268,12 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
       >
         <div className="session-modal-header">
           <div className="header-title-group">
-            <FilePlus size={24} className="header-title-icon" />
-            <h2>{td('sessions.addModal.title')}</h2>
+            {isEditing ? (
+              <Pencil size={24} className="header-title-icon" />
+            ) : (
+              <FilePlus size={24} className="header-title-icon" />
+            )}
+            <h2>{isEditing ? td('sessions.editModal.title') : td('sessions.addModal.title')}</h2>
           </div>
           <button type="button" className="session-modal-close" onClick={onClose}>
             <X size={24} />
@@ -194,6 +282,13 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
 
         <form onSubmit={handleSubmit} className="modal-form">
           {/* Parceiro com Busca - COM A NOVA CLASSE */}
+          {isEditing ? (
+            <div className="form-group">
+              <label>{td('sessions.editModal.partnerLabel')}</label>
+              <p className="session-modal-locked-partner">{editingSession.partner}</p>
+              <small>{td('sessions.editModal.partnerLocked')}</small>
+            </div>
+          ) : (
           <div className="form-group force-vertical-dropdown">
             <label>{td('sessions.addModal.connectionLabel')}</label>
             {partners.length === 0 ? (
@@ -211,6 +306,7 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
               />
             )}
           </div>
+          )}
 
           {/* Data */}
           <div className="form-group">
@@ -278,10 +374,14 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
                 checked={formData.makePublic}
                 onChange={handleMakePublicChange}
               />
-              {td('sessions.addModal.makePublicCheckbox')}
+              {isEditing ? td('sessions.editModal.wantPublic') : td('sessions.addModal.makePublicCheckbox')}
             </label>
             <small>
-              {td('sessions.addModal.makePublicHint')}
+              {!isEditing
+                ? td('sessions.addModal.makePublicHint')
+                : wasPublic
+                  ? td('sessions.editModal.wantPublicHintPublic')
+                  : td('sessions.editModal.wantPublicHintPrivate', { partner: editingSession.partner })}
             </small>
           </div>
 
@@ -334,7 +434,11 @@ const AddSessionModal = ({ isOpen, onClose, partners, initialPartnerId, initialV
               {td('confirmModal.cancel')}
             </button>
             <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? td('sessions.addModal.saving') : td('sessions.addModal.submit')}
+              {loading
+                ? td('sessions.addModal.saving')
+                : isEditing
+                  ? td('sessions.editModal.submit')
+                  : td('sessions.addModal.submit')}
             </button>
           </div>
         </form>

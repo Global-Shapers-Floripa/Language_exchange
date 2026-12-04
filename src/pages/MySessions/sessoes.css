@@ -298,6 +298,7 @@ RESPONSIVIDADE MOBILE
 
 .details-actions {
   display: flex;
+  flex-wrap: wrap;
   width: 100%;
   justify-content: center;
   gap: 12px;
@@ -306,6 +307,7 @@ RESPONSIVIDADE MOBILE
 }
 
 .delete-session-btn,
+.edit-session-btn,
 .make-public-btn {
   border-radius: 10px;
 }

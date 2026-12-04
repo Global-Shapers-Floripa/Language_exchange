@@ -167,6 +167,19 @@ export const useSessions = () => {
 
           status: session.status,
 
+          // Valores como estão no banco — o formulário de edição
+          // (AddSessionModal) parte deles, não dos textos formatados acima
+          raw: {
+            date: session.date,
+            duration: session.duration,
+            languageCodes: (session.languages || "")
+              .split(",")
+              .map((code) => code.trim())
+              .filter(Boolean),
+            notes: session.notes || "",
+            session_photo_url: session.session_photo_url || null,
+          },
+
           // Usados pelo SessionCard, que mostra os dois participantes lado a
           // lado em vez de assumir que o usuário logado é sempre o dono.
           selfPerson: {
