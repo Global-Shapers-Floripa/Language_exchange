@@ -9,11 +9,15 @@ import { NOTIFICATIONS_REFRESH_EVENT } from "../utils/notificationEvents";
 // notificações: a lista é montada a partir do que já está no banco
 // (migration 20261214120000_notifications_bell.sql só acrescentou o "visto"
 // e as datas que faltavam). Dois tipos de item:
-// - PENDÊNCIAS: somem sozinhas quando resolvidas (pedido de conexão
+// - PENDÊNCIAS: ficam na lista até serem resolvidas (pedido de conexão
 //   recebido, convite de call recebido, mensagens não lidas, sessão
-//   aguardando minha aprovação, "Vocês praticaram?", call hoje/amanhã);
-// - NOVIDADES: contam como novas até a pessoa abrir o sininho
-//   (notification_reads.seen_at) e continuam na lista por NEWS_WINDOW_DAYS.
+//   aguardando minha aprovação, "Você praticou?", call hoje/amanhã);
+// - NOVIDADES: ficam na lista por NEWS_WINDOW_DAYS.
+// A bolinha segue o padrão de apps: conta só os itens (dos dois tipos) que
+// SURGIRAM depois do último "visto" (notification_reads.seen_at). Abrir o
+// painel marca tudo como visto e zera a bolinha na hora. Cada item tem um
+// arrivedAt ("quando surgiu"), que pode ser diferente do horário mostrado
+// (ex.: call hoje/amanhã mostra o início da call).
 //
 // Fica no nível do módulo, como useChatSummary.js: cada página monta o
 // próprio DashboardLayout, e assim a lista sobrevive à troca de página sem
@@ -185,7 +189,7 @@ export const refreshNotifications = async () => {
   if (state.userId !== userId) return;
 
   const patch = { loaded: true, fetchedAt: Date.now() };
-  if (seen.ok) patch.seenAt = seen.data?.seen_at || null;
+  if (seen.ok) patch.seenAt = laterSeenAt(state.seenAt, seen.data?.seen_at || null);
   if (callData.ok) patch.callData = callData.data;
   if (pendingRequests.ok) patch.pendingRequests = pendingRequests.data || [];
   if (acceptedRequests.ok) patch.acceptedRequests = acceptedRequests.data || [];
@@ -245,16 +249,26 @@ export const resetNotifications = () => {
   setState({ userId: null, loaded: false, seenAt: null, fetchedAt: 0, profiles: {}, ...emptyData });
 };
 
-// Painel aberto: atualiza a lista e marca as novidades como vistas
+// O "visto" só anda para a frente: uma busca que saiu antes de o painel ser
+// aberto não pode trazer de volta o valor antigo
+const laterSeenAt = (a, b) => {
+  if (!a) return b;
+  if (!b) return a;
+  return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+};
+
+// Painel aberto: atualiza a lista e marca tudo como visto. A bolinha zera na
+// hora (relógio do aparelho); depois vale o horário que o servidor gravou.
 export const openNotifications = async () => {
   if (!state.userId) return;
+  setState({ seenAt: laterSeenAt(state.seenAt, new Date().toISOString()) });
   refreshIfStale();
 
   const userId = state.userId;
   try {
     const { data, error } = await supabase.rpc("mark_notifications_seen");
     if (error) throw error;
-    if (state.userId === userId && data) setState({ seenAt: data });
+    if (state.userId === userId && data) setState({ seenAt: laterSeenAt(state.seenAt, data) });
   } catch (err) {
     console.error("Erro ao marcar notificações como vistas:", err);
   }
@@ -263,7 +277,8 @@ export const openNotifications = async () => {
 // =========================
 // MONTAR A LISTA
 // =========================
-// Cada item: { key, type, person, time (ms), to, isNews, isNew, extra }
+// Cada item: { key, type, person, time (ms, o que aparece na tela), arrivedAt
+// (ms, quando surgiu — decide a bolinha), to, isNews, isNew, extra }
 const buildItems = (snapshot, conversations) => {
   const { profiles, callData, fetchedAt } = snapshot;
   const seenAtMs = snapshot.seenAt ? new Date(snapshot.seenAt).getTime() : 0;
@@ -274,12 +289,17 @@ const buildItems = (snapshot, conversations) => {
 
   // Sem perfil (ainda carregando ou conta apagada) ou conta de teste: fica de fora
   const visible = (person) => person && person.hub !== TEST_HUB;
+  // Sem arrivedAt próprio, o item surgiu no horário que mostra
+  const withArrival = (item) => ({ ...item, arrivedAt: item.arrivedAt ?? item.time });
   const addPending = (item) => {
-    if (visible(item.person)) pending.push({ ...item, isNews: false, isNew: false });
+    if (!visible(item.person)) return;
+    const full = withArrival(item);
+    pending.push({ ...full, isNews: false, isNew: full.arrivedAt > seenAtMs });
   };
   const addNews = (item) => {
     if (visible(item.person) && item.time >= newsSince) {
-      news.push({ ...item, isNews: true, isNew: item.time > seenAtMs });
+      const full = withArrival(item);
+      news.push({ ...full, isNews: true, isNew: full.arrivedAt > seenAtMs });
     }
   };
 
@@ -295,6 +315,8 @@ const buildItems = (snapshot, conversations) => {
   );
 
   // ----- Mensagens não lidas (um item por conversa) -----
+  // Surgiu com a última mensagem: se ela é não lida, é a mais nova delas; se
+  // é minha, eu estava na conversa e as dela já foram marcadas como lidas
   conversations
     .filter((c) => c.unread_count > 0)
     .forEach((c) =>
@@ -309,6 +331,8 @@ const buildItems = (snapshot, conversations) => {
     );
 
   // ----- Sessões aguardando a MINHA aprovação -----
+  // sessions não guarda quando o pedido foi feito; created_at é o mais perto
+  // (pedido feito depois, numa sessão antiga, não acende a bolinha)
   snapshot.sessionsToApprove.forEach((s) =>
     addPending({
       key: `approve-${s.id}`,
@@ -340,6 +364,14 @@ const buildItems = (snapshot, conversations) => {
         }),
       );
 
+    // Call hoje/amanhã entra na lista à meia-noite do dia anterior (é quando
+    // passa a ser "amanhã"); continua o mesmo item quando vira "hoje"
+    const startOfDayBefore = (iso) => {
+      const d = new Date(iso);
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - 1);
+      return d.getTime();
+    };
     const today = toLocalDateString(new Date(now).toISOString());
     const tomorrow = toLocalDateString(new Date(now + DAY_MS).toISOString());
     upcoming
@@ -352,11 +384,13 @@ const buildItems = (snapshot, conversations) => {
           type: "callSoon",
           person: i.otherProfile,
           time: new Date(i.chosen_time).getTime(),
+          arrivedAt: startOfDayBefore(i.chosen_time),
           to: "/sessions#calls",
           extra: { start: i.chosen_time, isToday: day === today },
         });
       });
 
+    // Surge quando a call termina
     past.forEach((i) =>
       addPending({
         key: `practiced-${i.id}`,
@@ -417,7 +451,7 @@ export const useNotifications = () => {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot);
   const { conversations } = useChatSummary();
   const { pending, news } = buildItems(snapshot, conversations);
-  const badgeCount = pending.length + news.filter((item) => item.isNew).length;
+  const badgeCount = [...pending, ...news].filter((item) => item.isNew).length;
 
   // Conversas com não lidas cujo perfil ainda não foi buscado
   const missingChatProfiles = conversations

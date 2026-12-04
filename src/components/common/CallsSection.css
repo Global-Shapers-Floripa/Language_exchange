@@ -187,12 +187,22 @@
   text-decoration: none;
 }
 
-/* "Você praticou?": os dois botões lado a lado com a mesma largura/altura;
-   só quebram pra linha de baixo quando não cabem (celular estreito) */
+/* "Você praticou?": os dois botões SEMPRE lado a lado, mesma largura e
+   altura, texto numa linha. Em tela estreita encolhem padding/fonte e, nas
+   bem estreitas, perdem o ícone — nunca empilham */
+.call-item-actions--even {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
 .call-item-actions--even .btn {
-  flex: 1 1 140px;
+  flex: 1 1 0;
+  min-width: 0;
   justify-content: center;
-  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .calls-btn-primary {
@@ -297,6 +307,18 @@
 @media (max-width: 480px) {
   .calls-list {
     grid-template-columns: 1fr;
+  }
+
+  .call-item-actions--even .btn {
+    padding: 8px 6px;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .call-item-actions--even .btn svg {
+    display: none;
   }
 }
 
