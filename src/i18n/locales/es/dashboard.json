@@ -35,7 +35,7 @@
       "unreadMessages_one": "{{name}} te envió un mensaje",
       "unreadMessages_other": "{{name}} te envió {{count}} mensajes",
       "sessionApproval": "{{name}} quiere mostrar su sesión en la Comunidad",
-      "didYouPractice": "¿Practicaron con {{name}}?",
+      "didYouPractice": "¿Practicaste con {{name}}?",
       "callSoonToday": "Llamada con {{name}} hoy a las {{time}}",
       "callSoonTomorrow": "Llamada con {{name}} mañana a las {{time}}",
       "connectionAccepted": "{{name}} aceptó tu solicitud de conexión",
@@ -240,10 +240,22 @@
     }
   },
   "communityPage": {
-    "subtitle": "Sesiones de práctica que la comunidad hizo públicas.",
+    "tabs": {
+      "sessions": "Sesiones",
+      "badges": "Insignias"
+    },
     "loading": "Cargando feed...",
     "loadError": "Error al cargar el feed: {{error}}",
     "empty": "Todavía no hay sesiones públicas. Cuando alguien haga una sesión pública, aparecerá aquí."
+  },
+  "badgeCatalog": {
+    "title": "Insignias por conseguir",
+    "holders_zero": "Nadie la ha conseguido aún",
+    "holders_one": "1 persona ya la consiguió",
+    "holders_other": "{{count}} personas ya la consiguieron",
+    "holdersShort_zero": "Nadie aún",
+    "holdersShort_one": "1 persona",
+    "holdersShort_other": "{{count}} personas"
   },
   "badgeWall": {
     "sectionTitle": "Mural de Logros",

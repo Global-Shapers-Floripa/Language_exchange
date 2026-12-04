@@ -38,13 +38,18 @@
   background: rgba(255, 115, 0, 0.85);
 }
 
+/* Foto INTEIRA (a maioria são prints de tela, mais largos que 4:3): largura
+   do modal, altura automática até 45vh, sem recorte. Foto vertical ou
+   quadrada não preenche a largura — as laterais ficam com o creme do site */
+.community-session-modal-photo {
+  background: var(--bg-cream, #FBF1E7);
+}
+
 .community-session-modal-image {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  /* em telas baixas o modal não estoura; o cover recorta o excesso */
-  max-height: 60vh;
-  object-fit: cover;
-  object-position: center 30%;
+  height: auto;
+  max-height: 45vh;
+  object-fit: contain;
   display: block;
   cursor: pointer;
 }
@@ -91,52 +96,69 @@
 }
 
 .community-session-modal-content {
-  padding: 24px;
+  padding: 12px 20px 16px;
 }
 
-.csm-detail-row {
+/* Data · duração · idiomas numa linha; quebra só se não couber */
+.csm-details-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  justify-content: center;
+  gap: 6px 16px;
   color: #334155;
+  font-size: 0.9rem;
+}
+
+.csm-detail-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.csm-detail-item svg {
+  flex-shrink: 0;
+  color: #64748b;
 }
 
 .csm-languages {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
 .csm-lang-badge {
   background-color: #ffedd5;
   color: #ea580c;
-  padding: 6px 14px;
+  padding: 3px 10px;
   border-radius: 20px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
 .csm-notes-box {
-  margin-top: 8px;
-  padding: 16px;
+  margin-top: 12px;
+  padding: 10px 12px;
   background: #f8fafc;
   border-radius: 12px;
 }
 
 .csm-notes-box h4 {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   color: #0A3251;
+  font-size: 0.85rem;
 }
 
 .csm-notes-box p {
   color: #334155;
+  font-size: 0.9rem;
+  line-height: 1.45;
   white-space: pre-wrap;
 }
 
 .csm-reactions-box {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
@@ -151,7 +173,7 @@
   border-radius: 20px;
   background: #f1f5f9;
   color: #64748b;
-  padding: 8px 14px;
+  padding: 6px 12px;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
@@ -194,4 +216,23 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Celular: pode rolar, mas tudo um pouco mais enxuto */
+@media (max-width: 480px) {
+  .community-session-modal-overlay {
+    padding: 12px;
+  }
+
+  .community-session-modal-image {
+    max-height: 36vh;
+  }
+
+  .community-session-modal-content {
+    padding: 10px 14px 14px;
+  }
+
+  .csm-details-line {
+    font-size: 0.85rem;
+  }
 }

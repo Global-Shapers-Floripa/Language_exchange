@@ -22,8 +22,8 @@ import {
 } from "../../hooks/useNotifications";
 import "./NotificationBell.css";
 
-// Sininho do cabeçalho (DashboardLayout): bolinha com pendências + novidades
-// não vistas e o painel com a lista (dropdown no computador, painel de
+// Sininho do cabeçalho (DashboardLayout): bolinha com os itens que surgiram
+// depois do último "visto" (abrir o painel zera) e o painel com a lista (dropdown no computador, painel de
 // baixo para cima no celular). A lista vem de useNotifications.js.
 
 const TYPE_ICONS = {
@@ -82,8 +82,8 @@ const NotificationBell = () => {
   const { t, i18n } = useTranslation("dashboard");
   const { loaded, seenAt, pending, news, badgeCount, missingChatProfiles } = useNotifications();
   const [open, setOpen] = useState(false);
-  // "Visto" de ANTES de abrir: as novidades continuam destacadas enquanto o
-  // painel está aberto, mesmo depois de o banco marcar como vistas
+  // "Visto" de ANTES de abrir: os itens que eram novos continuam destacados
+  // enquanto o painel está aberto, mesmo depois de marcados como vistos
   const [highlightAfter, setHighlightAfter] = useState(0);
   const wrapperRef = useRef(null);
   const buttonRef = useRef(null);
@@ -163,7 +163,7 @@ const NotificationBell = () => {
 
   const renderItem = (item) => {
     const Icon = TYPE_ICONS[item.type] || Bell;
-    const highlighted = item.isNews && item.time > highlightAfter;
+    const highlighted = item.arrivedAt > highlightAfter;
     return (
       <li key={item.key}>
         <Link

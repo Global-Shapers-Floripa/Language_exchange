@@ -198,7 +198,7 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "past": "Past calls",
     "didYouPractice": "Did you practice with {{name}}?",
-    "logSession": "Log this session",
+    "logSession": "Log session",
     "viewInSessions": "See in Sessions",
     "notPracticed": "We didn't practice",
     "notPracticedTitle": "What happened with your call with {{name}}?",

@@ -19,28 +19,31 @@
   flex-shrink: 0;
 }
 
-.session-card-v2-photo img,
-.session-card-v2-photo-placeholder {
+/* Só a foto da sessão (filho direto) — sem o ">", a regra pegava também o
+   avatar e a bandeira da legenda e esticava os dois sobre a foto */
+.session-card-v2-photo > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.session-card-v2-photo img {
   object-fit: cover;
   object-position: center 30%;
   display: block;
 }
 
-.session-card-v2-photo-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f8fafc;
-  color: #94a3b8;
+/* Sem foto: fundo creme claro com pontilhado laranja e duas manchas
+   suaves (laranja e azul) bem transparentes; a legenda fica sem a faixa
+   escura e com texto azul-escuro (ver o fim da seção da legenda) */
+.session-card-v2-photo--empty {
+  background-color: #FAF0E6;
+  background-image:
+    radial-gradient(rgba(255, 132, 0, 0.22) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 85% 15%, rgba(255, 132, 0, 0.18), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(143, 160, 216, 0.3), transparent 50%);
+  background-size: 18px 18px, 100% 100%, 100% 100%;
 }
 
+/* Etiqueta de status (Minhas Sessões) */
 .session-card-badge {
   position: absolute;
   z-index: 1;
@@ -165,27 +168,182 @@
   height: 46px;
 }
 
-.session-card-v2-info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+/* Variante "compact" — só no modal da Comunidade (CommunitySessionModal),
+   pra caber sem rolagem numa tela de notebook */
+.session-card-v2-people--compact {
+  padding: 12px 16px;
   gap: 10px;
+}
+
+.session-card-person--compact {
+  gap: 2px;
+}
+
+.session-card-person--compact .session-card-person-avatar {
+  margin-bottom: 2px;
+}
+
+.session-card-person--compact .session-card-person-name {
+  font-size: 0.95rem;
+}
+
+.session-card-person-place {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.session-card-person-place img {
+  flex-shrink: 0;
+  width: 18px;
+  height: 13px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.session-card-person-place span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Até aqui, .session-card-v2-people / .session-card-person-* são do bloco
+   "participantes" dos MODAIS de detalhe (SessionCardPeople). O card da grade
+   usa só as classes .session-card-caption-* abaixo — um não afeta o outro. */
+
+/* =========================
+   LEGENDA SOBRE A FOTO
+========================= */
+/* Faixa com degradê na parte de baixo da foto, dividida em duas metades
+   (pessoa A | pessoa B) com o ⇄ no meio. Cada pessoa em coluna: avatar, nome,
+   bandeira + hub (avatar 38px). Padding enxuto pra faixa ficar em ~40% da
+   foto no card de 4 colunas; o degradê só escurece de verdade embaixo */
+.session-card-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  background: linear-gradient(to bottom, transparent, rgba(10, 8, 41, 0.6) 30%, rgba(10, 8, 41, 0.82));
+  color: white;
+}
+
+/* Cada pessoa centralizada na própria metade (antes ficava encostada no
+   canto e tampava a "janelinha" da outra pessoa nas fotos de chamada) */
+.session-card-caption-person {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+}
+
+.session-card-caption-avatar {
+  flex-shrink: 0;
+  border: 1px solid white;
+  box-sizing: border-box;
+}
+
+.session-card-caption-name {
+  max-width: 100%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-card-caption-place {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.66rem;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+
+.session-card-caption-place img {
+  flex-shrink: 0;
+  width: 14px;
+  height: 10px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.session-card-caption-place span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Na altura dos nomes: sobe o equivalente à linha de bandeira + hub */
+.session-card-caption-swap {
+  flex-shrink: 0;
+  display: flex;
+  margin-bottom: 12px;
+  color: #FF8400;
+}
+
+/* Sem foto: sem faixa escura, texto azul-escuro e hub em cinza */
+.session-card-v2-photo--empty .session-card-caption {
+  background: none;
+  color: #0A2A4A;
+}
+
+.session-card-v2-photo--empty .session-card-caption-place {
+  color: #64748b;
+  opacity: 1;
+}
+
+/* Linha única embaixo da foto: data · duração | idiomas | curtidas */
+.session-card-v2-info {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 12px;
+  background: white;
   color: #64748b;
   font-size: 0.75rem;
 }
 
-.session-card-v2-info > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.session-card-v2-meta {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
+/* Ocupa o espaço que sobra (largura não depende dos chips, só do card) */
 .session-card-v2-languages {
-  flex-wrap: wrap;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  overflow: hidden;
 }
 
+/* Chips nunca encolhem nem cortam o nome; o que não cabe vira "+N" */
 .session-card-v2-languages .lang-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
   background-color: #ffedd5;
   color: #ea580c;
   padding: 2px 8px;
@@ -194,27 +352,42 @@
   font-weight: 700;
 }
 
+.session-card-v2-languages--compact > .lang-badge,
+.session-card-v2-languages-measure--compact .lang-badge {
+  padding: 2px 6px;
+  font-size: 0.6rem;
+}
+
+/* Cópias invisíveis usadas só para medir quantos chips cabem */
+.session-card-v2-languages-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  display: flex;
+  gap: 4px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .session-card-v2-reaction {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  padding: 4px 8px;
+  padding: 4px 6px;
   border: none;
   border-radius: 20px;
   background: transparent;
-  color: #94a3b8;
+  color: #e11d48;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .session-card-v2-reaction:hover {
-  background-color: #f1f5f9;
-}
-
-.session-card-v2-reaction--liked {
-  color: #e11d48;
+  background-color: #fff1f2;
 }
 
 @media (max-width: 480px) {

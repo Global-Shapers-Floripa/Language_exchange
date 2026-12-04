@@ -113,41 +113,48 @@ const CommunitySessionModal = ({ session, reaction, onClose }) => {
           </button>
 
           {session.session_photo_url && (
-            <img
-              src={session.session_photo_url}
-              alt={`${session.ownerName} & ${session.partnerName}`}
-              className="community-session-modal-image"
-              onClick={() => setIsImageExpanded(true)}
-              loading="lazy"
-            />
+            <div className="community-session-modal-photo">
+              <img
+                src={session.session_photo_url}
+                alt={`${session.ownerName} & ${session.partnerName}`}
+                className="community-session-modal-image"
+                onClick={() => setIsImageExpanded(true)}
+                loading="lazy"
+              />
+            </div>
           )}
 
           <SessionCardPeople
             personA={session.owner}
             personB={session.partner}
-            size="lg"
+            size="compact"
           />
 
           <div className="community-session-modal-content">
-            <div className="csm-detail-row">
-              <Calendar size={18} />
-              <span>{session.date}</span>
-            </div>
+            {/* Data, duração e idiomas numa linha só (quebra se não couber) */}
+            <div className="csm-details-line">
+              <span className="csm-detail-item">
+                <Calendar size={16} />
+                <span>{session.date}</span>
+              </span>
 
-            <div className="csm-detail-row">
-              <Clock size={18} />
-              <span>{t("sessions.durationMinutes", { count: session.duration })}</span>
-            </div>
+              <span className="csm-detail-item">
+                <Clock size={16} />
+                <span>{t("sessions.durationMinutes", { count: session.duration })}</span>
+              </span>
 
-            <div className="csm-detail-row">
-              <Languages size={18} />
-              <div className="csm-languages">
-                {languageList.map((lang, index) => (
-                  <span key={index} className="csm-lang-badge">
-                    {lang}
+              {languageList.length > 0 && (
+                <span className="csm-detail-item">
+                  <Languages size={16} />
+                  <span className="csm-languages">
+                    {languageList.map((lang, index) => (
+                      <span key={index} className="csm-lang-badge">
+                        {lang}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </div>
+                </span>
+              )}
             </div>
 
             {session.notes && (

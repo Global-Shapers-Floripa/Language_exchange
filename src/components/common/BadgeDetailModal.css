@@ -68,3 +68,11 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* "X pessoas já conquistaram" (catálogo da Comunidade) */
+.badge-detail-modal-footer {
+  margin-top: 8px;
+  color: #ea580c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

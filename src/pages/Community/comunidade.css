@@ -1,5 +1,6 @@
+/* Título e logo abaixo as abas (espaçamento enxuto, como no Admin) */
 .community-header {
-  margin: 20px 0 30px 0;
+  margin: 20px 0 12px 0;
 }
 
 .community-header h2 {
@@ -8,9 +9,37 @@
   font-weight: 700;
 }
 
-.community-subtitle {
+/* =========================
+ABAS (mesmo visual das abas de Conexões)
+========================= */
+.community-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 -2px 0 #e2e8f0;
+}
+
+.community-tab {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 16px;
+  font-family: "Poppins", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
   color: #64748b;
-  margin-top: 4px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.community-tab:hover {
+  color: #0B0829;
+}
+
+.community-tab--active {
+  color: #0B0829;
+  border-bottom-color: #FF8400;
 }
 
 /* =========================

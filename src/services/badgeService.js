@@ -236,6 +236,10 @@ const BADGE_EVALUATORS = [
   { id: "icebreaker", evaluate: (id, data) => evaluateIcebreaker(id, data.partnerStats) },
 ];
 
+// Ids dos badges ativos, na ordem de exibição (seção "Insígnias para
+// conquistar" da Comunidade)
+export const ACTIVE_BADGE_IDS = BADGE_EVALUATORS.map(({ id }) => id);
+
 // Todos os badges ativos de UMA pessoa, já avaliados, a partir do que
 // fetchBadgeData devolveu. 'levelsTotal' só existe pra badge com níveis.
 export const evaluateAllBadges = (userId, badgeData) =>

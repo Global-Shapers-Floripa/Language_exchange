@@ -56,6 +56,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
+  align-items: stretch;
 }
 
 .call-item {
@@ -68,6 +69,14 @@
   gap: 10px;
   color: var(--dark-navy);
   min-width: 0;
+}
+
+/* Cards lado a lado com alturas diferentes: conteúdo colado em cima e os
+   botões colados no fundo (o card esticado não deixa sobra embaixo).
+   Confirmada: o bloco de ações + link + "Cancelar call" desce junto */
+.call-item > .call-item-actions,
+.call-item > .call-text-btn {
+  margin-top: auto;
 }
 
 /* Convite recebido: destaque laranja, é o que pede ação */
@@ -187,6 +196,24 @@
   text-decoration: none;
 }
 
+/* "Você praticou?": os dois botões SEMPRE lado a lado, mesma largura e
+   altura, texto numa linha. Em tela estreita encolhem padding/fonte e, nas
+   bem estreitas, perdem o ícone — nunca empilham */
+.call-item-actions--even {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.call-item-actions--even .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .calls-btn-primary {
   background-color: var(--brand-orange);
   color: white;
@@ -289,6 +316,18 @@
 @media (max-width: 480px) {
   .calls-list {
     grid-template-columns: 1fr;
+  }
+
+  .call-item-actions--even .btn {
+    padding: 8px 6px;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .call-item-actions--even .btn svg {
+    display: none;
   }
 }
 

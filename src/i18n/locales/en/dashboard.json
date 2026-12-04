@@ -240,10 +240,22 @@
     }
   },
   "communityPage": {
-    "subtitle": "Practice sessions the community has made public.",
+    "tabs": {
+      "sessions": "Sessions",
+      "badges": "Badges"
+    },
     "loading": "Loading feed...",
     "loadError": "Error loading the feed: {{error}}",
     "empty": "No public sessions yet. When someone makes a session public, it shows up here."
+  },
+  "badgeCatalog": {
+    "title": "Badges to earn",
+    "holders_zero": "Nobody has earned it yet",
+    "holders_one": "1 person has earned it",
+    "holders_other": "{{count}} people have earned it",
+    "holdersShort_zero": "Nobody yet",
+    "holdersShort_one": "1 person",
+    "holdersShort_other": "{{count}} people"
   },
   "badgeWall": {
     "sectionTitle": "Achievement Wall",

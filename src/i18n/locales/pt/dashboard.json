@@ -35,7 +35,7 @@
       "unreadMessages_one": "{{name}} te mandou mensagem",
       "unreadMessages_other": "{{name}} te mandou {{count}} mensagens",
       "sessionApproval": "{{name}} quer mostrar a sessão de vocês na Comunidade",
-      "didYouPractice": "Vocês praticaram com {{name}}?",
+      "didYouPractice": "Você praticou com {{name}}?",
       "callSoonToday": "Call com {{name}} hoje às {{time}}",
       "callSoonTomorrow": "Call com {{name}} amanhã às {{time}}",
       "connectionAccepted": "{{name}} aceitou seu pedido de conexão",
@@ -240,10 +240,22 @@
     }
   },
   "communityPage": {
-    "subtitle": "Sessões de prática que a comunidade tornou públicas.",
+    "tabs": {
+      "sessions": "Sessões",
+      "badges": "Insígnias"
+    },
     "loading": "Carregando feed...",
     "loadError": "Erro ao carregar o feed: {{error}}",
     "empty": "Nenhuma sessão pública ainda. Quando alguém tornar uma sessão pública, ela aparece aqui."
+  },
+  "badgeCatalog": {
+    "title": "Insígnias para conquistar",
+    "holders_zero": "Ninguém conquistou ainda",
+    "holders_one": "1 pessoa já conquistou",
+    "holders_other": "{{count}} pessoas já conquistaram",
+    "holdersShort_zero": "Ninguém ainda",
+    "holdersShort_one": "1 pessoa",
+    "holdersShort_other": "{{count}} pessoas"
   },
   "badgeWall": {
     "sectionTitle": "Mural de Conquistas",
