@@ -36,23 +36,27 @@
 }
 
 .notif-bell-badge {
+  /* Ancorada pela ESQUERDA, a partir do lado direito do sino: só encosta no
+     canto de cima do ícone, e "9+" cresce para fora (para a direita), em vez
+     de crescer por cima do sino */
   position: absolute;
   top: 4px;
-  right: 3px;
-  min-width: 18px;
-  height: 18px;
+  left: calc(50% + 5px);
+  min-width: 16px;
+  height: 16px;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--brand-orange, #FF8400);
   color: #fff;
-  border: 2px solid #fff;
-  font-size: 0.66rem;
+  border: 1.5px solid #fff;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: content-box;
+  box-sizing: border-box;
+  pointer-events: none;
 }
 
 /* =========================

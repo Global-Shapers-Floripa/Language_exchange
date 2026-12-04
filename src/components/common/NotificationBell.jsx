@@ -203,7 +203,7 @@ const NotificationBell = () => {
             : t("notifications.open")
         }
       >
-        <Bell size={24} aria-hidden="true" />
+        <Bell size={26} aria-hidden="true" />
         {badgeCount > 0 && (
           <span className="notif-bell-badge" aria-hidden="true">
             {badgeLabel}
