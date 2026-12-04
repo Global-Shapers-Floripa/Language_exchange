@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Swal from "sweetalert2";
 import { supabase } from "../../services/supabaseClient";
@@ -14,6 +14,19 @@ import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { isValidWeforumLink } from "../../utils/weforumLink";
 import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download } from "lucide-react";
 import "./admin.css";
+
+// Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
+// valor desconhecido) cai em "dados". Mesmo padrão de Parceiros.jsx.
+const ADMIN_TABS = ["dados", "usuarios", "sessoes"];
+const ADMIN_TAB_LABEL_KEYS = {
+  dados: "adminPage.tabs.data",
+  usuarios: "adminPage.tabs.users",
+  sessoes: "adminPage.tabs.sessions",
+};
+
+// Usuários e sessões já vêm inteiros do banco (filtro/busca/exportar valem
+// pra lista toda); a paginação é só de exibição: 25 linhas por vez.
+const PAGE_SIZE = 25;
 
 // Função para buscar nome e bandeira do país — recebe `t` (useTranslation
 // "constants") porque é uma function de módulo, fora do componente.
@@ -205,6 +218,21 @@ const Admin = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [userPendingDelete, setUserPendingDelete] = useState(null);
   const [selectedOriginCountry, setSelectedOriginCountry] = useState(null);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab = ADMIN_TABS.includes(tabParam) ? tabParam : "dados";
+
+  // Trocar de aba cria entrada no histórico (voltar volta pra aba anterior)
+  const switchTab = (tab) => {
+    if (tab !== activeTab) setSearchParams({ tab });
+  };
+
+  // "Ver mais" de usuários: guarda junto a combinação de filtros em que foi
+  // clicado — mudou filtro/busca/ordem, volta sozinho pras 25 primeiras
+  // (sem useEffect resetando estado).
+  const [userPage, setUserPage] = useState({ filterKey: "", count: PAGE_SIZE });
+  const [visibleSessionsCount, setVisibleSessionsCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
     const checkAccessAndFetchData = async () => {
@@ -629,6 +657,18 @@ const Admin = () => {
     downloadCSV(csv, filename);
   };
 
+  // Paginação de exibição — só corta o que aparece na tabela; contagem de
+  // resultados e exportação continuam usando filteredUsers inteiro.
+  const userFilterKey = [statusFilter, countryFilter, hubFilter, userSearch, sortOrder].join("|");
+  const visibleUsersCount =
+    userPage.filterKey === userFilterKey ? userPage.count : PAGE_SIZE;
+  const visibleUsers = filteredUsers.slice(0, visibleUsersCount);
+
+  const loadMoreUsers = () =>
+    setUserPage({ filterKey: userFilterKey, count: visibleUsersCount + PAGE_SIZE });
+
+  const visibleSessions = sessions.slice(0, visibleSessionsCount);
+
   // Sessões públicas — usa o array `sessions` que a Admin já busca inteiro
   // via .select("*") (ver checkAccessAndFetchData). Não usa
   // usePublicSessions de propósito: esse hook compartilha o cache de 5min
@@ -657,6 +697,25 @@ const Admin = () => {
       </div>
 
       <div className="admin-desktop-view">
+      {/* ABAS: Dados / Usuários (com nº de pendentes) / Sessões */}
+      <div className="admin-tabs" role="tablist" aria-label={td("adminPage.tabs.label")}>
+        {ADMIN_TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            className={`admin-tab ${activeTab === tab ? "admin-tab--active" : ""}`}
+            onClick={() => switchTab(tab)}
+          >
+            {td(ADMIN_TAB_LABEL_KEYS[tab])}
+            {tab === "usuarios" && !loading && stats.pending > 0 && (
+              <span className="admin-tab-count"> · {stats.pending}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
       <div className="admin-container">
         {loading ? (
           <div className="loading-message">
@@ -664,538 +723,564 @@ const Admin = () => {
           </div>
         ) : (
           <>
-            {/* GRID 4 COLUNAS - CARDS DE STATUS */}
-            <div className="stats-grid">
-              {/* Card 1: Total */}
-              <div className="card card--stat total-card">
-                <div className="admin-stats-row">
-                  <div className="stat-column">
-                    <span className="stat-label">Total de usuários</span>
+            {activeTab === "dados" && (
+              /* GRID 4 COLUNAS - CARDS DE STATUS */
+              <div className="stats-grid">
+                {/* Card 1: Total */}
+                <div className="card card--stat total-card">
+                  <div className="admin-stats-row">
+                    <div className="stat-column">
+                      <span className="stat-label">Total de usuários</span>
 
-                    <div className="stat-number">{stats.total}</div>
-                  </div>
+                      <div className="stat-number">{stats.total}</div>
+                    </div>
 
-                  <div className="stat-column">
-                    <span className="stat-label">Aprovados</span>
+                    <div className="stat-column">
+                      <span className="stat-label">Aprovados</span>
 
-                    <div className="stat-number approved">{stats.approved}</div>
-                  </div>
+                      <div className="stat-number approved">{stats.approved}</div>
+                    </div>
 
-                  <div className="stat-column">
-                    <span className="stat-label">Pendentes</span>
+                    <div className="stat-column">
+                      <span className="stat-label">Pendentes</span>
 
-                    <div className="stat-number pending">{stats.pending}</div>
-                  </div>
+                      <div className="stat-number pending">{stats.pending}</div>
+                    </div>
 
-                  <div className="stat-column">
-                    <span className="stat-label">Conexões</span>
+                    <div className="stat-column">
+                      <span className="stat-label">Conexões</span>
 
-                    <div className="stat-number connections">
-                      {stats.totalConnections}
+                      <div className="stat-number connections">
+                        {stats.totalConnections}
+                      </div>
+                    </div>
+
+                    <div className="stat-column">
+                      <span className="stat-label">Total Sessões</span>
+
+                      <div className="stat-number sessions">
+                        {sessions.length}
+                      </div>
+                    </div>
+
+                    {/* Sessões públicas — dado vem de `publicSessionsCount`
+                        (calculado sobre o array `sessions` já carregado, ver
+                        acima), sem tocar em usePublicSessions/useCache.js. */}
+                    <div className="stat-column">
+                      <span className="stat-label">Sessões públicas</span>
+
+                      <div className="stat-number">{publicSessionsCount}</div>
                     </div>
                   </div>
+                </div>
 
-                  <div className="stat-column">
-                    <span className="stat-label">Total Sessões</span>
-
-                    <div className="stat-number sessions">
-                      {sessions.length}
-                    </div>
+                {/* Card 2: Hubs */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>TOP HUBS</h3>
+                    <MapPin size={20} color="#64748b" />
                   </div>
+                  <ul>
+                    {stats.topHubs.map(([hub, count], index) => (
+                      <li key={hub}>
+                        <div className="list-item-content">
+                          <span className="item-rank">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span className="item-name">{hub}</span>
+                          <span className="item-count">{count}</span>
+                        </div>
+                        <div className="list-bar">
+                          <div
+                            className="list-bar-fill dark"
+                            style={{ width: `${(count / stats.maxHub) * 100}%` }}
+                          ></div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-                  {/* Sessões públicas — dado vem de `publicSessionsCount`
-                      (calculado sobre o array `sessions` já carregado, ver
-                      acima), sem tocar em usePublicSessions/useCache.js. */}
-                  <div className="stat-column">
-                    <span className="stat-label">Sessões públicas</span>
-
-                    <div className="stat-number">{publicSessionsCount}</div>
+                {/* Card 3: Idiomas Falados */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>IDIOMAS FALADOS</h3>
+                    <Languages size={20} color="#64748b" />
                   </div>
-                </div>
-              </div>
-
-              {/* Card 2: Hubs */}
-              <div className="card card--stat stat-card list-card">
-                <div className="card-top">
-                  <h3>TOP HUBS</h3>
-                  <MapPin size={20} color="#64748b" />
-                </div>
-                <ul>
-                  {stats.topHubs.map(([hub, count], index) => (
-                    <li key={hub}>
-                      <div className="list-item-content">
-                        <span className="item-rank">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="item-name">{hub}</span>
-                        <span className="item-count">{count}</span>
-                      </div>
-                      <div className="list-bar">
-                        <div
-                          className="list-bar-fill dark"
-                          style={{ width: `${(count / stats.maxHub) * 100}%` }}
-                        ></div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Card 3: Idiomas Falados */}
-              <div className="card card--stat stat-card list-card">
-                <div className="card-top">
-                  <h3>IDIOMAS FALADOS</h3>
-                  <Languages size={20} color="#64748b" />
-                </div>
-                <ul>
-                  {stats.topSpeaks.map(([lang, count]) => (
-                    <li key={lang}>
-                      <div className="list-item-content">
-                        <span className="item-name">
-                          {translateLanguageName(lang, t)}
-                        </span>
-                        <span className="item-count">{count} pessoas</span>
-                      </div>
-                      <div className="list-bar">
-                        <div
-                          className="list-bar-fill orange"
-                          style={{
-                            width: `${(count / stats.maxSpeak) * 100}%`,
-                          }}
-                        ></div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Card 4: Idiomas a Aprender */}
-              <div className="card card--stat stat-card list-card">
-                <div className="card-top">
-                  <h3>IDIOMAS A APRENDER</h3>
-                  <GraduationCap size={20} color="#64748b" />
-                </div>
-                <ul>
-                  {stats.topLearns.map(([lang, count]) => (
-                    <li key={lang}>
-                      <div className="list-item-content">
-                        <span className="item-name">
-                          {translateLanguageName(lang, t)}
-                        </span>
-                        <span className="item-count">{count} interessados</span>
-                      </div>
-                      <div className="list-bar">
-                        <div
-                          className="list-bar-fill yellow"
-                          style={{
-                            width: `${(count / stats.maxLearn) * 100}%`,
-                          }}
-                        ></div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Card 5: Mapa de Bandeiras (países de origem dos usuários) —
-                  agregação independente de useCountryProgress.js, que é por
-                  sessão/parceiro (Dashboard/Perfil), não por profiles.country. */}
-              <div className="card card--stat stat-card admin-country-map-card">
-                <div className="card-top">
-                  <h3>PAÍSES DE ORIGEM</h3>
-                  <Globe2 size={20} color="#64748b" />
-                </div>
-                <p className="admin-country-map-total">
-                  {stats.originCountries.length} países
-                </p>
-                <div className="admin-country-flags-grid">
-                  {stats.originCountries.map((country) => {
-                    const flagUrl = getFlagUrl(country.code);
-                    if (!flagUrl) return null;
-
-                    const countryName = t(`countries.${country.code}`);
-
-                    return (
-                      <button
-                        type="button"
-                        key={country.code}
-                        className="admin-country-flag-item unlocked"
-                        onClick={() => setSelectedOriginCountry(country)}
-                        title={countryName}
-                        aria-label={`${countryName}: ${country.count} usuário(s)`}
-                      >
-                        <img
-                          src={flagUrl}
-                          alt={countryName}
-                          className="admin-country-flag-img"
-                        />
-                        <span className="admin-country-flag-badge">
-                          {country.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-
-                  {lockedOriginCountries.map((country) => {
-                    const flagUrl = getFlagUrl(country.code);
-                    if (!flagUrl) return null;
-
-                    const countryName = t(`countries.${country.code}`);
-
-                    return (
-                      <button
-                        type="button"
-                        key={country.code}
-                        className="admin-country-flag-item locked"
-                        disabled
-                        title={countryName}
-                        aria-label={`${countryName}: nenhum usuário`}
-                      >
-                        <img
-                          src={flagUrl}
-                          alt={countryName}
-                          className="admin-country-flag-img"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* HEADER DA TABELA */}
-            <div className="admin-section">
-              {/* Linha 1: título + contador (inalterado) */}
-              <div className="management-header">
-                <h2 className="main-heading">Usuários da plataforma</h2>
-                <p className="results-count">
-                  {filteredUsers.length} • RESULTADOS
-                </p>
-              </div>
-
-              {/* Linha 2: status (esquerda) + busca (direita) */}
-              <div className="admin-toolbar-row">
-                <div
-                  className="admin-status-filter"
-                  role="group"
-                  aria-label={td("adminPage.statusFilter.label")}
-                >
-                  <button
-                    type="button"
-                    className={`admin-status-filter-btn${statusFilter === "all" ? " active" : ""}`}
-                    onClick={() => setStatusFilter("all")}
-                  >
-                    {td("adminPage.statusFilter.all")}
-                  </button>
-                  <button
-                    type="button"
-                    className={`admin-status-filter-btn approved${statusFilter === "approved" ? " active" : ""}`}
-                    onClick={() => setStatusFilter("approved")}
-                  >
-                    {td("adminPage.statusFilter.approved")}
-                  </button>
-                  <button
-                    type="button"
-                    className={`admin-status-filter-btn pending${statusFilter === "pending" ? " active" : ""}`}
-                    onClick={() => setStatusFilter("pending")}
-                  >
-                    {td("adminPage.statusFilter.pending")}
-                  </button>
-                </div>
-
-                <div className="search-wrapper">
-                  <svg
-                    className="search-icon"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#94a3b8"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
-                  <input
-                    type="text"
-                    className="input search-input"
-                    placeholder="Buscar por nome, e-mail, local ou idioma..."
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* Linha 3: país/hub/ordenação (esquerda) + exportação (direita) —
-                  align-items:flex-start pra os dois grupos começarem na
-                  mesma altura, mesmo o bloco de exportar sendo mais alto
-                  (botão + checkbox embaixo). */}
-              <div className="admin-toolbar-row admin-toolbar-row--top">
-                <div className="admin-secondary-filters">
-                  {/* input+datalist (nativo, sem lib nova) em vez de <select>
-                      — dá pra digitar pra filtrar as opções. Texto que não
-                      bate com nenhuma opção do datalist não quebra o
-                      filtro: countryFilter/hubFilter só saem de "all"
-                      quando há correspondência exata (ver acima). */}
-                  <input
-                    type="text"
-                    list="admin-country-options"
-                    className="admin-select-sm admin-filter-input"
-                    placeholder="País"
-                    value={countryInputValue}
-                    onChange={(e) => setCountryInputValue(e.target.value)}
-                    aria-label="Filtrar por país"
-                  />
-                  <datalist id="admin-country-options">
-                    {countryOptions.map((country) => (
-                      <option key={country.code} value={country.name} />
+                  <ul>
+                    {stats.topSpeaks.map(([lang, count]) => (
+                      <li key={lang}>
+                        <div className="list-item-content">
+                          <span className="item-name">
+                            {translateLanguageName(lang, t)}
+                          </span>
+                          <span className="item-count">{count} pessoas</span>
+                        </div>
+                        <div className="list-bar">
+                          <div
+                            className="list-bar-fill orange"
+                            style={{
+                              width: `${(count / stats.maxSpeak) * 100}%`,
+                            }}
+                          ></div>
+                        </div>
+                      </li>
                     ))}
-                  </datalist>
+                  </ul>
+                </div>
 
-                  <input
-                    type="text"
-                    list="admin-hub-options"
-                    className="admin-select-sm admin-filter-input"
-                    placeholder="Hub"
-                    value={hubInputValue}
-                    onChange={(e) => setHubInputValue(e.target.value)}
-                    aria-label="Filtrar por hub"
-                  />
-                  <datalist id="admin-hub-options">
-                    {hubOptions.map((hub) => (
-                      <option key={hub} value={hub} />
+                {/* Card 4: Idiomas a Aprender */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>IDIOMAS A APRENDER</h3>
+                    <GraduationCap size={20} color="#64748b" />
+                  </div>
+                  <ul>
+                    {stats.topLearns.map(([lang, count]) => (
+                      <li key={lang}>
+                        <div className="list-item-content">
+                          <span className="item-name">
+                            {translateLanguageName(lang, t)}
+                          </span>
+                          <span className="item-count">{count} interessados</span>
+                        </div>
+                        <div className="list-bar">
+                          <div
+                            className="list-bar-fill yellow"
+                            style={{
+                              width: `${(count / stats.maxLearn) * 100}%`,
+                            }}
+                          ></div>
+                        </div>
+                      </li>
                     ))}
-                  </datalist>
-
-                  <select
-                    className="admin-select-sm"
-                    value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value)}
-                    aria-label="Ordenar por data de inscrição"
-                  >
-                    <option value="random">Data de inscrição</option>
-                    <option value="oldest">Mais antigos primeiro</option>
-                    <option value="newest">Mais recentes primeiro</option>
-                  </select>
+                  </ul>
                 </div>
 
-                {/* EXPORTAÇÃO CSV — client-side, sem Edge Function (mesmo
-                    princípio do botão "Baixar imagem" do modal de
-                    comprovante). Botão único: sempre exporta filteredUsers,
-                    que já reflete todos os filtros acima (sem filtro
-                    nenhum ativo, filteredUsers === users). Checkbox abaixo
-                    do botão, discreta — a decisão de incluir contato não
-                    precisa do mesmo destaque do botão em si. */}
-                <div className="admin-export-band">
-                  <button
-                    type="button"
-                    className="btn btn-secondary admin-export-btn"
-                    onClick={handleExportUsers}
-                  >
-                    <Download size={14} />
-                    Exportar
-                  </button>
+                {/* Card 5: Mapa de Bandeiras (países de origem dos usuários) —
+                    agregação independente de useCountryProgress.js, que é por
+                    sessão/parceiro (Dashboard/Perfil), não por profiles.country. */}
+                <div className="card card--stat stat-card admin-country-map-card">
+                  <div className="card-top">
+                    <h3>PAÍSES DE ORIGEM</h3>
+                    <Globe2 size={20} color="#64748b" />
+                  </div>
+                  <p className="admin-country-map-total">
+                    {stats.originCountries.length} países
+                  </p>
+                  <div className="admin-country-flags-grid">
+                    {stats.originCountries.map((country) => {
+                      const flagUrl = getFlagUrl(country.code);
+                      if (!flagUrl) return null;
 
-                  <label className="admin-export-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={includeContactInExport}
-                      onChange={(e) => setIncludeContactInExport(e.target.checked)}
-                    />
-                    Incluir contato (email/telefone)
-                  </label>
-                </div>
-              </div>
+                      const countryName = t(`countries.${country.code}`);
 
-              {/* TABELA */}
-              <div className="table-container">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>USUÁRIO</th>
-                      <th>LOCALIZAÇÃO</th>
-                      <th>IDIOMAS</th>
-                      <th>STATUS</th>
-                      <th>AÇÕES</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredUsers.map((user) => {
-                      const countryInfo = getCountryInfo(user.country, t);
                       return (
-                        <tr key={user.id}>
-                          <td>
-                            <div className="user-cell">
-                              <PersonAvatar
-                                photoUrl={user.photo_url}
-                                seed={user.id}
-                                name={user.full_name}
-                                className="user-avatar"
-                              />
-                              <div>
-                                <p className="user-name">
-                                  {user.full_name || "Sem nome"}
-                                </p>
-                                <p className="user-email">{user.email}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <div className="location-cell">
-                              <div className="location-cell-top">
-                                {countryInfo.flag ? (
-                                  <img
-                                    src={countryInfo.flag}
-                                    alt="Flag"
-                                    className="flag-icon"
-                                  />
-                                ) : (
-                                  <span className="flag-placeholder">FLAG</span>
-                                )}
-                                <p className="table-text-small">
-                                  {countryInfo.name}
-                                </p>
-                              </div>
-                              <p className="table-text fw-medium">
-                                {user.hub || "N/A"}
-                              </p>
-                            </div>
-                          </td>
-                          <td>
-                            <div className="admin-languages-cell">
-                              {user.speaks && (
-                                <div className="lang-group">
-                                  <span className="lang-label">DOMINA</span>
-                                  <div className="lang-chips">
-                                    {parseLanguageString(user.speaks).map((lang) => (
-                                      <span key={lang.name} className="chip outline">
-                                        {translatedLanguageLabel(lang, t)}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                              {user.learns && (
-                                <div className="lang-group">
-                                  <span className="lang-label">APRENDE</span>
-                                  <div className="lang-chips">
-                                    {parseLanguageString(user.learns).map((lang) => (
-                                      <span key={lang.name} className="chip orange">
-                                        {translatedLanguageLabel(lang, t)}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                          <td>
-                            {user.is_approved ? (
-                              <span className="admin-status-badge approved">
-                                <span className="dot"></span> APROVADO
-                              </span>
-                            ) : (
-                              <span className="admin-status-badge pending">
-                                <span className="dot"></span> PENDENTE
-                              </span>
-                            )}
-                            {!user.is_approved && user.email_unconfirmed && (
-                              <span className="admin-email-unconfirmed">
-                                {td("adminPage.emailNotConfirmed")}
-                              </span>
-                            )}
-                          </td>
-                          <td>
-                            <div className="actions-cell">
-                              {!user.is_approved && (
-                                <button
-                                  className="btn btn-ghost btn-approve-text"
-                                  onClick={(e) => approveUser(user, e)}
-                                  aria-label={`Aprovar ${user.full_name || "usuário"}`}
-                                >
-                                  <Check size={14} />
-                                  Aprovar
-                                </button>
-                              )}
-                              <button
-                                className="btn btn-secondary btn-details"
-                                onClick={() => setSelectedUser(user)}
-                                aria-label={`Visualizar ${user.full_name || "usuário"}`}
-                              >
-                                <Eye size={14} />
-                              </button>
-                              <button
-                                className="btn btn-danger btn-delete-user"
-                                onClick={(e) => requestDeleteUser(user, e)}
-                                aria-label={`Excluir ${user.full_name || "usuário"}`}
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
+                        <button
+                          type="button"
+                          key={country.code}
+                          className="admin-country-flag-item unlocked"
+                          onClick={() => setSelectedOriginCountry(country)}
+                          title={countryName}
+                          aria-label={`${countryName}: ${country.count} usuário(s)`}
+                        >
+                          <img
+                            src={flagUrl}
+                            alt={countryName}
+                            className="admin-country-flag-img"
+                          />
+                          <span className="admin-country-flag-badge">
+                            {country.count}
+                          </span>
+                        </button>
                       );
                     })}
-                    {filteredUsers.length === 0 && (
-                      <tr>
-                        <td
-                          colSpan="5"
-                          className="text-center py-4 empty-state"
+
+                    {lockedOriginCountries.map((country) => {
+                      const flagUrl = getFlagUrl(country.code);
+                      if (!flagUrl) return null;
+
+                      const countryName = t(`countries.${country.code}`);
+
+                      return (
+                        <button
+                          type="button"
+                          key={country.code}
+                          className="admin-country-flag-item locked"
+                          disabled
+                          title={countryName}
+                          aria-label={`${countryName}: nenhum usuário`}
                         >
-                          Nenhum usuário encontrado.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                          <img
+                            src={flagUrl}
+                            alt={countryName}
+                            className="admin-country-flag-img"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-            </div>
-          </>
-        )}
-      </div>
+            )}
 
-      <div className="sessions-section">
-        <div className="card-top">
-          <h3>ÚLTIMAS SESSÕES</h3>
-        </div>
-
-        <div className="sessions-list">
-          {sessions.length === 0 ? (
-            <p className="empty-sessions">Nenhuma sessão registrada.</p>
-          ) : (
-            sessions.map((session) => (
-              <div key={session.id} className="session-item dotted-texture">
-                <div className="session-info">
-                  <h4>
-                    {session.host_name} ↔ {session.partner_name}
-                  </h4>
-
-                  <p>📅 {formatSessionDate(session.date, i18n.resolvedLanguage)}</p>
-
-                  <p>⏱️ {session.duration} minutos</p>
-
-                  {session.languages && (
-                    <p>🌎 {formatLanguages(session.languages, t)}</p>
-                  )}
-
-                  {session.notes && <p>📝 {session.notes}</p>}
+            {/* HEADER DA TABELA */}
+            {activeTab === "usuarios" && (
+              <div className="admin-section">
+                {/* Linha 1: título + contador (inalterado) */}
+                <div className="management-header">
+                  <h2 className="main-heading">Usuários da plataforma</h2>
+                  <p className="results-count">
+                    {filteredUsers.length} • RESULTADOS
+                  </p>
                 </div>
 
-                {session.session_photo_url && (
-                  <img
-                    src={session.session_photo_url}
-                    alt="Comprovante"
-                    className="session-proof"
-                    onClick={() => setSelectedImage(session)}
-                    loading="lazy"
-                  />
+                {/* Linha 2: status (esquerda) + busca (direita) */}
+                <div className="admin-toolbar-row">
+                  <div
+                    className="admin-status-filter"
+                    role="group"
+                    aria-label={td("adminPage.statusFilter.label")}
+                  >
+                    <button
+                      type="button"
+                      className={`admin-status-filter-btn${statusFilter === "all" ? " active" : ""}`}
+                      onClick={() => setStatusFilter("all")}
+                    >
+                      {td("adminPage.statusFilter.all")}
+                    </button>
+                    <button
+                      type="button"
+                      className={`admin-status-filter-btn approved${statusFilter === "approved" ? " active" : ""}`}
+                      onClick={() => setStatusFilter("approved")}
+                    >
+                      {td("adminPage.statusFilter.approved")}
+                    </button>
+                    <button
+                      type="button"
+                      className={`admin-status-filter-btn pending${statusFilter === "pending" ? " active" : ""}`}
+                      onClick={() => setStatusFilter("pending")}
+                    >
+                      {td("adminPage.statusFilter.pending")}
+                    </button>
+                  </div>
+
+                  <div className="search-wrapper">
+                    <svg
+                      className="search-icon"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#94a3b8"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input
+                      type="text"
+                      className="input search-input"
+                      placeholder="Buscar por nome, e-mail, local ou idioma..."
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Linha 3: país/hub/ordenação (esquerda) + exportação (direita) —
+                    align-items:flex-start pra os dois grupos começarem na
+                    mesma altura, mesmo o bloco de exportar sendo mais alto
+                    (botão + checkbox embaixo). */}
+                <div className="admin-toolbar-row admin-toolbar-row--top">
+                  <div className="admin-secondary-filters">
+                    {/* input+datalist (nativo, sem lib nova) em vez de <select>
+                        — dá pra digitar pra filtrar as opções. Texto que não
+                        bate com nenhuma opção do datalist não quebra o
+                        filtro: countryFilter/hubFilter só saem de "all"
+                        quando há correspondência exata (ver acima). */}
+                    <input
+                      type="text"
+                      list="admin-country-options"
+                      className="admin-select-sm admin-filter-input"
+                      placeholder="País"
+                      value={countryInputValue}
+                      onChange={(e) => setCountryInputValue(e.target.value)}
+                      aria-label="Filtrar por país"
+                    />
+                    <datalist id="admin-country-options">
+                      {countryOptions.map((country) => (
+                        <option key={country.code} value={country.name} />
+                      ))}
+                    </datalist>
+
+                    <input
+                      type="text"
+                      list="admin-hub-options"
+                      className="admin-select-sm admin-filter-input"
+                      placeholder="Hub"
+                      value={hubInputValue}
+                      onChange={(e) => setHubInputValue(e.target.value)}
+                      aria-label="Filtrar por hub"
+                    />
+                    <datalist id="admin-hub-options">
+                      {hubOptions.map((hub) => (
+                        <option key={hub} value={hub} />
+                      ))}
+                    </datalist>
+
+                    <select
+                      className="admin-select-sm"
+                      value={sortOrder}
+                      onChange={(e) => setSortOrder(e.target.value)}
+                      aria-label="Ordenar por data de inscrição"
+                    >
+                      <option value="random">Data de inscrição</option>
+                      <option value="oldest">Mais antigos primeiro</option>
+                      <option value="newest">Mais recentes primeiro</option>
+                    </select>
+                  </div>
+
+                  {/* EXPORTAÇÃO CSV — client-side, sem Edge Function (mesmo
+                      princípio do botão "Baixar imagem" do modal de
+                      comprovante). Botão único: sempre exporta filteredUsers,
+                      que já reflete todos os filtros acima (sem filtro
+                      nenhum ativo, filteredUsers === users). Checkbox abaixo
+                      do botão, discreta — a decisão de incluir contato não
+                      precisa do mesmo destaque do botão em si. */}
+                  <div className="admin-export-band">
+                    <button
+                      type="button"
+                      className="btn btn-secondary admin-export-btn"
+                      onClick={handleExportUsers}
+                    >
+                      <Download size={14} />
+                      Exportar
+                    </button>
+
+                    <label className="admin-export-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={includeContactInExport}
+                        onChange={(e) => setIncludeContactInExport(e.target.checked)}
+                      />
+                      Incluir contato (email/telefone)
+                    </label>
+                  </div>
+                </div>
+
+                {/* TABELA */}
+                <div className="table-container">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>USUÁRIO</th>
+                        <th>LOCALIZAÇÃO</th>
+                        <th>IDIOMAS</th>
+                        <th>STATUS</th>
+                        <th>AÇÕES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleUsers.map((user) => {
+                        const countryInfo = getCountryInfo(user.country, t);
+                        return (
+                          <tr key={user.id}>
+                            <td>
+                              <div className="user-cell">
+                                <PersonAvatar
+                                  photoUrl={user.photo_url}
+                                  seed={user.id}
+                                  name={user.full_name}
+                                  className="user-avatar"
+                                />
+                                <div>
+                                  <p className="user-name">
+                                    {user.full_name || "Sem nome"}
+                                  </p>
+                                  <p className="user-email">{user.email}</p>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="location-cell">
+                                <div className="location-cell-top">
+                                  {countryInfo.flag ? (
+                                    <img
+                                      src={countryInfo.flag}
+                                      alt="Flag"
+                                      className="flag-icon"
+                                    />
+                                  ) : (
+                                    <span className="flag-placeholder">FLAG</span>
+                                  )}
+                                  <p className="table-text-small">
+                                    {countryInfo.name}
+                                  </p>
+                                </div>
+                                <p className="table-text fw-medium">
+                                  {user.hub || "N/A"}
+                                </p>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="admin-languages-cell">
+                                {user.speaks && (
+                                  <div className="lang-group">
+                                    <span className="lang-label">DOMINA</span>
+                                    <div className="lang-chips">
+                                      {parseLanguageString(user.speaks).map((lang) => (
+                                        <span key={lang.name} className="chip outline">
+                                          {translatedLanguageLabel(lang, t)}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                                {user.learns && (
+                                  <div className="lang-group">
+                                    <span className="lang-label">APRENDE</span>
+                                    <div className="lang-chips">
+                                      {parseLanguageString(user.learns).map((lang) => (
+                                        <span key={lang.name} className="chip orange">
+                                          {translatedLanguageLabel(lang, t)}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                            <td>
+                              {user.is_approved ? (
+                                <span className="admin-status-badge approved">
+                                  <span className="dot"></span> APROVADO
+                                </span>
+                              ) : (
+                                <span className="admin-status-badge pending">
+                                  <span className="dot"></span> PENDENTE
+                                </span>
+                              )}
+                              {!user.is_approved && user.email_unconfirmed && (
+                                <span className="admin-email-unconfirmed">
+                                  {td("adminPage.emailNotConfirmed")}
+                                </span>
+                              )}
+                            </td>
+                            <td>
+                              <div className="actions-cell">
+                                {!user.is_approved && (
+                                  <button
+                                    className="btn btn-ghost btn-approve-text"
+                                    onClick={(e) => approveUser(user, e)}
+                                    aria-label={`Aprovar ${user.full_name || "usuário"}`}
+                                  >
+                                    <Check size={14} />
+                                    Aprovar
+                                  </button>
+                                )}
+                                <button
+                                  className="btn btn-secondary btn-details"
+                                  onClick={() => setSelectedUser(user)}
+                                  aria-label={`Visualizar ${user.full_name || "usuário"}`}
+                                >
+                                  <Eye size={14} />
+                                </button>
+                                <button
+                                  className="btn btn-danger btn-delete-user"
+                                  onClick={(e) => requestDeleteUser(user, e)}
+                                  aria-label={`Excluir ${user.full_name || "usuário"}`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {filteredUsers.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan="5"
+                            className="text-center py-4 empty-state"
+                          >
+                            Nenhum usuário encontrado.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {visibleUsers.length < filteredUsers.length && (
+                  <div className="admin-load-more">
+                    <button type="button" className="btn btn-secondary" onClick={loadMoreUsers}>
+                      {td("adminPage.loadMore")}
+                    </button>
+                  </div>
                 )}
               </div>
-            ))
-          )}
-        </div>
+            )}
+
+            {activeTab === "sessoes" && (
+              <div className="sessions-section">
+                <div className="card-top">
+                  <h3>ÚLTIMAS SESSÕES</h3>
+                </div>
+
+                <div className="sessions-list">
+                  {sessions.length === 0 ? (
+                    <p className="empty-sessions">Nenhuma sessão registrada.</p>
+                  ) : (
+                    visibleSessions.map((session) => (
+                      <div key={session.id} className="session-item dotted-texture">
+                        <div className="session-info">
+                          <h4>
+                            {session.host_name} ↔ {session.partner_name}
+                          </h4>
+
+                          <p>📅 {formatSessionDate(session.date, i18n.resolvedLanguage)}</p>
+
+                          <p>⏱️ {session.duration} minutos</p>
+
+                          {session.languages && (
+                            <p>🌎 {formatLanguages(session.languages, t)}</p>
+                          )}
+
+                          {session.notes && <p>📝 {session.notes}</p>}
+                        </div>
+
+                        {session.session_photo_url && (
+                          <img
+                            src={session.session_photo_url}
+                            alt="Comprovante"
+                            className="session-proof"
+                            onClick={() => setSelectedImage(session)}
+                            loading="lazy"
+                          />
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {visibleSessions.length < sessions.length && (
+                  <div className="admin-load-more">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setVisibleSessionsCount((count) => count + PAGE_SIZE)}
+                    >
+                      {td("adminPage.loadMore")}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
       </div>
       </div>
 

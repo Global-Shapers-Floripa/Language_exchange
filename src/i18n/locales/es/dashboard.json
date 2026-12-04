@@ -314,6 +314,13 @@
     "cta": "Quiero reportar algo"
   },
   "adminPage": {
+    "tabs": {
+      "label": "Secciones del panel de administración",
+      "data": "Datos",
+      "users": "Usuarios",
+      "sessions": "Sesiones"
+    },
+    "loadMore": "Ver más",
     "statusFilter": {
       "label": "Filtrar por estado",
       "all": "Todos",

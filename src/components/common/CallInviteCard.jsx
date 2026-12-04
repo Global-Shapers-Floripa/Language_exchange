@@ -243,7 +243,7 @@ const CallInviteCard = ({
     title: t("calls.calendarTitle", { name }),
     start: invite.chosen_time,
     durationMinutes: invite.duration_minutes,
-    details: [t("calls.calendarDetails"), languageNames(invite.languages), invite.meeting_link || t("calls.noLink")]
+    details: [t("calls.calendarDetails"), languageNames(invite.languages), invite.meeting_link || t("calls.calendarChatLink")]
       .filter(Boolean)
       .join("\n"),
     location: invite.meeting_link || "",

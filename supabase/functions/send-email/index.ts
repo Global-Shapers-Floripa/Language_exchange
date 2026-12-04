@@ -554,7 +554,7 @@ const TEMPLATES: Record<
       pt: {
         subject: `Call confirmada com ${data.partnerName || ""}`,
         body: `<p>Oi, ${recipientName}! Está marcado: <strong>${date}</strong>, ${duration} minutos.</p>`,
-        noLink: "Sem link ainda: combinem pelo WhatsApp ou e-mail.",
+        noLink: "Combinem o link pelo chat do Language Exchange.",
         calendarTitle: `Language Exchange: call com ${data.partnerName || ""}`,
         calendarDetails: "Call de prática de idiomas marcada pelo Language Exchange do Global Shapers Floripa.",
         calendarCta: "Adicionar ao Google Calendar",
@@ -563,7 +563,7 @@ const TEMPLATES: Record<
       en: {
         subject: `Call confirmed with ${data.partnerName || ""}`,
         body: `<p>Hi, ${recipientName}! You're all set: <strong>${date}</strong>, ${duration} minutes.</p>`,
-        noLink: "No link yet: sort it out over WhatsApp or email.",
+        noLink: "Agree on the call link in the Language Exchange chat.",
         calendarTitle: `Language Exchange: call with ${data.partnerName || ""}`,
         calendarDetails: "Language practice call scheduled through the Global Shapers Floripa Language Exchange.",
         calendarCta: "Add to Google Calendar",
@@ -572,7 +572,7 @@ const TEMPLATES: Record<
       es: {
         subject: `Llamada confirmada con ${data.partnerName || ""}`,
         body: `<p>¡Hola, ${recipientName}! Ya está agendada: <strong>${date}</strong>, ${duration} minutos.</p>`,
-        noLink: "Aún sin enlace: acuérdenlo por WhatsApp o correo.",
+        noLink: "Acuerden el enlace en el chat de Language Exchange.",
         calendarTitle: `Language Exchange: llamada con ${data.partnerName || ""}`,
         calendarDetails: "Llamada de práctica de idiomas agendada en el Language Exchange de Global Shapers Floripa.",
         calendarCta: "Añadir a Google Calendar",
