@@ -379,15 +379,6 @@ const CallInviteCard = ({
             {t("calls.addGoogle")}
           </a>
         </div>
-        {invite.meeting_link && !editingLink && (
-          <button
-            type="button"
-            className="call-text-btn"
-            onClick={() => setEditingLink(true)}
-          >
-            {t("calls.changeLink")}
-          </button>
-        )}
         {(!invite.meeting_link || editingLink) && (
           <form className="call-link-form" onSubmit={handleSaveLink} noValidate>
             <p className="call-link-hint">{t("calls.meetHint")}</p>
@@ -421,26 +412,39 @@ const CallInviteCard = ({
                 {linkError}
               </p>
             )}
-            {editingLink && (
-              <button
-                type="button"
-                className="call-text-btn"
-                onClick={handleCancelLinkEdit}
-                disabled={savingLink}
-              >
-                {t("calls.cancelChangeLink")}
-              </button>
-            )}
           </form>
         )}
-        <button
-          type="button"
-          className="call-text-btn call-text-btn--danger"
-          onClick={handleCancel}
-          disabled={busy}
-        >
-          {t("calls.cancel")}
-        </button>
+        {/* Links de texto numa linha só: Trocar link / Cancelar (edição) à
+            esquerda, Cancelar call (destrutiva) na ponta direita */}
+        <div className="call-text-links">
+          {invite.meeting_link && !editingLink && (
+            <button
+              type="button"
+              className="call-text-btn"
+              onClick={() => setEditingLink(true)}
+            >
+              {t("calls.changeLink")}
+            </button>
+          )}
+          {editingLink && (
+            <button
+              type="button"
+              className="call-text-btn"
+              onClick={handleCancelLinkEdit}
+              disabled={savingLink}
+            >
+              {t("calls.cancelChangeLink")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="call-text-btn call-text-btn--danger"
+            onClick={handleCancel}
+            disabled={busy}
+          >
+            {t("calls.cancel")}
+          </button>
+        </div>
       </Tag>
     );
   }

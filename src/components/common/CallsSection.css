@@ -234,6 +234,21 @@
   cursor: not-allowed;
 }
 
+/* Call confirmada: "Trocar link" / "Cancelar" e "Cancelar call" lado a
+   lado; quebra linha só se não couber (celular) */
+.call-text-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+/* Ação destrutiva: vermelha sempre (não só no hover) e na ponta direita */
+.call-text-links .call-text-btn--danger {
+  margin-left: auto;
+  color: var(--color-error);
+}
+
 .calls-declined-hint {
   display: flex;
   flex-wrap: wrap;
