@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, MoreHorizontal, Info } from "lucide-react";
 import PersonAvatar from "../../components/common/PersonAvatar";
@@ -11,6 +11,7 @@ import { useChatThread } from "../../hooks/useChatThread";
 import { respondCallInvite, cancelCallInvite } from "../../hooks/useCallInvites";
 import ChatComposer from "./ChatComposer";
 import { dayKey, formatDayLabel, formatTime, toDateLocale } from "./chatFormat";
+import { confirmClearConversation } from "./confirmClearConversation";
 
 // Distância do fim (px) em que ainda consideramos "lá embaixo" — mensagem
 // nova só rola a tela sozinha se a pessoa não estiver lendo algo antigo.
@@ -25,6 +26,7 @@ const LOAD_OLDER_PX = 60;
 // conectou). Conversa de conexão desfeita, com mensagens, abre normalmente.
 const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
   const { t, i18n } = useTranslation("messages");
+  const navigate = useNavigate();
   const {
     messages,
     loading,
@@ -154,6 +156,15 @@ const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
     updateInvite(await cancelCallInvite(inviteId));
   };
 
+  // =========================
+  // APAGAR CONVERSA (só para mim)
+  // =========================
+  // Depois de apagar, volta para a lista — a conversa já saiu dela.
+  const handleClearConversation = async () => {
+    setMenuOpen(false);
+    if (await confirmClearConversation(partnerId, partnerName, t)) navigate("/messages");
+  };
+
   const renderMessage = (message) => {
     const mine = message.sender_id === userId;
 
@@ -243,6 +254,14 @@ const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
                 }}
               >
                 {t("report")}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="chat-menu-danger"
+                onClick={handleClearConversation}
+              >
+                {t("clearConversation")}
               </button>
             </div>
           )}

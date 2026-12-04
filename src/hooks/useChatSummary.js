@@ -191,6 +191,29 @@ export const markConversationReadLocally = (partnerId) => {
   });
 };
 
+// "Apagar conversa" só para mim (clear_chat_conversation, migration
+// 20261212120000_chat_clear_conversation.sql): o banco passa a esconder as
+// mensagens até agora, e a conversa sai da lista na hora. Volta sozinha se
+// chegar mensagem nova (applyMessage → refreshChatSummary). Devolve true se
+// deu certo.
+export const clearConversation = async (partnerId) => {
+  try {
+    const { data, error } = await supabase.rpc("clear_chat_conversation", { p_partner_id: partnerId });
+    if (error) throw error;
+    if (!data) throw new Error("Conversa não apagada.");
+  } catch (err) {
+    console.error("Erro ao apagar conversa:", err);
+    return false;
+  }
+
+  if (activePartnerId === partnerId) activePartnerId = null;
+  setState({ conversations: state.conversations.filter((c) => c.partner_id !== partnerId) });
+  // Uma busca do resumo que começou antes de apagar pode ter trazido a
+  // conversa de volta
+  refreshChatSummary();
+  return true;
+};
+
 // Mensagem (ou cartão de convite) que EU acabei de criar — o canal só traz
 // as que chegam para mim
 export const recordOwnMessage = (message) => {

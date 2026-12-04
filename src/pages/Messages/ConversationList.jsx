@@ -1,13 +1,17 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Trash2 } from "lucide-react";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import { formatListTime, toDateLocale } from "./chatFormat";
+import { confirmClearConversation } from "./confirmClearConversation";
 
 // Lista de conversas (coluna da esquerda no desktop, tela inteira no
 // celular). Só aparecem conversas com pelo menos uma mensagem; a ordem vem
 // pronta de get_chat_conversations (mais recente primeiro).
-const ConversationList = ({ conversations, profilesById, userId, activePartnerId }) => {
+// onCleared: chamado depois de "Apagar conversa" dar certo (a página sai da
+// conversa se ela estava aberta).
+const ConversationList = ({ conversations, profilesById, userId, activePartnerId, onCleared }) => {
   const { t, i18n } = useTranslation("messages");
   // "Hoje" calculado uma vez, ao montar (não a cada render)
   const [today] = useState(() => new Date());
@@ -23,6 +27,10 @@ const ConversationList = ({ conversations, profilesById, userId, activePartnerId
     return conversation.last_sender_id === userId ? `${t("you")} ${text}` : text;
   };
 
+  const handleClear = async (partnerId, name) => {
+    if (await confirmClearConversation(partnerId, name, t)) onCleared?.(partnerId);
+  };
+
   return (
     <ul className="conversation-list">
       {conversations.map((conversation) => {
@@ -31,7 +39,7 @@ const ConversationList = ({ conversations, profilesById, userId, activePartnerId
         const isActive = conversation.partner_id === activePartnerId;
 
         return (
-          <li key={conversation.partner_id}>
+          <li key={conversation.partner_id} className="conversation-row">
             <Link
               to={`/messages/${conversation.partner_id}`}
               className={`conversation-item${isActive ? " conversation-item--active" : ""}${unread > 0 ? " conversation-item--unread" : ""}`}
@@ -59,6 +67,15 @@ const ConversationList = ({ conversations, profilesById, userId, activePartnerId
                 </div>
               </div>
             </Link>
+            <button
+              type="button"
+              className="conversation-clear-btn"
+              onClick={() => handleClear(conversation.partner_id, profile?.full_name)}
+              aria-label={t("clearConversation")}
+              title={t("clearConversation")}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </button>
           </li>
         );
       })}

@@ -24,5 +24,11 @@
   "loadError": "No se pudieron cargar los mensajes.",
   "callDeclined": "Ningún horario funcionó",
   "callEnded": "Llamada con {{name}}",
-  "notFound": "Conversación no encontrada."
+  "notFound": "Conversación no encontrada.",
+  "clearConversation": "Borrar conversación",
+  "clearConfirm": "¿Borrar esta conversación? Solo desaparece para ti; {{name}} sigue viendo los mensajes.",
+  "clearYes": "Borrar",
+  "clearCancel": "Cancelar",
+  "clearError": "No se pudo borrar la conversación. Inténtalo de nuevo.",
+  "otherPerson": "la otra persona"
 }
