@@ -252,7 +252,10 @@
     "title": "Insignias por conseguir",
     "holders_zero": "Nadie la ha conseguido aún",
     "holders_one": "1 persona ya la consiguió",
-    "holders_other": "{{count}} personas ya la consiguieron"
+    "holders_other": "{{count}} personas ya la consiguieron",
+    "holdersShort_zero": "Nadie aún",
+    "holdersShort_one": "1 persona",
+    "holdersShort_other": "{{count}} personas"
   },
   "badgeWall": {
     "sectionTitle": "Mural de Logros",

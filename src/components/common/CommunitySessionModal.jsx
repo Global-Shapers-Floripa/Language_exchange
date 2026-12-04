@@ -113,13 +113,15 @@ const CommunitySessionModal = ({ session, reaction, onClose }) => {
           </button>
 
           {session.session_photo_url && (
-            <img
-              src={session.session_photo_url}
-              alt={`${session.ownerName} & ${session.partnerName}`}
-              className="community-session-modal-image"
-              onClick={() => setIsImageExpanded(true)}
-              loading="lazy"
-            />
+            <div className="community-session-modal-photo">
+              <img
+                src={session.session_photo_url}
+                alt={`${session.ownerName} & ${session.partnerName}`}
+                className="community-session-modal-image"
+                onClick={() => setIsImageExpanded(true)}
+                loading="lazy"
+              />
+            </div>
           )}
 
           <SessionCardPeople

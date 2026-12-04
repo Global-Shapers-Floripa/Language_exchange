@@ -252,7 +252,10 @@
     "title": "Insígnias para conquistar",
     "holders_zero": "Ninguém conquistou ainda",
     "holders_one": "1 pessoa já conquistou",
-    "holders_other": "{{count}} pessoas já conquistaram"
+    "holders_other": "{{count}} pessoas já conquistaram",
+    "holdersShort_zero": "Ninguém ainda",
+    "holdersShort_one": "1 pessoa",
+    "holdersShort_other": "{{count}} pessoas"
   },
   "badgeWall": {
     "sectionTitle": "Mural de Conquistas",

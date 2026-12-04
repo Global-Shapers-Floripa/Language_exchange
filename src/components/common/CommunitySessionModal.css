@@ -38,14 +38,18 @@
   background: rgba(255, 115, 0, 0.85);
 }
 
+/* Foto INTEIRA (a maioria são prints de tela, mais largos que 4:3): largura
+   do modal, altura automática até 45vh, sem recorte. Foto vertical ou
+   quadrada não preenche a largura — as laterais ficam com o creme do site */
+.community-session-modal-photo {
+  background: var(--bg-cream, #FBF1E7);
+}
+
 .community-session-modal-image {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  /* 40vh pra o modal inteiro caber sem rolagem num notebook (~800px);
-     o cover recorta o excesso */
-  max-height: 40vh;
-  object-fit: cover;
-  object-position: center 30%;
+  height: auto;
+  max-height: 45vh;
+  object-fit: contain;
   display: block;
   cursor: pointer;
 }
@@ -221,7 +225,7 @@
   }
 
   .community-session-modal-image {
-    max-height: 32vh;
+    max-height: 36vh;
   }
 
   .community-session-modal-content {
