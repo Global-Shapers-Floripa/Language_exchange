@@ -155,6 +155,7 @@
     "link": "Video call link (optional)",
     "generateJitsi": "Create a Jitsi room",
     "openMeet": "Create in Google Meet",
+    "meetHint": "In Meet, click New meeting → Create a meeting for later, copy the link and paste it here.",
     "noLink": "No link yet: sort it out over WhatsApp or email.",
     "send": "Send invite",
     "sending": "Sending...",

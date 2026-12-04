@@ -22,6 +22,11 @@ import Camera from "../../assets/camera.png";
 import "./dashboard.css";
 import "../Resources/recursos.css";
 
+// Banner do grupo do WhatsApp ("Toda a comunidade em um só lugar") em
+// stand-by: escondido por enquanto, sem apagar o componente. Para voltar a
+// mostrar, é só trocar para true.
+const SHOW_WHATSAPP_BANNER = false;
+
 // Preview dos 4 recursos "balão" da página /resources — mantido em sincronia
 // manual com resourceList em Recursos.jsx (mesma lógica de duplicação já
 // usada em matchService/usePartners neste projeto).
@@ -266,7 +271,7 @@ const Dashboard = () => {
         <PushCard />
 
         {/* BANNER WHATSAPP */}
-        <WhatsAppBanner />
+        {SHOW_WHATSAPP_BANNER && <WhatsAppBanner />}
 
         {/* SEÇÃO DASHBOARD (ESTATÍSTICAS) */}
         <div className="dashboard-stats-section">

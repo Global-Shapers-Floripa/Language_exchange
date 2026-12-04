@@ -155,6 +155,7 @@
     "link": "Enlace de la videollamada (opcional)",
     "generateJitsi": "Crear sala de Jitsi",
     "openMeet": "Crear en Google Meet",
+    "meetHint": "En Meet, haz clic en Nueva reunión → Crear una reunión para más tarde, copia el enlace y pégalo aquí.",
     "noLink": "Aún sin enlace: acuérdenlo por WhatsApp o correo.",
     "send": "Enviar invitación",
     "sending": "Enviando...",

@@ -86,8 +86,10 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
       prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code],
     );
 
+  // Página inicial do Meet (não meet.new, que já entrava numa chamada) —
+  // a dica abaixo dos botões explica como criar a reunião pra depois
   const handleOpenMeet = () => {
-    window.open("https://meet.google.com/new", "_blank", "noopener,noreferrer");
+    window.open("https://meet.google.com/", "_blank", "noopener,noreferrer");
   };
 
   // =========================
@@ -292,6 +294,7 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
           {t("calls.openMeet")}
         </button>
       </div>
+      <p className="propose-call-hint">{t("calls.meetHint")}</p>
       {!meetingLink.trim() && <p className="propose-call-hint">{t("calls.noLink")}</p>}
 
       {error && <p className="propose-call-error">{error}</p>}
