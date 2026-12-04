@@ -168,6 +168,52 @@
   height: 46px;
 }
 
+/* Variante "compact" — só no modal da Comunidade (CommunitySessionModal),
+   pra caber sem rolagem numa tela de notebook */
+.session-card-v2-people--compact {
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.session-card-person--compact {
+  gap: 2px;
+}
+
+.session-card-person--compact .session-card-person-avatar {
+  margin-bottom: 2px;
+}
+
+.session-card-person--compact .session-card-person-name {
+  font-size: 0.95rem;
+}
+
+.session-card-person-place {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.session-card-person-place img {
+  flex-shrink: 0;
+  width: 18px;
+  height: 13px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.session-card-person-place span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Até aqui, .session-card-v2-people / .session-card-person-* são do bloco
    "participantes" dos MODAIS de detalhe (SessionCardPeople). O card da grade
    usa só as classes .session-card-caption-* abaixo — um não afeta o outro. */
@@ -175,8 +221,8 @@
 /* =========================
    LEGENDA SOBRE A FOTO
 ========================= */
-/* Faixa com degradê na parte de baixo da foto: pessoa A à esquerda, ⇄ no
-   meio, pessoa B à direita. Cada pessoa em coluna: avatar, nome,
+/* Faixa com degradê na parte de baixo da foto, dividida em duas metades
+   (pessoa A | pessoa B) com o ⇄ no meio. Cada pessoa em coluna: avatar, nome,
    bandeira + hub (avatar 38px). Padding enxuto pra faixa ficar em ~40% da
    foto no card de 4 colunas; o degradê só escurece de verdade embaixo */
 .session-card-caption {
@@ -193,18 +239,16 @@
   color: white;
 }
 
+/* Cada pessoa centralizada na própria metade (antes ficava encostada no
+   canto e tampava a "janelinha" da outra pessoa nas fotos de chamada) */
 .session-card-caption-person {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 1px;
-}
-
-.session-card-caption-person--right {
-  align-items: flex-end;
-  text-align: right;
 }
 
 .session-card-caption-avatar {
@@ -227,6 +271,7 @@
   max-width: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   font-size: 0.66rem;
   line-height: 1.2;

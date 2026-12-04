@@ -15,11 +15,34 @@ import "./SessionCard.css";
 const AVATAR_SIZE = {
   md: 60,
   lg: 88,
+  compact: 48,
 };
 
 const SessionCardPerson = ({ person, size = "md" }) => {
   const flagUrl = getFlagUrl(person.countryCode);
-  const sizeModifier = size === "lg" ? " session-card-person--lg" : "";
+  const sizeModifier = size === "md" ? "" : ` session-card-person--${size}`;
+
+  // Compacto (modal da Comunidade): bandeira pequena + hub numa linha só
+  if (size === "compact") {
+    return (
+      <div className={`session-card-person${sizeModifier}`}>
+        <PersonAvatar
+          photoUrl={person.photoUrl}
+          seed={person.id}
+          name={person.name}
+          size={AVATAR_SIZE.compact}
+          className="session-card-person-avatar"
+        />
+        <p className="session-card-person-name">{person.name}</p>
+        {(flagUrl || person.hub) && (
+          <p className="session-card-person-place">
+            {flagUrl && <img src={flagUrl} alt={person.countryCode} />}
+            {person.hub && <span>{person.hub}</span>}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`session-card-person${sizeModifier}`}>
@@ -47,14 +70,15 @@ const SessionCardPerson = ({ person, size = "md" }) => {
 // também pelos modais de detalhe (Sessoes.jsx e CommunitySessionModal) pra
 // não duplicar esse layout fora do card. `size="lg"` dá mais destaque a esse
 // bloco dentro dos modais de detalhe, sem afetar o card da lista/grade, que
-// continua usando o tamanho padrão ("md").
+// continua usando o tamanho padrão ("md"). `size="compact"` é a versão
+// enxuta do modal da Comunidade (avatar menor, bandeira + hub numa linha).
 export const SessionCardPeople = ({ personA, personB, size = "md" }) => (
   <div
-    className={`session-card-v2-people${size === "lg" ? " session-card-v2-people--lg" : ""}`}
+    className={`session-card-v2-people${size === "md" ? "" : ` session-card-v2-people--${size}`}`}
   >
     <SessionCardPerson person={personA} size={size} />
     <span
-      className={`session-card-v2-swap-icon${size === "lg" ? " session-card-v2-swap-icon--lg" : ""}`}
+      className={`session-card-v2-swap-icon${size === "md" ? "" : ` session-card-v2-swap-icon--${size}`}`}
     >
       <ArrowLeftRight size={size === "lg" ? 24 : 18} />
     </span>
@@ -65,13 +89,13 @@ export const SessionCardPeople = ({ personA, personB, size = "md" }) => (
 // =========================
 // LEGENDA SOBRE A FOTO (só no card)
 // =========================
-const SessionCardCaptionPerson = ({ person, align = "left" }) => {
+const SessionCardCaptionPerson = ({ person }) => {
   const flagUrl = getFlagUrl(person.countryCode);
   // "N/A" é o valor de quando o hub não veio (usePublicSessions/useSessions)
   const hub = person.hub && person.hub !== "N/A" ? person.hub : "";
 
   return (
-    <div className={`session-card-caption-person session-card-caption-person--${align}`}>
+    <div className="session-card-caption-person">
       <PersonAvatar
         photoUrl={person.photoUrl}
         seed={person.id}
@@ -255,7 +279,7 @@ const SessionCard = ({
           <span className="session-card-caption-swap" aria-hidden="true">
             <ArrowLeftRight size={16} />
           </span>
-          <SessionCardCaptionPerson person={personB} align="right" />
+          <SessionCardCaptionPerson person={personB} />
         </div>
       </div>
 
