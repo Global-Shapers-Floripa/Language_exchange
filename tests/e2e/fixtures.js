@@ -42,7 +42,8 @@ export const test = base.extend({
     // cliques. Marca como "dispensado" (o banner continua aparecendo).
     await page.addInitScript((key) => {
       try {
-        window.localStorage.setItem(key, "true");
+        // roda no navegador (globalThis = window); o ESLint dos testes só conhece os globais do Node
+        globalThis.localStorage.setItem(key, "true");
       } catch {
         // sem localStorage: o pop-up aparece e o teste mostra o motivo
       }

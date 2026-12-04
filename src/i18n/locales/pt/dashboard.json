@@ -237,6 +237,8 @@
     "accessNow": "Acessar agora",
     "recommendedToolsTitle": "Ferramentas Recomendadas",
     "downloadPdf": "Baixar PDF",
+    "openPdf": "Abrir em nova aba",
+    "pdfNoPreview": "Este navegador não mostra o PDF aqui dentro. Abra em uma nova aba ou baixe o arquivo.",
     "tools": {
       "googleMeet": "Ideal para realizar chamadas de vídeo com seu parceiro de idioma. Funciona diretamente no navegador e não exige instalação.",
       "googleAgenda": "Use para marcar sessões de conversação, receber lembretes automáticos e evitar esquecer seus encontros.",

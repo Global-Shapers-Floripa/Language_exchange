@@ -237,6 +237,8 @@
     "accessNow": "Acceder ahora",
     "recommendedToolsTitle": "Herramientas Recomendadas",
     "downloadPdf": "Descargar PDF",
+    "openPdf": "Abrir en una pestaña nueva",
+    "pdfNoPreview": "Este navegador no muestra el PDF aquí. Ábrelo en una pestaña nueva o descarga el archivo.",
     "tools": {
       "googleMeet": "Ideal para hacer videollamadas con tu compañero de idioma. Funciona directamente en el navegador, sin necesidad de instalación.",
       "googleAgenda": "Úsalo para programar sesiones de conversación, recibir recordatorios automáticos y no olvidar tus encuentros.",
