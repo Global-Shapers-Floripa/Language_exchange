@@ -2,27 +2,33 @@
   "badges": {
     "polyglot": {
       "name": "Poliglota",
-      "description": "Praticou pelo menos 3 idiomas diferentes em sessões públicas registradas por você. Níveis em 3, 4 e 6 idiomas."
+      "description": "Praticou pelo menos 3 idiomas diferentes em sessões públicas registradas por você. Níveis em 3, 4 e 6 idiomas.",
+      "howTo": "Pratique idiomas diferentes em sessões públicas registradas por você. Níveis: {{levels}} idiomas."
     },
     "photoMemory": {
       "name": "Photo Memory",
-      "description": "Registrou pelo menos uma sessão pública com foto."
+      "description": "Registrou pelo menos uma sessão pública com foto.",
+      "howTo": "Registre uma sessão pública com foto."
     },
     "sessionsCount": {
       "name": "Praticante",
-      "description": "Registrou 1, 5, 10 ou 25 sessões públicas — contam só as sessões que você registrou, não as que participou como parceiro."
+      "description": "Registrou 1, 5, 10 ou 25 sessões públicas — contam só as sessões que você registrou, não as que participou como parceiro.",
+      "howTo": "Registre sessões públicas (contam só as que você registra). Níveis: {{levels}} sessões."
     },
     "hoursPracticed": {
       "name": "Dedicação",
-      "description": "Acumulou 10, 25 ou 50 horas em sessões públicas que você registrou (soma da duração das sessões) — não conta quando você foi só parceiro."
+      "description": "Acumulou 10, 25 ou 50 horas em sessões públicas que você registrou (soma da duração das sessões) — não conta quando você foi só parceiro.",
+      "howTo": "Some horas em sessões públicas registradas por você. Níveis: {{levels}} horas."
     },
     "loyalPartner": {
       "name": "Parceiro Fiel",
-      "description": "Teve 5 sessões públicas com a mesma pessoa, somando as que você registrou e as que participou como parceiro."
+      "description": "Teve 5 sessões públicas com a mesma pessoa, somando as que você registrou e as que participou como parceiro.",
+      "howTo": "Faça {{threshold}} sessões públicas com a mesma pessoa (registradas por você ou por ela)."
     },
     "icebreaker": {
       "name": "Quebra-Gelo",
-      "description": "Praticou com 10 pessoas diferentes em sessões públicas, contando as que você registrou e as que participou como parceiro."
+      "description": "Praticou com 10 pessoas diferentes em sessões públicas, contando as que você registrou e as que participou como parceiro.",
+      "howTo": "Pratique com {{threshold}} pessoas diferentes em sessões públicas (registradas por você ou por elas)."
     }
   },
   "languages": {

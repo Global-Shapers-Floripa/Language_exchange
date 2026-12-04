@@ -6,11 +6,12 @@ import {
   evaluateAllBadges,
 } from "../services/badgeService";
 
-// Quantas medalhas mostrar de início / a cada "carregar mais". A lista
-// inteira já vem pro cliente numa única leva (ver fetchBadges abaixo) —
-// comunidade pequena o suficiente pra não precisar de paginação de servidor
-// — então "carregar mais" só revela mais itens do array já em memória.
-const PAGE_SIZE = 12;
+// Quantas medalhas mostrar de início / a cada "carregar mais" (~6 linhas
+// numa tela de notebook). A lista inteira já vem pro cliente numa única
+// leva (ver fetchBadges abaixo) — comunidade pequena o suficiente pra não
+// precisar de paginação de servidor — então "carregar mais" só revela mais
+// itens do array já em memória.
+const PAGE_SIZE = 48;
 
 // Mural de conquistas da Comunidade: uma entrada por combinação (pessoa,
 // badge conquistado) — se 8 pessoas têm Photo Memory, são 8 entradas, uma
@@ -86,8 +87,15 @@ export const useCommunityBadges = () => {
 
   const loadMore = () => setVisibleCount((prev) => prev + PAGE_SIZE);
 
+  // Quantas pessoas têm cada badge (cada entrada já é uma pessoa + um badge)
+  const holderCounts = {};
+  allAchievements.forEach(({ badgeId }) => {
+    holderCounts[badgeId] = (holderCounts[badgeId] || 0) + 1;
+  });
+
   return {
     achievements: allAchievements.slice(0, visibleCount),
+    holderCounts,
     hasMore: visibleCount < allAchievements.length,
     loading,
     error,

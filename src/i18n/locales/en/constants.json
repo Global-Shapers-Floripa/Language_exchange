@@ -2,27 +2,33 @@
   "badges": {
     "polyglot": {
       "name": "Polyglot",
-      "description": "Practiced at least 3 different languages in your public sessions. Levels at 3, 4, and 6 languages."
+      "description": "Practiced at least 3 different languages in your public sessions. Levels at 3, 4, and 6 languages.",
+      "howTo": "Practice different languages in public sessions you logged. Levels: {{levels}} languages."
     },
     "photoMemory": {
       "name": "Photo Memory",
-      "description": "Registered at least one public session with a photo."
+      "description": "Registered at least one public session with a photo.",
+      "howTo": "Log a public session with a photo."
     },
     "sessionsCount": {
       "name": "Practitioner",
-      "description": "Logged 1, 5, 10, or 25 public sessions — only sessions you registered count, not ones where you were the partner."
+      "description": "Logged 1, 5, 10, or 25 public sessions — only sessions you registered count, not ones where you were the partner.",
+      "howTo": "Log public sessions (only the ones you log count). Levels: {{levels}} sessions."
     },
     "hoursPracticed": {
       "name": "Dedication",
-      "description": "Accumulated 10, 25, or 50 hours in public sessions you registered (sum of session duration) — doesn't count sessions where you were only the partner."
+      "description": "Accumulated 10, 25, or 50 hours in public sessions you registered (sum of session duration) — doesn't count sessions where you were only the partner.",
+      "howTo": "Add up hours in public sessions you logged. Levels: {{levels}} hours."
     },
     "loyalPartner": {
       "name": "Loyal Partner",
-      "description": "Had 5 public sessions with the same person, adding up the ones you registered and the ones you participated in as the partner."
+      "description": "Had 5 public sessions with the same person, adding up the ones you registered and the ones you participated in as the partner.",
+      "howTo": "Have {{threshold}} public sessions with the same person (logged by you or by them)."
     },
     "icebreaker": {
       "name": "Icebreaker",
-      "description": "Practiced with 10 different people in public sessions, counting the ones you registered and the ones you participated in as the partner."
+      "description": "Practiced with 10 different people in public sessions, counting the ones you registered and the ones you participated in as the partner.",
+      "howTo": "Practice with {{threshold}} different people in public sessions (logged by you or by them)."
     }
   },
   "languages": {

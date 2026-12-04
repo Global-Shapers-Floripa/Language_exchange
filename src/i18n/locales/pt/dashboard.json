@@ -240,7 +240,6 @@
     }
   },
   "communityPage": {
-    "subtitle": "Sessões e conquistas da comunidade.",
     "tabs": {
       "sessions": "Sessões",
       "badges": "Insígnias"
@@ -248,6 +247,12 @@
     "loading": "Carregando feed...",
     "loadError": "Erro ao carregar o feed: {{error}}",
     "empty": "Nenhuma sessão pública ainda. Quando alguém tornar uma sessão pública, ela aparece aqui."
+  },
+  "badgeCatalog": {
+    "title": "Insígnias para conquistar",
+    "holders_zero": "Ninguém conquistou ainda",
+    "holders_one": "1 pessoa já conquistou",
+    "holders_other": "{{count}} pessoas já conquistaram"
   },
   "badgeWall": {
     "sectionTitle": "Mural de Conquistas",

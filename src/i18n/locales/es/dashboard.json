@@ -240,7 +240,6 @@
     }
   },
   "communityPage": {
-    "subtitle": "Sesiones y logros de la comunidad.",
     "tabs": {
       "sessions": "Sesiones",
       "badges": "Insignias"
@@ -248,6 +247,12 @@
     "loading": "Cargando feed...",
     "loadError": "Error al cargar el feed: {{error}}",
     "empty": "Todavía no hay sesiones públicas. Cuando alguien haga una sesión pública, aparecerá aquí."
+  },
+  "badgeCatalog": {
+    "title": "Insignias por conseguir",
+    "holders_zero": "Nadie la ha conseguido aún",
+    "holders_one": "1 persona ya la consiguió",
+    "holders_other": "{{count}} personas ya la consiguieron"
   },
   "badgeWall": {
     "sectionTitle": "Mural de Logros",

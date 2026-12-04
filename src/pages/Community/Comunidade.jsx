@@ -8,6 +8,7 @@ import { useSessionReactions } from "../../hooks/useSessionReactions";
 import CommunitySessionModal from "../../components/common/CommunitySessionModal";
 import SessionCard from "../../components/common/SessionCard";
 import BadgeWall from "../../components/common/BadgeWall";
+import BadgeCatalog from "../../components/common/BadgeCatalog";
 
 import "./comunidade.css";
 
@@ -33,6 +34,7 @@ const Comunidade = () => {
 
   const {
     achievements,
+    holderCounts,
     hasMore,
     loading: loadingBadges,
     loadMore,
@@ -48,9 +50,6 @@ const Comunidade = () => {
     <DashboardLayout>
       <div className="community-header">
         <h2>{t("sidebar.community")}</h2>
-        <p className="community-subtitle">
-          {t("communityPage.subtitle")}
-        </p>
       </div>
 
       {/* ========================= */}
@@ -119,6 +118,7 @@ const Comunidade = () => {
 
       {activeTab === "insignias" && (
         <div className="community-badges-panel">
+          <BadgeCatalog holderCounts={holderCounts} loading={loadingBadges} />
           <BadgeWall
             achievements={achievements}
             hasMore={hasMore}

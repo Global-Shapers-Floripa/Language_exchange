@@ -7,6 +7,23 @@ import { formatSessionDate } from "../utils/sessionDate";
 import { LANGUAGES } from "../constants/languages";
 import { getCachedPublicSessions, setCachedPublicSessions } from "./useCache";
 
+const SESSION_FIELDS = `
+  id,
+  user_id,
+  date,
+  duration,
+  languages,
+  notes,
+  session_photo_url,
+  partner:profiles!partner_id (
+    id,
+    full_name,
+    hub,
+    country,
+    photo_url
+  )
+`;
+
 // Feed público: sessões com status = 'publica', visíveis para qualquer
 // usuário aprovado — não filtra por user_id/partner_id como useSessions.js.
 export const usePublicSessions = () => {
@@ -22,28 +39,32 @@ export const usePublicSessions = () => {
     try {
       setLoading(true);
 
-      const { data, error: fetchError } = await supabase
-        .from("sessions")
-        .select(
-          `
-            id,
-            user_id,
-            date,
-            duration,
-            languages,
-            notes,
-            session_photo_url,
-            partner:profiles!partner_id (
-              id,
-              full_name,
-              hub,
-              country,
-              photo_url
-            )
-          `,
-        )
-        .eq("status", "publica")
-        .order("date", { ascending: false });
+      // Ordem do feed: primeiro TODAS as sessões com foto, depois as sem
+      // foto, cada grupo da mais recente para a mais antiga. A ordem vem do
+      // banco (uma consulta por grupo, as duas ao mesmo tempo) e não de um
+      // sort na tela — assim uma paginação futura continua certa: pagina o
+      // grupo "com foto" até acabar e depois o "sem foto". Sem foto = NULL
+      // ou "" (versões antigas do site salvavam "").
+      const publicSessionsQuery = () =>
+        supabase
+          .from("sessions")
+          .select(SESSION_FIELDS)
+          .eq("status", "publica");
+
+      const [withPhoto, withoutPhoto] = await Promise.all([
+        publicSessionsQuery()
+          .not("session_photo_url", "is", null)
+          .neq("session_photo_url", "")
+          .order("date", { ascending: false })
+          .order("created_at", { ascending: false }),
+        publicSessionsQuery()
+          .or('session_photo_url.is.null,session_photo_url.eq.""')
+          .order("date", { ascending: false })
+          .order("created_at", { ascending: false }),
+      ]);
+
+      const fetchError = withPhoto.error || withoutPhoto.error;
+      const data = [...(withPhoto.data || []), ...(withoutPhoto.data || [])];
 
       if (fetchError) throw fetchError;
 
