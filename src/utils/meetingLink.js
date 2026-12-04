@@ -1,6 +1,7 @@
-// Link da videochamada colado no cartão de uma call já confirmada (RPC
-// set_call_meeting_link). Mesma regra da função no banco — migration
-// 20261211120000_call_meeting_link.sql; se mudar aqui, mudar lá também.
+// Link da videochamada: colado/trocado no cartão de uma call confirmada (RPC
+// set_call_meeting_link) e o link opcional de "Propor horário". Mesma regra
+// da função e da policy de INSERT de call_invites no banco — migration
+// 20261215120000_call_meeting_link_change.sql; se mudar aqui, mudar lá também.
 //
 // Só domínios de videochamada conhecidos (e não qualquer https): o link vira
 // o botão "Entrar na call" no cartão da outra pessoa, então não dá pra usar

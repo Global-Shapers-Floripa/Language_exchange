@@ -40,11 +40,11 @@ const getStaleErrorKey = (err) =>
   STALE_ERROR_PATTERNS.find(({ match }) => (err?.message || "").includes(match))?.key ||
   null;
 
-// Erros de set_call_meeting_link (migration 20261211120000_call_meeting_link.sql),
-// reconhecidos pelo código — não pelo texto
+// Erros de set_call_meeting_link (migrations 20261211120000_call_meeting_link.sql
+// e 20261215120000_call_meeting_link_change.sql), reconhecidos pelo código —
+// não pelo texto
 const LINK_ERROR_KEYS = {
   CL422: "calls.linkInvalid",
-  CL409: "calls.linkAlreadySet",
   CL410: "callInvites.alreadyChanged",
   42501: "calls.linkNotConnected",
 };
@@ -81,7 +81,8 @@ const CallInviteCard = ({
   const { t: tm } = useTranslation("messages");
   const Tag = as;
   const [busy, setBusy] = useState(false);
-  // Campo "Colar link da call" (call confirmada ainda sem link)
+  // Campo "Colar link da call" (call confirmada sem link, ou "Trocar link")
+  const [editingLink, setEditingLink] = useState(false);
   const [linkDraft, setLinkDraft] = useState("");
   const [linkError, setLinkError] = useState("");
   const [savingLink, setSavingLink] = useState(false);
@@ -213,13 +214,19 @@ const CallInviteCard = ({
       return;
     }
 
+    const isChange = Boolean(invite.meeting_link);
     setLinkError("");
     setSavingLink(true);
     try {
       await setCallMeetingLink(invite.id, link);
       setLinkDraft("");
+      setEditingLink(false);
       onRefresh?.();
-      Swal.fire({ text: t("calls.linkSaved"), icon: "success", confirmButtonColor: "#0B0829" });
+      Swal.fire({
+        text: t(isChange ? "calls.linkChanged" : "calls.linkSaved"),
+        icon: "success",
+        confirmButtonColor: "#0B0829",
+      });
     } catch (err) {
       console.error("Erro ao salvar link da call:", err);
       const key = LINK_ERROR_KEYS[err?.code];
@@ -227,12 +234,18 @@ const CallInviteCard = ({
         setLinkError(t("calls.errorGeneric"));
         return;
       }
-      // Link já salvo pela outra pessoa / call mudou: recarrega o cartão
-      if (err.code === "CL409" || err.code === "CL410") onRefresh?.();
+      // Call mudou de estado (cancelada/terminou): recarrega o cartão
+      if (err.code === "CL410") onRefresh?.();
       setLinkError(t(key));
     } finally {
       setSavingLink(false);
     }
+  };
+
+  const handleCancelLinkEdit = () => {
+    setEditingLink(false);
+    setLinkDraft("");
+    setLinkError("");
   };
 
   // =========================
@@ -366,11 +379,11 @@ const CallInviteCard = ({
             {t("calls.addGoogle")}
           </a>
         </div>
-        {!invite.meeting_link && (
+        {(!invite.meeting_link || editingLink) && (
           <form className="call-link-form" onSubmit={handleSaveLink} noValidate>
             <p className="call-link-hint">{t("calls.meetHint")}</p>
             <label className="call-link-field">
-              <span>{t("calls.pasteLinkLabel")}</span>
+              <span>{editingLink ? t("calls.newLinkLabel") : t("calls.pasteLinkLabel")}</span>
               <div className="call-link-row">
                 <input
                   className="input"
@@ -401,14 +414,37 @@ const CallInviteCard = ({
             )}
           </form>
         )}
-        <button
-          type="button"
-          className="call-text-btn call-text-btn--danger"
-          onClick={handleCancel}
-          disabled={busy}
-        >
-          {t("calls.cancel")}
-        </button>
+        {/* Links de texto numa linha só: Trocar link / Cancelar (edição) à
+            esquerda, Cancelar call (destrutiva) na ponta direita */}
+        <div className="call-text-links">
+          {invite.meeting_link && !editingLink && (
+            <button
+              type="button"
+              className="call-text-btn"
+              onClick={() => setEditingLink(true)}
+            >
+              {t("calls.changeLink")}
+            </button>
+          )}
+          {editingLink && (
+            <button
+              type="button"
+              className="call-text-btn"
+              onClick={handleCancelLinkEdit}
+              disabled={savingLink}
+            >
+              {t("calls.cancelChangeLink")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="call-text-btn call-text-btn--danger"
+            onClick={handleCancel}
+            disabled={busy}
+          >
+            {t("calls.cancel")}
+          </button>
+        </div>
       </Tag>
     );
   }

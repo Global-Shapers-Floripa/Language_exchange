@@ -11,6 +11,11 @@ import {
   nowAsDateTimeLocal,
 } from "../../utils/calendar";
 import { timeZoneLabel } from "../../utils/timeZoneName";
+import {
+  MEETING_LINK_MAX_LENGTH,
+  isValidMeetingLink,
+  normalizeMeetingLink,
+} from "../../utils/meetingLink";
 import { notifyCallInvite } from "../../hooks/useCallInvites";
 import { requestPushInvite } from "../../utils/push";
 import "./ProposeCallForm.css";
@@ -109,8 +114,10 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
 
     if (languages.length === 0) return { error: t("calls.errorLanguages") };
 
-    const link = meetingLink.trim();
-    if (link && !/^https:\/\/\S+$/.test(link)) return { error: t("calls.errorLink") };
+    // Mesma regra do cartão da call e da policy de INSERT no banco
+    // (migration 20261215120000_call_meeting_link_change.sql)
+    const link = normalizeMeetingLink(meetingLink);
+    if (link && !isValidMeetingLink(link)) return { error: t("calls.linkInvalid") };
 
     return { isoTimes, link };
   };
@@ -275,7 +282,8 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
           className="input"
           type="url"
           inputMode="url"
-          placeholder="https://"
+          placeholder="https://meet.google.com/..."
+          maxLength={MEETING_LINK_MAX_LENGTH}
           value={meetingLink}
           onChange={(e) => setMeetingLink(e.target.value)}
         />
