@@ -60,6 +60,19 @@ export const cancelCallInvite = async (inviteId) => {
   return data;
 };
 
+// Grava o link de uma call confirmada que ainda não tinha (qualquer um dos
+// dois). Sem e-mail/push: a outra pessoa vê o link no cartão (ao vivo no
+// chat, via Realtime). Erros com código próprio — ver CallInviteCard.
+export const setCallMeetingLink = async (inviteId, link) => {
+  const { data, error: rpcError } = await supabase.rpc("set_call_meeting_link", {
+    p_invite_id: inviteId,
+    p_link: link,
+  });
+  if (rpcError) throw rpcError;
+  if (!data?.id) throw new Error("Resposta vazia ao salvar o link da call.");
+  return data;
+};
+
 export const useCallInvites = () => {
   const [userId, setUserId] = useState(null);
   const [invites, setInvites] = useState([]);

@@ -6,6 +6,7 @@ import { supabase } from "../../services/supabaseClient";
 import { getMatches } from "../../services/matchService";
 import Swal from "sweetalert2";
 import PartnerCard from "../../components/common/PartnerCard";
+import PartnerModal from "../../components/common/PartnerModal";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import NeedsYouCard from "../../components/common/NeedsYouCard";
 import PushCard from "../../components/common/PushCard";
@@ -21,6 +22,11 @@ import Camera from "../../assets/camera.png";
 import "./dashboard.css";
 import "../Resources/recursos.css";
 
+// Banner do grupo do WhatsApp ("Toda a comunidade em um só lugar") em
+// stand-by: escondido por enquanto, sem apagar o componente. Para voltar a
+// mostrar, é só trocar para true.
+const SHOW_WHATSAPP_BANNER = false;
+
 // Preview dos 4 recursos "balão" da página /resources — mantido em sincronia
 // manual com resourceList em Recursos.jsx (mesma lógica de duplicação já
 // usada em matchService/usePartners neste projeto).
@@ -32,24 +38,28 @@ const getResourcePreview = (td) => [
     desc: td("dashboardPage.resourcesPreview.items.feedback.desc"),
     icon: <Book size={24} className="icon-blue" />,
     themeClass: "card-orange",
+    pdfKey: "guia-feedback",
   },
   {
     title: td("dashboardPage.resourcesPreview.items.icebreakers.title"),
     desc: td("dashboardPage.resourcesPreview.items.icebreakers.desc"),
     icon: <MessageCircle size={24} className="icon-purple" />,
     themeClass: "card-navy",
+    pdfKey: "quebragelos",
   },
   {
     title: td("dashboardPage.resourcesPreview.items.translationToolkit.title"),
     desc: td("dashboardPage.resourcesPreview.items.translationToolkit.desc"),
     icon: <Globe size={24} className="icon-green" />,
     themeClass: "card-blue",
+    pdfKey: "traducoes",
   },
   {
     title: td("dashboardPage.resourcesPreview.items.scheduling.title"),
     desc: td("dashboardPage.resourcesPreview.items.scheduling.desc"),
     icon: <Calendar size={24} className="icon-orange" />,
     themeClass: "card-yellow",
+    pdfKey: "guia-agendamento",
   },
 ];
 
@@ -57,9 +67,17 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { t } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
+  const { t: tp } = useTranslation("partners");
 
   const [matches, setMatches] = useState([]);
   const [loadingMatches, setLoadingMatches] = useState(true);
+
+  // Modal da pessoa ao clicar num card de "Conexões sugeridas" — mesmo
+  // PartnerModal de Conexões/Explorar (busca sozinho o status da conexão)
+  const [currentUser, setCurrentUser] = useState(null);
+  const [myProfile, setMyProfile] = useState(null);
+  const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
+  const [selectedPartner, setSelectedPartner] = useState(null);
 
   // NOVO loading geral
   const [loadingData, setLoadingData] = useState(true);
@@ -112,6 +130,29 @@ const Dashboard = () => {
   };
 
   // =========================
+  // ABRIR PESSOA SUGERIDA
+  // =========================
+  // Mesma trava de Parceiros.jsx: sem idiomas no perfil não dá pra conectar
+  const handleSuggestedClick = (partner) => {
+    if (isProfileIncomplete) {
+      Swal.fire({
+        title: tp("page.restrictedAccess.title"),
+        text: tp("page.restrictedAccess.text"),
+        icon: "warning",
+        confirmButtonText: tp("page.restrictedAccess.completeProfile"),
+        showCancelButton: true,
+        cancelButtonText: tp("page.restrictedAccess.notNow"),
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate("/profile?edit=1");
+        }
+      });
+    } else {
+      setSelectedPartner(partner);
+    }
+  };
+
+  // =========================
   // CARREGAR DADOS
   // =========================
   useEffect(() => {
@@ -133,7 +174,7 @@ const Dashboard = () => {
         // =========================
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("speaks, learns")
+          .select("full_name, speaks, learns")
           .eq("id", user.id)
           .single();
 
@@ -141,7 +182,11 @@ const Dashboard = () => {
 
         if (!profileError && profile) {
           incomplete = !profile.speaks || !profile.learns;
+          setMyProfile(profile);
         }
+
+        setCurrentUser(user);
+        setIsProfileIncomplete(incomplete);
 
         // =========================
         // BUSCAR MATCHES
@@ -170,7 +215,7 @@ const Dashboard = () => {
             },
           }).then((result) => {
             if (result.isConfirmed) {
-              navigate("/profile");
+              navigate("/profile?edit=1");
             }
           });
         }
@@ -226,7 +271,7 @@ const Dashboard = () => {
         <PushCard />
 
         {/* BANNER WHATSAPP */}
-        <WhatsAppBanner />
+        {SHOW_WHATSAPP_BANNER && <WhatsAppBanner />}
 
         {/* SEÇÃO DASHBOARD (ESTATÍSTICAS) */}
         <div className="dashboard-stats-section">
@@ -350,7 +395,12 @@ const Dashboard = () => {
               matches
                 .slice(0, 4)
                 .map((partner) => (
-                  <PartnerCard key={partner.id} partner={partner} exploreOnly />
+                  <PartnerCard
+                    key={partner.id}
+                    partner={partner}
+                    exploreOnly
+                    onClick={() => handleSuggestedClick(partner)}
+                  />
                 ))
             )}
           </div>
@@ -395,10 +445,22 @@ const Dashboard = () => {
             <h3>{td("dashboardPage.resourcesPreview.title")}</h3>
             <a href="/resources">{td("dashboardPage.resourcesPreview.viewAll")}</a>
           </div>
-          {/* PREVIEW (sem ações — só leva para /resources) */}
+          {/* PREVIEW — cada card abre /resources já com o recurso aberto */}
           <div className="resources-grid dashboard-resources-grid">
-            {getResourcePreview(td).map((item, index) => (
-              <div className={`resource-card ${item.themeClass}`} key={index}>
+            {getResourcePreview(td).map((item) => (
+              <div
+                className={`resource-card ${item.themeClass} dashboard-resource-card--clickable`}
+                key={item.pdfKey}
+                role="link"
+                tabIndex={0}
+                onClick={() => navigate(`/resources?open=${item.pdfKey}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/resources?open=${item.pdfKey}`);
+                  }
+                }}
+              >
                 <div className="resource-icon-wrapper">
                   {item.icon}
                   <h3>{item.title}</h3>
@@ -409,6 +471,13 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      <PartnerModal
+        partner={selectedPartner}
+        currentUser={currentUser}
+        myProfile={myProfile}
+        onClose={() => setSelectedPartner(null)}
+      />
     </DashboardLayout>
   );
 };

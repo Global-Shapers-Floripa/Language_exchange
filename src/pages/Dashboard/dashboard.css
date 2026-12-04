@@ -450,3 +450,12 @@ RESPONSIVO
     display: none;
   }
 }
+/* Prévia de recursos: cada card leva a /resources?open=<pdf> */
+.dashboard-resource-card--clickable {
+  cursor: pointer;
+}
+
+.dashboard-resource-card--clickable:focus-visible {
+  outline: 3px solid var(--brand-orange, #FF8400);
+  outline-offset: 3px;
+}

@@ -422,11 +422,14 @@
   animation: spin 1s linear infinite;
 }
 
+/* Botão "Editar" (ícone + texto) no canto do card */
 .btn-edit-inside-card {
   position: absolute;
   top: 24px;
   right: 24px;
-  border: 1px solid var(--color-card-border, #FFC489);
+  padding: 8px 16px;
+  background: #ffffff;
+  border: 1px solid var(--brand-orange);
   color: var(--brand-orange);
   z-index: 10;
 }
@@ -461,6 +464,14 @@
 
   .unified-card {
     padding: 24px;
+  }
+
+  /* Menor no celular pra não encostar na foto centralizada */
+  .btn-edit-inside-card {
+    top: 16px;
+    right: 16px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
   }
 
   .profile-top-section {

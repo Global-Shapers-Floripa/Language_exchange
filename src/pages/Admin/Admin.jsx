@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import Swal from "sweetalert2";
 import { supabase } from "../../services/supabaseClient";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PersonAvatar from "../../components/common/PersonAvatar";
@@ -479,11 +480,15 @@ const Admin = () => {
     } catch (err) {
       console.error("Erro ao aprovar usuário:", err.message);
       // EMNC1 = conta ainda não confirmou o e-mail (approve_profile)
-      if (err?.code === "EMNC1") {
-        alert(td("adminPage.approveEmailNotConfirmed"));
-        return;
-      }
-      alert(err.message || "Ocorreu um erro ao tentar aprovar o usuário.");
+      // text: (nunca html:) — a mensagem pode vir do banco
+      Swal.fire({
+        icon: "warning",
+        titleText: td("adminPage.approveErrorTitle"),
+        text:
+          err?.code === "EMNC1"
+            ? td("adminPage.approveEmailNotConfirmed")
+            : err?.message || td("adminPage.approveErrorGeneric"),
+      });
     }
   };
 
@@ -500,7 +505,7 @@ const Admin = () => {
         // corpo não era JSON, cai no fallback abaixo
       }
     }
-    return error?.message || "Ocorreu um erro ao tentar excluir o usuário.";
+    return error?.message || td("adminPage.deleteErrorGeneric");
   };
 
   const requestDeleteUser = (userToDelete, e) => {
@@ -540,7 +545,11 @@ const Admin = () => {
       // Caso o perfil tenha sido removido mas a conta de auth não (erro do
       // passo 2 na Edge Function), a mensagem já vem explicando isso — o
       // admin precisa ver esse texto específico, não um genérico.
-      alert(err.message);
+      Swal.fire({
+        icon: "error",
+        titleText: td("adminPage.deleteErrorTitle"),
+        text: err?.message || td("adminPage.deleteErrorGeneric"),
+      });
     }
   };
 

@@ -166,12 +166,15 @@
   width: 100%;
 }
 
+/* Mesmo recorte 4:3 dos cards de sessão, pra pessoa ver como a foto vai
+   aparecer (o arquivo enviado não é cortado) */
 .photo-preview img {
   width: 100%;
-  height: auto;
+  aspect-ratio: 4 / 3;
   max-height: 300px;
   border-radius: 8px;
   object-fit: cover;
+  object-position: center 30%;
 }
 
 .photo-remove-btn {

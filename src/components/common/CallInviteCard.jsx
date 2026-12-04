@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, Download, Video, Clock } from "lucide-react";
+import { CalendarPlus, Video, Clock, ExternalLink } from "lucide-react";
 import Swal from "sweetalert2";
 import PersonAvatar from "./PersonAvatar";
 import {
   buildGoogleCalendarUrl,
-  downloadIcsFile,
   formatCallDate,
   getCallEnd,
 } from "../../utils/calendar";
+import {
+  GOOGLE_MEET_HOME_URL,
+  MEETING_LINK_MAX_LENGTH,
+  isValidMeetingLink,
+  normalizeMeetingLink,
+} from "../../utils/meetingLink";
+import { setCallMeetingLink } from "../../hooks/useCallInvites";
 import "./CallsSection.css";
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
@@ -33,6 +39,15 @@ const STALE_ERROR_PATTERNS = [
 const getStaleErrorKey = (err) =>
   STALE_ERROR_PATTERNS.find(({ match }) => (err?.message || "").includes(match))?.key ||
   null;
+
+// Erros de set_call_meeting_link (migration 20261211120000_call_meeting_link.sql),
+// reconhecidos pelo código — não pelo texto
+const LINK_ERROR_KEYS = {
+  CL422: "calls.linkInvalid",
+  CL409: "calls.linkAlreadySet",
+  CL410: "callInvites.alreadyChanged",
+  42501: "calls.linkNotConnected",
+};
 
 // De quanto em quanto tempo os horários de um convite recebido são
 // reavaliados, pra um horário que vence com a página aberta deixar de
@@ -66,6 +81,10 @@ const CallInviteCard = ({
   const { t: tm } = useTranslation("messages");
   const Tag = as;
   const [busy, setBusy] = useState(false);
+  // Campo "Colar link da call" (call confirmada ainda sem link)
+  const [linkDraft, setLinkDraft] = useState("");
+  const [linkError, setLinkError] = useState("");
+  const [savingLink, setSavingLink] = useState(false);
   // Relógio que avança sozinho e decide quais horários ainda podem ser
   // escolhidos — só roda em convite recebido ainda pendente.
   const [clock, setClock] = useState(() => Date.now());
@@ -184,6 +203,39 @@ const CallInviteCard = ({
   };
 
   // =========================
+  // SALVAR LINK DA CALL
+  // =========================
+  const handleSaveLink = async (e) => {
+    e.preventDefault();
+    const link = normalizeMeetingLink(linkDraft);
+    if (!isValidMeetingLink(link)) {
+      setLinkError(t("calls.linkInvalid"));
+      return;
+    }
+
+    setLinkError("");
+    setSavingLink(true);
+    try {
+      await setCallMeetingLink(invite.id, link);
+      setLinkDraft("");
+      onRefresh?.();
+      Swal.fire({ text: t("calls.linkSaved"), icon: "success", confirmButtonColor: "#0B0829" });
+    } catch (err) {
+      console.error("Erro ao salvar link da call:", err);
+      const key = LINK_ERROR_KEYS[err?.code];
+      if (!key) {
+        setLinkError(t("calls.errorGeneric"));
+        return;
+      }
+      // Link já salvo pela outra pessoa / call mudou: recarrega o cartão
+      if (err.code === "CL409" || err.code === "CL410") onRefresh?.();
+      setLinkError(t(key));
+    } finally {
+      setSavingLink(false);
+    }
+  };
+
+  // =========================
   // CALENDÁRIO
   // =========================
   const calendarEvent = () => ({
@@ -282,9 +334,8 @@ const CallInviteCard = ({
     return (
       <Tag className="call-item call-item--confirmed">
         {renderPerson(t("calls.withName", { name }), `${formatDate(invite.chosen_time)} · ${callMeta}`)}
-        {!invite.meeting_link && <p className="call-item-label">{t("calls.noLink")}</p>}
         <div className="call-item-actions">
-          {invite.meeting_link && (
+          {invite.meeting_link ? (
             <a
               className="btn calls-btn-primary"
               href={invite.meeting_link}
@@ -293,6 +344,16 @@ const CallInviteCard = ({
             >
               <Video size={16} />
               {t("calls.join")}
+            </a>
+          ) : (
+            <a
+              className="btn calls-btn-secondary"
+              href={GOOGLE_MEET_HOME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={16} />
+              {t("calls.createMeetLink")}
             </a>
           )}
           <a
@@ -304,11 +365,42 @@ const CallInviteCard = ({
             <CalendarPlus size={16} />
             {t("calls.addGoogle")}
           </a>
-          <button type="button" className="btn calls-btn-secondary" onClick={() => downloadIcsFile(event)}>
-            <Download size={16} />
-            {t("calls.downloadIcs")}
-          </button>
         </div>
+        {!invite.meeting_link && (
+          <form className="call-link-form" onSubmit={handleSaveLink} noValidate>
+            <p className="call-link-hint">{t("calls.meetHint")}</p>
+            <label className="call-link-field">
+              <span>{t("calls.pasteLinkLabel")}</span>
+              <div className="call-link-row">
+                <input
+                  className="input"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://meet.google.com/..."
+                  maxLength={MEETING_LINK_MAX_LENGTH}
+                  value={linkDraft}
+                  onChange={(e) => {
+                    setLinkDraft(e.target.value);
+                    if (linkError) setLinkError("");
+                  }}
+                  disabled={savingLink}
+                />
+                <button
+                  type="submit"
+                  className="btn calls-btn-primary"
+                  disabled={savingLink || !linkDraft.trim()}
+                >
+                  {savingLink ? t("calls.savingLink") : t("calls.saveLink")}
+                </button>
+              </div>
+            </label>
+            {linkError && (
+              <p className="call-link-error" role="alert">
+                {linkError}
+              </p>
+            )}
+          </form>
+        )}
         <button
           type="button"
           className="call-text-btn call-text-btn--danger"

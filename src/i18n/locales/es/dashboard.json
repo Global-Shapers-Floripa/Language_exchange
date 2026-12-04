@@ -321,6 +321,10 @@
       "pending": "Pendientes"
     },
     "emailNotConfirmed": "Correo no confirmado",
-    "approveEmailNotConfirmed": "Esta cuenta aún no confirmó su correo. Solo puede aprobarse después de que la persona haga clic en el enlace de confirmación."
+    "approveEmailNotConfirmed": "Esta cuenta aún no confirmó su correo. Solo puede aprobarse después de que la persona haga clic en el enlace de confirmación.",
+    "approveErrorTitle": "No se pudo aprobar",
+    "approveErrorGeneric": "Ocurrió un error al intentar aprobar al usuario.",
+    "deleteErrorTitle": "No se pudo eliminar",
+    "deleteErrorGeneric": "Ocurrió un error al intentar eliminar al usuario."
   }
 }

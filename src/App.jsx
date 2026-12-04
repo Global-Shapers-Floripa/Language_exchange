@@ -14,11 +14,13 @@ import Partner from './pages/FindPartners/Parceiros';
 import Sessoes from './pages/MySessions/Sessoes';
 import Recursos from './pages/Resources/Recursos';
 import Profile from './pages/Profile/EditProfile';
-import ProjectPartners from './pages/Partners/ProjectsPartners';
+// Página "Parceiros" desativada (projeto parado); arquivos mantidos em src/pages/Partners/
+// import ProjectPartners from './pages/Partners/ProjectsPartners';
 import Help from './pages/Help/Help';
 import Comunidade from './pages/Community/Comunidade';
 import Messages from './pages/Messages/Messages';
 import UpdatePrompt from './components/common/UpdatePrompt';
+import NotFoundRedirect from './components/common/NotFoundRedirect';
 import PushPromptHost from './components/common/PushPromptModal';
 import './App.css';
 
@@ -47,8 +49,11 @@ function App() {
         <Route path="/comunidade" element={<Comunidade />} />
         <Route path="/resources" element={<Recursos />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/project-partners" element={<ProjectPartners />} />
+        {/* Desativada (projeto parado; cai no redirecionamento do "*" abaixo): <Route path="/project-partners" element={<ProjectPartners />} /> */}
         <Route path="/help" element={<Help />} />
+
+        {/* Qualquer outra rota: logado -> /dashboard, deslogado -> / */}
+        <Route path="*" element={<NotFoundRedirect />} />
       </Routes>
 
        <Analytics />

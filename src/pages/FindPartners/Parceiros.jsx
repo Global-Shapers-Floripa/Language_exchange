@@ -495,7 +495,7 @@ const FindPartners = () => {
         cancelButtonText: t("page.restrictedAccess.notNow"),
       }).then((result) => {
         if (result.isConfirmed) {
-          navigate("/profile");
+          navigate("/profile?edit=1");
         }
       });
     } else {

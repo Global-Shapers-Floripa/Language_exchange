@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 
 import Cropper from "react-easy-crop";
 import { useNavigate, useLocation } from "react-router-dom";
+import { notifyProfileUpdated } from "../../utils/profileEvents";
 import { useTranslation } from "react-i18next";
 import { SquarePen, Eye, EyeOff, AlertTriangle } from "lucide-react";
 
@@ -82,11 +83,18 @@ const EditProfile = () => {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  // /profile?edit=1 (avisos de "complete seu perfil" no Dashboard e em
+  // Conexões) abre a página já em modo de edição
+  const [isEditing, setIsEditing] = useState(
+    () => new URLSearchParams(location.search).get("edit") === "1",
+  );
 
   // Bloco "Informações pessoais" recolhido por padrão — só o cabeçalho
   // compacto (avatar, nome, hub) fica sempre visível
-  const [detailsExpanded, setDetailsExpanded] = useState(false);
+  // (Editar não faz sentido com o bloco escondido — abre junto com ?edit=1)
+  const [detailsExpanded, setDetailsExpanded] = useState(
+    () => new URLSearchParams(location.search).get("edit") === "1",
+  );
 
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -221,6 +229,21 @@ const EditProfile = () => {
 
     loadUserProfile();
   }, [navigate, tp]);
+
+  // =========================
+  // LIMPAR ?edit=1 DA URL (o modo de edição já abriu pelo useState acima)
+  // =========================
+  // Assim recarregar a página depois de salvar não reabre a edição
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (!params.has("edit")) return;
+
+    params.delete("edit");
+    const rest = params.toString();
+    navigate(`${location.pathname}${rest ? `?${rest}` : ""}${location.hash}`, {
+      replace: true,
+    });
+  }, [location.search, location.pathname, location.hash, navigate]);
 
   // =========================
   // ROLAGEM AUTOMÁTICA (vindo do "Ver todos" do Dashboard, ex:
@@ -457,6 +480,11 @@ const EditProfile = () => {
 
       if (contactError) throw contactError;
 
+      notifyProfileUpdated({
+        full_name: formData.full_name,
+        photo_url: formData.photo_url || null,
+      });
+
       Swal.fire({
         icon: "success",
         title: tp("success.profileUpdated"),
@@ -578,7 +606,8 @@ const EditProfile = () => {
 
           {!isEditing && (
             <button
-              className="btn btn-ghost--icon btn-edit-inside-card"
+              type="button"
+              className="btn btn-edit-inside-card"
               onClick={() => {
                 // Editar não faz sentido com o bloco escondido — expande junto
                 setIsEditing(true);
@@ -587,6 +616,7 @@ const EditProfile = () => {
               aria-label={tp("editProfileAria")}
             >
               <SquarePen size={18} />
+              {tp("editButton")}
             </button>
           )}
 

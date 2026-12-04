@@ -19,9 +19,12 @@ import "./partner-card.css";
 // "+N"); o modal (botão Dados) continua mostrando tudo.
 // onMessage: só em "Minhas conexões" — botão largo "Mensagem" em cima, com
 // "Dados" e "Sessão" lado a lado embaixo.
+// onClick: o card inteiro vira botão (Dashboard, "Conexões sugeridas" — abre
+// o PartnerModal). Só é usado junto com exploreOnly, que não tem botões
+// internos, então não há clique aninhado pra tratar.
 const COMPACT_MAX_LANGUAGES = 2;
 
-const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite, compact }) => {
+const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite, compact, onClick }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
   // Comparação com o valor bruto calculado por matchService.js — não é
@@ -73,9 +76,25 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentReq
     ? `https://flagcdn.com/${partner.country.toLowerCase()}.svg`
     : "";
 
+  const clickableProps = onClick
+    ? {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": partner.full_name,
+        onClick,
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
+
   return (
     <div
-      className={`card--partner partner-card ${isPerfectMatch ? "perfect-match-card" : ""} ${compact ? "partner-card--compact" : ""}`}
+      className={`card--partner partner-card ${isPerfectMatch ? "perfect-match-card" : ""} ${compact ? "partner-card--compact" : ""} ${onClick ? "partner-card--clickable" : ""}`}
+      {...clickableProps}
     >
       {isPerfectMatch && (
         <div className="perfect-match-badge">{tp("card.perfectMatch")}</div>

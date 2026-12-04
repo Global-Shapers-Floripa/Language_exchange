@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 
 import { supabase } from "../services/supabaseClient";
 import { useCountryProgress } from "./useCountryProgress";
+import { useSessionUserId } from "./useSessionUserId";
 
 // =========================
 // FORMATAR TEMPO PRATICADO
@@ -15,6 +16,7 @@ const formatPracticedTime = (totalMinutes) => {
 
 export const useDashboardStats = () => {
   const [connectionsCount, setConnectionsCount] = useState(0);
+  const userId = useSessionUserId();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -30,20 +32,16 @@ export const useDashboardStats = () => {
   } = useCountryProgress();
 
   useEffect(() => {
+    // Sessão ainda carregando: continua em "carregando", sem buscar
+    if (userId === undefined) return;
+
+    // Deslogado: o DashboardLayout já manda para /login (loading vira
+    // false no retorno, abaixo)
+    if (userId === null) return;
+
     const fetchConnectionsCount = async () => {
       try {
         setLoading(true);
-
-        // =========================
-        // USUÁRIO LOGADO
-        // =========================
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        if (!user) {
-          throw new Error("Usuário não autenticado");
-        }
 
         // =========================
         // CONEXÕES ACEITAS (enviadas + recebidas)
@@ -51,7 +49,7 @@ export const useDashboardStats = () => {
         const { data: sentAccepted, error: sentError } = await supabase
           .from("connection_requests")
           .select("id")
-          .eq("sender_id", user.id)
+          .eq("sender_id", userId)
           .eq("status", "aceito");
 
         if (sentError) throw sentError;
@@ -59,7 +57,7 @@ export const useDashboardStats = () => {
         const { data: receivedAccepted, error: receivedError } = await supabase
           .from("connection_requests")
           .select("id")
-          .eq("receiver_id", user.id)
+          .eq("receiver_id", userId)
           .eq("status", "aceito");
 
         if (receivedError) throw receivedError;
@@ -79,7 +77,7 @@ export const useDashboardStats = () => {
     };
 
     fetchConnectionsCount();
-  }, []);
+  }, [userId]);
 
   return {
     connectionsCount,
@@ -89,7 +87,7 @@ export const useDashboardStats = () => {
     // Detalhe completo (code, count, people) — reaproveitado pela prévia do
     // Mapa de Bandeiras no Dashboard, sem repetir a query de sessions
     countryProgress,
-    loading: loading || loadingCountryProgress,
+    loading: (userId === null ? false : loading) || loadingCountryProgress,
     error: error || countryProgressError,
   };
 };
