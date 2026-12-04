@@ -17,8 +17,10 @@ import {
 import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
 import { startChat, useChatSummary } from "../../hooks/useChatSummary";
+import { startNotifications } from "../../hooks/useNotifications";
 import PersonAvatar from "../common/PersonAvatar";
 import LanguageSwitcher from "../common/LanguageSwitcher";
+import NotificationBell from "../common/NotificationBell";
 import InstallAppButton from "../common/InstallAppButton";
 import { disablePushOnThisDevice } from "../../utils/push";
 import { savePreferredLanguage } from "../../utils/preferredLanguage";
@@ -84,6 +86,8 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
         if (data) {
           // Resumo do chat + Realtime (não faz nada se já está ligado)
           startChat(user.id);
+          // Sininho (idem; reaproveita o canal do chat)
+          startNotifications(user.id);
 
           // Nunca escolheu idioma (conta antiga): salva o da tela, uma vez.
           // Depois disso o banco marca preferred_language_set_at e isto não
@@ -357,13 +361,10 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
             </h1>
 
             <div className="header-actions">
-              {/* Notificações: desativado por enquanto, sem funcionalidade ainda
-              <button className="btn btn-ghost--icon notification-btn">
-                <Bell size={24} />
-              </button>
-              */}
-
               <LanguageSwitcher />
+
+              {/* Sininho: só depois de saber quem está logado (e aprovado) */}
+              {userData.id && <NotificationBell />}
 
               <div
                 className="user-profile clickable-profile"

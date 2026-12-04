@@ -1,4 +1,5 @@
 import { resetChat } from "./useChatSummary";
+import { resetNotifications } from "./useNotifications";
 
 let cachedUser = null;
 let cachedProfile = null;
@@ -62,7 +63,8 @@ export const clearListCaches = () => {
   partnersFetchedAt = 0;
   cachedPublicSessions = null;
   publicSessionsFetchedAt = 0;
-  // Resumo do chat + canal Realtime (ver useChatSummary.js) — pelo mesmo
-  // motivo: são da conta que estava logada.
+  // Resumo do chat + canal Realtime (ver useChatSummary.js) e o sininho
+  // (useNotifications.js) — pelo mesmo motivo: são da conta que estava logada.
   resetChat();
+  resetNotifications();
 };

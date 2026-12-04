@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { supabase } from "../services/supabaseClient";
 import { formatSessionDate } from "../utils/sessionDate";
+import { requestNotificationsRefresh } from "../utils/notificationEvents";
 
 import { LANGUAGES } from "../constants/languages";
 
@@ -134,6 +135,7 @@ export const usePendingApprovals = () => {
       setPendingApprovals((prev) =>
         prev.filter((item) => item.id !== sessionId),
       );
+      requestNotificationsRefresh();
 
       // Avisa quem registrou por e-mail (aprovada ou rejeitada). Best-effort,
       // mesmo padrão de requestPublicApproval em useSessions.js: a decisão já

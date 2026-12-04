@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { supabase } from "../services/supabaseClient";
 import { getBrowserTimeZone, getCallEnd, toLocalDateString } from "../utils/calendar";
 import { sessionDay } from "../utils/sessionDate";
+import { requestNotificationsRefresh } from "../utils/notificationEvents";
 
 // Convites de call (call_invites) do usuário logado, já separados nos grupos
-// da seção "Calls" (topo da página Sessões) e do quadro do Início. Sem cache de propósito (não
-// usa useCache.js): convites mudam de estado pelas ações da outra pessoa e
+// da seção "Calls" (topo da página Sessões); a busca e o agrupamento também
+// alimentam o sininho. Sem cache de propósito (não usa useCache.js): convites mudam de estado pelas ações da outra pessoa e
 // precisam estar sempre atualizados.
 
 // Calls que já passaram ficam visíveis (lembrete "Vocês praticaram?") por
@@ -46,6 +47,7 @@ export const respondCallInvite = async (inviteId, chosenTime) => {
   if (!data?.id) throw new Error("Resposta vazia ao responder o convite.");
 
   notifyCallInvite(inviteId, chosenTime ? "confirmed" : "declined");
+  requestNotificationsRefresh();
   return data;
 };
 
@@ -57,6 +59,7 @@ export const cancelCallInvite = async (inviteId) => {
   if (!data?.id) throw new Error("Resposta vazia ao cancelar o convite.");
 
   notifyCallInvite(inviteId, "cancelled");
+  requestNotificationsRefresh();
   return data;
 };
 
@@ -90,112 +93,69 @@ export const recordCallOutcome = async (inviteId, reason, reasonText) => {
     reason_text: reason === "outro" ? (reasonText || "").trim() || null : null,
   });
   if (insertError) throw insertError;
+  requestNotificationsRefresh();
 };
 
-export const useCallInvites = () => {
-  const [userId, setUserId] = useState(null);
-  const [invites, setInvites] = useState([]);
-  // Parte D: sessões que EU registrei recentemente (partner_id + date)
-  const [loggedSessions, setLoggedSessions] = useState([]);
-  // Calls em que EU já respondi "Não pratiquei" (call_id)
-  const [answeredCallIds, setAnsweredCallIds] = useState(() => new Set());
-  const [loading, setLoading] = useState(true);
-  // Momento da última busca — usado como "agora" para separar próximas e
-  // passadas (calcular Date.now() durante o render deixaria a tela instável).
-  const [fetchedAt, setFetchedAt] = useState(0);
-  const [error, setError] = useState(null);
-  // Incrementar este contador dispara uma nova busca (refetch)
-  const [reloadKey, setReloadKey] = useState(0);
-  const refetch = () => setReloadKey((key) => key + 1);
+// =========================
+// BUSCA E AGRUPAMENTO (compartilhados com o sininho, useNotifications.js)
+// =========================
+// Convites + sessões que EU registrei + minhas respostas "Não pratiquei".
+// includeDeclinedSince (só o sininho): traz também os convites que EU
+// mandei e foram recusados desde essa data.
+export const fetchCallInvitesData = async (userId, { includeDeclinedSince } = {}) => {
+  const windowStart = new Date(Date.now() - (PAST_CALL_WINDOW_DAYS + 1) * DAY_MS);
 
-  // =========================
-  // BUSCAR CONVITES
-  // =========================
-  // Sem setLoading(true) no início: só a primeira carga mostra "carregando"
-  // (estado inicial); os refetch depois de uma ação atualizam a lista sem
-  // piscar a seção.
-  useEffect(() => {
-    const fetchInvites = async () => {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
-        setUserId(user.id);
+  let statusFilter = `status.eq.pendente,and(status.eq.confirmado,chosen_time.gte.${windowStart.toISOString()})`;
+  if (includeDeclinedSince) {
+    statusFilter += `,and(status.eq.recusado,sender_id.eq.${userId},updated_at.gte.${includeDeclinedSince.toISOString()})`;
+  }
 
-        const windowStart = new Date(Date.now() - (PAST_CALL_WINDOW_DAYS + 1) * DAY_MS);
+  // A RLS já limita o SELECT aos convites em que o usuário é sender ou
+  // receiver — não precisa filtrar por isso aqui.
+  const [invitesResult, sessionsResult, outcomesResult] = await Promise.all([
+    supabase
+      .from("call_invites")
+      .select(
+        `*, sender:profiles!sender_id(${PROFILE_FIELDS}), receiver:profiles!receiver_id(${PROFILE_FIELDS})`,
+      )
+      .or(statusFilter)
+      .order("created_at", { ascending: true }),
+    // Só user_id = eu, mesmo critério do Dashboard (useCountryProgress):
+    // cada pessoa tem o próprio lembrete, que some quando ELA registra
+    // a sessão — se sumisse pros dois, quem não registrou perderia a
+    // sessão nas estatísticas.
+    supabase
+      .from("sessions")
+      .select("partner_id, date")
+      .eq("user_id", userId)
+      .gte("date", toLocalDateString(windowStart.toISOString())),
+    // Só as minhas respostas: a da outra pessoa não esconde o meu
+    // lembrete (e a RLS nem deixa ler a dela)
+    supabase
+      .from("call_outcomes")
+      .select("call_id")
+      .eq("user_id", userId)
+      .gte("created_at", windowStart.toISOString()),
+  ]);
 
-        // A RLS já limita o SELECT aos convites em que o usuário é sender ou
-        // receiver — não precisa filtrar por isso aqui.
-        const [invitesResult, sessionsResult, outcomesResult] = await Promise.all([
-          supabase
-            .from("call_invites")
-            .select(
-              `*, sender:profiles!sender_id(${PROFILE_FIELDS}), receiver:profiles!receiver_id(${PROFILE_FIELDS})`,
-            )
-            .or(`status.eq.pendente,and(status.eq.confirmado,chosen_time.gte.${windowStart.toISOString()})`)
-            .order("created_at", { ascending: true }),
-          // Só user_id = eu, mesmo critério do Dashboard (useCountryProgress):
-          // cada pessoa tem o próprio lembrete, que some quando ELA registra
-          // a sessão — se sumisse pros dois, quem não registrou perderia a
-          // sessão nas estatísticas.
-          supabase
-            .from("sessions")
-            .select("partner_id, date")
-            .eq("user_id", user.id)
-            .gte("date", toLocalDateString(windowStart.toISOString())),
-          // Só as minhas respostas: a da outra pessoa não esconde o meu
-          // lembrete (e a RLS nem deixa ler a dela)
-          supabase
-            .from("call_outcomes")
-            .select("call_id")
-            .eq("user_id", user.id)
-            .gte("created_at", windowStart.toISOString()),
-        ]);
+  if (invitesResult.error) throw invitesResult.error;
+  if (sessionsResult.error) throw sessionsResult.error;
+  // Não derruba a seção: no pior caso o lembrete aparece de novo e a
+  // segunda resposta é recusada pelo banco (23505)
+  if (outcomesResult.error) {
+    console.error("Erro ao buscar respostas \"Não pratiquei\":", outcomesResult.error);
+  }
 
-        if (invitesResult.error) throw invitesResult.error;
-        if (sessionsResult.error) throw sessionsResult.error;
-        // Não derruba a seção: no pior caso o lembrete aparece de novo e a
-        // segunda resposta é recusada pelo banco (23505)
-        if (outcomesResult.error) {
-          console.error("Erro ao buscar respostas \"Não pratiquei\":", outcomesResult.error);
-        }
-
-        setInvites(invitesResult.data || []);
-        setLoggedSessions(sessionsResult.data || []);
-        setAnsweredCallIds(new Set((outcomesResult.data || []).map((o) => o.call_id)));
-        setFetchedAt(Date.now());
-        setError(null);
-      } catch (err) {
-        console.error("Erro ao buscar convites de call:", err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchInvites();
-  }, [reloadKey]);
-
-  // =========================
-  // AÇÕES (ver respondCallInvite / cancelCallInvite abaixo)
-  // =========================
-  const respondInvite = async (inviteId, chosenTime) => {
-    const data = await respondCallInvite(inviteId, chosenTime);
-    refetch();
-    return data;
+  return {
+    invites: invitesResult.data || [],
+    loggedSessions: sessionsResult.data || [],
+    answeredCallIds: new Set((outcomesResult.data || []).map((o) => o.call_id)),
   };
+};
 
-  const cancelInvite = async (inviteId) => {
-    const data = await cancelCallInvite(inviteId);
-    refetch();
-    return data;
-  };
-
-  // =========================
-  // AGRUPAR PARA A TELA
-  // =========================
-  const now = fetchedAt;
+// Separa os convites nos grupos da seção Calls. "now" é o momento da busca
+// (ver fetchedAt no hook).
+export const groupCallInvites = ({ invites, loggedSessions, answeredCallIds, userId, now }) => {
   const withOther = invites.map((invite) => ({
     ...invite,
     isSender: invite.sender_id === userId,
@@ -238,6 +198,85 @@ export const useCallInvites = () => {
       );
     })
     .sort((a, b) => new Date(b.chosen_time) - new Date(a.chosen_time));
+
+  return { withOther, received, upcoming, past };
+};
+
+export const useCallInvites = () => {
+  const [userId, setUserId] = useState(null);
+  const [invites, setInvites] = useState([]);
+  // Parte D: sessões que EU registrei recentemente (partner_id + date)
+  const [loggedSessions, setLoggedSessions] = useState([]);
+  // Calls em que EU já respondi "Não pratiquei" (call_id)
+  const [answeredCallIds, setAnsweredCallIds] = useState(() => new Set());
+  const [loading, setLoading] = useState(true);
+  // Momento da última busca — usado como "agora" para separar próximas e
+  // passadas (calcular Date.now() durante o render deixaria a tela instável).
+  const [fetchedAt, setFetchedAt] = useState(0);
+  const [error, setError] = useState(null);
+  // Incrementar este contador dispara uma nova busca (refetch)
+  const [reloadKey, setReloadKey] = useState(0);
+  const refetch = () => setReloadKey((key) => key + 1);
+
+  // =========================
+  // BUSCAR CONVITES
+  // =========================
+  // Sem setLoading(true) no início: só a primeira carga mostra "carregando"
+  // (estado inicial); os refetch depois de uma ação atualizam a lista sem
+  // piscar a seção.
+  useEffect(() => {
+    const fetchInvites = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+        setUserId(user.id);
+
+        const data = await fetchCallInvitesData(user.id);
+
+        setInvites(data.invites);
+        setLoggedSessions(data.loggedSessions);
+        setAnsweredCallIds(data.answeredCallIds);
+        setFetchedAt(Date.now());
+        setError(null);
+      } catch (err) {
+        console.error("Erro ao buscar convites de call:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInvites();
+  }, [reloadKey]);
+
+  // =========================
+  // AÇÕES (ver respondCallInvite / cancelCallInvite abaixo)
+  // =========================
+  const respondInvite = async (inviteId, chosenTime) => {
+    const data = await respondCallInvite(inviteId, chosenTime);
+    refetch();
+    return data;
+  };
+
+  const cancelInvite = async (inviteId) => {
+    const data = await cancelCallInvite(inviteId);
+    refetch();
+    return data;
+  };
+
+  // =========================
+  // AGRUPAR PARA A TELA
+  // =========================
+  const now = fetchedAt;
+  const { received, upcoming, past } = groupCallInvites({
+    invites,
+    loggedSessions,
+    answeredCallIds,
+    userId,
+    now,
+  });
 
   return {
     now,

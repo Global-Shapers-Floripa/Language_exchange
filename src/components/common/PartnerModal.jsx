@@ -13,6 +13,7 @@ import FirstCallGuide from "./FirstCallGuide";
 import ProposeCallForm from "./ProposeCallForm";
 import Swal from "sweetalert2";
 import { requestPushInvite } from "../../utils/push";
+import { requestNotificationsRefresh } from "../../utils/notificationEvents";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./PartnerModal.css";
 
@@ -142,6 +143,8 @@ const PartnerModal = ({
   // é logada. A Edge Function confere que a linha está 'aceito' e que eu
   // sou o receiver, e não avisa duas vezes.
   const notifyConnectionAccepted = (requestId, mutual) => {
+    // O pedido recebido some do sininho
+    requestNotificationsRefresh();
     supabase.functions
       .invoke("notify-connection-accepted", {
         body: { request_id: requestId, mutual },
@@ -362,6 +365,7 @@ const PartnerModal = ({
       }
 
       onConnectionChange?.({ id: request.id, _removed: true });
+      requestNotificationsRefresh();
 
       Swal.fire({
         title: tp("modal.swal.rejectedTitle"),

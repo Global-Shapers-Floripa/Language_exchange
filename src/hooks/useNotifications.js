@@ -1,0 +1,435 @@
+import { useSyncExternalStore } from "react";
+import { supabase } from "../services/supabaseClient";
+import { fetchCallInvitesData, groupCallInvites } from "./useCallInvites";
+import { onChatEvent, useChatSummary } from "./useChatSummary";
+import { toLocalDateString } from "../utils/calendar";
+import { NOTIFICATIONS_REFRESH_EVENT } from "../utils/notificationEvents";
+
+// Central de notificações (sininho do cabeçalho). Não existe tabela de
+// notificações: a lista é montada a partir do que já está no banco
+// (migration 20261214120000_notifications_bell.sql só acrescentou o "visto"
+// e as datas que faltavam). Dois tipos de item:
+// - PENDÊNCIAS: somem sozinhas quando resolvidas (pedido de conexão
+//   recebido, convite de call recebido, mensagens não lidas, sessão
+//   aguardando minha aprovação, "Vocês praticaram?", call hoje/amanhã);
+// - NOVIDADES: contam como novas até a pessoa abrir o sininho
+//   (notification_reads.seen_at) e continuam na lista por NEWS_WINDOW_DAYS.
+//
+// Fica no nível do módulo, como useChatSummary.js: cada página monta o
+// próprio DashboardLayout, e assim a lista sobrevive à troca de página sem
+// buscar tudo de novo. Quem liga é o DashboardLayout (startNotifications) e
+// quem desliga é o logout (clearListCaches → resetNotifications).
+//
+// Atualiza: ao abrir o site, ao voltar para a aba (evento "resync" do chat),
+// ao abrir o painel e depois das ações da própria pessoa
+// (requestNotificationsRefresh). Mensagens não lidas vêm ao vivo do resumo
+// do chat; convites de call usam o mesmo canal Realtime do chat. Nada de
+// consultar a cada X segundos.
+//
+// Segurança: todas as consultas rodam como a pessoa logada, sob a RLS — só
+// voltam linhas em que ela é participante. Dos outros, só nome e foto (e o
+// hub, para esconder as contas de teste).
+
+const NEWS_WINDOW_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const TEST_HUB = "E2E-TEST";
+// Voltar para a aba / abrir o painel não busca de novo se a última busca
+// foi há menos que isso (ações da própria pessoa sempre buscam)
+const MIN_REFRESH_GAP_MS = 20 * 1000;
+const REFRESH_DEBOUNCE_MS = 600;
+const PROFILE_FIELDS = "id, full_name, photo_url, hub";
+
+const emptyData = {
+  callData: null,
+  pendingRequests: [],
+  acceptedRequests: [],
+  sessionsToApprove: [],
+  decidedSessions: [],
+};
+
+let state = {
+  userId: null,
+  loaded: false,
+  // ISO do servidor; null = nunca abriu (tudo o que é novidade conta)
+  seenAt: null,
+  fetchedAt: 0,
+  profiles: {},
+  ...emptyData,
+};
+const listeners = new Set();
+let lastRefreshAt = 0;
+let refreshTimer = null;
+let unsubscribeChat = null;
+let windowBound = false;
+const requestedProfileIds = new Set();
+
+const setState = (patch) => {
+  state = { ...state, ...patch };
+  listeners.forEach((listener) => listener());
+};
+
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+const getSnapshot = () => state;
+
+// =========================
+// PERFIS (nome e foto de quem está envolvido)
+// =========================
+const fetchProfiles = async (ids) => {
+  const userId = state.userId;
+  const missing = [...new Set(ids)].filter(
+    (id) => id && !(id in state.profiles) && !requestedProfileIds.has(id),
+  );
+  if (missing.length === 0) return;
+  missing.forEach((id) => requestedProfileIds.add(id));
+
+  try {
+    const { data, error } = await supabase.from("profiles").select(PROFILE_FIELDS).in("id", missing);
+    if (error) throw error;
+    if (state.userId !== userId) return;
+
+    const profiles = { ...state.profiles };
+    // Quem não voltou (conta apagada, sem permissão) fica como null: não
+    // pergunta de novo e o item não aparece
+    missing.forEach((id) => {
+      profiles[id] = null;
+    });
+    (data || []).forEach((p) => {
+      profiles[p.id] = p;
+    });
+    setState({ profiles });
+  } catch (err) {
+    console.error("Erro ao buscar perfis das notificações:", err);
+  } finally {
+    missing.forEach((id) => requestedProfileIds.delete(id));
+  }
+};
+
+// Usado pelo sininho para as conversas com mensagem não lida (o resumo do
+// chat traz só o id da outra pessoa)
+export const ensureNotificationProfiles = (ids) => {
+  if (state.userId) fetchProfiles(ids);
+};
+
+// =========================
+// BUSCAR TUDO
+// =========================
+// Cada parte é independente: se uma consulta falhar (ex.: a migration ainda
+// não foi aplicada e a coluna nova não existe), as outras continuam e a
+// parte que falhou mantém o que tinha.
+const settle = async (label, promise) => {
+  try {
+    const result = await promise;
+    if (result?.error) throw result.error;
+    return { ok: true, data: result?.data ?? result };
+  } catch (err) {
+    console.error(`Erro ao buscar notificações (${label}):`, err);
+    return { ok: false };
+  }
+};
+
+export const refreshNotifications = async () => {
+  const userId = state.userId;
+  if (!userId) return;
+  lastRefreshAt = Date.now();
+
+  const since = new Date(Date.now() - NEWS_WINDOW_DAYS * DAY_MS);
+  const sinceIso = since.toISOString();
+
+  const [seen, callData, pendingRequests, acceptedRequests, sessionsToApprove, decidedSessions] =
+    await Promise.all([
+      settle(
+        "visto",
+        supabase.from("notification_reads").select("seen_at").eq("user_id", userId).maybeSingle(),
+      ),
+      settle("calls", fetchCallInvitesData(userId, { includeDeclinedSince: since })),
+      settle(
+        "pedidos recebidos",
+        supabase
+          .from("connection_requests")
+          .select("id, sender_id, created_at")
+          .eq("receiver_id", userId)
+          .eq("status", "pendente"),
+      ),
+      settle(
+        "pedidos aceitos",
+        supabase
+          .from("connection_requests")
+          .select("id, receiver_id, accepted_at")
+          .eq("sender_id", userId)
+          .eq("status", "aceito")
+          .gte("accepted_at", sinceIso),
+      ),
+      settle(
+        "sessões para aprovar",
+        supabase
+          .from("sessions")
+          .select("id, user_id, created_at")
+          .eq("partner_id", userId)
+          .eq("status", "pendente_aprovacao"),
+      ),
+      settle(
+        "sessões decididas",
+        supabase
+          .from("sessions")
+          .select("id, partner_id, status, public_decision, public_decided_at")
+          .eq("user_id", userId)
+          .gte("public_decided_at", sinceIso),
+      ),
+    ]);
+
+  // A pessoa pode ter saído enquanto a busca acontecia
+  if (state.userId !== userId) return;
+
+  const patch = { loaded: true, fetchedAt: Date.now() };
+  if (seen.ok) patch.seenAt = seen.data?.seen_at || null;
+  if (callData.ok) patch.callData = callData.data;
+  if (pendingRequests.ok) patch.pendingRequests = pendingRequests.data || [];
+  if (acceptedRequests.ok) patch.acceptedRequests = acceptedRequests.data || [];
+  if (sessionsToApprove.ok) patch.sessionsToApprove = sessionsToApprove.data || [];
+  if (decidedSessions.ok) patch.decidedSessions = decidedSessions.data || [];
+  setState(patch);
+
+  // Convites já trazem os perfis embutidos; o resto precisa buscar
+  fetchProfiles([
+    ...state.pendingRequests.map((r) => r.sender_id),
+    ...state.acceptedRequests.map((r) => r.receiver_id),
+    ...state.sessionsToApprove.map((s) => s.user_id),
+    ...state.decidedSessions.map((s) => s.partner_id),
+  ]);
+};
+
+// Junta vários avisos seguidos (ex.: Realtime + a própria ação) numa busca só
+const scheduleRefresh = () => {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(refreshNotifications, REFRESH_DEBOUNCE_MS);
+};
+
+const refreshIfStale = () => {
+  if (Date.now() - lastRefreshAt >= MIN_REFRESH_GAP_MS) refreshNotifications();
+};
+
+const handleChatEvent = (event) => {
+  if (event.type === "invite") scheduleRefresh();
+  // Convite novo vira um cartão no chat (kind = 'call_invite')
+  else if (event.type === "message" && event.message?.kind === "call_invite") scheduleRefresh();
+  else if (event.type === "resync") refreshIfStale();
+};
+
+// =========================
+// API PÚBLICA
+// =========================
+export const startNotifications = (userId) => {
+  if (!userId || state.userId === userId) return;
+  resetNotifications();
+  setState({ userId });
+
+  unsubscribeChat = onChatEvent(handleChatEvent);
+  if (!windowBound) {
+    window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, scheduleRefresh);
+    windowBound = true;
+  }
+
+  refreshNotifications();
+};
+
+export const resetNotifications = () => {
+  clearTimeout(refreshTimer);
+  refreshTimer = null;
+  unsubscribeChat?.();
+  unsubscribeChat = null;
+  lastRefreshAt = 0;
+  setState({ userId: null, loaded: false, seenAt: null, fetchedAt: 0, profiles: {}, ...emptyData });
+};
+
+// Painel aberto: atualiza a lista e marca as novidades como vistas
+export const openNotifications = async () => {
+  if (!state.userId) return;
+  refreshIfStale();
+
+  const userId = state.userId;
+  try {
+    const { data, error } = await supabase.rpc("mark_notifications_seen");
+    if (error) throw error;
+    if (state.userId === userId && data) setState({ seenAt: data });
+  } catch (err) {
+    console.error("Erro ao marcar notificações como vistas:", err);
+  }
+};
+
+// =========================
+// MONTAR A LISTA
+// =========================
+// Cada item: { key, type, person, time (ms), to, isNews, isNew, extra }
+const buildItems = (snapshot, conversations) => {
+  const { profiles, callData, fetchedAt } = snapshot;
+  const seenAtMs = snapshot.seenAt ? new Date(snapshot.seenAt).getTime() : 0;
+  const now = fetchedAt;
+  const newsSince = now - NEWS_WINDOW_DAYS * DAY_MS;
+  const pending = [];
+  const news = [];
+
+  // Sem perfil (ainda carregando ou conta apagada) ou conta de teste: fica de fora
+  const visible = (person) => person && person.hub !== TEST_HUB;
+  const addPending = (item) => {
+    if (visible(item.person)) pending.push({ ...item, isNews: false, isNew: false });
+  };
+  const addNews = (item) => {
+    if (visible(item.person) && item.time >= newsSince) {
+      news.push({ ...item, isNews: true, isNew: item.time > seenAtMs });
+    }
+  };
+
+  // ----- Pedidos de conexão recebidos -----
+  snapshot.pendingRequests.forEach((r) =>
+    addPending({
+      key: `request-${r.id}`,
+      type: "connectionRequest",
+      person: profiles[r.sender_id],
+      time: new Date(r.created_at).getTime(),
+      to: "/partners?tab=connections&requests=received",
+    }),
+  );
+
+  // ----- Mensagens não lidas (um item por conversa) -----
+  conversations
+    .filter((c) => c.unread_count > 0)
+    .forEach((c) =>
+      addPending({
+        key: `chat-${c.partner_id}`,
+        type: "unreadMessages",
+        person: profiles[c.partner_id],
+        time: new Date(c.last_created_at).getTime(),
+        to: `/messages/${c.partner_id}`,
+        extra: { count: c.unread_count },
+      }),
+    );
+
+  // ----- Sessões aguardando a MINHA aprovação -----
+  snapshot.sessionsToApprove.forEach((s) =>
+    addPending({
+      key: `approve-${s.id}`,
+      type: "sessionApproval",
+      person: profiles[s.user_id],
+      time: new Date(s.created_at).getTime(),
+      to: "/sessions",
+    }),
+  );
+
+  // ----- Calls (mesma regra da seção Calls da página Sessões) -----
+  if (callData) {
+    const { withOther, received, upcoming, past } = groupCallInvites({
+      ...callData,
+      userId: snapshot.userId,
+      now,
+    });
+
+    // Convite com todos os horários já vencidos não espera mais resposta
+    received
+      .filter((i) => i.proposed_times.some((iso) => new Date(iso).getTime() > now))
+      .forEach((i) =>
+        addPending({
+          key: `invite-${i.id}`,
+          type: "callInvite",
+          person: i.otherProfile,
+          time: new Date(i.created_at).getTime(),
+          to: `/messages/${i.sender_id}`,
+        }),
+      );
+
+    const today = toLocalDateString(new Date(now).toISOString());
+    const tomorrow = toLocalDateString(new Date(now + DAY_MS).toISOString());
+    upcoming
+      .filter((i) => i.status === "confirmado")
+      .forEach((i) => {
+        const day = toLocalDateString(i.chosen_time);
+        if (day !== today && day !== tomorrow) return;
+        addPending({
+          key: `soon-${i.id}`,
+          type: "callSoon",
+          person: i.otherProfile,
+          time: new Date(i.chosen_time).getTime(),
+          to: "/sessions#calls",
+          extra: { start: i.chosen_time, isToday: day === today },
+        });
+      });
+
+    past.forEach((i) =>
+      addPending({
+        key: `practiced-${i.id}`,
+        type: "didYouPractice",
+        person: i.otherProfile,
+        time: new Date(i.chosen_time).getTime() + i.duration_minutes * 60_000,
+        to: "/sessions#calls",
+      }),
+    );
+
+    // Novidades: respostas aos convites que EU mandei. updated_at é gravado
+    // pelas RPCs ao responder (o link da call não mexe nele).
+    withOther
+      .filter((i) => i.isSender && (i.status === "confirmado" || i.status === "recusado"))
+      .forEach((i) =>
+        addNews({
+          key: `invite-answer-${i.id}`,
+          type: i.status === "confirmado" ? "callAccepted" : "callDeclined",
+          person: i.otherProfile,
+          time: new Date(i.updated_at).getTime(),
+          to: i.status === "confirmado" ? "/sessions#calls" : `/messages/${i.receiver_id}`,
+        }),
+      );
+  }
+
+  // ----- Novidades: meus pedidos aceitos -----
+  snapshot.acceptedRequests.forEach((r) =>
+    addNews({
+      key: `accepted-${r.id}`,
+      type: "connectionAccepted",
+      person: profiles[r.receiver_id],
+      time: new Date(r.accepted_at).getTime(),
+      to: "/partners?tab=connections",
+    }),
+  );
+
+  // ----- Novidades: decisão sobre as minhas sessões -----
+  // Editada depois e aguardando de novo: a decisão antiga não vale mais
+  snapshot.decidedSessions
+    .filter((s) => s.status !== "pendente_aprovacao" && s.public_decision)
+    .forEach((s) =>
+      addNews({
+        key: `decided-${s.id}`,
+        type: s.public_decision === "publica" ? "sessionApproved" : "sessionDeclined",
+        person: profiles[s.partner_id],
+        time: new Date(s.public_decided_at).getTime(),
+        to: s.public_decision === "publica" ? "/comunidade" : "/sessions",
+      }),
+    );
+
+  const byTimeDesc = (a, b) => b.time - a.time;
+  pending.sort(byTimeDesc);
+  news.sort(byTimeDesc);
+  return { pending, news };
+};
+
+export const useNotifications = () => {
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot);
+  const { conversations } = useChatSummary();
+  const { pending, news } = buildItems(snapshot, conversations);
+  const badgeCount = pending.length + news.filter((item) => item.isNew).length;
+
+  // Conversas com não lidas cujo perfil ainda não foi buscado
+  const missingChatProfiles = conversations
+    .filter((c) => c.unread_count > 0 && !(c.partner_id in snapshot.profiles))
+    .map((c) => c.partner_id);
+
+  return {
+    loaded: snapshot.loaded,
+    seenAt: snapshot.seenAt,
+    pending,
+    news,
+    badgeCount,
+    missingChatProfiles,
+  };
+};
