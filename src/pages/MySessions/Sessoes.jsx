@@ -12,6 +12,7 @@ import {
   Globe2,
   Languages,
   Lock,
+  Pencil,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { useSessions } from "../../hooks/useSessions";
@@ -80,6 +81,8 @@ const MySessions = () => {
   const [selectedSession, setSelectedSession] = useState(null);
   const [selectedApproval, setSelectedApproval] = useState(null);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  // Sessão aberta no formulário de edição (AddSessionModal em modo edição)
+  const [editingSession, setEditingSession] = useState(null);
   const [deleteErrorMessage, setDeleteErrorMessage] = useState(null);
 
   // Limpa o state da navegação pra um refresh/voltar não reabrir o modal
@@ -144,6 +147,38 @@ const MySessions = () => {
         .filter(Boolean),
     });
     setIsModalOpen(true);
+  };
+
+  // =========================
+  // EDITAR SESSÃO
+  // =========================
+  const handleEditSession = (session) => {
+    setSelectedSession(null);
+    setEditingSession(session);
+  };
+
+  // result vem de useAddSession.updateSession. O status final é o que o
+  // banco devolveu (pública editada volta para aguardando lá, não aqui).
+  const handleSessionSaved = (result) => {
+    const session = editingSession;
+    refetch();
+
+    if (result.unchanged) {
+      Swal.fire({ text: t("sessions.editModal.nothingChanged"), icon: "info" });
+      return;
+    }
+
+    const backToApproval =
+      session?.status === "publica" && result.status === "pendente_aprovacao";
+
+    // titleText/text: o nome vem do perfil do parceiro
+    Swal.fire({
+      titleText: t("sessions.editModal.savedTitle"),
+      text: backToApproval
+        ? t("sessions.editModal.savedPendingText", { partner: session.partner })
+        : undefined,
+      icon: "success",
+    });
   };
 
   const confirmDeleteSession = async () => {
@@ -437,6 +472,18 @@ const MySessions = () => {
         onSessionAdded={handleSessionAdded}
       />
 
+      {/* MODAL EDITAR SESSÃO — mesmo formulário, uma instância por sessão */}
+      {editingSession && (
+        <AddSessionModal
+          key={`edit-${editingSession.id}`}
+          isOpen
+          onClose={() => setEditingSession(null)}
+          partners={partners}
+          editingSession={editingSession}
+          onSessionSaved={handleSessionSaved}
+        />
+      )}
+
       {/* MODAL FOTO */}
       {selectedImage && (
         <div
@@ -540,6 +587,14 @@ const MySessions = () => {
                       {t("sessions.makePublicButton")}
                     </button>
                   )}
+
+                  <button
+                    className="btn btn-secondary edit-session-btn"
+                    onClick={() => handleEditSession(selectedSession)}
+                  >
+                    <Pencil size={18} />
+                    {t("sessions.editButton")}
+                  </button>
 
                   <button
                     className="btn btn-danger delete-session-btn"

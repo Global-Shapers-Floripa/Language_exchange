@@ -277,11 +277,6 @@
   }
 }
 
-/* Parte D: "Registrar esta sessão" no lembrete de call que já passou */
-.call-log-btn {
-  align-self: flex-start;
-}
-
 /* Celular: mesmo tamanho de ".sessions-header h2" no celular; a nota do
    fuso desce pra baixo do título */
 @media (max-width: 768px) {
@@ -345,4 +340,18 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-error);
+}
+
+/* Pop-up "Não pratiquei": motivos um embaixo do outro, alinhados à
+   esquerda (o padrão do SweetAlert2 é tudo numa linha, centralizado) */
+.swal2-radio.calls-outcome-radios {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 1.5em;
+  text-align: left;
+}
+
+.swal2-radio.calls-outcome-radios label {
+  margin: 0;
 }

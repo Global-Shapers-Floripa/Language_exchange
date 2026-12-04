@@ -197,7 +197,24 @@
     "past": "Calls que já passaram",
     "didYouPractice": "Vocês praticaram com {{name}}?",
     "logSession": "Registrar esta sessão",
-    "viewInSessions": "Ver em Sessões"
+    "viewInSessions": "Ver em Sessões",
+    "notPracticed": "Não pratiquei",
+    "notPracticedTitle": "O que aconteceu na call com {{name}}?",
+    "notPracticedHint": "Sua resposta é só para a equipe do Language Exchange — {{name}} não vê.",
+    "notPracticedReasons": {
+      "outro_nao_apareceu": "A outra pessoa não apareceu",
+      "eu_nao_pude": "Eu não pude ir",
+      "remarcamos": "Remarcamos",
+      "problema_tecnico": "Problema técnico (internet, link, áudio)",
+      "outro": "Outro"
+    },
+    "notPracticedChoose": "Escolha um motivo.",
+    "notPracticedNext": "Continuar",
+    "notPracticedOtherTitle": "Quer contar mais? (opcional)",
+    "notPracticedOtherPlaceholder": "Até 300 caracteres",
+    "notPracticedSend": "Enviar",
+    "notPracticedThanks": "Obrigada por contar! Essa call saiu da lista.",
+    "notPracticedError": "Não foi possível salvar sua resposta. Tente de novo."
   },
   "callInvites": {
     "slotPast": "Esse horário já passou. Escolha outro ou peça novos horários.",

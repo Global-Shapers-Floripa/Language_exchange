@@ -73,11 +73,32 @@ export const setCallMeetingLink = async (inviteId, link) => {
   return data;
 };
 
+// "Não pratiquei" (lembrete "Vocês praticaram?"): grava a resposta da
+// própria pessoa em call_outcomes (migration 20261213120000_call_outcomes.sql).
+// O banco só aceita participante, depois do fim da call e uma vez por
+// pessoa — a segunda tentativa volta com o código 23505.
+export const recordCallOutcome = async (inviteId, reason, reasonText) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Usuário não autenticado");
+
+  const { error: insertError } = await supabase.from("call_outcomes").insert({
+    call_id: inviteId,
+    user_id: user.id,
+    reason,
+    reason_text: reason === "outro" ? (reasonText || "").trim() || null : null,
+  });
+  if (insertError) throw insertError;
+};
+
 export const useCallInvites = () => {
   const [userId, setUserId] = useState(null);
   const [invites, setInvites] = useState([]);
   // Parte D: sessões que EU registrei recentemente (partner_id + date)
   const [loggedSessions, setLoggedSessions] = useState([]);
+  // Calls em que EU já respondi "Não pratiquei" (call_id)
+  const [answeredCallIds, setAnsweredCallIds] = useState(() => new Set());
   const [loading, setLoading] = useState(true);
   // Momento da última busca — usado como "agora" para separar próximas e
   // passadas (calcular Date.now() durante o render deixaria a tela instável).
@@ -106,7 +127,7 @@ export const useCallInvites = () => {
 
         // A RLS já limita o SELECT aos convites em que o usuário é sender ou
         // receiver — não precisa filtrar por isso aqui.
-        const [invitesResult, sessionsResult] = await Promise.all([
+        const [invitesResult, sessionsResult, outcomesResult] = await Promise.all([
           supabase
             .from("call_invites")
             .select(
@@ -123,13 +144,26 @@ export const useCallInvites = () => {
             .select("partner_id, date")
             .eq("user_id", user.id)
             .gte("date", toLocalDateString(windowStart.toISOString())),
+          // Só as minhas respostas: a da outra pessoa não esconde o meu
+          // lembrete (e a RLS nem deixa ler a dela)
+          supabase
+            .from("call_outcomes")
+            .select("call_id")
+            .eq("user_id", user.id)
+            .gte("created_at", windowStart.toISOString()),
         ]);
 
         if (invitesResult.error) throw invitesResult.error;
         if (sessionsResult.error) throw sessionsResult.error;
+        // Não derruba a seção: no pior caso o lembrete aparece de novo e a
+        // segunda resposta é recusada pelo banco (23505)
+        if (outcomesResult.error) {
+          console.error("Erro ao buscar respostas \"Não pratiquei\":", outcomesResult.error);
+        }
 
         setInvites(invitesResult.data || []);
         setLoggedSessions(sessionsResult.data || []);
+        setAnsweredCallIds(new Set((outcomesResult.data || []).map((o) => o.call_id)));
         setFetchedAt(Date.now());
         setError(null);
       } catch (err) {
@@ -196,7 +230,12 @@ export const useCallInvites = () => {
     .filter((i) => {
       if (i.status !== "confirmado") return false;
       const end = getCallEnd(i).getTime();
-      return end <= now && now - end <= PAST_CALL_WINDOW_DAYS * DAY_MS && !hasLoggedSession(i);
+      return (
+        end <= now &&
+        now - end <= PAST_CALL_WINDOW_DAYS * DAY_MS &&
+        !hasLoggedSession(i) &&
+        !answeredCallIds.has(i.id)
+      );
     })
     .sort((a, b) => new Date(b.chosen_time) - new Date(a.chosen_time));
 

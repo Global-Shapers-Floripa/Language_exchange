@@ -121,6 +121,22 @@
         "languageRequired": "Por favor, selecciona al menos un idioma",
         "saveFailed": "No se pudo guardar la sesión. Intenta de nuevo."
       }
+    },
+    "editButton": "Editar",
+    "editModal": {
+      "title": "Editar sesión",
+      "partnerLabel": "Conexión",
+      "partnerLocked": "No se puede cambiar el compañero.",
+      "wantPublic": "Quiero que esta sesión sea pública",
+      "wantPublicHintPrivate": "{{partner}} recibirá un aviso para aprobarla antes de que aparezca en la Comunidad.",
+      "wantPublicHintPublic": "Desmárcalo para quitarla de la Comunidad al instante.",
+      "submit": "Guardar cambios",
+      "republishTitle": "Necesita aprobación de nuevo",
+      "republishText": "Como esta sesión es pública, {{partner}} tendrá que aprobar el cambio de nuevo antes de que vuelva a la Comunidad.",
+      "republishConfirm": "Guardar y pedir aprobación",
+      "savedTitle": "¡Sesión actualizada!",
+      "savedPendingText": "Salió de la Comunidad hasta que {{partner}} la apruebe de nuevo.",
+      "nothingChanged": "No se cambió nada."
     }
   },
   "partnerFallbackName": "Compañero",
@@ -348,7 +364,12 @@
       "reminderSent_other": "Se recordó a {{count}} personas.",
       "reminderNothingSent": "Ningún recordatorio nuevo: estas sesiones ya fueron recordadas hoy o ya no esperan aprobación.",
       "reminderErrorTitle": "No se pudo enviar el recordatorio",
-      "reminderErrorGeneric": "Ocurrió un error al enviar el recordatorio. Inténtalo de nuevo más tarde."
+      "reminderErrorGeneric": "Ocurrió un error al enviar el recordatorio. Inténtalo de nuevo más tarde.",
+      "notPracticedTitle": "Llamadas sin práctica",
+      "notPracticedTotal_one": "{{count}} respuesta",
+      "notPracticedTotal_other": "{{count}} respuestas",
+      "notPracticedOtherTitle": "Motivos en \"Otro\"",
+      "notPracticedOtherEmpty": "Todavía no hay textos."
     },
     "tabs": {
       "label": "Secciones del panel de administración",

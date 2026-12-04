@@ -121,6 +121,22 @@
         "languageRequired": "Por favor, selecione pelo menos um idioma",
         "saveFailed": "Não foi possível salvar a sessão. Tente novamente."
       }
+    },
+    "editButton": "Editar",
+    "editModal": {
+      "title": "Editar sessão",
+      "partnerLabel": "Conexão",
+      "partnerLocked": "O parceiro não pode ser trocado.",
+      "wantPublic": "Quero que esta sessão seja pública",
+      "wantPublicHintPrivate": "{{partner}} vai receber um aviso para aprovar antes dela aparecer na Comunidade.",
+      "wantPublicHintPublic": "Desmarque para tirar da Comunidade na hora.",
+      "submit": "Salvar alterações",
+      "republishTitle": "Precisa de nova aprovação",
+      "republishText": "Como esta sessão é pública, a mudança vai precisar ser aprovada de novo por {{partner}} antes de voltar para a Comunidade.",
+      "republishConfirm": "Salvar e pedir aprovação",
+      "savedTitle": "Sessão atualizada!",
+      "savedPendingText": "Ela saiu da Comunidade até {{partner}} aprovar de novo.",
+      "nothingChanged": "Nada foi alterado."
     }
   },
   "partnerFallbackName": "Parceiro",
@@ -348,7 +364,12 @@
       "reminderSent_other": "{{count}} pessoas foram lembradas.",
       "reminderNothingSent": "Nenhum lembrete novo: essas sessões já foram lembradas hoje ou não estão mais aguardando aprovação.",
       "reminderErrorTitle": "Não foi possível enviar o lembrete",
-      "reminderErrorGeneric": "Ocorreu um erro ao enviar o lembrete. Tente de novo mais tarde."
+      "reminderErrorGeneric": "Ocorreu um erro ao enviar o lembrete. Tente de novo mais tarde.",
+      "notPracticedTitle": "Calls sem prática",
+      "notPracticedTotal_one": "{{count}} resposta",
+      "notPracticedTotal_other": "{{count}} respostas",
+      "notPracticedOtherTitle": "Motivos em \"Outro\"",
+      "notPracticedOtherEmpty": "Nenhum texto ainda."
     },
     "tabs": {
       "label": "Seções do painel de administração",

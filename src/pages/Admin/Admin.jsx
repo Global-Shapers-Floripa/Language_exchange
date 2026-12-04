@@ -12,7 +12,7 @@ import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLe
 import { getFlagUrl } from "../../utils/countryFlag";
 import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { isValidWeforumLink } from "../../utils/weforumLink";
-import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users, Bell } from "lucide-react";
+import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users, Bell, CircleSlash, MessageSquareText } from "lucide-react";
 import "./admin.css";
 
 // Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
@@ -27,6 +27,16 @@ const ADMIN_TAB_LABEL_KEYS = {
 // Usuários e sessões já vêm inteiros do banco (filtro/busca/exportar valem
 // pra lista toda); a paginação é só de exibição: 25 linhas por vez.
 const PAGE_SIZE = 25;
+
+// Motivos do "Não pratiquei" (call_outcomes.reason), na ordem do pop-up —
+// os rótulos vêm de partners.json (calls.notPracticedReasons)
+const NOT_PRACTICED_REASONS = [
+  "outro_nao_apareceu",
+  "eu_nao_pude",
+  "remarcamos",
+  "problema_tecnico",
+  "outro",
+];
 
 // Função para buscar nome e bandeira do país — recebe `t` (useTranslation
 // "constants") porque é uma function de módulo, fora do componente.
@@ -257,9 +267,13 @@ const Admin = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
+  const { t: tp } = useTranslation("partners");
 
   const [users, setUsers] = useState([]);
   const [sessions, setSessions] = useState([]);
+  // Respostas "Não pratiquei" (call_outcomes), sem contas de teste
+  const [callOutcomes, setCallOutcomes] = useState([]);
+  const [otherReasonsCount, setOtherReasonsCount] = useState(PAGE_SIZE);
   const [selectedImage, setSelectedImage] = useState(null);
   const [stats, setStats] = useState({
     total: 0,
@@ -539,6 +553,27 @@ const Admin = () => {
         });
 
         setSessions(mappedSessions);
+
+        // "Não pratiquei" — a policy de admin libera ler todas. Best-effort:
+        // se falhar, o bloco só fica vazio. Contas de teste (hub E2E-TEST)
+        // ficam de fora, como nas sessões.
+        const { data: outcomesData, error: outcomesError } = await supabase
+          .from("call_outcomes")
+          .select("call_id, user_id, reason, reason_text, created_at")
+          .order("created_at", { ascending: false });
+
+        if (outcomesError) {
+          console.error("Erro ao buscar respostas \"Não pratiquei\":", outcomesError);
+        } else {
+          setCallOutcomes(
+            outcomesData
+              .filter((o) => !testHubProfileIds.has(o.user_id))
+              .map((o) => ({
+                ...o,
+                user_name: allProfilesData.find((p) => p.id === o.user_id)?.full_name || "",
+              })),
+          );
+        }
       } catch (error) {
         console.error("Erro ao carregar dados:", error);
       } finally {
@@ -773,6 +808,16 @@ const Admin = () => {
   const topPracticeLanguages = getTopPracticeLanguages(sessions);
   const maxPeopleMinutes = topPracticePeople.length ? topPracticePeople[0].minutes || 1 : 1;
   const maxLanguageSessions = topPracticeLanguages.length ? topPracticeLanguages[0].sessions : 1;
+
+  // "Calls sem prática": contagem por motivo (todos, mesmo com 0) e os
+  // textos de "Outro", mais recentes primeiro (já vêm ordenados)
+  const notPracticedByReason = NOT_PRACTICED_REASONS.map((reason) => ({
+    reason,
+    count: callOutcomes.filter((o) => o.reason === reason).length,
+  }));
+  const maxNotPracticed = Math.max(1, ...notPracticedByReason.map((r) => r.count));
+  const otherReasonTexts = callOutcomes.filter((o) => o.reason === "outro" && o.reason_text);
+  const visibleOtherReasonTexts = otherReasonTexts.slice(0, otherReasonsCount);
 
   // =========================
   // LEMBRETE DE APROVAÇÃO
@@ -1542,6 +1587,76 @@ const Admin = () => {
                         </li>
                       ))}
                     </ul>
+                  )}
+                </div>
+
+                {/* Calls sem prática — respostas "Não pratiquei" por motivo */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>
+                      {td("adminPage.sessionsTab.notPracticedTitle")}{" "}
+                      <span className="admin-not-practiced-total">
+                        · {td("adminPage.sessionsTab.notPracticedTotal", { count: callOutcomes.length })}
+                      </span>
+                    </h3>
+                    <CircleSlash size={20} color="#64748b" />
+                  </div>
+                  {callOutcomes.length === 0 ? (
+                    <p className="empty-sessions">{td("adminPage.sessionsTab.noData")}</p>
+                  ) : (
+                    <ul>
+                      {notPracticedByReason.map(({ reason, count }) => (
+                        <li key={reason}>
+                          <div className="list-item-content">
+                            <span className="item-name">{tp(`calls.notPracticedReasons.${reason}`)}</span>
+                            <span className="item-count">{count}</span>
+                          </div>
+                          <div className="list-bar">
+                            <div
+                              className="list-bar-fill dark"
+                              style={{ width: `${(count / maxNotPracticed) * 100}%` }}
+                            ></div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Textos de "Outro" (texto puro — o React escapa) */}
+                <div className="card card--stat stat-card list-card">
+                  <div className="card-top">
+                    <h3>{td("adminPage.sessionsTab.notPracticedOtherTitle")}</h3>
+                    <MessageSquareText size={20} color="#64748b" />
+                  </div>
+                  {otherReasonTexts.length === 0 ? (
+                    <p className="empty-sessions">{td("adminPage.sessionsTab.notPracticedOtherEmpty")}</p>
+                  ) : (
+                    <>
+                      <ul className="admin-other-reasons">
+                        {visibleOtherReasonTexts.map((o) => (
+                          <li key={`${o.call_id}-${o.user_id}`}>
+                            <p className="admin-other-reason-text">{o.reason_text}</p>
+                            <span className="item-count">
+                              {[o.user_name, formatSessionDate(o.created_at, i18n.resolvedLanguage)]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {visibleOtherReasonTexts.length < otherReasonTexts.length && (
+                        <div className="admin-load-more">
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => setOtherReasonsCount((n) => n + PAGE_SIZE)}
+                          >
+                            {td("adminPage.loadMore")}
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

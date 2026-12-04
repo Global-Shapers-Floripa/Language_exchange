@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../services/supabaseClient';
 import { compressImageFile } from '../utils/imageResize';
 import { MAX_PHOTO_SIZE } from '../constants/languages';
+import { sessionDay } from '../utils/sessionDate';
+import { setCachedPublicSessions } from './useCache';
 
 // Fotos de celular sem tratamento facilmente passam de vários MB — reduzimos
 // pro maior lado caber em 1600px antes do upload. A validação de tamanho
@@ -12,6 +14,22 @@ import { MAX_PHOTO_SIZE } from '../constants/languages';
 // ser comprimida, só rejeitada na entrada).
 const SESSION_PHOTO_MAX_DIMENSION = 1600;
 const SESSION_PHOTO_JPEG_QUALITY = 0.8;
+
+// Caminho no bucket session-proofs a partir da URL pública gravada em
+// sessions.session_photo_url — só para fotos DESTA pessoa (as policies do
+// Storage só deixam apagar sessions/session_<meu-id>_...). Fotos do bucket
+// antigo (session-photos) ou de outro formato → null (não tenta apagar).
+const SESSION_PROOFS_URL_MARKER = '/storage/v1/object/public/session-proofs/';
+const ownSessionPhotoPath = (url, userId) => {
+  if (!url) return null;
+  const index = url.indexOf(SESSION_PROOFS_URL_MARKER);
+  if (index === -1) return null;
+  const path = decodeURIComponent(url.slice(index + SESSION_PROOFS_URL_MARKER.length).split(/[?#]/)[0]);
+  return path.startsWith(`sessions/session_${userId}_`) ? path : null;
+};
+
+// Sessão que ainda conta como privada ('pendente' é o status antigo)
+const isPrivateStatus = (status) => !status || status === 'privada' || status === 'pendente';
 
 export const useAddSession = () => {
   const { t } = useTranslation('dashboard');
@@ -175,5 +193,121 @@ export const useAddSession = () => {
     }
   };
 
-  return { addSession, loading, error };
+  // =========================
+  // EDITAR SESSÃO
+  // =========================
+  // original = session.raw + status (ver useSessions); sessionData = o
+  // formulário do AddSessionModal em modo edição. Só manda as colunas que
+  // mudaram. Quem decide se uma sessão pública editada volta para
+  // "aguardando aprovação" é o banco (trigger sessions_guard_client_write,
+  // migration 20261213120100_session_edit.sql) — aqui só lemos o status que
+  // ele devolveu.
+  // Retorna { success, unchanged?, status?, error? }.
+  const updateSession = async (sessionId, original, sessionData) => {
+    let uploadedPath = null;
+    try {
+      setLoading(true);
+      setError(null);
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Usuário não autenticado');
+
+      const patch = {};
+
+      if (sessionData.date !== sessionDay(original.date)) patch.date = sessionData.date;
+      if (sessionData.duration !== original.duration) patch.duration = sessionData.duration;
+
+      const sameLanguages =
+        sessionData.languages.length === original.languageCodes.length &&
+        sessionData.languages.every((code) => original.languageCodes.includes(code));
+      if (!sameLanguages) patch.languages = sessionData.languages.join(', ');
+
+      if (sessionData.notes !== original.notes) patch.notes = sessionData.notes;
+
+      // Foto: nova (sobe antes de salvar) ou removida
+      if (sessionData.sessionPhoto) {
+        try {
+          const uploaded = await uploadSessionPhoto(sessionData.sessionPhoto, user.id);
+          patch.session_photo_url = uploaded.publicUrl;
+          uploadedPath = uploaded.path;
+        } catch (uploadErr) {
+          throw new Error(`Erro ao enviar foto: ${uploadErr.message}`);
+        }
+      } else if (sessionData.removeExistingPhoto && original.session_photo_url) {
+        patch.session_photo_url = null;
+      }
+
+      // Visibilidade. Pública que continua pública: não manda status — se
+      // algo visível mudou, o banco troca para 'pendente_aprovacao' sozinho.
+      if (!sessionData.makePublic) {
+        if (!isPrivateStatus(original.status)) patch.status = 'privada';
+      } else if (isPrivateStatus(original.status)) {
+        patch.status = 'pendente_aprovacao';
+      }
+
+      if (Object.keys(patch).length === 0) {
+        setLoading(false);
+        return { success: true, unchanged: true, status: original.status };
+      }
+
+      const { data: updatedRows, error: updateError } = await supabase
+        .from('sessions')
+        .update(patch)
+        .eq('id', sessionId)
+        .select('id, status');
+
+      // Mesmo cuidado do insert: RLS pode barrar em silêncio (0 linhas)
+      if (updateError || !updatedRows?.length) {
+        throw updateError || new Error(t('sessions.addModal.errors.saveFailed'));
+      }
+      uploadedPath = null;
+
+      const newStatus = updatedRows[0].status;
+
+      // Era pública: o feed da Comunidade em cache (5 min, useCache.js)
+      // ainda mostraria a versão antiga — força buscar de novo
+      if (original.status === 'publica') setCachedPublicSessions(null);
+
+      // Foto antiga não é mais referenciada por nada: apaga do Storage
+      // (best-effort — se falhar, só fica um arquivo órfão)
+      if ('session_photo_url' in patch) {
+        const oldPath = ownSessionPhotoPath(original.session_photo_url, user.id);
+        if (oldPath) {
+          const { error: removeError } = await supabase.storage
+            .from('session-proofs')
+            .remove([oldPath]);
+          if (removeError) console.error('Erro ao apagar a foto antiga da sessão:', removeError);
+        }
+      }
+
+      // Aviso pro parceiro (mesmo de useSessions.requestPublicApproval). A
+      // Edge Function manda no máximo 1 pedido por sessão por dia, então
+      // editar de novo uma sessão que já está aguardando não vira spam.
+      if (newStatus === 'pendente_aprovacao') {
+        const { error: emailError } = await supabase.functions.invoke('notify-session-public', {
+          body: { session_id: sessionId, event: 'request' },
+        });
+        if (emailError) {
+          console.error('Erro ao enviar e-mail de pedido de sessão pública:', emailError);
+        }
+      }
+
+      setLoading(false);
+      return { success: true, status: newStatus };
+    } catch (err) {
+      console.error('Erro ao editar sessão:', err);
+      // A sessão não mudou, mas a foto nova já tinha subido: limpa
+      if (uploadedPath) {
+        const { error: removeError } = await supabase.storage
+          .from('session-proofs')
+          .remove([uploadedPath]);
+        if (removeError) console.error('Erro ao limpar foto órfã após falha na edição:', removeError);
+      }
+      setError(err.message);
+      setLoading(false);
+      return { success: false, error: err.message };
+    }
+  };
+
+  return { addSession, updateSession, loading, error };
 };

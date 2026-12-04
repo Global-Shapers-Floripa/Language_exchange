@@ -121,6 +121,22 @@
         "languageRequired": "Please select at least one language",
         "saveFailed": "Could not save the session. Please try again."
       }
+    },
+    "editButton": "Edit",
+    "editModal": {
+      "title": "Edit session",
+      "partnerLabel": "Connection",
+      "partnerLocked": "The partner can't be changed.",
+      "wantPublic": "I want this session to be public",
+      "wantPublicHintPrivate": "{{partner}} will be asked to approve it before it shows up in the Community.",
+      "wantPublicHintPublic": "Uncheck to remove it from the Community right away.",
+      "submit": "Save changes",
+      "republishTitle": "Needs approval again",
+      "republishText": "Since this session is public, {{partner}} will need to approve the change again before it goes back to the Community.",
+      "republishConfirm": "Save and ask for approval",
+      "savedTitle": "Session updated!",
+      "savedPendingText": "It's out of the Community until {{partner}} approves it again.",
+      "nothingChanged": "Nothing was changed."
     }
   },
   "partnerFallbackName": "Partner",
@@ -348,7 +364,12 @@
       "reminderSent_other": "{{count}} people were reminded.",
       "reminderNothingSent": "No new reminders: these sessions were already reminded today or are no longer awaiting approval.",
       "reminderErrorTitle": "Couldn't send the reminder",
-      "reminderErrorGeneric": "Something went wrong while sending the reminder. Please try again later."
+      "reminderErrorGeneric": "Something went wrong while sending the reminder. Please try again later.",
+      "notPracticedTitle": "Calls without practice",
+      "notPracticedTotal_one": "{{count}} answer",
+      "notPracticedTotal_other": "{{count}} answers",
+      "notPracticedOtherTitle": "\"Other\" reasons",
+      "notPracticedOtherEmpty": "No texts yet."
     },
     "tabs": {
       "label": "Admin panel sections",
