@@ -12,7 +12,7 @@ import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLe
 import { getFlagUrl } from "../../utils/countryFlag";
 import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { isValidWeforumLink } from "../../utils/weforumLink";
-import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users } from "lucide-react";
+import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users, Bell } from "lucide-react";
 import "./admin.css";
 
 // Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
@@ -110,6 +110,18 @@ const getTopPracticeLanguages = (sessionsList) => {
   return [...totals.values()]
     .sort((a, b) => b.sessions - a.sessions || b.minutes - a.minutes)
     .slice(0, 5);
+};
+
+// Lembrete de aprovação (notify-session-public): quais sessões pendentes já
+// foram lembradas hoje. O site não lê push_dedup (sem policies), então
+// pergunta à função — que confere is_admin no servidor. Teto de 200 ids por
+// chamada (mesmo da função).
+const fetchRemindedToday = async (sessionIds) => {
+  const { data, error } = await supabase.functions.invoke("notify-session-public", {
+    body: { event: "approval_reminder_status", session_ids: sessionIds.slice(0, 200) },
+  });
+  if (error) throw error;
+  return data?.reminded_today || [];
 };
 
 // profiles.speaks/learns armazenam o NOME em português (não o code) — ver
@@ -291,6 +303,11 @@ const Admin = () => {
   // Mesmo esquema pras sessões, com o filtro Todas/Públicas/Privadas/Aguardando
   const [sessionStatusFilter, setSessionStatusFilter] = useState("all");
   const [sessionPage, setSessionPage] = useState({ filterKey: "all", count: PAGE_SIZE });
+
+  // Lembrete de aprovação: ids lembrados hoje + o que está sendo enviado
+  // agora ("all" ou o id de uma sessão)
+  const [remindedToday, setRemindedToday] = useState(() => new Set());
+  const [reminderSending, setReminderSending] = useState(null);
 
   useEffect(() => {
     const checkAccessAndFetchData = async () => {
@@ -756,6 +773,117 @@ const Admin = () => {
   const topPracticeLanguages = getTopPracticeLanguages(sessions);
   const maxPeopleMinutes = topPracticePeople.length ? topPracticePeople[0].minutes || 1 : 1;
   const maxLanguageSessions = topPracticeLanguages.length ? topPracticeLanguages[0].sessions : 1;
+
+  // =========================
+  // LEMBRETE DE APROVAÇÃO
+  // =========================
+  // Quem aprova é o PARCEIRO (partner_id), na página Sessões dele. A função
+  // agrupa por pessoa e limita a 1 lembrete por sessão por dia (UTC).
+  const pendingSessions = sessions.filter(
+    (s) => sessionVisibility(s) === "pendente_aprovacao",
+  );
+  const pendingIdsKey = pendingSessions.map((s) => s.id).join(",");
+  const sessionsToRemind = pendingSessions.filter((s) => !remindedToday.has(s.id));
+  const peopleToRemind = new Set(sessionsToRemind.map((s) => s.partner_id)).size;
+
+  // Só pergunta "quem já foi lembrado hoje" quando o filtro Aguardando
+  // aprovação está aberto — não a cada carga do Admin
+  useEffect(() => {
+    if (activeTab !== "sessoes" || sessionStatusFilter !== "pendente_aprovacao") return;
+    if (!pendingIdsKey) return;
+
+    let cancelled = false;
+    fetchRemindedToday(pendingIdsKey.split(","))
+      .then((ids) => {
+        if (!cancelled) setRemindedToday(new Set(ids));
+      })
+      .catch((err) => console.error("Erro ao buscar lembretes de hoje:", err));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, sessionStatusFilter, pendingIdsKey]);
+
+  const sendApprovalReminder = async (sessionIds, sendingKey) => {
+    setReminderSending(sendingKey);
+    try {
+      const { data, error } = await supabase.functions.invoke("notify-session-public", {
+        body: { event: "approval_reminder", session_ids: sessionIds },
+      });
+      if (error) throw error;
+
+      const remindedPeople = data?.reminded_people || 0;
+
+      if (remindedPeople === 0) {
+        // Já lembradas hoje (ex.: outra aba/admin) ou não estão mais
+        // pendentes — atualiza o estado dos botões com o que o servidor diz
+        const ids = await fetchRemindedToday(pendingSessions.map((s) => s.id));
+        setRemindedToday(new Set(ids));
+        Swal.fire({
+          icon: "info",
+          text: td("adminPage.sessionsTab.reminderNothingSent"),
+        });
+        return;
+      }
+
+      setRemindedToday(
+        (prev) => new Set([...prev, ...(data?.reminded_sessions || [])]),
+      );
+      Swal.fire({
+        icon: "success",
+        titleText: td("adminPage.sessionsTab.reminderSentTitle"),
+        text: td("adminPage.sessionsTab.reminderSent", { count: remindedPeople }),
+      });
+    } catch (err) {
+      console.error("Erro ao enviar lembrete de aprovação:", err);
+      Swal.fire({
+        icon: "error",
+        titleText: td("adminPage.sessionsTab.reminderErrorTitle"),
+        text: td("adminPage.sessionsTab.reminderErrorGeneric"),
+      });
+    } finally {
+      setReminderSending(null);
+    }
+  };
+
+  const confirmRemindAll = async () => {
+    if (sessionsToRemind.length === 0) return;
+
+    // titleText/text (nunca html) — mesmo cuidado dos outros Swal do Admin
+    const result = await Swal.fire({
+      icon: "question",
+      titleText: td("adminPage.sessionsTab.remindAllConfirm", { count: peopleToRemind }),
+      text: td("adminPage.sessionsTab.remindAllConfirmText"),
+      showCancelButton: true,
+      confirmButtonText: td("adminPage.sessionsTab.remindConfirmButton"),
+      cancelButtonText: td("adminPage.sessionsTab.remindCancelButton"),
+    });
+
+    if (result.isConfirmed) {
+      await sendApprovalReminder(sessionsToRemind.map((s) => s.id), "all");
+    }
+  };
+
+  const renderReminderButton = (session) => {
+    const alreadyReminded = remindedToday.has(session.id);
+    const sending = reminderSending === session.id;
+
+    return (
+      <button
+        type="button"
+        className="btn btn-secondary admin-reminder-btn"
+        disabled={alreadyReminded || reminderSending !== null}
+        onClick={() => sendApprovalReminder([session.id], session.id)}
+      >
+        {alreadyReminded ? <Check size={14} /> : <Bell size={14} />}
+        {alreadyReminded
+          ? td("adminPage.sessionsTab.remindedToday")
+          : sending
+            ? td("adminPage.sessionsTab.sending")
+            : td("adminPage.sessionsTab.remindPartner")}
+      </button>
+    );
+  };
 
   // Sessões públicas — usa o array `sessions` que a Admin já busca inteiro
   // via .select("*") (ver checkAccessAndFetchData). Não usa
@@ -1425,21 +1553,37 @@ const Admin = () => {
 
                 {/* Filtro por visibilidade — reaproveita o visual do filtro
                     de status da aba Usuários */}
-                <div
-                  className="admin-status-filter admin-sessions-filter"
-                  role="group"
-                  aria-label={td("adminPage.sessionsTab.filterLabel")}
-                >
-                  {SESSION_STATUS_FILTERS.map((status) => (
+                <div className="admin-sessions-toolbar">
+                  <div
+                    className="admin-status-filter"
+                    role="group"
+                    aria-label={td("adminPage.sessionsTab.filterLabel")}
+                  >
+                    {SESSION_STATUS_FILTERS.map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        className={`admin-status-filter-btn${status === "pendente_aprovacao" ? " pending" : ""}${sessionStatusFilter === status ? " active" : ""}`}
+                        onClick={() => setSessionStatusFilter(status)}
+                      >
+                        {td(`adminPage.sessionsTab.filter.${status}`)}
+                      </button>
+                    ))}
+                  </div>
+
+                  {sessionStatusFilter === "pendente_aprovacao" && pendingSessions.length > 0 && (
                     <button
-                      key={status}
                       type="button"
-                      className={`admin-status-filter-btn${status === "pendente_aprovacao" ? " pending" : ""}${sessionStatusFilter === status ? " active" : ""}`}
-                      onClick={() => setSessionStatusFilter(status)}
+                      className="btn btn-primary admin-reminder-btn"
+                      disabled={sessionsToRemind.length === 0 || reminderSending !== null}
+                      onClick={confirmRemindAll}
                     >
-                      {td(`adminPage.sessionsTab.filter.${status}`)}
+                      <Bell size={14} />
+                      {reminderSending === "all"
+                        ? td("adminPage.sessionsTab.sending")
+                        : td("adminPage.sessionsTab.remindAll")}
                     </button>
-                  ))}
+                  )}
                 </div>
 
                 <div className="sessions-list">
@@ -1464,6 +1608,10 @@ const Admin = () => {
                           )}
 
                           {session.notes && <p>📝 {session.notes}</p>}
+
+                          {sessionVisibility(session) === "pendente_aprovacao" &&
+                            sessionStatusFilter === "pendente_aprovacao" &&
+                            renderReminderButton(session)}
                         </div>
 
                         {session.session_photo_url && (

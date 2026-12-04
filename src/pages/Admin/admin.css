@@ -65,19 +65,42 @@
   margin-top: 0;
 }
 
-/* Aba Sessões: linha de totais (5 números) + 2 cards de top 5 lado a lado */
-.admin-sessions-stats {
-  grid-template-columns: repeat(2, 1fr);
+/* Aba Sessões: linha de totais (5 números) + 2 cards de top 5 lado a lado.
+   Seletores com duas classes de propósito: .stats-grid (3 colunas) e
+   .admin-stats-row (6 colunas) vêm depois neste arquivo e, com o mesmo
+   peso, ganhariam. */
+.stats-grid.admin-sessions-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.admin-stats-row--sessions {
-  grid-template-columns: repeat(5, 1fr);
+.admin-stats-row.admin-stats-row--sessions {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
-/* "152 h 30 min" é mais largo que os outros números */
-.admin-stats-row .admin-stat-number--time {
-  font-size: 1.6rem;
-  line-height: 1.4;
+/* Colunas iguais: rótulo reserva 2 linhas e o número tem caixa de altura
+   fixa, então todos ficam alinhados mesmo com rótulo/valor de tamanhos
+   diferentes */
+.admin-stats-row--sessions .stat-column {
+  justify-content: flex-start;
+}
+
+.admin-stats-row--sessions .stat-label {
+  min-height: 2.4em;
+  align-items: flex-end;
+}
+
+.admin-stats-row--sessions .stat-number {
+  height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* "152 h 30 min" é mais largo que os outros números: só ele encolhe a fonte
+   conforme a largura da tela, sempre numa linha só */
+.admin-stats-row--sessions .admin-stat-number--time {
+  font-size: clamp(1.3rem, 1.8vw, 2.2rem);
 }
 
 .admin-top-avatar {
@@ -89,8 +112,25 @@
   margin-right: 10px;
 }
 
-.admin-sessions-filter {
+/* Filtro da lista + "Lembrar todos" (só no filtro Aguardando aprovação) */
+.admin-sessions-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
+}
+
+.admin-reminder-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.session-info .admin-reminder-btn {
+  margin-top: 8px;
 }
 
 .admin-load-more {
@@ -1127,6 +1167,15 @@
 
   .admin-stats-row {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Aba Sessões: top 5 um embaixo do outro; números em 3 colunas */
+  .stats-grid.admin-sessions-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-stats-row.admin-stats-row--sessions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

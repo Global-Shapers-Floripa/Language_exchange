@@ -319,7 +319,7 @@
       "public": "Públicas",
       "private": "Privadas",
       "awaiting": "Aguardando aprovação",
-      "totalTime": "Tempo total praticado",
+      "totalTime": "Tempo praticado",
       "hoursMinutes": "{{hours}} h {{minutes}} min",
       "topPeople": "Quem mais pratica",
       "topLanguages": "Idiomas mais praticados",
@@ -332,8 +332,23 @@
         "all": "Todas",
         "publica": "Públicas",
         "privada": "Privadas",
-        "pendente_aprovacao": "Aguardando"
-      }
+        "pendente_aprovacao": "Aguardando aprovação"
+      },
+      "remindPartner": "Lembrar parceiro",
+      "remindedToday": "Lembrado hoje",
+      "remindAll": "Lembrar todos",
+      "sending": "Enviando...",
+      "remindAllConfirm_one": "Enviar lembrete para {{count}} pessoa?",
+      "remindAllConfirm_other": "Enviar lembrete para {{count}} pessoas?",
+      "remindAllConfirmText": "Cada pessoa recebe um único e-mail (e push, se tiver ativado) dizendo quantas sessões esperam a aprovação dela.",
+      "remindConfirmButton": "Enviar",
+      "remindCancelButton": "Cancelar",
+      "reminderSentTitle": "Lembrete enviado",
+      "reminderSent_one": "{{count}} pessoa foi lembrada.",
+      "reminderSent_other": "{{count}} pessoas foram lembradas.",
+      "reminderNothingSent": "Nenhum lembrete novo: essas sessões já foram lembradas hoje ou não estão mais aguardando aprovação.",
+      "reminderErrorTitle": "Não foi possível enviar o lembrete",
+      "reminderErrorGeneric": "Ocorreu um erro ao enviar o lembrete. Tente de novo mais tarde."
     },
     "tabs": {
       "label": "Seções do painel de administração",
