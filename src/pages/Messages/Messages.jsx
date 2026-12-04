@@ -141,6 +141,9 @@ const Messages = () => {
               profilesById={profilesById}
               userId={userId}
               activePartnerId={partnerId}
+              onCleared={(clearedId) => {
+                if (clearedId === partnerId) navigate("/messages");
+              }}
             />
           ) : (
             <p className="messages-empty-list">{t("loading")}</p>

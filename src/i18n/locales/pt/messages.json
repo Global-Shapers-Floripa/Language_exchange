@@ -24,5 +24,11 @@
   "loadError": "Não foi possível carregar as mensagens.",
   "callDeclined": "Nenhum horário serviu",
   "callEnded": "Call com {{name}}",
-  "notFound": "Conversa não encontrada."
+  "notFound": "Conversa não encontrada.",
+  "clearConversation": "Apagar conversa",
+  "clearConfirm": "Apagar esta conversa? Ela some só para você; {{name}} continua vendo as mensagens.",
+  "clearYes": "Apagar",
+  "clearCancel": "Cancelar",
+  "clearError": "Não foi possível apagar a conversa. Tente de novo.",
+  "otherPerson": "a outra pessoa"
 }

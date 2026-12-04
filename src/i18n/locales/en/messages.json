@@ -24,5 +24,11 @@
   "loadError": "Couldn't load the messages.",
   "callDeclined": "None of the times worked",
   "callEnded": "Call with {{name}}",
-  "notFound": "Conversation not found."
+  "notFound": "Conversation not found.",
+  "clearConversation": "Delete conversation",
+  "clearConfirm": "Delete this conversation? It disappears only for you; {{name}} can still see the messages.",
+  "clearYes": "Delete",
+  "clearCancel": "Cancel",
+  "clearError": "Could not delete the conversation. Please try again.",
+  "otherPerson": "the other person"
 }

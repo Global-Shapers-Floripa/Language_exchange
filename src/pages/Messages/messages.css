@@ -69,6 +69,52 @@
   flex: 1;
 }
 
+/* Linha da lista: a conversa (link) + o botão de apagar ao lado */
+.conversation-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.conversation-row .conversation-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation-clear-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.conversation-clear-btn:hover,
+.conversation-clear-btn:focus-visible {
+  color: #c62828;
+  background-color: #fdecea;
+}
+
+/* Com mouse, o botão só aparece ao passar por cima da linha (no celular,
+   sem hover, fica sempre visível) */
+@media (hover: hover) {
+  .conversation-clear-btn {
+    opacity: 0;
+  }
+
+  .conversation-row:hover .conversation-clear-btn,
+  .conversation-clear-btn:focus-visible {
+    opacity: 1;
+  }
+}
+
 .conversation-item {
   display: flex;
   align-items: center;
@@ -274,6 +320,11 @@
 
 .chat-menu button:hover {
   background-color: #f1f5f9;
+}
+
+/* "Apagar conversa": ação destrutiva, em vermelho */
+.chat-menu button.chat-menu-danger {
+  color: #c62828;
 }
 
 /* Linha fixa com o aviso dos 90 dias */
