@@ -262,3 +262,9 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
     justify-content: flex-start;
   }
 }
+
+.admin-events-status--draft {
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px dashed #94a3b8;
+}

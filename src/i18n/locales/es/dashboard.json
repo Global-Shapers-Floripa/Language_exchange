@@ -344,7 +344,8 @@
         "title": "Algo salió mal",
         "confirm": "No se pudo confirmar tu asistencia. Puede que el evento se haya cancelado o ya haya terminado — recarga la página.",
         "undo": "No se pudo deshacer tu asistencia. Recarga la página e inténtalo de nuevo."
-      }
+      },
+      "draftTag": "Borrador · solo lo ven admins"
     }
   },
   "badgeCatalog": {
@@ -599,7 +600,7 @@
       "meetUrl": "Enlace de Google Meet",
       "publish": "Publicar evento",
       "publishing": "Publicando...",
-      "publishHint": "Al publicar, todos reciben push + campanita.",
+      "publishHint": "Borrador: solo lo ven admins y nadie es avisado. Al publicar, todos reciben push + campanita.",
       "save": "Guardar cambios",
       "saving": "Guardando...",
       "cancelEdit": "Cancelar edición",
@@ -613,7 +614,8 @@
       "status": {
         "upcoming": "Próximo",
         "past": "Pasado",
-        "cancelled": "Cancelado"
+        "cancelled": "Cancelado",
+        "draft": "Borrador"
       },
       "actions": {
         "edit": "Editar",
@@ -621,7 +623,8 @@
         "cancel": "Cancelar evento",
         "photo": "Foto del evento",
         "changePhoto": "Cambiar foto",
-        "photoSending": "Enviando..."
+        "photoSending": "Enviando...",
+        "publish": "Publicar"
       },
       "cancelConfirmTitle": "¿Cancelar este evento?",
       "cancelConfirmMessage": "\"{{title}}\" será cancelado y quien confirmó asistencia recibe push + campanita. No se puede deshacer.",
@@ -651,8 +654,14 @@
         "load": "No se pudieron cargar los eventos.",
         "cancel": "No se pudo cancelar el evento. Inténtalo de nuevo.",
         "photo": "No se pudo guardar la foto del evento. Inténtalo de nuevo.",
-        "confirmedLoad": "No se pudo cargar la lista de confirmados."
-      }
+        "confirmedLoad": "No se pudo cargar la lista de confirmados.",
+        "publish": "No se pudo publicar el evento. Inténtalo de nuevo."
+      },
+      "saveDraft": "Guardar borrador",
+      "draftSavedTitle": "Borrador guardado",
+      "draftSavedText": "Solo lo ven admins. Nadie fue avisado — publícalo cuando esté listo.",
+      "publishConfirmTitle": "¿Publicar evento?",
+      "publishConfirmMessage": "Todos los usuarios van a recibir push y campanita. ¿Publicar?"
     }
   }
 }

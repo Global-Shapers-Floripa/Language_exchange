@@ -138,6 +138,10 @@ const UpcomingEventCard = ({ event, rsvps, userId, now, onConfirm, onUndo }) => 
       </EventCover>
 
       <div className="event-card-body">
+        {/* Rascunho: só admin recebe da RLS */}
+        {!event.published_at && (
+          <span className="event-draft-tag">{t("communityPage.events.draftTag")}</span>
+        )}
         <h3 className="event-card-title">{event.title}</h3>
 
         <ul className="event-card-infos">

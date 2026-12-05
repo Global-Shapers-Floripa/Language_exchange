@@ -61,7 +61,8 @@ const Comunidade = () => {
   // Eventos carregam em qualquer aba: a pílula "Novo" da aba depende deles
   const eventsState = useEvents();
   const now = useMinuteClock();
-  const hasUpcomingEvent = eventsState.events.some((e) => !isEventPast(e, now));
+  // Rascunho (só o admin vê) não acende a pílula
+  const hasUpcomingEvent = eventsState.events.some((e) => e.published_at && !isEventPast(e, now));
 
   const {
     achievements,

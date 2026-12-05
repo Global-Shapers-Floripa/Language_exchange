@@ -344,7 +344,8 @@
         "title": "Something went wrong",
         "confirm": "Couldn't confirm your attendance. The event may have been cancelled or already ended — reload the page.",
         "undo": "Couldn't undo your attendance. Reload the page and try again."
-      }
+      },
+      "draftTag": "Draft · only admins can see it"
     }
   },
   "badgeCatalog": {
@@ -599,7 +600,7 @@
       "meetUrl": "Google Meet link",
       "publish": "Publish event",
       "publishing": "Publishing...",
-      "publishHint": "When published, everyone gets a push + bell notification.",
+      "publishHint": "Draft: only admins see it and nobody is notified. When published, everyone gets a push + bell notification.",
       "save": "Save changes",
       "saving": "Saving...",
       "cancelEdit": "Cancel editing",
@@ -613,7 +614,8 @@
       "status": {
         "upcoming": "Upcoming",
         "past": "Past",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "draft": "Draft"
       },
       "actions": {
         "edit": "Edit",
@@ -621,7 +623,8 @@
         "cancel": "Cancel event",
         "photo": "Event photo",
         "changePhoto": "Change photo",
-        "photoSending": "Uploading..."
+        "photoSending": "Uploading...",
+        "publish": "Publish"
       },
       "cancelConfirmTitle": "Cancel this event?",
       "cancelConfirmMessage": "\"{{title}}\" will be cancelled and people who RSVPed get a push + bell notification. This can't be undone.",
@@ -651,8 +654,14 @@
         "load": "Couldn't load the events.",
         "cancel": "Couldn't cancel the event. Try again.",
         "photo": "Couldn't save the event photo. Try again.",
-        "confirmedLoad": "Couldn't load the RSVP list."
-      }
+        "confirmedLoad": "Couldn't load the RSVP list.",
+        "publish": "Couldn't publish the event. Try again."
+      },
+      "saveDraft": "Save draft",
+      "draftSavedTitle": "Draft saved",
+      "draftSavedText": "Only admins can see it. Nobody was notified — publish it when it's ready.",
+      "publishConfirmTitle": "Publish event?",
+      "publishConfirmMessage": "All users will get a push and a bell notification. Publish?"
     }
   }
 }

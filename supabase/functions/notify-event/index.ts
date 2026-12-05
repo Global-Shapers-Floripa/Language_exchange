@@ -9,10 +9,12 @@ import { buildPush, type PushKind } from "../_shared/pushTexts.ts";
 // Avisos push dos EVENTOS (migration 20261220120000_events.sql). Sem e-mail.
 // Quem chama é o Admin (aba Eventos), logo depois de salvar, mandando só
 // { event_id, event } — tudo o mais (título, data, quem recebe) vem do banco:
-// - "published":   evento novo → todas as pessoas aprovadas (menos quem
+// - "published":   evento publicado (published_at preenchido; rascunho não
+//                  avisa ninguém) → todas as pessoas aprovadas (menos quem
 //                  chamou). Só enquanto o evento não foi cancelado nem terminou.
 // - "cancelled":   evento cancelado → só quem tinha confirmado.
-// - "rescheduled": data/hora mudou → só quem tinha confirmado. Os lembretes
+// - "rescheduled": data/hora mudou → só quem tinha confirmado (vale também
+//                  para rascunho: lá só admin confirma, para testar). Os lembretes
 //                  (reminded_*) já foram zerados pelo trigger
 //                  events_reset_reminders no mesmo UPDATE.
 //
@@ -107,7 +109,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: row, error: eventError } = await adminClient
       .from("events")
-      .select("id, title, starts_at, duration_minutes, cancelled_at, rescheduled_at")
+      .select("id, title, starts_at, duration_minutes, published_at, cancelled_at, rescheduled_at")
       .eq("id", eventId)
       .maybeSingle();
 
@@ -121,7 +123,9 @@ Deno.serve(async (req: Request) => {
     const matches =
       event === "cancelled"
         ? Boolean(row.cancelled_at)
-        : !row.cancelled_at && !ended && (event === "published" || Boolean(row.rescheduled_at));
+        : !row.cancelled_at &&
+          !ended &&
+          (event === "published" ? Boolean(row.published_at) : Boolean(row.rescheduled_at));
 
     if (!matches) {
       return jsonResponse({ error: "Esse aviso não corresponde ao estado atual do evento." }, 409);
@@ -153,7 +157,10 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       candidateIds = (rsvps || []).map((r) => r.user_id as string);
     }
-    candidateIds = candidateIds.filter((id) => id !== caller.id);
+    // Quem publicou não precisa do aviso de "novo evento"; já os avisos de
+    // mudança/cancelamento vão para todo mundo que confirmou (inclusive o
+    // admin testando um rascunho)
+    if (event === "published") candidateIds = candidateIds.filter((id) => id !== caller.id);
 
     const recipients: Profile[] = [];
     for (let i = 0; i < candidateIds.length; i += 200) {

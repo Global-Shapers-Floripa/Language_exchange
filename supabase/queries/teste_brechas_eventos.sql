@@ -12,7 +12,8 @@
 -- fictícias do hub E2E-TEST (e-mail @example.invalid):
 --   C    pendente de aprovação
 --   ADM  aprovada e admin (só para conferir que o caminho certo funciona)
--- E três eventos (como postgres): um futuro, um cancelado e um passado.
+-- E quatro eventos (como postgres): um futuro, um cancelado e um passado,
+-- publicados, e um RASCUNHO futuro (published_at nulo).
 
 BEGIN;
 
@@ -25,6 +26,7 @@ DECLARE
   v_future uuid;
   v_cancelled uuid;
   v_past uuid;
+  v_draft uuid;
   v_new uuid;
   v_n integer;
   v_ts timestamptz;
@@ -49,16 +51,19 @@ BEGIN
     (v_c, 'Teste eventos pendente', 'E2E-TEST', false, false),
     (v_adm, 'Teste eventos admin', 'E2E-TEST', true, true);
 
-  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url)
-  VALUES ('Teste futuro', now() + interval '3 days', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij')
+  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url, published_at)
+  VALUES ('Teste futuro', now() + interval '3 days', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij', now())
   RETURNING id INTO v_future;
-  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url)
-  VALUES ('Teste cancelado', now() + interval '3 days', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij')
+  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url, published_at)
+  VALUES ('Teste cancelado', now() + interval '3 days', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij', now())
   RETURNING id INTO v_cancelled;
   UPDATE public.events SET cancelled_at = now() WHERE id = v_cancelled;
-  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url)
-  VALUES ('Teste passado', now() - interval '3 hours', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij')
+  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url, published_at)
+  VALUES ('Teste passado', now() - interval '3 hours', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij', now())
   RETURNING id INTO v_past;
+  INSERT INTO public.events (title, starts_at, duration_minutes, languages, meet_url)
+  VALUES ('Teste rascunho', now() + interval '3 days', 60, ARRAY['en'], 'https://meet.google.com/abc-defg-hij')
+  RETURNING id INTO v_draft;
 
   -- B confirmou no futuro (como postgres), para A tentar mexer
   INSERT INTO public.event_rsvps (event_id, user_id) VALUES (v_future, v_b);
@@ -220,6 +225,43 @@ BEGIN
     THEN E'\n✅ 16. Não-admin não lista o bucket event-images'
     ELSE E'\n❌ 16. Não-admin listou ' || v_n || ' arquivo(s) do bucket' END;
 
+  -- Rascunho
+  SELECT count(*) INTO v_n FROM public.events WHERE id = v_draft;
+  r := r || CASE WHEN v_n = 0
+    THEN E'\n✅ 16a. Usuária comum não vê rascunho'
+    ELSE E'\n❌ 16a. Usuária comum viu o rascunho' END;
+
+  BEGIN
+    INSERT INTO public.event_rsvps (event_id, user_id) VALUES (v_draft, v_a);
+    r := r || E'\n❌ 16b. A confirmou presença em rascunho';
+  EXCEPTION WHEN OTHERS THEN
+    r := r || CASE WHEN SQLSTATE = '42501'
+      THEN E'\n✅ 16b. Usuária comum não confirma em rascunho (42501)'
+      ELSE E'\n❌ 16b. Rascunho recusado com erro inesperado (' || SQLSTATE || ')' END;
+  END;
+
+  BEGIN
+    UPDATE public.events SET published_at = now() WHERE id = v_draft;
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    r := r || CASE WHEN v_n = 0
+      THEN E'\n✅ 16c. Usuária comum não publica rascunho (nenhuma linha)'
+      ELSE E'\n❌ 16c. Usuária comum preencheu published_at' END;
+  EXCEPTION WHEN OTHERS THEN
+    r := r || CASE WHEN SQLSTATE = '42501'
+      THEN E'\n✅ 16c. Usuária comum não publica rascunho (42501)'
+      ELSE E'\n❌ 16c. Publicar recusado com erro inesperado (' || SQLSTATE || ')' END;
+  END;
+
+  BEGIN
+    INSERT INTO public.events (title, starts_at, duration_minutes, meet_url, published_at)
+    VALUES ('Hack publicado', now() + interval '1 day', 60, 'https://meet.google.com/abc-defg-hij', now());
+    r := r || E'\n❌ 16d. Usuária comum criou evento já publicado';
+  EXCEPTION WHEN OTHERS THEN
+    r := r || CASE WHEN SQLSTATE = '42501'
+      THEN E'\n✅ 16d. Usuária comum não cria evento com published_at (42501)'
+      ELSE E'\n❌ 16d. Recusado com erro inesperado (' || SQLSTATE || ')' END;
+  END;
+
   RESET ROLE;
 
   -- =========================================================
@@ -274,7 +316,24 @@ BEGIN
       ELSE E'\n❌ 20. Link ruim recusado com erro inesperado (' || SQLSTATE || ')' END;
   END;
 
+  -- Admin confirma em rascunho (para testar os lembretes)
+  BEGIN
+    INSERT INTO public.event_rsvps (event_id, user_id) VALUES (v_draft, v_adm);
+    r := r || E'\n✅ 20a. Admin confirma presença em rascunho';
+  EXCEPTION WHEN OTHERS THEN
+    r := r || E'\n❌ 20a. Admin não conseguiu confirmar em rascunho (' || SQLSTATE || ' ' || SQLERRM || ')';
+  END;
+
+  -- Publicar grava a hora do servidor; "despublicar" não tem efeito
+  UPDATE public.events SET published_at = now() - interval '1 year' WHERE id = v_draft;
+  UPDATE public.events SET published_at = NULL WHERE id = v_draft;
+
   RESET ROLE;
+
+  SELECT published_at INTO v_ts FROM public.events WHERE id = v_draft;
+  r := r || CASE WHEN v_ts IS NOT NULL AND v_ts > now() - interval '1 minute'
+    THEN E'\n✅ 20b. published_at vem do servidor e publicar não tem volta'
+    ELSE E'\n❌ 20b. published_at aceitou data inventada ou voltou a nulo' END;
 
   IF v_new IS NOT NULL THEN
     SELECT created_by INTO v_txt FROM public.events WHERE id = v_new;

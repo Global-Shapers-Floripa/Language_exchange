@@ -344,7 +344,8 @@
         "title": "Não deu certo",
         "confirm": "Não foi possível confirmar sua presença. O evento pode ter sido cancelado ou já ter terminado — recarregue a página.",
         "undo": "Não foi possível desfazer sua presença. Recarregue a página e tente de novo."
-      }
+      },
+      "draftTag": "Rascunho · só admins veem"
     }
   },
   "badgeCatalog": {
@@ -599,7 +600,7 @@
       "meetUrl": "Link do Google Meet",
       "publish": "Publicar evento",
       "publishing": "Publicando...",
-      "publishHint": "Ao publicar, todos recebem push + sininho.",
+      "publishHint": "Rascunho: só admins veem e ninguém é avisado. Ao publicar, todos recebem push + sininho.",
       "save": "Salvar alterações",
       "saving": "Salvando...",
       "cancelEdit": "Cancelar edição",
@@ -613,7 +614,8 @@
       "status": {
         "upcoming": "Próximo",
         "past": "Passado",
-        "cancelled": "Cancelado"
+        "cancelled": "Cancelado",
+        "draft": "Rascunho"
       },
       "actions": {
         "edit": "Editar",
@@ -621,7 +623,8 @@
         "cancel": "Cancelar evento",
         "photo": "Foto do evento",
         "changePhoto": "Trocar foto",
-        "photoSending": "Enviando..."
+        "photoSending": "Enviando...",
+        "publish": "Publicar"
       },
       "cancelConfirmTitle": "Cancelar este evento?",
       "cancelConfirmMessage": "\"{{title}}\" será cancelado e quem confirmou presença recebe push + sininho. Não dá para desfazer.",
@@ -651,8 +654,14 @@
         "load": "Não foi possível carregar os eventos.",
         "cancel": "Não foi possível cancelar o evento. Tente de novo.",
         "photo": "Não foi possível salvar a foto do evento. Tente de novo.",
-        "confirmedLoad": "Não foi possível carregar a lista de confirmados."
-      }
+        "confirmedLoad": "Não foi possível carregar a lista de confirmados.",
+        "publish": "Não foi possível publicar o evento. Tente de novo."
+      },
+      "saveDraft": "Salvar rascunho",
+      "draftSavedTitle": "Rascunho salvo",
+      "draftSavedText": "Só admins veem. Ninguém foi avisado — publique quando estiver pronto.",
+      "publishConfirmTitle": "Publicar evento?",
+      "publishConfirmMessage": "Todos os usuários vão receber push e sininho. Publicar?"
     }
   }
 }

@@ -2,7 +2,8 @@
 --
 -- - Desliga o agendamento event-reminders (se existir);
 -- - remove as funções de lembrete, os triggers, as tabelas event_rsvps e
---   events (com todas as confirmações) e as policies do bucket event-images.
+--   events (com todas as confirmações, inclusive os rascunhos —
+--   published_at) e as policies do bucket event-images.
 --
 -- O BUCKET event-images e os arquivos dele NÃO são apagados aqui (o Storage
 -- não deixa apagar arquivos por SQL). Se quiser apagar: Supabase → Storage →

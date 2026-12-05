@@ -8,12 +8,14 @@ import { requestNotificationsRefresh } from "../utils/notificationEvents";
 // =========================
 // Eventos não cancelados (a RLS já esconde os cancelados de quem não é
 // admin; o filtro aqui cobre o admin vendo a Comunidade) + quem confirmou,
-// com nome e foto. Sem cache de propósito: a tabela é pequena e a contagem
+// com nome e foto. Rascunhos (published_at nulo) só voltam para admin — o
+// card mostra a tag "Rascunho · só admins veem". Sem cache de propósito: a
+// tabela é pequena e a contagem
 // de confirmados precisa estar em dia. Contas de teste (hub E2E-TEST) não
 // aparecem nas fotinhas nem na contagem, a não ser a própria pessoa.
 
 const EVENT_FIELDS =
-  "id, title, description, starts_at, duration_minutes, languages, meet_url, cover_path, photo_path, created_at";
+  "id, title, description, starts_at, duration_minutes, languages, meet_url, cover_path, photo_path, created_at, published_at";
 const RSVP_FIELDS = "event_id, user_id, created_at, profile:profiles(id, full_name, photo_url, hub)";
 const TEST_HUB = "E2E-TEST";
 

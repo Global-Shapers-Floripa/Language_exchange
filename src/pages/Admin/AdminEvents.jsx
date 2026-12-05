@@ -27,7 +27,9 @@ import "./admin-events.css";
 // =========================
 // ABA "EVENTOS" DO ADMIN
 // =========================
-// Criar/editar/cancelar eventos e subir a foto dos passados. Tabelas e
+// Criar/editar/cancelar eventos e subir a foto dos passados. Evento pode
+// ficar como RASCUNHO (published_at nulo: só admin vê, ninguém é avisado)
+// até ser publicado — pelo formulário ou pelo botão "Publicar" da lista. Tabelas e
 // regras: supabase/migrations/20261220120000_events.sql (só admin escreve;
 // o banco também confere). Depois de salvar, chama a Edge Function
 // notify-event (push): "published" ao publicar, "rescheduled" se a data/hora
@@ -38,7 +40,7 @@ const DESCRIPTION_MAX = 1000;
 const DURATION_MIN = 15;
 const DURATION_MAX = 480;
 const EVENT_FIELDS =
-  "id, title, description, starts_at, duration_minutes, languages, meet_url, cover_path, photo_path, created_at, cancelled_at";
+  "id, title, description, starts_at, duration_minutes, languages, meet_url, cover_path, photo_path, created_at, published_at, cancelled_at";
 
 const emptyForm = {
   title: "",
@@ -129,9 +131,11 @@ const AdminEvents = () => {
   const [editing, setEditing] = useState(null); // evento sendo editado
   const [coverFile, setCoverFile] = useState(null);
   const [removeCover, setRemoveCover] = useState(false);
-  const [saving, setSaving] = useState(false);
+  // null | "draft" | "publish" (qual botão do formulário está salvando)
+  const [saving, setSaving] = useState(null);
 
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [publishTarget, setPublishTarget] = useState(null);
   const [confirmedModal, setConfirmedModal] = useState(null); // { event, people, loading }
   const [photoBusyId, setPhotoBusyId] = useState(null);
 
@@ -252,8 +256,9 @@ const AdminEvents = () => {
     return null;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // publish = false: "Salvar rascunho" (evento novo ou rascunho) / "Salvar
+  // alterações" (evento já publicado). publish = true: "Publicar evento".
+  const saveEvent = async (publish) => {
     if (saving) return;
 
     let startsAt = null;
@@ -277,7 +282,7 @@ const AdminEvents = () => {
       meet_url: form.meetUrl.trim(),
     };
 
-    setSaving(true);
+    setSaving(publish ? "publish" : "draft");
     let newCoverPath = null;
     try {
       if (coverFile) {
@@ -291,19 +296,25 @@ const AdminEvents = () => {
       }
 
       if (!editing) {
-        // ----- Publicar -----
+        // ----- Criar (rascunho ou já publicado) -----
+        // published_at: o trigger troca pela hora do servidor
         const { data, error } = await supabase
           .from("events")
-          .insert({ ...payload, cover_path: newCoverPath })
+          .insert({
+            ...payload,
+            cover_path: newCoverPath,
+            published_at: publish ? new Date().toISOString() : null,
+          })
           .select("id");
         if (error) throw error;
         if (!data?.length) throw new Error("EVENT_WRITE_BLOCKED");
 
-        const notified = await notifyEvent(data[0].id, "published");
+        const notified = publish ? await notifyEvent(data[0].id, "published") : true;
         resetForm();
         await loadEvents();
-        if (notified) showSuccess("publishedTitle", "publishedText");
-        else showNotifyFailed();
+        if (!notified) showNotifyFailed();
+        else if (publish) showSuccess("publishedTitle", "publishedText");
+        else showSuccess("draftSavedTitle", "draftSavedText");
       } else {
         // ----- Editar (só o que mudou) -----
         const changes = {};
@@ -318,6 +329,8 @@ const AdminEvents = () => {
         const oldCover = editing.cover_path;
         if (newCoverPath) changes.cover_path = newCoverPath;
         else if (removeCover && oldCover) changes.cover_path = null;
+        const publishingNow = publish && !editing.published_at;
+        if (publishingNow) changes.published_at = new Date().toISOString();
 
         if (Object.keys(changes).length > 0) {
           const { data, error } = await supabase
@@ -331,11 +344,16 @@ const AdminEvents = () => {
 
         if ("cover_path" in changes && oldCover) await removeEventImage(oldCover);
 
+        // Mudança de horário avisa só quem confirmou (também em rascunho);
+        // "novo evento" só sai ao publicar
         const rescheduled = "starts_at" in changes;
-        const notified = rescheduled ? await notifyEvent(editing.id, "rescheduled") : true;
+        const rescheduleOk = rescheduled ? await notifyEvent(editing.id, "rescheduled") : true;
+        const publishOk = publishingNow ? await notifyEvent(editing.id, "published") : true;
         resetForm();
         await loadEvents();
-        if (!notified) showNotifyFailed();
+        if (!rescheduleOk || !publishOk) showNotifyFailed();
+        else if (publishingNow) showSuccess("publishedTitle", "publishedText");
+        else if (!editing.published_at) showSuccess("draftSavedTitle", "draftSavedText");
         else showSuccess("savedTitle", rescheduled ? "rescheduledText" : null);
       }
     } catch (err) {
@@ -344,7 +362,32 @@ const AdminEvents = () => {
       if (newCoverPath) await removeEventImage(newCoverPath);
       showError("save");
     } finally {
-      setSaving(false);
+      setSaving(null);
+    }
+  };
+
+  // =========================
+  // PUBLICAR UM RASCUNHO (lista)
+  // =========================
+  const handlePublishDraft = async () => {
+    const target = publishTarget;
+    try {
+      const { data, error } = await supabase
+        .from("events")
+        .update({ published_at: new Date().toISOString() })
+        .eq("id", target.id)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("EVENT_WRITE_BLOCKED");
+
+      if (editing?.id === target.id) resetForm();
+      const notified = await notifyEvent(target.id, "published");
+      await loadEvents();
+      if (notified) showSuccess("publishedTitle", "publishedText");
+      else showNotifyFailed();
+    } catch (err) {
+      console.error("Erro ao publicar evento:", err);
+      showError("publish");
     }
   };
 
@@ -436,6 +479,7 @@ const AdminEvents = () => {
   // =========================
   const statusOf = (event) => {
     if (event.cancelled_at) return "cancelled";
+    if (!event.published_at) return "draft";
     return isEventPast(event) ? "past" : "upcoming";
   };
 
@@ -447,7 +491,13 @@ const AdminEvents = () => {
       {/* ========================= */}
       {/* FORMULÁRIO */}
       {/* ========================= */}
-      <form ref={formRef} className="card admin-events-form" onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        className="card admin-events-form"
+        // Enter num campo não publica nada: só os botões salvam
+        onSubmit={(e) => e.preventDefault()}
+        noValidate
+      >
         <h3 className="admin-events-heading">{editing ? te("editTitle") : te("createTitle")}</h3>
 
         <div className="admin-events-cover-field">
@@ -577,22 +627,45 @@ const AdminEvents = () => {
         </label>
 
         <div className="admin-events-submit">
-          <button type="submit" className="btn btn-primary admin-events-publish" disabled={saving}>
-            <CalendarPlus size={18} aria-hidden="true" />
-            {editing
-              ? saving
-                ? te("saving")
-                : te("save")
-              : saving
-                ? te("publishing")
-                : te("publish")}
-          </button>
+          {editing?.published_at ? (
+            <button
+              type="button"
+              className="btn btn-primary admin-events-publish"
+              onClick={() => saveEvent(false)}
+              disabled={Boolean(saving)}
+            >
+              <CalendarPlus size={18} aria-hidden="true" />
+              {saving ? te("saving") : te("save")}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => saveEvent(false)}
+                disabled={Boolean(saving)}
+              >
+                {saving === "draft" ? te("saving") : te("saveDraft")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary admin-events-publish"
+                onClick={() => saveEvent(true)}
+                disabled={Boolean(saving)}
+              >
+                <CalendarPlus size={18} aria-hidden="true" />
+                {saving === "publish" ? te("publishing") : te("publish")}
+              </button>
+            </>
+          )}
           {editing && (
-            <button type="button" className="btn btn-secondary" onClick={resetForm} disabled={saving}>
+            <button type="button" className="btn btn-ghost" onClick={resetForm} disabled={Boolean(saving)}>
               {te("cancelEdit")}
             </button>
           )}
-          <small className="admin-events-hint">{editing ? te("rescheduleHint") : te("publishHint")}</small>
+          <small className="admin-events-hint">
+            {editing?.published_at ? te("rescheduleHint") : te("publishHint")}
+          </small>
         </div>
       </form>
 
@@ -656,7 +729,17 @@ const AdminEvents = () => {
                             : te("actions.photo")}
                       </button>
                     )}
-                    {status === "upcoming" && (
+                    {status === "draft" && !isEventPast(event) && (
+                      <button
+                        type="button"
+                        className="btn btn-primary admin-events-publish"
+                        onClick={() => setPublishTarget(event)}
+                      >
+                        <CalendarPlus size={15} aria-hidden="true" />
+                        {te("actions.publish")}
+                      </button>
+                    )}
+                    {(status === "upcoming" || (status === "draft" && !isEventPast(event))) && (
                       <button type="button" className="btn btn-danger" onClick={() => setCancelTarget(event)}>
                         <CircleSlash size={15} aria-hidden="true" />
                         {te("actions.cancel")}
@@ -681,6 +764,17 @@ const AdminEvents = () => {
       {/* ========================= */}
       {/* MODAIS */}
       {/* ========================= */}
+      {publishTarget && (
+        <ConfirmModal
+          title={te("publishConfirmTitle")}
+          message={te("publishConfirmMessage")}
+          confirmText={te("actions.publish")}
+          cancelText={te("keep")}
+          onConfirm={handlePublishDraft}
+          onClose={() => setPublishTarget(null)}
+        />
+      )}
+
       {cancelTarget && (
         <ConfirmModal
           title={te("cancelConfirmTitle")}

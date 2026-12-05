@@ -43,7 +43,8 @@ const TEST_HUB = "E2E-TEST";
 const MIN_REFRESH_GAP_MS = 20 * 1000;
 const REFRESH_DEBOUNCE_MS = 600;
 const PROFILE_FIELDS = "id, full_name, photo_url, hub";
-const EVENT_FIELDS = "id, title, starts_at, duration_minutes, created_at, cancelled_at, rescheduled_at";
+const EVENT_FIELDS =
+  "id, title, starts_at, duration_minutes, created_at, published_at, cancelled_at, rescheduled_at";
 const EVENTS_TAB = "/comunidade?tab=eventos";
 
 const emptyData = {
@@ -210,14 +211,15 @@ export const refreshNotifications = async () => {
           .gte("public_decided_at", sinceIso),
       ),
       // Eventos (migration 20261220120000_events.sql): publicados nos
-      // últimos 14 dias (a RLS já esconde os cancelados)...
+      // últimos 14 dias. Rascunho (published_at nulo) nunca entra — nem para
+      // o admin, que é o único que enxerga rascunhos.
       settle(
         "eventos novos",
         supabase
           .from("events")
           .select(EVENT_FIELDS)
           .is("cancelled_at", null)
-          .gte("created_at", sinceIso),
+          .gte("published_at", sinceIso),
       ),
       // ...e as minhas confirmações, com o evento (lembretes, cancelamento e
       // mudança de horário). Quem confirmou continua lendo o cancelado.
@@ -529,7 +531,7 @@ const buildItems = (snapshot, conversations) => {
         key: `event-new-${e.id}`,
         type: "eventNew",
         system: true,
-        time: new Date(e.created_at).getTime(),
+        time: new Date(e.published_at).getTime(),
         to: EVENTS_TAB,
         extra: { title: e.title, start: e.starts_at },
       }),
