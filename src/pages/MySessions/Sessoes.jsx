@@ -27,6 +27,8 @@ import ConfirmModal from "../../components/common/ConfirmModal";
 import PendingApprovalModal from "../../components/common/PendingApprovalModal";
 import SessionCard, { SessionCardPeople } from "../../components/common/SessionCard";
 import { SessionStatsPills } from "../../components/common/StatsPills";
+import FlagMapPreview from "../../components/common/FlagMapPreview";
+import { useCountryProgress } from "../../hooks/useCountryProgress";
 
 import "./sessoes.css";
 
@@ -69,6 +71,13 @@ const MySessions = () => {
   );
   // Muda depois de registrar uma sessão, pra recarregar os números do topo
   const [statsReloadKey, setStatsReloadKey] = useState(0);
+  // Uma consulta só para as pílulas e o Mapa de Bandeiras
+  const {
+    countries: countryProgress,
+    sessionsCount: statsSessionsCount,
+    totalMinutes: statsTotalMinutes,
+    loading: statsLoading,
+  } = useCountryProgress(statsReloadKey);
   const [selectedImage, setSelectedImage] = useState(null);
   const [sessionSearch, setSessionSearch] = useState("");
   const [preselectedPartnerId, setPreselectedPartnerId] = useState(
@@ -307,9 +316,6 @@ const MySessions = () => {
 
   return (
     <DashboardLayout>
-      {/* NÚMEROS (vieram do Início): sessões, horas e países */}
-      <SessionStatsPills reloadKey={statsReloadKey} />
-
       {/* CALLS (convites, próximas calls e lembrete "Vocês praticaram?").
           O contêiner com id existe sempre, mesmo quando a seção não tem nada
           pra mostrar, pra links /sessions#calls não quebrarem. */}
@@ -354,6 +360,15 @@ const MySessions = () => {
           </div>
         </div>
       </div>
+
+      {/* NÚMEROS (vieram do Início) + PRÉVIA DO MAPA DE BANDEIRAS */}
+      <SessionStatsPills
+        countries={countryProgress}
+        sessionsCount={statsSessionsCount}
+        totalMinutes={statsTotalMinutes}
+        loading={statsLoading}
+      />
+      <FlagMapPreview countryProgress={countryProgress} loading={statsLoading} />
 
       {/* PEDIDOS DE SESSÃO PÚBLICA (eu como parceiro) */}
       {!pendingLoading && pendingApprovals.length > 0 && (

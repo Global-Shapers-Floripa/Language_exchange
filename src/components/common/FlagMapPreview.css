@@ -1,0 +1,57 @@
+/* =========================
+PRÉVIA DO MAPA DE BANDEIRAS (Sessões)
+========================= */
+.flag-map-preview {
+  margin-bottom: 24px;
+}
+
+.flag-map-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.flag-map-preview-header h3 {
+  font-size: 1.2rem;
+  color: #0c2752;
+  margin: 0;
+}
+
+.flag-map-preview-header a {
+  color: #0f2452e7;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.flag-map-preview-header a:hover {
+  color: #2b4f9c;
+}
+
+.flag-map-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.flag-map-preview-flag {
+  width: 40px;
+  height: 27px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.flag-map-preview-flag--locked {
+  filter: grayscale(100%);
+  opacity: 0.4;
+}
+
+.flag-map-preview-empty {
+  margin: 0;
+  color: #666;
+}

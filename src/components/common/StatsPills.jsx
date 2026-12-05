@@ -1,19 +1,16 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Share2, ImageUp, Clock, Globe } from "lucide-react";
-import { useCountryProgress } from "../../hooks/useCountryProgress";
+import { Share2, ImageUp, Clock, Globe, Handshake, Inbox } from "lucide-react";
 import { getFlagUrl } from "../../utils/countryFlag";
 import "./StatsPills.css";
 
 // =========================
-// NÚMEROS COMPACTOS (topo de Sessões e de Conexões)
+// NÚMEROS COMPACTOS (topo de Sessões e de "Minhas conexões")
 // =========================
-// Os números que ficavam no Início, numa linha de mini-cards baixos. Mesmos
-// cálculos de antes: sessões/horas/países = sessões que EU registrei
-// (useCountryProgress, user_id = eu); conexões = pedidos aceitos nas duas
-// direções. 0 aparece normalmente.
+// Linha de pílulas claras. Quem usa passa os números já calculados (a tela
+// já tem os dados). 0 aparece normalmente.
 
-// Bandeiras visíveis no card de países; o resto vira "+N"
+// Bandeiras visíveis na pílula de países; o resto vira "+N"
 const MAX_FLAGS = 6;
 
 const formatPracticedTime = (totalMinutes) => {
@@ -36,11 +33,12 @@ const StatsPills = ({ items, loading = false }) => (
   </div>
 );
 
-// Sessões registradas · Horas praticadas · Países alcançados (com bandeiras)
-export const SessionStatsPills = ({ reloadKey = 0 }) => {
+// Sessões registradas · Horas praticadas · Países alcançados (com bandeiras).
+// Os dados vêm de useCountryProgress (Sessoes.jsx), o mesmo do Mapa de
+// Bandeiras logo abaixo — uma consulta só para os dois.
+export const SessionStatsPills = ({ countries, sessionsCount, totalMinutes, loading }) => {
   const { t } = useTranslation("dashboard");
   const { t: tc } = useTranslation("constants");
-  const { countries, sessionsCount, totalMinutes, loading } = useCountryProgress(reloadKey);
 
   const codes = countries.map((country) => country.code);
   const visibleFlags = codes.slice(0, MAX_FLAGS);
@@ -93,8 +91,8 @@ export const SessionStatsPills = ({ reloadKey = 0 }) => {
   );
 };
 
-// Conexões (o número vem de quem já tem a lista: Parceiros.jsx)
-export const ConnectionStatsPills = ({ count, loading }) => {
+// Conexões · Já praticou com · Pedidos esperando você (aba "Minhas conexões")
+export const ConnectionStatsPills = ({ count, practicedCount, waitingCount, loading }) => {
   const { t } = useTranslation("dashboard");
   return (
     <StatsPills
@@ -105,6 +103,18 @@ export const ConnectionStatsPills = ({ count, loading }) => {
           label: t("dashboardPage.stats.connections"),
           value: count,
           icon: Share2,
+        },
+        {
+          key: "practiced",
+          label: t("dashboardPage.stats.practicedWith"),
+          value: practicedCount,
+          icon: Handshake,
+        },
+        {
+          key: "waiting",
+          label: t("dashboardPage.stats.requestsWaiting"),
+          value: waitingCount,
+          icon: Inbox,
         },
       ]}
     />

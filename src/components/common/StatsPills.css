@@ -1,5 +1,5 @@
 /* =========================
-NÚMEROS COMPACTOS (Sessões e Conexões)
+NÚMEROS COMPACTOS (Sessões e "Minhas conexões")
 ========================= */
 .stats-pills {
   display: flex;
@@ -13,35 +13,29 @@ NÚMEROS COMPACTOS (Sessões e Conexões)
   align-items: center;
   gap: 8px;
   min-height: 48px;
-  padding: 8px 16px;
-  border-radius: 14px;
-  background-color: #120a3b;
-  background-image: radial-gradient(
-    color-mix(in srgb, rgba(130, 167, 248, 0.384) 30%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 10px 10px;
-  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #f6c08a;
   box-sizing: border-box;
 }
 
 .stats-pill-icon {
   flex-shrink: 0;
-  color: var(--brand-orange, #ff8400);
-  stroke-width: 1.8px;
+  color: #ff8a00;
+  stroke-width: 2px;
 }
 
 .stats-pill-value {
-  font-family: var(--font-title, "Bebas Neue", sans-serif);
-  font-size: 1.7rem;
-  letter-spacing: 1px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0b2a45;
   line-height: 1;
 }
 
 .stats-pill-label {
-  font-size: 0.8rem;
-  color: #e2e8f0;
-  font-weight: 300;
+  font-size: 0.78rem;
+  color: #475569;
   white-space: nowrap;
 }
 
@@ -49,7 +43,7 @@ NÚMEROS COMPACTOS (Sessões e Conexões)
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: 4px;
+  margin-left: 2px;
 }
 
 .stats-pill-flag {
@@ -57,12 +51,12 @@ NÚMEROS COMPACTOS (Sessões e Conexões)
   height: 15px;
   object-fit: cover;
   border-radius: 2px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .stats-pill-more {
   font-size: 0.75rem;
-  color: #e2e8f0;
+  color: #475569;
 }
 
 @media (max-width: 768px) {
@@ -72,13 +66,8 @@ NÚMEROS COMPACTOS (Sessões e Conexões)
   }
 
   .stats-pill {
-    flex: 1 1 auto;
     padding: 6px 12px;
     gap: 6px;
-  }
-
-  .stats-pill-value {
-    font-size: 1.4rem;
   }
 
   .stats-pill-label {

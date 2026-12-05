@@ -197,7 +197,9 @@
       "connections": "Conexiones",
       "sessionsLogged": "Sesiones registradas",
       "hoursPracticed": "Horas practicadas",
-      "countriesReached": "Países alcanzados"
+      "countriesReached": "Países alcanzados",
+      "practicedWith": "Ya practicaste con",
+      "requestsWaiting": "Solicitudes esperándote"
     },
     "flagMap": {
       "title": "Mapa de Banderas",
@@ -206,8 +208,6 @@
       "empty": "Todavía no hay ningún país registrado en la plataforma."
     },
     "resourcesPreview": {
-      "title": "Nuestros Recursos",
-      "viewAll": "Ver recursos >",
       "items": {
         "feedback": {
           "title": "Comentarios y Prácticas",

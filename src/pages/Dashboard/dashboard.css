@@ -58,7 +58,8 @@ INÍCIO: PEÇAS COMUNS
   border-radius: 10px;
   font-weight: 600;
   font-size: 0.85rem;
-  padding: 8px 16px;
+  min-height: 36px;
+  padding: 6px 14px;
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
@@ -107,6 +108,7 @@ INÍCIO: PEÇAS COMUNS
 .home-action-row {
   display: grid;
   grid-template-columns: 38fr 62fr;
+  align-items: stretch;
   gap: 16px;
   margin-bottom: 8px;
 }
@@ -115,12 +117,44 @@ INÍCIO: PEÇAS COMUNS
   grid-template-columns: 1fr;
 }
 
+/* Pilha da esquerda: card da call (ou "Registrar") + pesquisa */
+.home-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Sem "Bora marcar?": os dois cards lado a lado, ocupando a linha */
+.home-action-row--single .home-left-stack {
+  flex-direction: row;
+}
+
+.home-action-row--single .home-left-stack > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Coluna da direita: o card é posicionado por cima do espaço da linha,
+   então não aumenta a altura dela — fica no máximo da altura da pilha da
+   esquerda (o excedente é cortado; o "Ver todas" fica sempre visível). */
+.home-schedule-slot {
+  position: relative;
+  min-width: 0;
+}
+
+.home-schedule-slot > .home-schedule {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 /* 2a. Sua próxima call */
 .home-next-call {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px;
+  gap: 10px;
+  padding: 16px 18px;
   border-radius: 18px;
   background: #0b2a45;
   color: #fff;
@@ -133,7 +167,7 @@ INÍCIO: PEÇAS COMUNS
 .home-next-call-person {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .home-next-call-person img {
@@ -151,7 +185,7 @@ INÍCIO: PEÇAS COMUNS
 
 .home-next-call-name,
 .home-next-call-question {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -171,7 +205,7 @@ INÍCIO: PEÇAS COMUNS
 .home-next-call-date {
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
   letter-spacing: var(--title-letter-spacing, 2px);
-  font-size: 2.1rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
@@ -189,21 +223,21 @@ INÍCIO: PEÇAS COMUNS
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: auto;
 }
 
 /* 2b. Bora marcar? */
 .home-schedule {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  box-sizing: border-box;
+  padding: 16px 20px;
   border-radius: 18px;
   background: #fff;
   border: 1px solid #e8edf5;
 }
 
 .home-schedule-intro {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   font-size: 0.95rem;
   color: #0c2752;
   font-weight: 500;
@@ -215,13 +249,16 @@ INÍCIO: PEÇAS COMUNS
   padding: 0;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .home-schedule-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  padding: 8px 0;
   border-top: 1px solid #f0f3f8;
 }
 
@@ -270,8 +307,9 @@ INÍCIO: PEÇAS COMUNS
 }
 
 .home-schedule .home-link {
+  flex-shrink: 0;
   align-self: flex-start;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 /* =========================
@@ -289,7 +327,7 @@ INÍCIO: PEÇAS COMUNS
   margin-bottom: 12px;
 }
 
-/* Mesmo estilo dos outros títulos do Início (.section-header-dashboard h3) */
+/* Título de seção do Início */
 .home-section-title {
   font-size: 1.5rem;
   color: #0c2752;
@@ -358,20 +396,15 @@ INÍCIO: PEÇAS COMUNS
 }
 
 /* =========================
-4. ATALHOS
+ATALHOS DA PILHA (Registrar, pesquisa)
 ========================= */
-.home-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
-  margin-top: 32px;
-}
-
 .home-shortcut {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
+  box-sizing: border-box;
   padding: 14px 18px;
   border-radius: 16px;
   background: #fff;
@@ -427,64 +460,6 @@ ESQUELETOS (carregando)
 }
 
 /* =========================
-PRÉVIAS (mapa de bandeiras, recursos)
-========================= */
-.section-header-dashboard {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 40px;
-}
-
-.section-header-dashboard h3 {
-  font-size: 1.5rem;
-  color: #0c2752;
-  margin: 0;
-}
-
-.section-header-dashboard a {
-  color: #0f2452e7;
-  text-decoration: none;
-  font-weight: 700;
-  transition: .5s;
-  font-size: 0.95rem;
-}
-
-.section-header-dashboard a:hover {
-  color: #2b4f9c;
-}
-
-.country-flags-preview-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.country-flags-preview-flag {
-  width: 44px;
-  height: 30px;
-  object-fit: cover;
-  border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
-
-.country-flags-preview-flag.locked {
-  filter: grayscale(100%);
-  opacity: 0.4;
-}
-
-/* Prévia de recursos: cada card leva a /resources?open=<pdf> */
-.dashboard-resource-card--clickable {
-  cursor: pointer;
-}
-
-.dashboard-resource-card--clickable:focus-visible {
-  outline: 3px solid var(--brand-orange, #FF8400);
-  outline-offset: 3px;
-}
-
-/* =========================
 GRID DE PARCEIROS (usado em Parceiros.jsx — Explorar e Minhas conexões)
 ========================= */
 
@@ -537,6 +512,11 @@ RESPONSIVO
   .home-action-row {
     grid-template-columns: 1fr;
   }
+
+  /* Empilhado: o "Bora marcar?" volta a ter a altura do próprio conteúdo */
+  .home-schedule-slot > .home-schedule {
+    position: static;
+  }
 }
 
 @media (max-width: 768px) {
@@ -586,27 +566,8 @@ RESPONSIVO
     scroll-snap-align: start;
   }
 
-  .home-shortcut {
-    flex-wrap: wrap;
-  }
-
-  .section-header-dashboard {
+  .home-action-row--single .home-left-stack {
     flex-direction: column;
-    align-items: flex-start;
-    margin: 20px 5px 0px;
-    gap: 0px;
-  }
-
-  .section-header-dashboard h3 {
-    font-size: 1.2rem;
-    width: 100%;
-    text-align: center;
-  }
-
-  .section-header-dashboard a {
-    width: 100%;
-    text-align: center;
-    font-size: 0.85rem;
   }
 
   /* 2 por linha se couber (mínimo 160px), senão 1 */

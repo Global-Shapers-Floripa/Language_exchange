@@ -9,71 +9,30 @@ import IncomingRequestCard from "./IncomingRequestCard";
 import NextCallCard from "./NextCallCard";
 import ScheduleCard from "./ScheduleCard";
 import SuggestedPeople from "./SuggestedPeople";
-import HomeShortcuts from "./HomeShortcuts";
+import { LogSessionCard, SurveyCard } from "./HomeShortcuts";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import PushCard from "../../components/common/PushCard";
 import SurveyPopup from "../../components/common/SurveyPopup";
 import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
 import { useHomeData } from "../../hooks/useHomeData";
-import { useCountryProgress } from "../../hooks/useCountryProgress";
-import { getFlagUrl } from "../../utils/countryFlag";
-import { COUNTRIES } from "../../constants/countries";
-import { Globe, Book, MessageCircle, Calendar, PenLine } from "lucide-react";
+import { PenLine } from "lucide-react";
 
 import "./dashboard.css";
-import "../Resources/recursos.css";
 
 // Banner do grupo do WhatsApp ("Toda a comunidade em um só lugar") em
 // stand-by: escondido por enquanto, sem apagar o componente. Para voltar a
 // mostrar, é só trocar para true.
 const SHOW_WHATSAPP_BANNER = false;
 
-// Preview dos 4 recursos "balão" da página /resources — mantido em sincronia
-// manual com resourceList em Recursos.jsx (mesma lógica de duplicação já
-// usada em matchService/usePartners neste projeto).
-// Recebe `td` (useTranslation "dashboard") porque é definida fora do
-// componente, sem acesso direto ao hook.
-const getResourcePreview = (td) => [
-  {
-    title: td("dashboardPage.resourcesPreview.items.feedback.title"),
-    desc: td("dashboardPage.resourcesPreview.items.feedback.desc"),
-    icon: <Book size={24} className="icon-blue" />,
-    themeClass: "card-orange",
-    pdfKey: "guia-feedback",
-  },
-  {
-    title: td("dashboardPage.resourcesPreview.items.icebreakers.title"),
-    desc: td("dashboardPage.resourcesPreview.items.icebreakers.desc"),
-    icon: <MessageCircle size={24} className="icon-purple" />,
-    themeClass: "card-navy",
-    pdfKey: "quebragelos",
-  },
-  {
-    title: td("dashboardPage.resourcesPreview.items.translationToolkit.title"),
-    desc: td("dashboardPage.resourcesPreview.items.translationToolkit.desc"),
-    icon: <Globe size={24} className="icon-green" />,
-    themeClass: "card-blue",
-    pdfKey: "traducoes",
-  },
-  {
-    title: td("dashboardPage.resourcesPreview.items.scheduling.title"),
-    desc: td("dashboardPage.resourcesPreview.items.scheduling.desc"),
-    icon: <Calendar size={24} className="icon-orange" />,
-    themeClass: "card-yellow",
-    pdfKey: "guia-agendamento",
-  },
-];
-
 // =========================
 // INÍCIO ("o que fazer agora")
 // =========================
 // De cima para baixo: avisos → pedido recebido → próxima call + "Bora
-// marcar?" → "Comece uma conversa esta semana" → atalhos → mapa de
-// bandeiras e recursos. Cada bloco só aparece se tiver conteúdo; os números
-// foram para o topo de Sessões e de Conexões (StatsPills).
+// marcar?" (com a pesquisa e o "Registrar" na pilha da esquerda) →
+// "Comece uma conversa esta semana". Cada bloco só aparece se tiver
+// conteúdo; os números e o Mapa de Bandeiras foram para Sessões e Conexões.
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
   const { t: tp } = useTranslation("partners");
 
@@ -89,8 +48,8 @@ const Dashboard = () => {
   const [modal, setModal] = useState({ partner: null, requestForm: false, callForm: false });
   const [modalOpenCount, setModalOpenCount] = useState(0);
 
-  // Pesquisa de satisfação (remover quando encerrar): controla pop-up e
-  // atalho juntos, para os dois sumirem na hora do clique em "Responder".
+  // Pesquisa de satisfação (remover quando encerrar): o pop-up some depois
+  // de responder; o card da pilha da esquerda fica sempre.
   const [surveyAnswered, setSurveyAnswered] = useState(hasAnsweredSurvey);
   const handleSurveyAnswered = () => setSurveyAnswered(true);
   // Mesma condição do Sweetalert de boas-vindas: quando ele aparece, o
@@ -105,31 +64,6 @@ const Dashboard = () => {
     loading: loadingHome,
     refresh: refreshHome,
   } = useHomeData(currentUser?.id);
-
-  const { countries: countryProgress, loading: loadingCountries } = useCountryProgress();
-
-  // =========================
-  // PRÉVIA DO MAPA DE BANDEIRAS
-  // =========================
-  // Mesma ordenação da versão completa (Perfil): desbloqueados primeiro
-  // (mais conexões -> menos), depois bloqueados — mas só uma amostra, sem
-  // precisar mostrar os ~67 países aqui.
-  const countryProgressMap = new Map(
-    (countryProgress || []).map((country) => [country.code, country]),
-  );
-
-  const unlockedPreview = COUNTRIES.filter((country) =>
-    countryProgressMap.has(country.code),
-  ).sort(
-    (a, b) =>
-      countryProgressMap.get(b.code).count - countryProgressMap.get(a.code).count,
-  );
-
-  const lockedPreview = COUNTRIES.filter(
-    (country) => !countryProgressMap.has(country.code),
-  );
-
-  const flagsPreview = [...unlockedPreview, ...lockedPreview].slice(0, 12);
 
   // =========================
   // ABRIR PESSOA
@@ -224,7 +158,9 @@ const Dashboard = () => {
   const hasScheduleBlock = unpracticed.length > 0;
   const showHomeSkeleton = !currentUser || loadingHome;
 
-  let actionRow = null;
+  // Pilha da esquerda: card da call (ou "Registrar", se não houver call)
+  // + pesquisa. Sem "Bora marcar?", os dois cards ficam lado a lado.
+  let actionRow;
   if (showHomeSkeleton) {
     actionRow = (
       <div className="home-action-row">
@@ -232,21 +168,30 @@ const Dashboard = () => {
         <div className="home-skeleton home-skeleton--block" />
       </div>
     );
-  } else if (hasCallBlock || hasScheduleBlock) {
+  } else {
     actionRow = (
-      <div
-        className={`home-action-row${hasCallBlock && hasScheduleBlock ? "" : " home-action-row--single"}`}
-      >
-        <NextCallCard
-          nextCall={nextCall}
-          pendingPractice={pendingPractice}
-          onRefresh={refreshHome}
-        />
-        <ScheduleCard
-          connections={unpracticed}
-          myProfile={myProfile}
-          onPropose={(profile) => openPartner(profile, { withCallForm: true })}
-        />
+      <div className={`home-action-row${hasScheduleBlock ? "" : " home-action-row--single"}`}>
+        <div className="home-left-stack">
+          {hasCallBlock ? (
+            <NextCallCard
+              nextCall={nextCall}
+              pendingPractice={pendingPractice}
+              onRefresh={refreshHome}
+            />
+          ) : (
+            <LogSessionCard />
+          )}
+          <SurveyCard onAnswered={handleSurveyAnswered} />
+        </div>
+        {hasScheduleBlock && (
+          <div className="home-schedule-slot">
+            <ScheduleCard
+              connections={unpracticed}
+              myProfile={myProfile}
+              onPropose={(profile) => openPartner(profile, { withCallForm: true })}
+            />
+          </div>
+        )}
       </div>
     );
   }
@@ -283,7 +228,7 @@ const Dashboard = () => {
         {/* 1. PEDIDO DE CONEXÃO RECEBIDO (o mais recente, ao vivo) */}
         <IncomingRequestCard currentUser={currentUser} myProfile={myProfile} />
 
-        {/* 2. SUA PRÓXIMA CALL + BORA MARCAR? */}
+        {/* 2. SUA PRÓXIMA CALL (OU REGISTRAR) + PESQUISA | BORA MARCAR? */}
         {actionRow}
 
         {/* 3. COMECE UMA CONVERSA ESTA SEMANA */}
@@ -293,76 +238,6 @@ const Dashboard = () => {
           onOpen={openPartner}
         />
 
-        {/* 4. ATALHOS */}
-        <HomeShortcuts
-          showSurvey={!surveyAnswered}
-          onSurveyAnswered={handleSurveyAnswered}
-        />
-
-        <div className="parceiros-dashboard-preview">
-          {/* HEADER */}
-          <div className="section-header-dashboard">
-            <h3>{td("dashboardPage.flagMap.title")}</h3>
-            <a href="/profile?scrollTo=mapa-bandeiras">{td("dashboardPage.flagMap.viewAll")}</a>
-          </div>
-          {/* PRÉVIA (só decorativa — detalhe completo e clique ficam no Perfil) */}
-          <div className="country-flags-preview-row">
-            {loadingCountries ? (
-              <p style={{ color: "#666" }}>{td("dashboardPage.flagMap.loading")}</p>
-            ) : flagsPreview.length === 0 ? (
-              <p style={{ color: "#666" }}>
-                {td("dashboardPage.flagMap.empty")}
-              </p>
-            ) : (
-              flagsPreview.map((country) => {
-                const unlocked = countryProgressMap.has(country.code);
-                const flagUrl = getFlagUrl(country.code);
-
-                return flagUrl ? (
-                  <img
-                    key={country.code}
-                    src={flagUrl}
-                    alt={t(`countries.${country.code}`)}
-                    title={t(`countries.${country.code}`)}
-                    className={`country-flags-preview-flag ${unlocked ? "unlocked" : "locked"}`}
-                  />
-                ) : null;
-              })
-            )}
-          </div>
-        </div>
-
-        <div className="parceiros-dashboard-preview">
-          {/* HEADER */}
-          <div className="section-header-dashboard">
-            <h3>{td("dashboardPage.resourcesPreview.title")}</h3>
-            <a href="/resources">{td("dashboardPage.resourcesPreview.viewAll")}</a>
-          </div>
-          {/* PREVIEW — cada card abre /resources já com o recurso aberto */}
-          <div className="resources-grid dashboard-resources-grid">
-            {getResourcePreview(td).map((item) => (
-              <div
-                className={`resource-card ${item.themeClass} dashboard-resource-card--clickable`}
-                key={item.pdfKey}
-                role="link"
-                tabIndex={0}
-                onClick={() => navigate(`/resources?open=${item.pdfKey}`)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    navigate(`/resources?open=${item.pdfKey}`);
-                  }
-                }}
-              >
-                <div className="resource-icon-wrapper">
-                  {item.icon}
-                  <h3>{item.title}</h3>
-                </div>
-                <p>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       <PartnerModal

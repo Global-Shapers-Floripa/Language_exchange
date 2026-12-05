@@ -197,7 +197,9 @@
       "connections": "Connections",
       "sessionsLogged": "Sessions logged",
       "hoursPracticed": "Hours practiced",
-      "countriesReached": "Countries reached"
+      "countriesReached": "Countries reached",
+      "practicedWith": "Practiced with",
+      "requestsWaiting": "Requests waiting for you"
     },
     "flagMap": {
       "title": "Flag Map",
@@ -206,8 +208,6 @@
       "empty": "No country registered on the platform yet."
     },
     "resourcesPreview": {
-      "title": "Our Resources",
-      "viewAll": "View resources >",
       "items": {
         "feedback": {
           "title": "Feedback and Practices",

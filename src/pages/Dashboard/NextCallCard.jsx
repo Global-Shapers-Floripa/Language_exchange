@@ -101,7 +101,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh }) => {
             photoUrl={person?.photo_url}
             seed={person?.id}
             name={person?.full_name}
-            size={48}
+            size={36}
           />
           <div>
             <strong className="home-next-call-question">
@@ -168,7 +168,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh }) => {
           photoUrl={person?.photo_url}
           seed={person?.id}
           name={person?.full_name}
-          size={48}
+          size={36}
         />
         <div>
           <strong className="home-next-call-name">{person?.full_name}</strong>
