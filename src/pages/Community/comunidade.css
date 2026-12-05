@@ -96,3 +96,18 @@ FEED
     grid-template-columns: 1fr;
   }
 }
+
+/* Pílula "Novo" da aba Eventos (enquanto houver evento futuro) */
+.community-tab-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FF8400;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}

@@ -44,7 +44,13 @@
       "sessionApproved": "Tu sesión con {{name}} fue aprobada y está en la Comunidad",
       "sessionDeclined": "{{name}} prefirió no mostrar su sesión en la Comunidad",
       "callAccepted": "{{name}} aceptó tu propuesta de llamada",
-      "callDeclined": "{{name}} rechazó tu propuesta de llamada"
+      "callDeclined": "{{name}} rechazó tu propuesta de llamada",
+      "eventNew": "Nuevo evento: {{title}} · {{date}}, {{time}}",
+      "eventCancelled": "El evento \"{{title}}\" fue cancelado",
+      "eventRescheduled": "\"{{title}}\" cambió de horario: {{date}}, {{time}}",
+      "eventSoonTomorrow": "Mañana: {{title}} a las {{time}}",
+      "eventSoonToday": "Hoy: {{title}} a las {{time}}",
+      "eventSoonNow": "Empezó: {{title}} — entra por Meet"
     }
   },
   "defaultUserName": "Usuario",
@@ -294,11 +300,52 @@
   "communityPage": {
     "tabs": {
       "sessions": "Sesiones",
-      "badges": "Insignias"
+      "badges": "Insignias",
+      "events": "Eventos",
+      "newPill": "Nuevo"
     },
     "loading": "Cargando feed...",
     "loadError": "Error al cargar el feed: {{error}}",
-    "empty": "Todavía no hay sesiones públicas. Cuando alguien haga una sesión pública, aparecerá aquí."
+    "empty": "Todavía no hay sesiones públicas. Cuando alguien haga una sesión pública, aparecerá aquí.",
+    "events": {
+      "loading": "Cargando eventos...",
+      "loadError": "No se pudieron cargar los eventos. Intenta recargar la página.",
+      "upcomingTitle": "Próximos eventos",
+      "pastTitle": "Eventos pasados",
+      "pastSubtitle": "Fotos y quién estuvo allí",
+      "empty": "Todavía no hay eventos programados. ¡Atento a la campanita!",
+      "yourTime": "(tu horario)",
+      "googleMeet": "Google Meet",
+      "confirmedCount_one": "{{count}} confirmó",
+      "confirmedCount_other": "{{count}} confirmaron",
+      "youConfirmed": "Confirmaste",
+      "youAndOthers_one": "Tú y {{count}} persona más confirmaron",
+      "youAndOthers_other": "Tú y {{count}} personas más confirmaron",
+      "beFirst": "¡Sé la primera persona en confirmar!",
+      "attend": "Voy a participar",
+      "attending": "Vas a participar",
+      "undo": "Deshacer",
+      "joinMeet": "Entrar a Meet",
+      "addToCalendar": "Añadir a Google Calendar",
+      "calendarDetails": "Enlace de Google Meet: {{link}}",
+      "participated_one": "{{count}} participó",
+      "participated_other": "{{count}} participaron",
+      "noParticipants": "Nadie confirmó asistencia",
+      "seeMore": "Ver más",
+      "countdown": {
+        "daysLeft": "Faltan {{count}} días",
+        "oneDayLeft": "Falta 1 día",
+        "hoursLeft": "Faltan {{hours}}h {{minutes}}min",
+        "minutesLeft_one": "Falta {{count}} min",
+        "minutesLeft_other": "Faltan {{count}} min",
+        "happeningNow": "Sucediendo ahora"
+      },
+      "errors": {
+        "title": "Algo salió mal",
+        "confirm": "No se pudo confirmar tu asistencia. Puede que el evento se haya cancelado o ya haya terminado — recarga la página.",
+        "undo": "No se pudo deshacer tu asistencia. Recarga la página e inténtalo de nuevo."
+      }
+    }
   },
   "badgeCatalog": {
     "title": "Insignias por conseguir",
@@ -454,7 +501,8 @@
       "data": "Datos",
       "users": "Usuarios",
       "sessions": "Sesiones",
-      "funnel": "Embudo"
+      "funnel": "Embudo",
+      "events": "Eventos"
     },
     "loadMore": "Ver más",
     "statusFilter": {
@@ -532,6 +580,78 @@
         "sessionsPerPracticer": "Sesiones por persona que practicó",
         "since": "Datos de acceso desde {{date}}",
         "noData": "Aún no hay datos de acceso. Empieza a contar desde ahora."
+      }
+    },
+    "events": {
+      "createTitle": "Crear evento",
+      "editTitle": "Editar evento",
+      "cover": "Portada (opcional)",
+      "chooseCover": "Elegir imagen",
+      "removeCover": "Quitar portada",
+      "coverHint": "JPG, PNG o WEBP. Se ve mejor en formato horizontal (16:9). Sin portada, aparece el degradado naranja → azul.",
+      "titleLabel": "Título",
+      "description": "Descripción",
+      "date": "Fecha",
+      "time": "Hora (hora de Brasilia)",
+      "duration": "Duración (minutos)",
+      "languages": "Idiomas",
+      "languagesPlaceholder": "Elige los idiomas",
+      "meetUrl": "Enlace de Google Meet",
+      "publish": "Publicar evento",
+      "publishing": "Publicando...",
+      "publishHint": "Al publicar, todos reciben push + campanita.",
+      "save": "Guardar cambios",
+      "saving": "Guardando...",
+      "cancelEdit": "Cancelar edición",
+      "rescheduleHint": "Si cambias la fecha o la hora, quien confirmó recibe push + campanita.",
+      "listTitle": "Eventos creados",
+      "listEmpty": "Todavía no hay eventos creados.",
+      "loading": "Cargando...",
+      "brasiliaShown": "{{date}} (Brasilia)",
+      "confirmedCount_one": "{{count}} confirmado",
+      "confirmedCount_other": "{{count}} confirmados",
+      "status": {
+        "upcoming": "Próximo",
+        "past": "Pasado",
+        "cancelled": "Cancelado"
+      },
+      "actions": {
+        "edit": "Editar",
+        "viewConfirmed": "Ver confirmados",
+        "cancel": "Cancelar evento",
+        "photo": "Foto del evento",
+        "changePhoto": "Cambiar foto",
+        "photoSending": "Enviando..."
+      },
+      "cancelConfirmTitle": "¿Cancelar este evento?",
+      "cancelConfirmMessage": "\"{{title}}\" será cancelado y quien confirmó asistencia recibe push + campanita. No se puede deshacer.",
+      "keep": "Volver",
+      "confirmedModalTitle": "Confirmados — {{title}}",
+      "confirmedEmpty": "Nadie confirmó todavía.",
+      "close": "Cerrar",
+      "publishedTitle": "¡Evento publicado!",
+      "publishedText": "Todos van a recibir el aviso.",
+      "savedTitle": "Evento actualizado",
+      "rescheduledText": "Quien confirmó fue avisado del nuevo horario.",
+      "cancelledTitle": "Evento cancelado",
+      "cancelledText": "Quien confirmó fue avisado.",
+      "photoSaved": "¡Foto del evento guardada!",
+      "notifyFailedTitle": "Guardado, pero el push no salió",
+      "notifyFailed": "El evento se guardó, pero el aviso por push falló. La campanita lo muestra igual.",
+      "errors": {
+        "title": "Algo salió mal",
+        "titleRequired": "Completa el título (hasta 120 caracteres).",
+        "descriptionTooLong": "La descripción puede tener hasta 1000 caracteres.",
+        "dateRequired": "Completa la fecha y la hora.",
+        "dateInPast": "El evento tiene que empezar en el futuro.",
+        "duration": "La duración tiene que ser un número entero entre 15 y 480 minutos.",
+        "meetUrl": "Usa un enlace de Google Meet (https://meet.google.com/...).",
+        "image": "No se pudo usar esta imagen. Prueba otra (JPG, PNG o WEBP, hasta 20 MB).",
+        "save": "No se pudo guardar el evento. Inténtalo de nuevo.",
+        "load": "No se pudieron cargar los eventos.",
+        "cancel": "No se pudo cancelar el evento. Inténtalo de nuevo.",
+        "photo": "No se pudo guardar la foto del evento. Inténtalo de nuevo.",
+        "confirmedLoad": "No se pudo cargar la lista de confirmados."
       }
     }
   }

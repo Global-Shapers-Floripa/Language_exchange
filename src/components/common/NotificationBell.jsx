@@ -15,6 +15,8 @@ import {
   MessageCircle,
   Globe2,
   EyeOff,
+  PartyPopper,
+  CalendarSync,
 } from "lucide-react";
 import {
   useNotifications,
@@ -41,6 +43,10 @@ const TYPE_ICONS = {
   sessionDeclined: EyeOff,
   callAccepted: CalendarCheck,
   callDeclined: CalendarX,
+  eventNew: PartyPopper,
+  eventCancelled: CalendarX,
+  eventRescheduled: CalendarSync,
+  eventSoon: AlarmClock,
 };
 
 // =========================
@@ -74,6 +80,20 @@ const itemText = (item, t, locale) => {
       name,
       time,
     });
+  }
+  // Eventos: não têm pessoa, o texto usa o título e a data/hora
+  if (item.type.startsWith("event")) {
+    const start = new Date(item.extra.start);
+    const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(start);
+    const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(start);
+    const vars = { title: item.extra.title, time, date };
+    if (item.type === "eventSoon") {
+      let key = "eventSoonTomorrow";
+      if (item.extra.started) key = "eventSoonNow";
+      else if (item.extra.isToday) key = "eventSoonToday";
+      return t(`notifications.items.${key}`, vars);
+    }
+    return t(`notifications.items.${item.type}`, vars);
   }
   if (item.type === "unreadMessages") {
     return t("notifications.items.unreadMessages", { name, count: item.extra.count });

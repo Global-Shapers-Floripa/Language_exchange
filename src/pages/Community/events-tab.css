@@ -1,0 +1,397 @@
+/* =========================
+ABA EVENTOS DA COMUNIDADE
+(classes com prefixo event-/events-/past-event- — o CSS é global)
+========================= */
+.events-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.events-section-title {
+  font-family: var(--font-title);
+  letter-spacing: var(--title-letter-spacing);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: #0A3251;
+  margin: 0 0 16px 0;
+}
+
+.events-section-subtitle {
+  margin: -12px 0 16px 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.events-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  color: #64748b;
+  text-align: center;
+}
+
+.events-empty p {
+  margin: 0;
+}
+
+.events-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* =========================
+CAPA (imagem ou gradiente laranja → azul)
+========================= */
+.event-cover {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FF8400 0%, #8FA0D8 100%);
+}
+
+.event-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================
+CARD DE PRÓXIMO EVENTO
+========================= */
+.event-card {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  overflow: hidden;
+}
+
+.event-card-cover {
+  min-height: 260px;
+}
+
+.event-date-seal {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  padding: 6px 10px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(11, 8, 41, 0.18);
+  line-height: 1.1;
+}
+
+.event-date-seal-month {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #FF8400;
+}
+
+.event-date-seal-day {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  color: #0B0829;
+}
+
+.event-countdown {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 12px;
+  background: rgba(11, 8, 41, 0.85);
+  color: white;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.event-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 28px;
+  min-width: 0;
+}
+
+.event-card-title {
+  font-family: var(--font-title);
+  letter-spacing: var(--title-letter-spacing);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: #0B0829;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-card-infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.event-card-infos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.event-card-infos svg {
+  color: #FF8400;
+  flex-shrink: 0;
+}
+
+.event-card-muted {
+  color: #94a3b8;
+}
+
+.event-card-description {
+  margin: 0;
+  color: #475569;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Fotinhas */
+.event-card-attendees {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.event-attendees-stack {
+  display: flex;
+}
+
+.event-attendees-stack .event-attendee-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+  background: #f1f5f9;
+}
+
+.event-attendees-stack .event-attendee-avatar + .event-attendee-avatar {
+  margin-left: -10px;
+}
+
+.event-attendees-text {
+  font-size: 0.88rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.event-card-attendees--small .event-attendee-avatar {
+  width: 26px;
+  height: 26px;
+}
+
+/* Botões: 3 colunas da mesma largura */
+.event-card-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+.event-rsvp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.event-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.event-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.event-btn--attend {
+  background: #FF8400;
+  color: white;
+}
+
+.event-btn--attend:hover:not(:disabled) {
+  background: #e67700;
+}
+
+.event-btn--meet {
+  background: #0A3251;
+  color: white;
+}
+
+.event-btn--meet:hover {
+  background: #0d4169;
+}
+
+.event-btn--calendar {
+  background: white;
+  color: #0A3251;
+  border-color: #0A3251;
+}
+
+.event-btn--calendar:hover {
+  background: #f1f5f9;
+}
+
+/* Tag "Você vai participar" — mesma altura e largura dos botões */
+.event-attending-tag {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: var(--color-success);
+  cursor: default;
+}
+
+.event-undo-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: #64748b;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.event-undo-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* =========================
+EVENTOS PASSADOS
+========================= */
+.events-past-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.past-event-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.past-event-cover {
+  aspect-ratio: 16 / 9;
+}
+
+.past-event-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+.past-event-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.past-event-title {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #0B0829;
+  overflow-wrap: anywhere;
+}
+
+.past-event-description {
+  margin: 0;
+  font-size: 0.87rem;
+  color: #475569;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.events-see-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* =========================
+RESPONSIVO
+========================= */
+@media (max-width: 1100px) {
+  .events-past-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .event-card {
+    grid-template-columns: 1fr;
+  }
+
+  .event-card-cover {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 768px) {
+  .event-card-body {
+    padding: 18px;
+  }
+
+  .event-card-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .events-past-grid {
+    grid-template-columns: 1fr;
+  }
+}

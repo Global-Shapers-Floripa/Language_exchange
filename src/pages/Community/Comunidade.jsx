@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../components/layout/DashboardLayout";
@@ -9,13 +9,39 @@ import CommunitySessionModal from "../../components/common/CommunitySessionModal
 import SessionCard from "../../components/common/SessionCard";
 import BadgeWall from "../../components/common/BadgeWall";
 import BadgeCatalog from "../../components/common/BadgeCatalog";
+import EventsTab from "./EventsTab";
+import { useEvents } from "../../hooks/useEvents";
+import { isEventPast } from "../../utils/events";
 
 import "./comunidade.css";
 
-// Abas na URL (?tab=insignias), como em Conexões; sem ?tab (ou valor
-// desconhecido) = Sessões. Trocar de aba cria entrada no histórico.
-const TABS = ["sessoes", "insignias"];
+// Abas na URL (?tab=eventos, ?tab=insignias), como em Conexões; sem ?tab
+// (ou valor desconhecido) = Sessões. Trocar de aba cria entrada no histórico.
+const TABS = ["sessoes", "eventos", "insignias"];
 const DEFAULT_TAB = "sessoes";
+const TAB_LABEL_KEYS = {
+  sessoes: "communityPage.tabs.sessions",
+  eventos: "communityPage.tabs.events",
+  insignias: "communityPage.tabs.badges",
+};
+
+// Relógio que anda de minuto em minuto (contagem regressiva dos eventos e
+// a passagem de "próximo" para "passado" sem recarregar a página)
+const useMinuteClock = () => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    let interval;
+    const timeout = setTimeout(() => {
+      setNow(Date.now());
+      interval = setInterval(() => setNow(Date.now()), 60_000);
+    }, 60_000 - (Date.now() % 60_000));
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
+  }, []);
+  return now;
+};
 
 const Comunidade = () => {
   const { t } = useTranslation("dashboard");
@@ -31,6 +57,11 @@ const Comunidade = () => {
     publicSessions.map((session) => session.id),
   );
   const [selectedSession, setSelectedSession] = useState(null);
+
+  // Eventos carregam em qualquer aba: a pílula "Novo" da aba depende deles
+  const eventsState = useEvents();
+  const now = useMinuteClock();
+  const hasUpcomingEvent = eventsState.events.some((e) => !isEventPast(e, now));
 
   const {
     achievements,
@@ -65,7 +96,10 @@ const Comunidade = () => {
             className={`community-tab ${activeTab === tab ? "community-tab--active" : ""}`}
             onClick={() => switchTab(tab)}
           >
-            {tab === "sessoes" ? t("communityPage.tabs.sessions") : t("communityPage.tabs.badges")}
+            {t(TAB_LABEL_KEYS[tab])}
+            {tab === "eventos" && hasUpcomingEvent && (
+              <span className="community-tab-pill">{t("communityPage.tabs.newPill")}</span>
+            )}
           </button>
         ))}
       </div>
@@ -115,6 +149,8 @@ const Comunidade = () => {
           />
         </>
       )}
+
+      {activeTab === "eventos" && <EventsTab eventsState={eventsState} now={now} />}
 
       {activeTab === "insignias" && (
         <div className="community-badges-panel">
