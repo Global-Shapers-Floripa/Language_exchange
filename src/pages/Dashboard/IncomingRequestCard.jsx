@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import { supabase } from "../../services/supabaseClient";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import PartnerModal from "../../components/common/PartnerModal";
+import LookingForQuote from "../../components/common/LookingForQuote";
 import { onChatEvent } from "../../hooks/useChatSummary";
 import { calculateMatch } from "../../services/matchService";
 import { getLanguageCodeByName } from "../../constants/languages";
@@ -196,9 +197,12 @@ const IncomingRequestCard = ({ currentUser, myProfile }) => {
           </div>
         </div>
 
-        <p className="incoming-request-message">
-          {!isAccepted && visible.message ? `“${visible.message}”` : ""}
-        </p>
+        {/* Mensagem no mesmo quadrinho com aspa do "procura agora" */}
+        {!isAccepted && visible.message && (
+          <div className="incoming-request-message">
+            <LookingForQuote text={visible.message} clamp />
+          </div>
+        )}
 
         <div className="incoming-request-actions">
           {isAccepted ? (

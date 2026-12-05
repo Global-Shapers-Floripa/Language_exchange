@@ -18,7 +18,7 @@ import "./explore-partner-card.css";
 //
 // action (opcional — o Início não tem botão):
 //   { state: "invite" | "pending" | "connected", onClick }
-const MAX_LANGUAGES = 3;
+const MAX_LANGUAGES = 2;
 
 // Idiomas que combinam comigo primeiro, o resto na ordem atual. `matches`
 // vem do calculateMatch (nomes em minúsculas).

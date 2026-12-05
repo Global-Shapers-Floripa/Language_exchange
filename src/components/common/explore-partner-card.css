@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 240px;
+  max-width: 230px;
   height: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -30,15 +30,22 @@
 }
 
 /* Foto encostada nas bordas */
-/* Proporção (e não altura fixa): acompanha a largura do card */
+/* Proporção (e não altura fixa): mais baixa que larga, acompanha a largura
+   do card. A imagem fica em position:absolute — dentro do fluxo, uma foto
+   quadrada empurrava a altura da caixa e o aspect-ratio não valia. */
 .explore-card-photo {
   position: relative;
-  aspect-ratio: 5 / 4;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 170px;
+  overflow: hidden;
   flex-shrink: 0;
   background: #f1f5f9;
 }
 
 .explore-card-photo .explore-card-photo-img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
