@@ -48,10 +48,9 @@ test.describe("Conexões", () => {
 
     const requestBtn = modal.getByRole("button", { name: "Solicitar Conexão" });
     const pendingText = modal.getByText("Solicitação Pendente");
-    // getByRole (não getByText) — "Contato" por texto simples também dá
-    // match parcial e case-insensitive em "Carregando contato...", que pode
-    // estar visível ao mesmo tempo enquanto o contato ainda carrega.
-    const acceptedText = modal.getByRole("heading", { name: "Contato" });
+    // Conexão aceita: o modal não mostra mais e-mail/telefone, só o título
+    // "Vocês estão conectados" (a conversa é pelo chat)
+    const acceptedText = modal.getByRole("heading", { name: "Vocês estão conectados" });
 
     // Idempotente: se uma execução anterior já deixou a solicitação pendente
     // (ou aceita), não tentamos enviar de novo — só confirmamos o estado.
@@ -60,7 +59,12 @@ test.describe("Conexões", () => {
     });
 
     if (await requestBtn.isVisible()) {
+      // O pedido agora exige uma mensagem de 20 a 300 caracteres
       await requestBtn.click();
+      await modal
+        .locator(".conn-request-textarea")
+        .fill("Oi! Teste automatizado do Language Exchange, pode ignorar.");
+      await modal.getByRole("button", { name: "Enviar pedido" }).click();
       await expect(pendingText).toBeVisible();
       await page.getByRole("button", { name: "OK" }).click().catch(() => {});
     }

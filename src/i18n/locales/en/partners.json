@@ -27,8 +27,8 @@
     "learnsTitle": "Languages learning",
     "interestsTitle": "Interests",
     "actions": {
-      "reject": "Reject",
       "accept": "Accept",
+      "decline": "Decline",
       "processing": "Processing...",
       "requestConnection": "Request Connection",
       "sending": "Sending...",
@@ -40,47 +40,60 @@
     },
     "review": {
       "title": "Connection Request",
-      "description": "{{name}} wants to connect with you. Accept to unlock contact details or reject the request."
+      "description": "{{name}} wants to connect with you. If you accept, your conversation starts in the chat."
     },
     "connect": {
-      "privateDataTitle": "Private Data",
-      "privateDataText": "Request a connection to exchange contacts and messages with {{name}}."
+      "title": "Start with a message",
+      "text": "Send a connection request with a short introduction. If {{name}} accepts, it starts your conversation in the chat."
     },
     "pending": {
       "title": "Pending Request",
-      "sentText": "You already sent a request to {{name}}. Wait for approval!",
+      "sentText": "You sent a request to {{name}}. Once it's accepted, your message starts your conversation in the chat.",
       "receivedText": "{{name}} sent you a request. Go to the Connections panel to accept it."
     },
-    "rejected": {
-      "title": "Connection Unavailable",
-      "text": "Contact details can't be viewed right now."
+    "unavailable": {
+      "title": "Request unavailable",
+      "text": "It's not possible to send a connection request to {{name}} right now."
+    },
+    "connected": {
+      "title": "You're connected",
+      "text": "Your conversation with {{name}} happens in the chat: that's where you plan your first call."
     },
     "contact": {
-      "title": "Contact",
-      "loading": "Loading contact...",
-      "emailLabel": "Email:",
-      "phoneLabel": "Phone:",
-      "emailCopyLabel": "email",
-      "phoneCopyLabel": "phone",
-      "nextStepsPrefix": "Reach out to {{name}}, agree on a time, and have your practice session. Afterwards, come back to the platform to log it on the",
+      "nextStepsPrefix": "Pick a time in the chat and have your practice session. Then come back to log it on the",
       "nextStepsSessionsLabel": "Sessions"
+    },
+    "decline": {
+      "title": "Decline {{name}}'s request?",
+      "hint": "{{name}} will only get a kind notice, without knowing which option you chose.",
+      "later": "Not now (they can ask again in 30 days)",
+      "block": "I don't want to receive requests from this person",
+      "choose": "Choose an option.",
+      "confirm": "Decline",
+      "back": "Back"
     },
     "swal": {
       "errorTitle": "Error",
       "mutualMatchTitle": "You're connected!",
-      "mutualMatchText": "{{name}} had already sent you a request. You can now exchange contacts.",
+      "mutualMatchText": "{{name}} had already sent you a request. Both of your messages are already in the chat.",
       "sentTitle": "Sent!",
       "sentText": "Your connection request was sent to {{name}}.",
       "sendErrorText": "Could not send the request.",
+      "notSentTitle": "Request not sent",
+      "messageLengthText": "Your message needs 20 to 300 characters.",
+      "alreadyRequestedText": "You're already connected or the request was already sent.",
+      "unavailableText": "It's not possible to send a connection request to this person right now.",
+      "dailyLimitText": "You've sent 10 requests in the last 24 hours. Try again tomorrow!",
       "cancelledTitle": "Request cancelled",
       "cancelledText": "Your request to {{name}} was cancelled.",
       "cancelErrorText": "Could not cancel the request.",
       "acceptedTitle": "Connection accepted!",
-      "acceptedText": "You and {{name}} can now exchange contacts.",
+      "acceptedText": "You and {{name}} are now connected. The introduction message is already in the chat.",
       "acceptErrorText": "Could not accept the request.",
-      "rejectedTitle": "Request rejected",
-      "rejectedText": "{{name}}'s request was rejected.",
-      "rejectErrorText": "Could not reject the request.",
+      "rejectedTitle": "Request declined",
+      "rejectedText": "{{name}}'s request was declined.",
+      "rejectErrorText": "Couldn't decline the request.",
+      "alreadyAnsweredText": "This request had already been answered.",
       "undoConfirmTitle": "Undo connection?",
       "undoConfirmText": "Are you sure you want to undo the connection with {{name}}? This will remove the connection for both sides. You won't be able to message each other anymore. The conversation stays read-only until it's deleted after 90 days.",
       "undoConfirmYes": "Yes, undo it",
@@ -100,7 +113,12 @@
     "noReceivedRequests": "No requests received.",
     "cancel": "Cancel",
     "viewRequest": "View request",
-    "rejected": "Rejected",
+    "sentOn": "Sent on {{date}}",
+    "sentStatus": {
+      "waiting": "Waiting",
+      "notAccepted": "Not accepted",
+      "expired": "Expired"
+    },
     "defaultUserName": "User",
     "exploreNetwork": "Explore the network",
     "searchPlaceholder": "Search by name, language or hub...",
@@ -120,13 +138,21 @@
     "exploreInviteTitle": "Want to meet more people?",
     "exploreInviteText": "Shapers from all over the world are waiting to practice with you."
   },
-  "firstContact": {
-    "whatsappButton": "Say hi on WhatsApp",
-    "emailButton": "Say hi by email",
-    "hint": "Not sure what to write? We've drafted a message for you, just tweak it if you like.",
-    "message": "Hi, {{name}}! It's {{myName}}, we connected on the Global Shapers Floripa Language Exchange 🙂 I saw you speak {{theirLanguage}} and want to practice {{myLanguage}}. Up for a 30-minute call, half in each language? Let me know a few times that work for you!",
-    "messageNoLanguages": "Hi, {{name}}! It's {{myName}}, we connected on the Global Shapers Floripa Language Exchange 🙂 Up for a 30-minute call to practice languages together? Let me know a few times that work for you!",
-    "emailSubject": "Hi from Language Exchange! Want to practice?"
+  "requestForm": {
+    "label": "Your message to {{name}}",
+    "placeholder": "Write a short introduction…",
+    "minHint": "At least {{min}} characters",
+    "counter": "{{count}}/{{max}}",
+    "tipsTitle": "Not sure how to start?",
+    "tips": {
+      "language": "Say which language you want to practice.",
+      "teach": "Tell them what you can teach in return.",
+      "time": "Mention when you usually have time for a call.",
+      "about": "Share something about you or a shared interest."
+    },
+    "chatNote": "If {{name}} accepts, this message starts your conversation in the chat. Until then, you can't send other messages.",
+    "cancel": "Cancel",
+    "send": "Send request"
   },
   "firstCall": {
     "title": "How to have your first call",

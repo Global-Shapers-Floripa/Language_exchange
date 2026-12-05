@@ -664,6 +664,7 @@ const EditProfile = () => {
                   >
                     {formData.phone || tp("fields.phonePending")}
                   </span>
+                  <span className="form-hint">{tp("fields.phonePrivateHint")}</span>
                 </div>
 
                 <div className="info-group">
@@ -786,6 +787,7 @@ const EditProfile = () => {
                       onChange={handleInputChange}
                       className="form-input"
                     />
+                    <span className="form-hint">{tp("fields.phonePrivateHint")}</span>
                     <span className="form-hint warning-banner">
                       <AlertTriangle size={14} className="warning-banner-icon" aria-hidden="true" />
                       {tp("fields.phoneDddHint")}

@@ -21,6 +21,7 @@
     "emailNotInformed": "Email not informed",
     "phone": "Phone",
     "phonePending": "Phone pending",
+    "phonePrivateHint": "Only the Language Exchange team can see your phone number.",
     "phoneDddHint": "Don't forget to include the area code — it helps identify where you're from.",
     "weforumLink": "WeForum Link",
     "weforumLinkPending": "WeForum link pending",

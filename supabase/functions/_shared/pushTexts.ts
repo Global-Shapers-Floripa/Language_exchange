@@ -8,6 +8,10 @@ import type { PushMessage } from "./push.ts";
 export type PushKind =
   | "connection_request"
   | "connection_accepted"
+  | "connection_not_available"
+  | "connection_not_available_many"
+  | "connection_request_reminder"
+  | "connection_request_reminder_many"
   | "call_invite"
   | "call_confirmed"
   | "call_declined"
@@ -28,9 +32,32 @@ const TEXTS: Record<PushKind, Texts> = {
     es: { title: "Nueva solicitud de conexión", body: "{{name}} quiere practicar idiomas contigo." },
   },
   connection_accepted: {
-    pt: { title: "Conexão aceita! 🎉", body: "Você e {{name}} agora estão conectados. Que tal mandar um oi?" },
-    en: { title: "Connection accepted! 🎉", body: "You and {{name}} are now connected. Why not say hi?" },
-    es: { title: "¡Conexión aceptada! 🎉", body: "Tú y {{name}} ya están conectados. ¿Qué tal saludar?" },
+    pt: { title: "Conexão aceita! 🎉", body: "Você e {{name}} agora estão conectados. A conversa de vocês já está no chat." },
+    en: { title: "Connection accepted! 🎉", body: "You and {{name}} are now connected. Your conversation is already in the chat." },
+    es: { title: "¡Conexión aceptada! 🎉", body: "Tú y {{name}} ya están conectados. Su conversación ya está en el chat." },
+  },
+  // Recusa ("Agora não" ou bloqueio) e expiração usam o MESMO texto: o aviso
+  // nunca revela se foi bloqueio (connection-request-notices)
+  connection_not_available: {
+    pt: { title: "Pedido de conexão", body: "{{name}} não pode aceitar sua conexão agora. Que tal conhecer outras pessoas da comunidade?" },
+    en: { title: "Connection request", body: "{{name}} can't accept your connection right now. Why not meet other people in the community?" },
+    es: { title: "Solicitud de conexión", body: "{{name}} no puede aceptar tu conexión ahora. ¿Qué tal conocer a otras personas de la comunidad?" },
+  },
+  connection_not_available_many: {
+    pt: { title: "Pedidos de conexão", body: "Algumas pessoas não podem aceitar sua conexão agora. Que tal conhecer outras pessoas da comunidade?" },
+    en: { title: "Connection requests", body: "Some people can't accept your connection right now. Why not meet other people in the community?" },
+    es: { title: "Solicitudes de conexión", body: "Algunas personas no pueden aceptar tu conexión ahora. ¿Qué tal conocer a otras personas de la comunidad?" },
+  },
+  // Lembrete de 3 dias para quem recebeu (uma vez por pedido)
+  connection_request_reminder: {
+    pt: { title: "Pedido de conexão esperando", body: "{{name}} está esperando sua resposta ao pedido de conexão." },
+    en: { title: "Connection request waiting", body: "{{name}} is waiting for your reply to their connection request." },
+    es: { title: "Solicitud de conexión esperando", body: "{{name}} está esperando tu respuesta a su solicitud de conexión." },
+  },
+  connection_request_reminder_many: {
+    pt: { title: "Pedidos de conexão esperando", body: "Você tem {{count}} pedidos de conexão esperando sua resposta." },
+    en: { title: "Connection requests waiting", body: "You have {{count}} connection requests waiting for your reply." },
+    es: { title: "Solicitudes de conexión esperando", body: "Tienes {{count}} solicitudes de conexión esperando tu respuesta." },
   },
   call_invite: {
     pt: { title: "Convite de call", body: "{{name}} sugeriu horários para uma call. Escolha um!" },
@@ -95,7 +122,12 @@ const TEXTS: Record<PushKind, Texts> = {
 // o service worker (public/push-sw.js) só aceita caminhos começando com "/".
 const URLS: Record<PushKind, string> = {
   connection_request: "/partners?tab=connections&requests=received",
+  // notify-connection-accepted troca pelo link da conversa (/messages/<id>)
   connection_accepted: "/partners?tab=connections",
+  connection_not_available: "/partners?tab=explore",
+  connection_not_available_many: "/partners?tab=explore",
+  connection_request_reminder: "/partners?tab=connections&requests=received",
+  connection_request_reminder_many: "/partners?tab=connections&requests=received",
   call_invite: "/sessions#calls",
   call_confirmed: "/sessions#calls",
   call_declined: "/sessions#calls",
@@ -114,6 +146,8 @@ const URLS: Record<PushKind, string> = {
 const TAGS: Partial<Record<PushKind, string>> = {
   call_invite_cancelled: "call_cancelled",
   session_approval_reminder_many: "session_approval_reminder",
+  connection_not_available_many: "connection_not_available",
+  connection_request_reminder_many: "connection_request_reminder",
 };
 
 const fill = (text: string, vars: Record<string, string>) =>

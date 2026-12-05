@@ -23,6 +23,14 @@ import "./parceiros.css";
 
 const TABS = ["connections", "explore"];
 
+// Status dos pedidos ENVIADOS. "Não aceito" vale para as duas recusas
+// ("Agora não" e bloqueio) — a linha não diz qual foi.
+const SENT_STATUS_LABELS = {
+  pendente: "page.sentStatus.waiting",
+  rejeitado: "page.sentStatus.notAccepted",
+  expirado: "page.sentStatus.expired",
+};
+
 // speaks/learns guardam o NOME do idioma em português ("Francês:B1") — o
 // filtro usa o code ("fr"), que é o que vai na URL e serve de chave pra
 // tradução. Idioma fora da lista de LANGUAGES fica com o próprio nome.
@@ -128,9 +136,11 @@ const FindPartners = () => {
           .map((r) => ({ ...r, otherProfile: r.sender }));
 
         setConnections([...acceptedFromSent, ...acceptedFromReceived]);
+        // Enviadas: aguardando, não aceitas e expiradas (histórico de quem
+        // pediu). Recebidas: só as que ainda esperam resposta.
         setSentRequests((sent || []).filter((r) => r.status !== "aceito"));
         setReceivedRequests(
-          (received || []).filter((r) => r.status !== "aceito"),
+          (received || []).filter((r) => r.status === "pendente"),
         );
       } catch (err) {
         console.error("Erro ao carregar dados:", err);
@@ -295,10 +305,21 @@ const FindPartners = () => {
   // =========================
   // SOLICITAÇÕES (contadores do acordeon)
   // =========================
-  // O número conta só as pendentes; a lista aberta continua mostrando
-  // também as recusadas, como antes.
+  // O número conta só as pendentes; a lista de Enviadas mostra também as não
+  // aceitas e expiradas (mais recentes primeiro).
   const pendingReceivedCount = receivedRequests.filter((r) => r.status === "pendente").length;
   const pendingSentCount = sentRequests.filter((r) => r.status === "pendente").length;
+  const sortedSentRequests = useMemo(
+    () => [...sentRequests].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
+    [sentRequests],
+  );
+
+  const formatRequestDate = (iso) =>
+    iso
+      ? new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short", year: "numeric" }).format(
+          new Date(iso),
+        )
+      : "";
 
   const toggleRequests = (type) =>
     setOpenRequests((prev) => ({ ...prev, [type]: !prev[type] }));
@@ -451,7 +472,12 @@ const FindPartners = () => {
       });
     }
 
-    // Nova solicitação pendente recebida por mim
+    // Pedido recebido por mim: recusado sai da lista; pendente entra/atualiza
+    if (row.receiver_id === currentUser.id && row.status !== "pendente") {
+      setReceivedRequests((prev) => prev.filter((r) => r.id !== row.id));
+      return;
+    }
+
     if (row.receiver_id === currentUser.id) {
       setReceivedRequests((prev) => {
         const exists = prev.some((r) => r.id === row.id);
@@ -511,11 +537,11 @@ const FindPartners = () => {
       <p className="empty-requests">{t("page.noSentRequests")}</p>
     ) : (
       <ul className="request-list">
-        {sentRequests.map((req) => {
+        {sortedSentRequests.map((req) => {
           const flagUrl = getFlagUrl(req.receiver?.country);
 
           return (
-            <li key={req.id} className="request-item">
+            <li key={req.id} className="request-item request-item--stacked">
               <div className="request-info">
                 <PersonAvatar
                   photoUrl={req.receiver?.photo_url}
@@ -530,12 +556,15 @@ const FindPartners = () => {
                       {req.receiver?.full_name || t("page.defaultUserName")}
                     </strong>
                   </div>
-                  <span>{req.receiver?.hub || t("card.hub")}</span>
+                  <span>
+                    {t("page.sentOn", { date: formatRequestDate(req.created_at) })}
+                  </span>
                 </div>
               </div>
+              {req.message && <p className="request-message">{req.message}</p>}
               <div className="request-actions">
                 <span className={`partners-status-badge status-${req.status}`}>
-                  {req.status === "pendente" ? t("card.actions.pending") : t("page.rejected")}
+                  {t(SENT_STATUS_LABELS[req.status] || "page.sentStatus.notAccepted")}
                 </span>
                 {req.status === "pendente" && (
                   <button
@@ -561,7 +590,7 @@ const FindPartners = () => {
           const flagUrl = getFlagUrl(req.sender?.country);
 
           return (
-            <li key={req.id} className="request-item">
+            <li key={req.id} className="request-item request-item--stacked">
               <div className="request-info">
                 <PersonAvatar
                   photoUrl={req.sender?.photo_url}
@@ -579,19 +608,15 @@ const FindPartners = () => {
                   <span>{req.sender?.hub || t("card.hub")}</span>
                 </div>
               </div>
+              {/* Pedidos antigos (antes da mensagem obrigatória) não têm */}
+              {req.message && <p className="request-message">{req.message}</p>}
               <div className="request-actions">
-                {req.status === "pendente" ? (
-                  <button
-                    className="btn btn-primary btn-view-request"
-                    onClick={() => setReviewingRequest(req)}
-                  >
-                    {t("page.viewRequest")}
-                  </button>
-                ) : (
-                  <span className={`partners-status-badge status-${req.status}`}>
-                    {t("page.rejected")}
-                  </span>
-                )}
+                <button
+                  className="btn btn-primary btn-view-request"
+                  onClick={() => setReviewingRequest(req)}
+                >
+                  {t("page.viewRequest")}
+                </button>
               </div>
             </li>
           );

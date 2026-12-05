@@ -27,8 +27,8 @@
     "learnsTitle": "Idiomas que aprende",
     "interestsTitle": "Intereses",
     "actions": {
-      "reject": "Rechazar",
       "accept": "Aceptar",
+      "decline": "Rechazar",
       "processing": "Procesando...",
       "requestConnection": "Solicitar Conexión",
       "sending": "Enviando...",
@@ -40,47 +40,60 @@
     },
     "review": {
       "title": "Solicitud de Conexión",
-      "description": "{{name}} quiere conectarse contigo. Acepta para liberar los datos de contacto o rechaza la solicitud."
+      "description": "{{name}} quiere conectarse contigo. Si aceptas, su conversación empieza en el chat."
     },
     "connect": {
-      "privateDataTitle": "Datos Privados",
-      "privateDataText": "Solicita una conexión para intercambiar contactos y mensajes con {{name}}."
+      "title": "Empieza con un mensaje",
+      "text": "Envía una solicitud de conexión con un mensaje de presentación. Si {{name}} acepta, abre su conversación en el chat."
     },
     "pending": {
       "title": "Solicitud Pendiente",
-      "sentText": "Ya enviaste una solicitud a {{name}}. ¡Espera la aprobación!",
+      "sentText": "Enviaste una solicitud a {{name}}. Cuando la acepte, tu mensaje abre su conversación en el chat.",
       "receivedText": "{{name}} te envió una solicitud. Entra al panel de Conexiones para aceptarla."
     },
-    "rejected": {
-      "title": "Conexión No Disponible",
-      "text": "No es posible ver los datos de contacto en este momento."
+    "unavailable": {
+      "title": "Solicitud no disponible",
+      "text": "En este momento no es posible enviar una solicitud de conexión a {{name}}."
+    },
+    "connected": {
+      "title": "Están conectados",
+      "text": "La conversación con {{name}} es por el chat: ahí combinan su primera llamada."
     },
     "contact": {
-      "title": "Contacto",
-      "loading": "Cargando contacto...",
-      "emailLabel": "Email:",
-      "phoneLabel": "Teléfono:",
-      "emailCopyLabel": "email",
-      "phoneCopyLabel": "teléfono",
-      "nextStepsPrefix": "Contacta a {{name}}, acuerden un horario y realicen la sesión de práctica. Después, vuelve a la plataforma para registrar esa sesión en la pantalla de",
+      "nextStepsPrefix": "Combinen un horario por el chat y hagan la sesión de práctica. Después, vuelve a la plataforma para registrarla en la pantalla de",
       "nextStepsSessionsLabel": "Sesiones"
+    },
+    "decline": {
+      "title": "¿Rechazar la solicitud de {{name}}?",
+      "hint": "{{name}} solo recibirá un aviso amable, sin saber qué opción elegiste.",
+      "later": "Ahora no (podrá pedirlo de nuevo en 30 días)",
+      "block": "No quiero recibir solicitudes de esta persona",
+      "choose": "Elige una opción.",
+      "confirm": "Rechazar",
+      "back": "Volver"
     },
     "swal": {
       "errorTitle": "Error",
       "mutualMatchTitle": "¡Están conectados!",
-      "mutualMatchText": "{{name}} ya te había enviado una solicitud. Ahora pueden intercambiar contactos.",
+      "mutualMatchText": "{{name}} ya te había enviado una solicitud. Los mensajes de los dos ya están en el chat.",
       "sentTitle": "¡Enviado!",
       "sentText": "Tu solicitud de conexión fue enviada a {{name}}.",
       "sendErrorText": "No se pudo enviar la solicitud.",
+      "notSentTitle": "Solicitud no enviada",
+      "messageLengthText": "El mensaje debe tener entre 20 y 300 caracteres.",
+      "alreadyRequestedText": "Ya están conectados o la solicitud ya fue enviada.",
+      "unavailableText": "En este momento no es posible enviar una solicitud de conexión a esta persona.",
+      "dailyLimitText": "Ya enviaste 10 solicitudes en las últimas 24 horas. ¡Inténtalo de nuevo mañana!",
       "cancelledTitle": "Solicitud cancelada",
       "cancelledText": "Tu solicitud a {{name}} fue cancelada.",
       "cancelErrorText": "No se pudo cancelar la solicitud.",
       "acceptedTitle": "¡Conexión aceptada!",
-      "acceptedText": "Ahora tú y {{name}} pueden intercambiar contactos.",
+      "acceptedText": "Ahora tú y {{name}} están conectados. El mensaje de presentación ya está en el chat.",
       "acceptErrorText": "No se pudo aceptar la solicitud.",
       "rejectedTitle": "Solicitud rechazada",
       "rejectedText": "La solicitud de {{name}} fue rechazada.",
-      "rejectErrorText": "No se pudo rechazar la solicitud.",
+      "rejectErrorText": "No fue posible rechazar la solicitud.",
+      "alreadyAnsweredText": "Esta solicitud ya había sido respondida.",
       "undoConfirmTitle": "¿Deshacer conexión?",
       "undoConfirmText": "¿Estás seguro de que deseas deshacer la conexión con {{name}}? Esto eliminará la conexión para ambos lados. Ya no podrán enviarse mensajes. La conversación quedará solo de lectura hasta borrarse después de 90 días.",
       "undoConfirmYes": "Sí, deshacer",
@@ -100,7 +113,12 @@
     "noReceivedRequests": "Ninguna solicitud recibida.",
     "cancel": "Cancelar",
     "viewRequest": "Ver solicitud",
-    "rejected": "Rechazada",
+    "sentOn": "Enviada el {{date}}",
+    "sentStatus": {
+      "waiting": "Esperando",
+      "notAccepted": "No aceptada",
+      "expired": "Expirada"
+    },
     "defaultUserName": "Usuario",
     "exploreNetwork": "Explorar la red",
     "searchPlaceholder": "Buscar por nombre, idioma o hub...",
@@ -120,13 +138,21 @@
     "exploreInviteTitle": "¿Quieres conocer a más gente?",
     "exploreInviteText": "Shapers de todo el mundo están esperando para practicar contigo."
   },
-  "firstContact": {
-    "whatsappButton": "Saludar por WhatsApp",
-    "emailButton": "Saludar por correo",
-    "hint": "¿No sabes qué escribir? Te dejamos un mensaje listo, solo ajústalo si quieres.",
-    "message": "¡Hola, {{name}}! Soy {{myName}}, nos conectamos en el Language Exchange de Global Shapers Floripa 🙂 Vi que hablas {{theirLanguage}} y quieres practicar {{myLanguage}}. ¿Te animas a una llamada de 30 minutos, mitad en cada idioma? ¡Dime algunos horarios que te queden bien!",
-    "messageNoLanguages": "¡Hola, {{name}}! Soy {{myName}}, nos conectamos en el Language Exchange de Global Shapers Floripa 🙂 ¿Te animas a una llamada de 30 minutos para practicar idiomas juntos? ¡Dime algunos horarios que te queden bien!",
-    "emailSubject": "¡Hola desde Language Exchange! ¿Practicamos?"
+  "requestForm": {
+    "label": "Tu mensaje para {{name}}",
+    "placeholder": "Escribe una presentación corta…",
+    "minHint": "Mínimo {{min}} caracteres",
+    "counter": "{{count}}/{{max}}",
+    "tipsTitle": "¿No sabes cómo empezar?",
+    "tips": {
+      "language": "Di qué idioma quieres practicar.",
+      "teach": "Cuenta qué puedes enseñar a cambio.",
+      "time": "Comenta cuándo sueles tener tiempo para una llamada.",
+      "about": "Cuenta algo sobre ti o un interés en común."
+    },
+    "chatNote": "Si {{name}} acepta, este mensaje abre su conversación en el chat. Hasta entonces, no se pueden enviar otros mensajes.",
+    "cancel": "Cancelar",
+    "send": "Enviar solicitud"
   },
   "firstCall": {
     "title": "Cómo hacer la primera llamada",

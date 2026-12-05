@@ -324,18 +324,18 @@ const TEMPLATES: Record<
     const STRINGS: Record<Lang, { subject: string; body: string; ctaText: string }> = {
       pt: {
         subject: `Você e ${partnerName} agora estão conectados! 🎉`,
-        body: `<p>Oi, ${recipientName}! Agora vocês podem ver o contato um do outro, mandar um oi e propor uma call direto pela plataforma.</p>`,
-        ctaText: "Ver conexão",
+        body: `<p>Oi, ${recipientName}! A mensagem de apresentação já abriu a conversa de vocês no chat. É por lá que vocês combinam a primeira call.</p>`,
+        ctaText: "Abrir conversa",
       },
       en: {
         subject: `You and ${partnerName} are now connected! 🎉`,
-        body: `<p>Hi, ${recipientName}! You can now see each other's contact info, say hi and suggest a call right from the platform.</p>`,
-        ctaText: "See connection",
+        body: `<p>Hi, ${recipientName}! The introduction message has started your conversation in the chat. That's where you can plan your first call.</p>`,
+        ctaText: "Open conversation",
       },
       es: {
         subject: `¡Tú y ${partnerName} ya están conectados! 🎉`,
-        body: `<p>¡Hola, ${recipientName}! Ahora pueden ver el contacto del otro, saludar y proponer una llamada directo desde la plataforma.</p>`,
-        ctaText: "Ver conexión",
+        body: `<p>¡Hola, ${recipientName}! El mensaje de presentación ya abrió su conversación en el chat. Ahí pueden combinar su primera llamada.</p>`,
+        ctaText: "Abrir conversación",
       },
     };
 
