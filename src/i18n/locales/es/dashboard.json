@@ -403,7 +403,8 @@
       "label": "Secciones del panel de administración",
       "data": "Datos",
       "users": "Usuarios",
-      "sessions": "Sesiones"
+      "sessions": "Sesiones",
+      "funnel": "Embudo"
     },
     "loadMore": "Ver más",
     "statusFilter": {
@@ -417,6 +418,69 @@
     "approveErrorTitle": "No se pudo aprobar",
     "approveErrorGeneric": "Ocurrió un error al intentar aprobar al usuario.",
     "deleteErrorTitle": "No se pudo eliminar",
-    "deleteErrorGeneric": "Ocurrió un error al intentar eliminar al usuario."
+    "deleteErrorGeneric": "Ocurrió un error al intentar eliminar al usuario.",
+    "funnel": {
+      "loading": "Cargando embudo...",
+      "error": "No se pudo cargar el embudo.",
+      "retry": "Intentar de nuevo",
+      "filterLabel": "Período del embudo",
+      "filter": {
+        "last30": "Últimos 30 días",
+        "last90": "Últimos 90 días",
+        "all": "Desde siempre"
+      },
+      "steps": {
+        "signed_up": "Se registraron",
+        "confirmed": "Confirmaron su correo",
+        "approved": "Fueron aprobadas",
+        "profile_complete": "Completaron su perfil",
+        "sent_request": "Enviaron una solicitud de conexión",
+        "has_connection": "Tienen una conexión aceptada",
+        "call_scheduled": "Agendaron una llamada",
+        "first_session": "Practicaron por primera vez",
+        "repeat_session": "Practicaron de nuevo"
+      },
+      "biggestDrop": "Mayor caída",
+      "ofTotal": "del total",
+      "ofPrevious": "del paso anterior",
+      "seeWhoStopped": "Ver quién se detuvo aquí",
+      "nobodyStopped": "Nadie se detuvo en este paso.",
+      "peopleLimit": "Mostrando las 200 personas registradas más recientemente.",
+      "close": "Cerrar",
+      "columns": {
+        "name": "Nombre",
+        "hub": "Hub",
+        "signedUp": "Registro",
+        "lastSeen": "Último acceso"
+      },
+      "periodNote": "Las solicitudes y llamadas cuentan lo creado en el período. La actividad no depende del período.",
+      "requests": {
+        "title": "Solicitudes de conexión",
+        "sent": "Enviadas",
+        "accepted": "Aceptadas",
+        "notNow": "Ahora no",
+        "blocks": "Bloqueos",
+        "expired": "Expiradas",
+        "waiting": "En espera",
+        "acceptanceRate": "Tasa de aceptación"
+      },
+      "calls": {
+        "title": "Llamadas",
+        "proposed": "Propuestas",
+        "scheduled": "Agendadas",
+        "becameSession": "Se convirtieron en sesión",
+        "whyNotPracticed": "Por qué no practicaron",
+        "noReasons": "Todavía no hay respuestas."
+      },
+      "activity": {
+        "title": "Actividad",
+        "active7": "Activos en los últimos 7 días",
+        "active30": "Activos en los últimos 30 días",
+        "retention30": "Retención a 30 días",
+        "sessionsPerPracticer": "Sesiones por persona que practicó",
+        "since": "Datos de acceso desde {{date}}",
+        "noData": "Aún no hay datos de acceso. Empieza a contar desde ahora."
+      }
+    }
   }
 }

@@ -403,7 +403,8 @@
       "label": "Admin panel sections",
       "data": "Data",
       "users": "Users",
-      "sessions": "Sessions"
+      "sessions": "Sessions",
+      "funnel": "Funnel"
     },
     "loadMore": "Show more",
     "statusFilter": {
@@ -417,6 +418,69 @@
     "approveErrorTitle": "Couldn't approve",
     "approveErrorGeneric": "Something went wrong while trying to approve this user.",
     "deleteErrorTitle": "Couldn't delete",
-    "deleteErrorGeneric": "Something went wrong while trying to delete this user."
+    "deleteErrorGeneric": "Something went wrong while trying to delete this user.",
+    "funnel": {
+      "loading": "Loading funnel...",
+      "error": "Couldn't load the funnel.",
+      "retry": "Try again",
+      "filterLabel": "Funnel period",
+      "filter": {
+        "last30": "Last 30 days",
+        "last90": "Last 90 days",
+        "all": "All time"
+      },
+      "steps": {
+        "signed_up": "Signed up",
+        "confirmed": "Confirmed their email",
+        "approved": "Were approved",
+        "profile_complete": "Completed their profile",
+        "sent_request": "Sent a connection request",
+        "has_connection": "Have an accepted connection",
+        "call_scheduled": "Scheduled a call",
+        "first_session": "Practiced for the first time",
+        "repeat_session": "Practiced again"
+      },
+      "biggestDrop": "Biggest drop",
+      "ofTotal": "of total",
+      "ofPrevious": "of previous step",
+      "seeWhoStopped": "See who stopped here",
+      "nobodyStopped": "Nobody stopped at this step.",
+      "peopleLimit": "Showing the 200 most recent sign-ups.",
+      "close": "Close",
+      "columns": {
+        "name": "Name",
+        "hub": "Hub",
+        "signedUp": "Signed up",
+        "lastSeen": "Last seen"
+      },
+      "periodNote": "Requests and calls count what was created in the period. Activity doesn't depend on the period.",
+      "requests": {
+        "title": "Connection requests",
+        "sent": "Sent",
+        "accepted": "Accepted",
+        "notNow": "Not now",
+        "blocks": "Blocks",
+        "expired": "Expired",
+        "waiting": "Waiting",
+        "acceptanceRate": "Acceptance rate"
+      },
+      "calls": {
+        "title": "Calls",
+        "proposed": "Proposed",
+        "scheduled": "Scheduled",
+        "becameSession": "Became a session",
+        "whyNotPracticed": "Why they didn't practice",
+        "noReasons": "No answers yet."
+      },
+      "activity": {
+        "title": "Activity",
+        "active7": "Active in the last 7 days",
+        "active30": "Active in the last 30 days",
+        "retention30": "30-day retention",
+        "sessionsPerPracticer": "Sessions per person who practiced",
+        "since": "Access data since {{date}}",
+        "noData": "No access data yet. Tracking starts now."
+      }
+    }
   }
 }

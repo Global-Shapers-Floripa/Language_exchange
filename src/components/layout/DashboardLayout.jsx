@@ -24,6 +24,7 @@ import NotificationBell from "../common/NotificationBell";
 import InstallAppButton from "../common/InstallAppButton";
 import { disablePushOnThisDevice } from "../../utils/push";
 import { savePreferredLanguage } from "../../utils/preferredLanguage";
+import { touchLastSeen } from "../../utils/lastSeen";
 import { PROFILE_UPDATED_EVENT } from "../../utils/profileEvents";
 import logoLE from "../../assets/logo-azul-claro.png";
 import BannerSidebar from "../../assets/banner-sidebar.png";
@@ -88,6 +89,8 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
           startChat(user.id);
           // Sininho (idem; reaproveita o canal do chat)
           startNotifications(user.id);
+          // Último acesso (aba Funil do Admin): 1x por dia por aparelho
+          touchLastSeen(user.id);
 
           // Nunca escolheu idioma (conta antiga): salva o da tela, uma vez.
           // Depois disso o banco marca preferred_language_set_at e isto não
