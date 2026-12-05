@@ -32,11 +32,11 @@ test.describe("Conexões", () => {
     // "Minhas conexões" e a grade .partners-grid não aparece.
     await page.goto("/partners?tab=explore");
 
-    await expect(page.locator(".card--partner").first()).toBeVisible();
+    await expect(page.locator(".partners-grid .explore-card").first()).toBeVisible();
     // Escopado à grade "Explorar a rede" (.partners-grid): o mesmo parceiro
     // também aparece em "Minhas conexões".
     await expect(
-      page.locator(".partners-grid .partner-name", { hasText: TEST_PARTNER_NAME }),
+      page.locator(".partners-grid .explore-card-name", { hasText: TEST_PARTNER_NAME }),
     ).toBeVisible();
   });
 
@@ -77,14 +77,14 @@ test.describe("Conexões", () => {
         await page.goto("/partners?tab=explore");
 
         const partnerCard = page
-          .locator(".partners-grid .card--partner")
+          .locator(".partners-grid .explore-card")
           .filter({ hasText: TEST_PARTNER_NAME });
         await expect(partnerCard).toBeVisible();
-        await partnerCard.locator(".connect-btn").click();
+        // "Praticar juntos" abre o perfil já com o formulário do pedido
+        await partnerCard.getByRole("button", { name: "Praticar juntos" }).click();
 
         const modal = page.locator(".partner-modal");
         await expect(modal).toBeVisible();
-        await modal.getByRole("button", { name: "Solicitar Conexão" }).click();
 
         const textarea = modal.locator(".conn-request-textarea");
         const sendButton = modal.getByRole("button", { name: "Enviar pedido" });

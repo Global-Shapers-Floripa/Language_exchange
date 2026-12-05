@@ -495,12 +495,3 @@ border-left: none;
   margin-bottom: 0;
 }
 
-/* Card inteiro clicável (Dashboard, "Conexões sugeridas") */
-.partner-card--clickable {
-  cursor: pointer;
-}
-
-.partner-card--clickable:focus-visible {
-  outline: 3px solid var(--brand-orange, #FF8400);
-  outline-offset: 3px;
-}

@@ -12,7 +12,8 @@
     "personalInfo": "Informações pessoais",
     "editInfo": "Editar Informações",
     "flagMap": "Mapa de Bandeiras",
-    "badges": "Insígnias"
+    "badges": "Insígnias",
+    "getToKnow": "Pra te conhecer melhor"
   },
   "fields": {
     "fullName": "Nome completo",
@@ -41,7 +42,11 @@
     "hub": "Hub",
     "hubNotSet": "Não definido",
     "hubHint": "Hub definido na aprovação da conta, não pode ser alterado.",
-    "emailLoginHint": "É o e-mail do seu login. Para trocar, fale com a equipe."
+    "emailLoginHint": "É o e-mail do seu login. Para trocar, fale com a equipe.",
+    "timezone": "Fuso horário",
+    "timezoneHint": "Usado para mostrar a diferença de horário para quem vê seu perfil.",
+    "selectTimezone": "Selecione seu fuso horário",
+    "timezonePending": "Não definido"
   },
   "languageSelect": {
     "placeholder": "Selecione idiomas...",
@@ -90,10 +95,34 @@
     "countryRequired": "Selecione seu país",
     "invalidWeforumLink": "Link inválido. Use o endereço do seu perfil no WeForum ou no site do Global Shapers (ex.: https://my.weforum.org/... ou https://www.globalshapers.org/member-details/...).",
     "speaksRequired": "Selecione pelo menos um idioma que você fala",
-    "learnsRequired": "Selecione pelo menos um idioma que deseja aprender"
+    "learnsRequired": "Selecione pelo menos um idioma que deseja aprender",
+    "maxLength": "Máximo de {{max}} caracteres."
   },
   "success": {
     "photoAdded": "Foto Adicionada!",
     "profileUpdated": "Perfil atualizado"
+  },
+  "getToKnow": {
+    "hint": "Opcional. Ajuda quem vê seu perfil a puxar assunto.",
+    "looking_for": {
+      "label": "O que você procura agora?",
+      "placeholder": "Ex.: Vou viajar pra Itália em julho e quero destravar o italiano."
+    },
+    "favorite_movie": {
+      "label": "Filme favorito da vida",
+      "placeholder": "Ex.: Cidade de Deus"
+    },
+    "music_style": {
+      "label": "Estilo de música que você mais escuta",
+      "placeholder": "Ex.: MPB, reggaeton, K-pop"
+    },
+    "dream_place": {
+      "label": "Um lugar que você quer conhecer",
+      "placeholder": "Ex.: Japão"
+    },
+    "regional_food": {
+      "label": "Uma comida que representa sua região",
+      "placeholder": "Ex.: Sequência de camarão"
+    }
   }
 }

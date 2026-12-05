@@ -1,0 +1,181 @@
+/* =========================
+   CARD DE PEDIDO RECEBIDO (topo do Início)
+   Faixa baixa: título em cima; pessoa | mensagem | botões numa linha só.
+   No celular (< 700px) empilha.
+========================= */
+.incoming-request-card {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--color-card-border, #FFC489);
+  background: #fff;
+  color: var(--dark-navy, #0B0829);
+  font-family: var(--font-body, 'Poppins', sans-serif);
+}
+
+.incoming-request-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.incoming-request-head h3 {
+  margin: 0;
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.incoming-request-badge {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand-orange, #FF8400);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.incoming-request-more {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--blue-primary, #0A3251);
+}
+
+.incoming-request-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.incoming-request-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+  max-width: 260px;
+  min-width: 0;
+}
+
+.incoming-request-person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.incoming-request-person-text strong {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.incoming-request-person-text span {
+  font-size: 12px;
+  color: rgba(11, 8, 41, 0.64);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Quadrinho da mensagem (LookingForQuote, até 2 linhas): colado à pessoa */
+.incoming-request-message {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.incoming-request-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.incoming-request-actions .btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.incoming-request-outline {
+  border-color: var(--blue-primary, #0A3251);
+  color: var(--blue-primary, #0A3251);
+}
+
+@media (max-width: 700px) {
+  .incoming-request-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .incoming-request-person {
+    flex: none;
+  }
+
+  .incoming-request-message {
+    max-width: none;
+  }
+
+  .incoming-request-actions {
+    margin-left: 0;
+  }
+
+  .incoming-request-actions .btn {
+    flex: 1;
+  }
+}
+
+/* =========================
+   AVISO LEVE: "CONTE O QUE VOCÊ PROCURA AGORA"
+========================= */
+.looking-for-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--color-card-border, #FFC489);
+  background: #FFF8F0;
+  color: var(--dark-navy, #0B0829);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.looking-for-tip svg {
+  flex-shrink: 0;
+  color: var(--brand-orange, #FF8400);
+}
+
+.looking-for-tip p {
+  flex: 1;
+  margin: 0;
+}
+
+.looking-for-tip .btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .looking-for-tip {
+    flex-wrap: wrap;
+  }
+
+  .looking-for-tip p {
+    flex-basis: calc(100% - 36px);
+  }
+
+  .looking-for-tip .btn {
+    width: 100%;
+  }
+}

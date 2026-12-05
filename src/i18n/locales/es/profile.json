@@ -12,7 +12,8 @@
     "personalInfo": "Información personal",
     "editInfo": "Editar información",
     "flagMap": "Mapa de Banderas",
-    "badges": "Insignias"
+    "badges": "Insignias",
+    "getToKnow": "Para conocerte mejor"
   },
   "fields": {
     "fullName": "Nombre completo",
@@ -41,7 +42,11 @@
     "hub": "Hub",
     "hubNotSet": "No definido",
     "hubHint": "Hub definido en la aprobación de la cuenta, no se puede cambiar.",
-    "emailLoginHint": "Es el correo de tu inicio de sesión. Para cambiarlo, habla con el equipo."
+    "emailLoginHint": "Es el correo de tu inicio de sesión. Para cambiarlo, habla con el equipo.",
+    "timezone": "Huso horario",
+    "timezoneHint": "Se usa para mostrar la diferencia horaria a quien ve tu perfil.",
+    "selectTimezone": "Selecciona tu huso horario",
+    "timezonePending": "No definido"
   },
   "languageSelect": {
     "placeholder": "Selecciona idiomas...",
@@ -90,10 +95,34 @@
     "countryRequired": "Selecciona tu país",
     "invalidWeforumLink": "Enlace inválido. Usa la dirección de tu perfil en WeForum o en el sitio de Global Shapers (ej.: https://my.weforum.org/... o https://www.globalshapers.org/member-details/...).",
     "speaksRequired": "Selecciona al menos un idioma que hablas",
-    "learnsRequired": "Selecciona al menos un idioma que deseas aprender"
+    "learnsRequired": "Selecciona al menos un idioma que deseas aprender",
+    "maxLength": "Máximo {{max}} caracteres."
   },
   "success": {
     "photoAdded": "¡Foto agregada!",
     "profileUpdated": "Perfil actualizado"
+  },
+  "getToKnow": {
+    "hint": "Opcional. Ayuda a quien ve tu perfil a iniciar una conversación.",
+    "looking_for": {
+      "label": "¿Qué buscas ahora?",
+      "placeholder": "Ej.: Viajo a Italia en julio y quiero soltarme con el italiano."
+    },
+    "favorite_movie": {
+      "label": "Película favorita de todos los tiempos",
+      "placeholder": "Ej.: Coco"
+    },
+    "music_style": {
+      "label": "Música que más escuchas",
+      "placeholder": "Ej.: Salsa, rock, K-pop"
+    },
+    "dream_place": {
+      "label": "Un lugar que quieres conocer",
+      "placeholder": "Ej.: Japón"
+    },
+    "regional_food": {
+      "label": "Una comida que representa tu región",
+      "placeholder": "Ej.: Arepas"
+    }
   }
 }

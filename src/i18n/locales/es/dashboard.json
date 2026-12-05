@@ -239,6 +239,20 @@
           "desc": "Cómo lidiar con diferentes zonas horarias a nivel mundial."
         }
       }
+    },
+    "lookingForTip": {
+      "text": "Cuenta qué buscas ahora: aparece en tu tarjeta y ayuda a que te escriban.",
+      "button": "Escribir"
+    },
+    "incomingRequest": {
+      "title": "¡Recibiste una solicitud de conexión!",
+      "new": "Nuevo",
+      "accept": "Aceptar",
+      "viewProfile": "Ver perfil",
+      "accepted": "¡Conexión aceptada!",
+      "openChat": "Abrir conversación",
+      "moreWaiting_one": "+ {{count}} solicitud más esperando",
+      "moreWaiting_other": "+ {{count}} solicitudes más esperando"
     }
   },
   "communityPage": {

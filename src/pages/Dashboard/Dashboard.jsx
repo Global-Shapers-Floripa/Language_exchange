@@ -5,8 +5,9 @@ import DashboardLayout from "../../components/layout/DashboardLayout";
 import { supabase } from "../../services/supabaseClient";
 import { getMatches } from "../../services/matchService";
 import Swal from "sweetalert2";
-import PartnerCard from "../../components/common/PartnerCard";
+import ExplorePartnerCard from "../../components/common/ExplorePartnerCard";
 import PartnerModal from "../../components/common/PartnerModal";
+import IncomingRequestCard from "./IncomingRequestCard";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import PushCard from "../../components/common/PushCard";
 import SurveyBanner from "../../components/common/SurveyBanner";
@@ -15,7 +16,7 @@ import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
 import { useDashboardStats } from "../../hooks/useDashboardStats";
 import { getFlagUrl } from "../../utils/countryFlag";
 import { COUNTRIES } from "../../constants/countries";
-import { Share2, ImageUp, Clock, Globe, Book, MessageCircle, Calendar } from "lucide-react";
+import { Share2, ImageUp, Clock, Globe, Book, MessageCircle, Calendar, PenLine } from "lucide-react";
 import Camera from "../../assets/camera.png";
 
 import "./dashboard.css";
@@ -76,6 +77,8 @@ const Dashboard = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const [myProfile, setMyProfile] = useState(null);
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
+  // Perfil completo mas sem "o que você procura agora": aviso leve no topo
+  const [missingLookingFor, setMissingLookingFor] = useState(false);
   const [selectedPartner, setSelectedPartner] = useState(null);
 
   // NOVO loading geral
@@ -173,15 +176,18 @@ const Dashboard = () => {
         // =========================
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("full_name, speaks, learns")
+          .select("full_name, speaks, learns, hub, looking_for")
           .eq("id", user.id)
           .single();
 
         let incomplete = false;
 
         if (!profileError && profile) {
+          // Regra do "termine seu perfil" (a mesma do Funil do Admin):
+          // só speaks + learns. looking_for é só um aviso leve à parte.
           incomplete = !profile.speaks || !profile.learns;
           setMyProfile(profile);
+          setMissingLookingFor(!incomplete && !profile.looking_for?.trim());
         }
 
         setCurrentUser(user);
@@ -253,6 +259,24 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="dash-container">
+        {/* PEDIDO DE CONEXÃO RECEBIDO (o mais recente, ao vivo) */}
+        <IncomingRequestCard currentUser={currentUser} myProfile={myProfile} />
+
+        {/* AVISO LEVE: perfil completo, mas sem "o que você procura agora" */}
+        {missingLookingFor && (
+          <div className="looking-for-tip">
+            <PenLine size={18} aria-hidden="true" />
+            <p>{td("dashboardPage.lookingForTip.text")}</p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate("/profile?edit=1&scrollTo=pra-te-conhecer")}
+            >
+              {td("dashboardPage.lookingForTip.button")}
+            </button>
+          </div>
+        )}
+
         {/* PESQUISA DE SATISFAÇÃO (pop-up + banner) — remover quando encerrar */}
         {!surveyAnswered && (
           <>
@@ -391,11 +415,10 @@ const Dashboard = () => {
               matches
                 .slice(0, 4)
                 .map((partner) => (
-                  <PartnerCard
+                  <ExplorePartnerCard
                     key={partner.id}
                     partner={partner}
-                    exploreOnly
-                    onClick={() => handleSuggestedClick(partner)}
+                    onOpen={() => handleSuggestedClick(partner)}
                   />
                 ))
             )}

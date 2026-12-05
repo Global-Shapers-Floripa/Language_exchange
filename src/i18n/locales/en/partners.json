@@ -13,11 +13,11 @@
     "flagAlt": "Flag of {{country}}",
     "actions": {
       "data": "Data",
-      "connected": "Connected",
       "pending": "Pending",
-      "connect": "Connect",
       "session": "Session",
-      "message": "Message"
+      "message": "Message",
+      "invite": "Practice together",
+      "chat": "Chat"
     }
   },
   "modal": {
@@ -101,6 +101,19 @@
       "undoneTitle": "Connection undone",
       "undoneText": "The connection with {{name}} was removed.",
       "undoErrorText": "Could not undo the connection."
+    },
+    "lookingFor": "Looking for",
+    "timezone": {
+      "same": "Same time zone as you",
+      "ahead": "It's {{time}} there · {{diff}} ahead of you",
+      "behind": "It's {{time}} there · {{diff}} behind you"
+    },
+    "getToKnow": {
+      "title": "Get to know {{name}}",
+      "favoriteMovie": "Favorite movie",
+      "musicStyle": "Music",
+      "dreamPlace": "Wants to visit",
+      "regionalFood": "Hometown dish"
     }
   },
   "page": {

@@ -234,8 +234,12 @@ GRID
      auto-fill (e não auto-fit) mantém as colunas vazias: com só 1 ou 2
      resultados (ex.: busca no Explorar), os cards ficam com a mesma largura
      da grade cheia, alinhados à esquerda, em vez de esticar até a borda. */
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 10px;
+  /* Notebook de 1366px: sobram ~1040px de largura (menu 230 + margens +
+     padding da página) → 5 colunas de ~199px; telas maiores → 6. auto-fill
+     mantém as colunas vazias, então com poucos resultados o card não estica
+     (e ainda tem max-width 230px no explore-partner-card.css). */
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
   width: 100%;
 }
 
@@ -452,8 +456,9 @@ RESPONSIVO
   /* .partners-grid é compartilhado entre a prévia "Conexões Sugeridas" do
      Dashboard e o grid completo "Explorar Rede" em Parceiros.jsx — 1 coluna
      no mobile vale pros dois, então o ajuste fica na origem (aqui). */
+  /* 2 por linha se couber (mínimo 160px), senão 1 */
   .partners-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 10px;
     /* Reduz o espaçamento entre os cards para caber melhor */
     padding: 10px 0;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 
 import Cropper from "react-easy-crop";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -11,6 +11,7 @@ import TagSelect from "../../components/common/TagSelect";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import BadgeGrid from "../../components/common/BadgeGrid";
 import PushSetting from "../../components/common/PushSetting";
+import SearchableSelect from "../../components/common/SearchableSelect";
 
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { INTERESTS, getInterestCodeByName } from "../../constants/interests";
@@ -24,6 +25,8 @@ import {
 import { getFlagUrl } from "../../utils/countryFlag";
 import { drawToResizedBlob } from "../../utils/imageResize";
 import { isValidWeforumLink, normalizeWeforumLink } from "../../utils/weforumLink";
+import { getTimeZoneOptions, isValidTimeZone } from "../../utils/profileTimezone";
+import { timeZoneLabel } from "../../utils/timeZoneName";
 import { useCountryProgress } from "../../hooks/useCountryProgress";
 import {
   fetchBadgeData,
@@ -51,6 +54,22 @@ import "./edit-profile.css";
 
 const DESCRIPTION_MAX_LENGTH = 500;
 
+// "Pra te conhecer melhor" (migration 20261219120000): mesmos limites dos
+// CHECKs do banco, contados sem os espaços das pontas. Ordem = ordem da tela.
+const GET_TO_KNOW_FIELDS = [
+  { name: "looking_for", max: 140, multiline: true },
+  { name: "favorite_movie", max: 80 },
+  { name: "music_style", max: 80 },
+  { name: "dream_place", max: 80 },
+  { name: "regional_food", max: 80 },
+];
+
+// Campo vazio (ou só espaços) vira NULL — nunca string vazia
+const toNullableText = (value) => {
+  const trimmed = (value || "").trim();
+  return trimmed === "" ? null : trimmed;
+};
+
 // Mesma fonte (EF) já usada e validada no ProficiencyTestBanner — aqui aponta
 // para a página que explica a escala CEFR A1-C2, não para o teste em si.
 const CEFR_INFO_LINK = "https://www.efset.org/cefr/";
@@ -59,7 +78,8 @@ const EditProfile = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation("constants");
-  const { t: tp } = useTranslation("profile");
+  const { t: tp, i18n } = useTranslation("profile");
+  const uiLanguage = i18n.resolvedLanguage || i18n.language;
 
   // =========================
   // TRADUÇÃO DE LANGUAGES/INTERESTS
@@ -113,7 +133,23 @@ const EditProfile = () => {
     interests: [],
 
     photo_url: "",
+
+    // Pra te conhecer melhor + fuso
+    looking_for: "",
+    favorite_movie: "",
+    music_style: "",
+    dream_place: "",
+    regional_food: "",
+    timezone: "",
   });
+
+  // Lista de fusos do campo "Fuso horário" (~400 nomes): só recalcula ao
+  // trocar idioma/valor, não a cada tecla digitada no formulário
+  const savedTimeZone = formData.timezone;
+  const timeZoneOptions = useMemo(
+    () => (isEditing ? getTimeZoneOptions(uiLanguage, savedTimeZone) : []),
+    [isEditing, uiLanguage, savedTimeZone],
+  );
 
   // =========================
   // BADGES (insígnias)
@@ -167,7 +203,7 @@ const EditProfile = () => {
         const { data: profile, error } = await supabase
           .from("profiles")
           .select(
-            "full_name, hub, country, description, speaks, learns, interests, photo_url",
+            "full_name, hub, country, description, speaks, learns, interests, photo_url, looking_for, favorite_movie, music_style, dream_place, regional_food, timezone",
           )
           .eq("id", user.id)
           .single();
@@ -203,6 +239,12 @@ const EditProfile = () => {
               ? profile.interests.split(",").map((item) => item.trim())
               : [],
             photo_url: profile.photo_url || "",
+            looking_for: profile.looking_for || "",
+            favorite_movie: profile.favorite_movie || "",
+            music_style: profile.music_style || "",
+            dream_place: profile.dream_place || "",
+            regional_food: profile.regional_food || "",
+            timezone: profile.timezone || "",
           });
 
           // Cada badge depende da própria view (badge_polyglot_holders,
@@ -422,6 +464,17 @@ const EditProfile = () => {
       Swal.fire(tp("errors.genericTitle"), tp("errors.invalidWeforumLink"), "warning");
       return false;
     }
+    const tooLong = GET_TO_KNOW_FIELDS.find(
+      (field) => (formData[field.name] || "").trim().length > field.max,
+    );
+    if (tooLong) {
+      Swal.fire(
+        tp("errors.genericTitle"),
+        `${tp(`getToKnow.${tooLong.name}.label`)} ${tp("errors.maxLength", { max: tooLong.max })}`,
+        "warning",
+      );
+      return false;
+    }
     if (formData.speaks.length === 0) {
       Swal.fire(
         tp("errors.genericTitle"),
@@ -463,6 +516,10 @@ const EditProfile = () => {
           interests: formData.interests.join(", "),
           // "Sem foto" é NULL no banco (o CHECK só aceita a URL do nosso Storage)
           photo_url: formData.photo_url || null,
+          ...Object.fromEntries(
+            GET_TO_KNOW_FIELDS.map((field) => [field.name, toNullableText(formData[field.name])]),
+          ),
+          timezone: isValidTimeZone(formData.timezone) ? formData.timezone : null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", currentUser.id);
@@ -479,6 +536,14 @@ const EditProfile = () => {
         });
 
       if (contactError) throw contactError;
+
+      // Mostra exatamente o que foi gravado (sem espaços nas pontas)
+      setFormData((prev) => ({
+        ...prev,
+        ...Object.fromEntries(
+          GET_TO_KNOW_FIELDS.map((field) => [field.name, toNullableText(prev[field.name]) || ""]),
+        ),
+      }));
 
       notifyProfileUpdated({
         full_name: formData.full_name,
@@ -523,6 +588,13 @@ const EditProfile = () => {
   const countryName = COUNTRIES.find((c) => c.code === formData.country)
     ? t(`countries.${formData.country}`)
     : undefined;
+
+  const timeZoneName = isValidTimeZone(formData.timezone)
+    ? timeZoneLabel(formData.timezone, uiLanguage)
+    : "";
+  const filledGetToKnow = GET_TO_KNOW_FIELDS.filter((field) =>
+    (formData[field.name] || "").trim(),
+  );
 
   // =========================
   // MAPA DE BANDEIRAS: ORDENAÇÃO
@@ -685,6 +757,13 @@ const EditProfile = () => {
                   </span>
                 </div>
 
+                <div className="info-group">
+                  <span className="info-label">{tp("fields.timezone")}</span>
+                  <span className={`info-value ${!timeZoneName ? "empty-text" : ""}`}>
+                    {timeZoneName || tp("fields.timezonePending")}
+                  </span>
+                </div>
+
                 <div className="info-group full">
                   <span className="info-label">{tp("fields.about")}</span>
                   <p
@@ -693,6 +772,16 @@ const EditProfile = () => {
                     {formData.description || tp("fields.aboutPending")}
                   </p>
                 </div>
+
+                {filledGetToKnow.map((field) => (
+                  <div
+                    key={field.name}
+                    className={`info-group ${field.multiline ? "full" : ""}`}
+                  >
+                    <span className="info-label">{tp(`getToKnow.${field.name}.label`)}</span>
+                    <span className="info-value description-text">{formData[field.name]}</span>
+                  </div>
+                ))}
 
                 <div className="info-group">
                   <span className="info-label">{tp("fields.speaks")}</span>
@@ -830,6 +919,21 @@ const EditProfile = () => {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>{tp("fields.timezone")}</label>
+                    <SearchableSelect
+                      options={timeZoneOptions}
+                      value={formData.timezone}
+                      onChange={(value) =>
+                        setFormData((prev) => ({ ...prev, timezone: value || "" }))
+                      }
+                      placeholder={tp("fields.selectTimezone")}
+                      displayKey="name"
+                      valueKey="code"
+                    />
+                    <span className="form-hint">{tp("fields.timezoneHint")}</span>
                   </div>
 
                   <div className="form-group full">
@@ -996,6 +1100,57 @@ const EditProfile = () => {
                       renderLabel={translateInterestName}
                       placeholder={tp("interestSelect.placeholder")}
                     />
+                  </div>
+                </div>
+
+                {/* PRA TE CONHECER MELHOR (opcional; o Início rola até aqui
+                    com /profile?edit=1&scrollTo=pra-te-conhecer) */}
+                <div id="pra-te-conhecer" className="get-to-know-edit">
+                  <h2 className="section-title">{tp("sectionTitles.getToKnow")}</h2>
+                  <p className="form-hint get-to-know-edit-hint">{tp("getToKnow.hint")}</p>
+
+                  <div className="form-grid">
+                    {GET_TO_KNOW_FIELDS.map((field) => {
+                      const length = (formData[field.name] || "").trim().length;
+                      const over = length > field.max;
+                      const inputProps = {
+                        id: `get-to-know-${field.name}`,
+                        name: field.name,
+                        value: formData[field.name],
+                        onChange: handleInputChange,
+                        placeholder: tp(`getToKnow.${field.name}.placeholder`),
+                        "aria-invalid": over || undefined,
+                      };
+                      return (
+                        <div
+                          key={field.name}
+                          className={`form-group ${field.multiline ? "full" : ""}`}
+                        >
+                          <label htmlFor={inputProps.id}>
+                            {tp(`getToKnow.${field.name}.label`)}
+                          </label>
+                          {field.multiline ? (
+                            <textarea
+                              {...inputProps}
+                              className="form-textarea get-to-know-textarea"
+                              rows={2}
+                            />
+                          ) : (
+                            <input {...inputProps} type="text" className="form-input" />
+                          )}
+                          <span
+                            className={`form-hint char-count ${over ? "char-count--over" : ""}`}
+                          >
+                            {tp("fields.aboutCharCount", { count: length, max: field.max })}
+                          </span>
+                          {over && (
+                            <span className="form-error-text">
+                              {tp("errors.maxLength", { max: field.max })}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 

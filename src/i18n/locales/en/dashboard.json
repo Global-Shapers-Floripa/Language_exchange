@@ -239,6 +239,20 @@
           "desc": "How to deal with different time zones globally."
         }
       }
+    },
+    "lookingForTip": {
+      "text": "Tell people what you're looking for right now: it shows on your card and helps others reach out.",
+      "button": "Write it"
+    },
+    "incomingRequest": {
+      "title": "You got a connection request!",
+      "new": "New",
+      "accept": "Accept",
+      "viewProfile": "View profile",
+      "accepted": "Connection accepted!",
+      "openChat": "Open chat",
+      "moreWaiting_one": "+ {{count}} more request waiting",
+      "moreWaiting_other": "+ {{count}} more requests waiting"
     }
   },
   "communityPage": {

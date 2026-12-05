@@ -1,0 +1,288 @@
+/* =========================
+   CARD DO EXPLORAR / CONEXÕES SUGERIDAS (ExplorePartnerCard.jsx)
+   Nomes com prefixo "explore-card" de propósito: o CSS é global e
+   .partner-name/.connect-btn já existem no partner-card.css.
+========================= */
+.explore-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 230px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+
+  background: #fff;
+  border: 1px solid var(--color-card-border, #FFC489);
+  border-radius: 20px;
+  font-family: var(--font-body, 'Poppins', sans-serif);
+
+  cursor: pointer;
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease;
+}
+
+.explore-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(11, 8, 41, 0.12);
+}
+
+/* Foto encostada nas bordas */
+/* Proporção (e não altura fixa): mais baixa que larga, acompanha a largura
+   do card. A imagem fica em position:absolute — dentro do fluxo, uma foto
+   quadrada empurrava a altura da caixa e o aspect-ratio não valia. */
+.explore-card-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 170px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #f1f5f9;
+}
+
+.explore-card-photo .explore-card-photo-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Selo de match, por cima da foto */
+.explore-card-match {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--brand-orange, #FF8400);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(11, 8, 41, 0.2);
+}
+
+/* Terço de baixo da foto: degradê com nome e local */
+.explore-card-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 18px 12px 8px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+
+  background: linear-gradient(to bottom, rgba(11, 42, 69, 0) 0%, rgba(11, 42, 69, 0.85) 65%);
+}
+
+.explore-card-name {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  text-align: left;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.explore-card-name:hover {
+  text-decoration: underline;
+}
+
+.explore-card-name:focus-visible {
+  outline: 2px solid var(--brand-orange, #FF8400);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.explore-card-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.explore-card-location span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explore-card-flag {
+  flex-shrink: 0;
+  width: 16px;
+  height: 11px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+/* Parte de baixo */
+.explore-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.explore-card-languages {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.explore-card-label {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: rgba(11, 8, 41, 0.64);
+}
+
+.explore-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.explore-card-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.explore-card-chip--orange {
+  background: var(--color-tag-orange-bg, #FFD9B1);
+  color: var(--color-tag-orange-text, #FF8D2F);
+}
+
+.explore-card-chip--blue {
+  background: var(--color-tag-blue-bg, rgba(158, 218, 255, 0.59));
+  color: var(--color-tag-blue-text, #117BBD);
+}
+
+.explore-card-chip--more {
+  background: #F5EBDD;
+  color: #7A5634;
+}
+
+.explore-card-empty {
+  font-size: 13px;
+  font-style: italic;
+  color: #a0aec0;
+}
+
+/* Botão colado no fundo: cards da mesma linha ficam alinhados */
+.explore-card-footer {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.explore-card-btn {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  border: none;
+  border-radius: 10px;
+  background: var(--blue-primary, #0A3251);
+  color: #fff;
+
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
+}
+
+.explore-card-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0 var(--brand-orange, #FF8400);
+}
+
+.explore-card-btn:focus-visible {
+  outline: 3px solid var(--brand-orange, #FF8400);
+  outline-offset: 2px;
+}
+
+.explore-card-btn--pending {
+  background: rgb(255, 108, 22);
+}
+
+.explore-card-btn--pending:hover {
+  background: rgb(236, 98, 23);
+  box-shadow: 3px 3px 0 var(--dark-navy, #0B0829);
+}
+
+.explore-card-btn--chat {
+  background: var(--color-success, #3F9D6B);
+}
+
+.explore-card-btn--chat:hover {
+  background: #348a5c;
+  box-shadow: 3px 3px 0 var(--dark-navy, #0B0829);
+}
+
+.explore-card-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Quadrinho do "procura agora" menor dentro do card (o modal mantém o tamanho) */
+.explore-card .looking-for-quote {
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.explore-card .looking-for-quote-mark {
+  font-size: 16px;
+}
+
+.explore-card .looking-for-quote-text {
+  font-size: 12px;
+  line-height: 1.4;
+}
