@@ -99,7 +99,7 @@ test.describe("Conexões", () => {
 
         await expect(page.getByRole("heading", { name: "Enviado!" })).toBeVisible();
         await page.getByRole("button", { name: "OK" }).click();
-        await expect(modal.getByText("Solicitação Pendente")).toBeVisible();
+        await expect(modal.getByText("Pedido enviado · aguardando")).toBeVisible();
         await modal.locator(".close-modal-btn").click();
 
         // ===== A: vê "Aguardando" em Enviadas =====
@@ -127,7 +127,10 @@ test.describe("Conexões", () => {
         await receivedItem.getByRole("button", { name: "Ver solicitação" }).click();
 
         const reviewModal = partnerPage.locator(".partner-modal");
-        await expect(reviewModal.locator(".conn-request-quote")).toHaveText(message);
+        // Mensagem do pedido no bloco de status (quadrinho com aspa)
+        await expect(
+          reviewModal.locator(".pm-status--received .looking-for-quote-text"),
+        ).toHaveText(message);
         await reviewModal.getByRole("button", { name: "Aceitar" }).click();
         await expect(
           partnerPage.getByRole("heading", { name: "Conexão aceita!" }),

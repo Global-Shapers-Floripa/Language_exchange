@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MapPin, Globe, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle, MessageSquareText, Users, Film, Music, Plane, UtensilsCrossed } from "lucide-react";
+import { Clock, Check, X, CalendarClock, MessageCircle, MessageSquare, Users, Film, Music, Plane, UtensilsCrossed } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries"; // Ajuste o caminho se necessário
 import { getLanguageCodeByName } from "../../constants/languages";
 import { getInterestCodeByName } from "../../constants/interests";
@@ -17,6 +17,7 @@ import { acceptConnectionRequest, notifyConnectionAccepted } from "../../utils/c
 import { describeTimeDifference } from "../../utils/profileTimezone";
 import { onChatEvent } from "../../hooks/useChatSummary";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
+import { getFlagUrl } from "../../utils/countryFlag";
 import LookingForQuote from "./LookingForQuote";
 import "./PartnerModal.css";
 
@@ -85,6 +86,27 @@ const loadConnectionStatus = async (myId, partnerId) => {
   return { row, allowed };
 };
 
+// =========================
+// LAYOUT: COMPUTADOR x CELULAR
+// =========================
+// A partir de 900px o modal tem duas colunas e os formulários (pedido e
+// call) aparecem no topo da coluna direita; abaixo disso vira tela cheia e
+// os formulários ficam no painel fixo do rodapé. O CSS usa o mesmo corte.
+const DESKTOP_QUERY = "(min-width: 900px)";
+
+const useIsDesktop = () => {
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const handleChange = (e) => setIsDesktop(e.matches);
+    query.addEventListener("change", handleChange);
+    return () => query.removeEventListener("change", handleChange);
+  }, []);
+  return isDesktop;
+};
+
 const PartnerModal = ({
   partner,
   currentUser,
@@ -121,6 +143,51 @@ const PartnerModal = ({
   // de parceiro, o formulário volta fechado sozinho, sem precisar de efeito.
   const [callFormPartnerId, setCallFormPartnerId] = useState(null);
   const showCallForm = !!partner && callFormPartnerId === partner.id;
+  const isDesktop = useIsDesktop();
+  const modalRef = useRef(null);
+  const mainColumnRef = useRef(null);
+
+  // Esc fecha — menos quando há um Swal ou a foto ampliada por cima (o Esc
+  // é deles)
+  const isOpen = !!partner;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector(".swal2-container, .person-avatar-modal-overlay")) return;
+      onClose?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Computador: ao abrir um formulário, a coluna direita volta ao topo (é
+  // onde ele aparece)
+  useEffect(() => {
+    if (!isDesktop || (!showRequestForm && !showCallForm)) return;
+    mainColumnRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [isDesktop, showRequestForm, showCallForm]);
+
+  // Celular: o painel fixo do rodapé acompanha o teclado. O teclado encolhe
+  // só a "visual viewport" (a tela visível), não a página — sem isso o
+  // painel ficaria atrás dele e o botão de enviar sumiria.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const modal = modalRef.current;
+    if (isDesktop || !viewport || !modal) return undefined;
+    const update = () => {
+      const keyboard = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      modal.style.setProperty("--pm-keyboard", `${keyboard}px`);
+      modal.style.setProperty("--pm-visible-height", `${viewport.height}px`);
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, [isDesktop, partner]);
 
   // =========================
   // BUSCAR STATUS DA CONEXÃO
@@ -231,6 +298,15 @@ const PartnerModal = ({
   // o usuário abre a revisão de uma solicitação diferente.
   const effectiveConnectionData = mode === "review" ? (request ?? null) : connectionData;
   const effectiveLoadingConnection = mode === "review" ? false : loadingConnection;
+  // Pedido que a outra pessoa me mandou e ainda espera resposta: no modo de
+  // revisão vem pronto; no modo normal, é a linha pendente buscada acima.
+  // Aceitar/recusar usam as mesmas funções nos dois casos.
+  const incomingRequest =
+    mode === "review"
+      ? (request ?? null)
+      : connectionData?.status === "pendente" && connectionData.receiver_id === currentUser?.id
+        ? connectionData
+        : null;
 
   // =========================
   // ENVIAR SOLICITAÇÃO (com mensagem)
@@ -363,11 +439,11 @@ const PartnerModal = ({
   // ACEITAR SOLICITAÇÃO RECEBIDA
   // =========================
   const handleAcceptRequest = async () => {
-    if (!request) return;
+    if (!incomingRequest) return;
 
     setIsReviewing(true);
     try {
-      const updated = await acceptConnectionRequest(request.id);
+      const updated = await acceptConnectionRequest(incomingRequest.id);
 
       setConnectionData(updated);
       onConnectionChange?.(updated);
@@ -396,7 +472,7 @@ const PartnerModal = ({
   // inputOptions viram HTML no Swal: só textos fixos de tradução ali; o nome
   // vai em titleText/text.
   const handleRejectRequest = async () => {
-    if (!request) return;
+    if (!incomingRequest) return;
 
     const choice = await Swal.fire({
       titleText: tp("modal.decline.title", { name: partner.full_name }),
@@ -419,13 +495,13 @@ const PartnerModal = ({
     setIsReviewing(true);
     try {
       const { data: updated, error } = await supabase.rpc("decline_connection_request", {
-        p_request_id: request.id,
+        p_request_id: incomingRequest.id,
         p_block: choice.value === "block",
       });
 
       // Já respondido (ex.: em outra aba): só some da lista
       if (error?.code === "CR410") {
-        onConnectionChange?.({ ...request, status: "rejeitado" });
+        onConnectionChange?.({ ...incomingRequest, status: "rejeitado" });
         requestNotificationsRefresh();
         Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.alreadyAnsweredText"), "info");
         onClose();
@@ -518,12 +594,15 @@ const PartnerModal = ({
 
   if (!partner) return null;
 
-  const isPerfectMatch = partner.compatibility === "Match Perfeito";
   const countryObj = COUNTRIES?.find((c) => c.code === partner.country);
   const countryName = countryObj ? t(`countries.${countryObj.code}`) : "";
-  const flagUrl = partner.country
-    ? `https://flagcdn.com/w640/${partner.country.toLowerCase()}.png`
-    : "";
+  const flagUrl = getFlagUrl(partner.country);
+  const location = [
+    `${tp("card.hub")} ${partner.hub || tp("card.notDefined")}`,
+    countryName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const speaksList = partner.speaksArray || parseLanguageString(partner.speaks);
   const learnsList = partner.learnsArray || parseLanguageString(partner.learns);
@@ -551,6 +630,12 @@ const PartnerModal = ({
     connectionData?.sender_id === currentUser?.id &&
     (connectionData?.status === "rejeitado" || connectionData?.status === "expirado");
   const canStartRequest = !connectionData || isClosedSent;
+  const outgoingPending =
+    mode !== "review" &&
+    connectionData?.status === "pendente" &&
+    connectionData.sender_id === currentUser?.id
+      ? connectionData
+      : null;
 
   // Próprio perfil: sem "Solicitar Conexão", "Mensagem" nem "Propor uma
   // call" — o modal vira só leitura do perfil. Nenhuma tela abre o próprio
@@ -562,6 +647,7 @@ const PartnerModal = ({
   // que a tela já mandou (o Explorar já traz looking_for)
   const extra = extraProfile.id === partner.id && extraProfile.data ? extraProfile.data : partner;
   const lookingFor = extra.looking_for?.trim();
+  const description = partner.description?.trim();
   const getToKnowItems = GET_TO_KNOW_FIELDS
     .map((field) => ({ ...field, value: extra[field.key]?.trim() }))
     .filter((field) => field.value);
@@ -569,105 +655,308 @@ const PartnerModal = ({
     ? null
     : describeTimeDifference(extra.timezone, i18n.resolvedLanguage || i18n.language);
 
+  // =========================
+  // FORMULÁRIO ABERTO (pedido ou call)
+  // =========================
+  // Computador: no topo da coluna direita. Celular: dentro do painel fixo.
+  let openForm = null;
+  if (!isOwnProfile && mode !== "review" && !effectiveLoadingConnection) {
+    if (showRequestForm && canStartRequest && canRequest) {
+      openForm = (
+        <ConnectionRequestForm
+          partnerName={partner.full_name}
+          sending={isRequesting}
+          onSubmit={handleRequestConnection}
+          onCancel={() => setRequestFormPartnerId(null)}
+        />
+      );
+    } else if (showCallForm && isConnected) {
+      openForm = (
+        <ProposeCallForm
+          partner={partner}
+          currentUser={currentUser}
+          myProfile={myProfile}
+          onCancel={() => setCallFormPartnerId(null)}
+          onSent={(invite) => {
+            setCallFormPartnerId(null);
+            onCallChange?.(invite);
+          }}
+          onViewCalls={() => {
+            onClose();
+            navigate("/sessions#calls");
+          }}
+        />
+      );
+    }
+  }
+
+  // =========================
+  // BLOCO DE STATUS + AÇÕES
+  // =========================
+  // Mesmo conteúdo nos dois tamanhos: no computador fica no pé da coluna
+  // esquerda; no celular, no painel fixo do rodapé.
+  const renderStatusBlock = () => {
+    if (isOwnProfile || effectiveLoadingConnection) return null;
+
+    // Pedido RECEBIDO pendente: aceitar ou "Agora não" (abre as duas opções
+    // de recusa)
+    if (incomingRequest?.status === "pendente") {
+      return (
+        <div className="pm-status pm-status--received">
+          <p className="pm-status-title">
+            {tp("modal.status.receivedTitle", { name: partner.full_name })}
+          </p>
+          {/* Pedidos antigos (antes da mensagem obrigatória) não têm */}
+          {incomingRequest.message && (
+            <LookingForQuote text={incomingRequest.message} clamp={3} />
+          )}
+          <div className="pm-status-row">
+            <button
+              type="button"
+              className="btn btn-primary pm-btn"
+              onClick={handleAcceptRequest}
+              disabled={isReviewing}
+            >
+              <Check size={18} aria-hidden="true" />
+              {isReviewing ? tp("modal.actions.processing") : tp("modal.actions.accept")}
+            </button>
+            <button
+              type="button"
+              className="pm-btn pm-btn--outline"
+              onClick={handleRejectRequest}
+              disabled={isReviewing}
+            >
+              {tp("modal.actions.notNow")}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (mode === "review") return null;
+
+    // Pedido ENVIADO pendente
+    if (outgoingPending) {
+      return (
+        <div className="pm-status pm-status--box">
+          <p className="pm-status-title">
+            <Clock size={16} aria-hidden="true" />
+            {tp("modal.status.sentWaiting")}
+          </p>
+          {outgoingPending.message && (
+            <div className="pm-status-message">
+              <span className="pm-status-message-label">{tp("modal.status.yourMessage")}</span>
+              <p className="pm-status-message-text">{outgoingPending.message}</p>
+            </div>
+          )}
+          <button
+            type="button"
+            className="pm-btn pm-btn--cancel"
+            onClick={handleCancelRequest}
+            disabled={isCancelling}
+          >
+            {isCancelling ? tp("modal.actions.cancelling") : tp("modal.actions.cancelRequest")}
+          </button>
+        </div>
+      );
+    }
+
+    // Conexão aceita: "Conversar" + ações secundárias
+    if (isConnected) {
+      return (
+        <div className="pm-status pm-status--connected">
+          <p className="pm-status-connected">
+            <Users size={16} aria-hidden="true" />
+            {tp("modal.connected.title")}
+          </p>
+          {!hideMessageButton && (
+            <button
+              type="button"
+              className="pm-btn pm-btn--chat"
+              onClick={() => {
+                onClose();
+                navigate(`/messages/${partner.id}`);
+              }}
+            >
+              <MessageCircle size={18} aria-hidden="true" />
+              {tp("card.actions.chat")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="pm-btn pm-btn--secondary"
+            onClick={() => setCallFormPartnerId(partner.id)}
+          >
+            <CalendarClock size={16} aria-hidden="true" />
+            {tp("calls.proposeButton")}
+          </button>
+          {/* Desfazer: discreto de propósito, pra evitar clique acidental */}
+          <button
+            type="button"
+            className="undo-connection-btn"
+            onClick={handleUndoConnection}
+            disabled={isUndoing}
+          >
+            {isUndoing ? tp("modal.actions.undoing") : tp("modal.actions.undoConnection")}
+          </button>
+        </div>
+      );
+    }
+
+    // Não dá para pedir agora — texto neutro, igual para "Agora não",
+    // bloqueio e pedido meu não aceito/expirado dentro dos 30 dias
+    if (canStartRequest && !canRequest) {
+      return (
+        <div className="pm-status pm-status--box pm-status--neutral">
+          <p className="pm-status-title">{tp("modal.unavailable.title")}</p>
+          <p className="pm-status-text">
+            {tp("modal.unavailable.text", { name: partner.full_name })}
+          </p>
+        </div>
+      );
+    }
+
+    // Sem pedido ativo: "Praticar juntos" abre o formulário da mensagem
+    if (canStartRequest) {
+      return (
+        <div className="pm-status">
+          <button
+            type="button"
+            className="pm-btn pm-btn--primary"
+            onClick={() => {
+              setRequestFormPartnerId(partner.id);
+              // Já aberto: volta a coluna ao topo, onde ele está
+              mainColumnRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            <MessageSquare size={18} aria-hidden="true" />
+            {tp("card.actions.invite")}
+          </button>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const statusBlock = renderStatusBlock();
+  // Celular: com formulário aberto, o painel mostra só ele
+  const panelContent = !isDesktop && openForm ? openForm : statusBlock;
+
   return (
     <div className="partner-modal-overlay" onClick={onClose}>
-      <div className="partner-modal" onClick={(e) => e.stopPropagation()}>
-        
-        <button className="btn btn-ghost--icon close-modal-btn" onClick={onClose}>✕</button>
+      <div
+        ref={modalRef}
+        className={`partner-modal${panelContent ? " partner-modal--with-panel" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={partner.full_name}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="close-modal-btn"
+          onClick={onClose}
+          aria-label={tp("modal.close")}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
 
-        {isPerfectMatch && (
-          <div className="perfect-match-modal-badge">
-            ✨ {tp("card.perfectMatch")}
+        {/* ========================= */}
+        {/* COLUNA ESQUERDA (no celular: foto no topo + painel fixo) */}
+        {/* ========================= */}
+        <aside className="pm-side">
+          <div className="pm-hero">
+            <div className="pm-photo">
+              <PersonAvatar
+                photoUrl={partner.photo_url}
+                seed={partner.id}
+                name={partner.full_name}
+                className="pm-photo-img"
+              />
+              {typeof partner.matchScore === "number" && (
+                <span className="pm-match" title={tp("card.matchScoreTooltip")}>
+                  {tp("card.matchScore", { score: partner.matchScore })}
+                </span>
+              )}
+            </div>
+
+            <div className="pm-identity">
+              <h2 className="pm-name">{partner.full_name}</h2>
+              <p className="pm-location">
+                {flagUrl && <img src={flagUrl} alt="" className="pm-flag" />}
+                <span>{location}</span>
+              </p>
+              {timeDifference && (
+                <p className="pm-timezone">
+                  <Clock size={12} aria-hidden="true" />
+                  {timeDifference.same
+                    ? tp("modal.timezone.same")
+                    : tp(timeDifference.ahead ? "modal.timezone.ahead" : "modal.timezone.behind", {
+                        time: timeDifference.time,
+                        diff: timeDifference.diff,
+                      })}
+                </p>
+              )}
+            </div>
           </div>
-        )}
 
-        {/* BANNER COM BANDEIRA */}
-        <div
-          className="modal-flag-banner"
-          style={{
-            backgroundImage: flagUrl
-              ? `url(${flagUrl})`
-              : "linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%)",
-          }}
-        ></div>
+          {panelContent && <div className="pm-panel">{panelContent}</div>}
+        </aside>
 
-        <div className="partner-modal-header">
-          <PersonAvatar
-            photoUrl={partner.photo_url}
-            seed={partner.id}
-            name={partner.full_name}
-            className="partner-modal-avatar"
-          />
-
-          <h2>{partner.full_name}</h2>
+        {/* ========================= */}
+        {/* COLUNA DIREITA (rola sozinha) */}
+        {/* ========================= */}
+        <div className="pm-main" ref={mainColumnRef}>
+          {isDesktop && openForm && <div className="pm-form-slot">{openForm}</div>}
 
           {lookingFor && (
-            <div className="partner-modal-looking-for">
-              <span className="partner-modal-looking-for-label">{tp("modal.lookingFor")}</span>
+            <section className="pm-section pm-section--looking-for">
+              <h3 className="pm-section-title pm-section-title--orange">{tp("modal.lookingFor")}</h3>
               <LookingForQuote text={lookingFor} />
-            </div>
+            </section>
           )}
 
-          <div className="modal-location-info">
-            <span className="hub-info"><MapPin size={14} color="#FF5A5F" /> {tp("modal.hubLabel")} {partner.hub}</span>
-            {countryName && (
-              <span className="country-info"><Globe size={14} color="#4A90E2" /> {countryName}</span>
-            )}
-          </div>
-
-          {timeDifference && (
-            <p className="partner-modal-timezone">
-              <Clock size={14} aria-hidden="true" />
-              {timeDifference.same
-                ? tp("modal.timezone.same")
-                : tp(timeDifference.ahead ? "modal.timezone.ahead" : "modal.timezone.behind", {
-                    time: timeDifference.time,
-                    diff: timeDifference.diff,
-                  })}
-            </p>
-          )}
-        </div>
-
-        <div className="modal-scrollable-content">
-          
-          {partner.description && partner.description.trim() !== "" && (
-            <div className="partner-modal-section">
-              <h3>{tp("modal.about")}</h3>
-              <p className="description-text">{partner.description}</p>
-            </div>
+          {description && (
+            <section className="pm-section pm-section--about">
+              <h3 className="pm-section-title">{tp("modal.about")}</h3>
+              <p className="pm-about">{description}</p>
+            </section>
           )}
 
-          <div className="modal-grid-sections">
-            <div className="partner-modal-section">
-              <h3>{tp("modal.speaksTitle")}</h3>
-              <div className="tags-container">
-                {speaksList.length > 0 ? (
-                  speaksList.map((lang) => (
-                    <span key={lang.name} className="tag tag-orange">{translatedLanguageLabel(lang)}</span>
-                  ))
-                ) : (
-                  <span className="empty-info">{tp("card.notInformed")}</span>
-                )}
-              </div>
-            </div>
+          {(speaksList.length > 0 || learnsList.length > 0) && (
+            <div className="pm-section pm-section--languages">
+              <section>
+                <h3 className="pm-section-title">{tp("modal.speaksTitle")}</h3>
+                <div className="tags-container">
+                  {speaksList.length > 0 ? (
+                    speaksList.map((lang) => (
+                      <span key={lang.name} className="tag tag-orange">{translatedLanguageLabel(lang)}</span>
+                    ))
+                  ) : (
+                    <span className="empty-info">{tp("card.notInformed")}</span>
+                  )}
+                </div>
+              </section>
 
-            <div className="partner-modal-section">
-              <h3>{tp("modal.learnsTitle")}</h3>
-              <div className="tags-container">
-                {learnsList.length > 0 ? (
-                  learnsList.map((lang) => (
-                    <span key={lang.name} className="tag tag-green">{translatedLanguageLabel(lang)}</span>
-                  ))
-                ) : (
-                  <span className="empty-info">{tp("card.notInformed")}</span>
-                )}
-              </div>
+              <section>
+                <h3 className="pm-section-title">{tp("modal.learnsTitle")}</h3>
+                <div className="tags-container">
+                  {learnsList.length > 0 ? (
+                    learnsList.map((lang) => (
+                      <span key={lang.name} className="tag tag-green">{translatedLanguageLabel(lang)}</span>
+                    ))
+                  ) : (
+                    <span className="empty-info">{tp("card.notInformed")}</span>
+                  )}
+                </div>
+              </section>
             </div>
-          </div>
+          )}
 
           {getToKnowItems.length > 0 && (
-            <div className="partner-modal-section">
-              <h3>{tp("modal.getToKnow.title", { name: partner.full_name })}</h3>
+            <section className="pm-section pm-section--get-to-know">
+              <h3 className="pm-section-title">{tp("modal.getToKnow.title", { name: partner.full_name })}</h3>
               <ul className="partner-modal-get-to-know">
                 {getToKnowItems.map((item) => {
                   const Icon = item.Icon;
@@ -682,211 +971,26 @@ const PartnerModal = ({
                   );
                 })}
               </ul>
-            </div>
+            </section>
           )}
 
           {interestsList.length > 0 && (
-            <div className="partner-modal-section">
-              <h3>{tp("modal.interestsTitle")}</h3>
+            <section className="pm-section pm-section--interests">
+              <h3 className="pm-section-title">{tp("modal.interestsTitle")}</h3>
               <div className="tags-container">
                 {interestsList.map((interest) => (
                   <span key={interest} className="tag tag-purple">{translateInterestName(interest)}</span>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
-          {/* ========================= */}
-          {/* LÓGICA DE CONEXÃO/CONTATO */}
-          {/* ========================= */}
-          {!effectiveLoadingConnection && mode === "review" && !isOwnProfile && (
-            <div className="partner-modal-section connection-action-wrapper">
-              <div className="request-connection-box review-request-box">
-                <h3>{tp("modal.review.title")}</h3>
-                <p>
-                  {tp("modal.review.description", { name: partner.full_name })}
-                </p>
-                {request?.message && (
-                  <blockquote className="conn-request-quote">{request.message}</blockquote>
-                )}
-                <div className="review-actions">
-                  <button
-                    className="btn btn-danger"
-                    onClick={handleRejectRequest}
-                    disabled={isReviewing}
-                  >
-                    <X size={18} />
-                    {tp("modal.actions.decline")}
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleAcceptRequest}
-                    disabled={isReviewing}
-                  >
-                    <Check size={18} />
-                    {isReviewing ? tp("modal.actions.processing") : tp("modal.actions.accept")}
-                  </button>
-                </div>
-              </div>
+          {/* Roteiro da primeira call: só para quem já está conectado */}
+          {isConnected && !isOwnProfile && (
+            <div className="pm-section pm-section--guide">
+              <FirstCallGuide />
             </div>
           )}
-
-          {!effectiveLoadingConnection && mode !== "review" && !isOwnProfile && (
-            <div className={`partner-modal-section connection-action-wrapper ${isConnected ? 'partner-modal-contact-section' : ''}`}>
-
-              {/* CASO 1: SEM PEDIDO ATIVO — pedir com mensagem */}
-              {canStartRequest && canRequest && !showRequestForm && (
-                <div className="request-connection-box">
-                  <MessageSquareText size={24} className="lock-icon" />
-                  <h3>{tp("modal.connect.title")}</h3>
-                  <p>{tp("modal.connect.text", { name: partner.full_name })}</p>
-                  <button
-                    className="btn btn-primary btn-request-connect"
-                    onClick={() => setRequestFormPartnerId(partner.id)}
-                  >
-                    <UserPlus size={18} />
-                    {tp("card.actions.invite")}
-                  </button>
-                </div>
-              )}
-
-              {canStartRequest && canRequest && showRequestForm && (
-                <ConnectionRequestForm
-                  partnerName={partner.full_name}
-                  sending={isRequesting}
-                  onSubmit={handleRequestConnection}
-                  onCancel={() => setRequestFormPartnerId(null)}
-                />
-              )}
-
-              {/* CASO 2: CONEXÃO PENDENTE */}
-              {connectionData?.status === "pendente" && (
-                <div className="request-connection-box pending-box">
-                  <Clock size={24} className="clock-icon" />
-                  <h3>{tp("modal.pending.title")}</h3>
-                  <p>
-                    {connectionData.sender_id === currentUser.id
-                      ? tp("modal.pending.sentText", { name: partner.full_name })
-                      : tp("modal.pending.receivedText", { name: partner.full_name })}
-                  </p>
-                  {connectionData.message && (
-                    <blockquote className="conn-request-quote">{connectionData.message}</blockquote>
-                  )}
-                  {connectionData.sender_id === currentUser.id && (
-                    <button
-                      className="btn btn-danger"
-                      onClick={handleCancelRequest}
-                      disabled={isCancelling}
-                    >
-                      {isCancelling ? tp("modal.actions.cancelling") : tp("modal.actions.cancelRequest")}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* CASO 3: NÃO DÁ PARA PEDIR AGORA — texto neutro, igual para
-                  "Agora não" e bloqueio */}
-              {canStartRequest && !canRequest && (
-                <div className="request-connection-box unavailable-box">
-                  <h3>{tp("modal.unavailable.title")}</h3>
-                  <p>{tp("modal.unavailable.text", { name: partner.full_name })}</p>
-                  <button type="button" className="btn btn-primary btn-request-connect" disabled>
-                    <UserPlus size={18} />
-                    {tp("card.actions.invite")}
-                  </button>
-                </div>
-              )}
-
-              {/* CASO 4: CONEXÃO ACEITA — a conversa é pelo chat (e-mail e
-                  telefone não aparecem mais) */}
-              {isConnected && (
-                <>
-                  <h3 className="partner-modal-connected-title">
-                    <Users size={18} aria-hidden="true" />
-                    {tp("modal.connected.title")}
-                  </h3>
-                  <p className="partner-modal-connected-text">
-                    {tp("modal.connected.text", { name: partner.full_name })}
-                  </p>
-
-                  {/* ========================= */}
-                  {/* MENSAGEM (abre a conversa no chat) */}
-                  {/* ========================= */}
-                  {!hideMessageButton && (
-                    <button
-                      type="button"
-                      className="btn btn-message-partner"
-                      onClick={() => {
-                        onClose();
-                        navigate(`/messages/${partner.id}`);
-                      }}
-                    >
-                      <MessageCircle size={18} />
-                      {tp("card.actions.chat")}
-                    </button>
-                  )}
-
-                  {/* ========================= */}
-                  {/* PROPOR UMA CALL */}
-                  {/* ========================= */}
-                  {showCallForm ? (
-                    <ProposeCallForm
-                      partner={partner}
-                      currentUser={currentUser}
-                      myProfile={myProfile}
-                      onCancel={() => setCallFormPartnerId(null)}
-                      onSent={(invite) => {
-                        setCallFormPartnerId(null);
-                        onCallChange?.(invite);
-                      }}
-                      onViewCalls={() => {
-                        onClose();
-                        navigate("/sessions#calls");
-                      }}
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-propose-call"
-                      onClick={() => setCallFormPartnerId(partner.id)}
-                    >
-                      <CalendarClock size={18} />
-                      {tp("calls.proposeButton")}
-                    </button>
-                  )}
-
-                  <FirstCallGuide />
-
-                  {/* ========================= */}
-                  {/* PRÓXIMOS PASSOS DA CONEXÃO */}
-                  {/* ========================= */}
-                  <div className="session-instructions-box">
-                    <Info size={20} className="session-instructions-icon" />
-                    <p>
-                      {tp("modal.contact.nextStepsPrefix", { name: partner.full_name })}{" "}
-                      <strong>{tp("modal.contact.nextStepsSessionsLabel")}</strong>.
-                    </p>
-                  </div>
-
-                  {/* ========================= */}
-                  {/* DESFAZER CONEXÃO (discreto, de propósito) */}
-                  {/* ========================= */}
-                  <div className="undo-connection-wrapper">
-                    <button
-                      type="button"
-                      className="undo-connection-btn"
-                      onClick={handleUndoConnection}
-                      disabled={isUndoing}
-                    >
-                      {isUndoing ? tp("modal.actions.undoing") : tp("modal.actions.undoConnection")}
-                    </button>
-                  </div>
-                </>
-              )}
-
-            </div>
-          )}
-
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 /* =========================
    CARD DO EXPLORAR / CONEXÕES SUGERIDAS (ExplorePartnerCard.jsx)
-   Nomes com prefixo "explore-card" de propósito: o CSS é global e
-   .partner-name/.connect-btn já existem no partner-card.css.
+   Nomes com prefixo "explore-card" de propósito: o CSS é global e nomes
+   genéricos (.partner-name, .connect-btn) colidiriam com outras telas.
 ========================= */
 .explore-card {
   display: flex;
@@ -12,6 +12,8 @@
   box-sizing: border-box;
   overflow: hidden;
   position: relative;
+  /* Deixa o rodapé reagir à largura do próprio card (@container abaixo) */
+  container-type: inline-size;
 
   background: #fff;
   border: 1px solid var(--color-card-border, #FFC489);
@@ -207,6 +209,72 @@
 .explore-card-footer {
   margin-top: auto;
   padding-top: 4px;
+  display: flex;
+  gap: 6px;
+}
+
+.explore-card-footer > .explore-card-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* "Minhas conexões": botão quadrado de calendário (registrar sessão) */
+.explore-card-icon-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--color-card-border, #FFC489);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--blue-primary, #0A3251);
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+
+.explore-card-icon-btn:hover {
+  transform: translateY(-2px);
+  background: #FFF1E2;
+}
+
+.explore-card-icon-btn:focus-visible {
+  outline: 3px solid var(--brand-orange, #FF8400);
+  outline-offset: 2px;
+}
+
+/* Estrela de favorito, canto superior esquerdo da foto */
+.explore-card-favorite {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--brand-orange, #FF8400);
+  box-shadow: 0 2px 6px rgba(11, 8, 41, 0.2);
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+
+.explore-card-favorite:hover {
+  transform: scale(1.08);
+}
+
+.explore-card-favorite:focus-visible {
+  outline: 2px solid var(--brand-orange, #FF8400);
+  outline-offset: 2px;
 }
 
 .explore-card-btn {
@@ -285,4 +353,25 @@
 .explore-card .looking-for-quote-text {
   font-size: 12px;
   line-height: 1.4;
+}
+
+/* Celular: o limite de 230px é só para grade com poucos cards no notebook.
+   Numa grade de 1 coluna (tela bem estreita) o card ocupa a coluna toda em
+   vez de ficar estreito e sozinho. */
+@media (max-width: 768px) {
+  .explore-card {
+    max-width: none;
+  }
+}
+
+/* Card estreito (~160px) com o botão de calendário ao lado: "Conversar"
+   não cabe, então fica só o ícone (o botão tem aria-label) */
+@container (max-width: 179px) {
+  .explore-card-footer--with-icon .explore-card-btn-label {
+    display: none;
+  }
+
+  .explore-card-footer--with-icon .explore-card-btn {
+    padding: 0 6px;
+  }
 }

@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
-import PartnerCard from "../../components/common/PartnerCard";
 import PartnerModal from "../../components/common/PartnerModal";
 import ExplorePartnerCard from "../../components/common/ExplorePartnerCard";
 import PersonAvatar from "../../components/common/PersonAvatar";
@@ -93,6 +92,10 @@ const FindPartners = () => {
   const [isProfileIncomplete, setIsProfileIncomplete] = useState(false);
 
   const { partners, loading, error } = usePartners();
+  const partnersById = useMemo(
+    () => new Map((partners || []).map((p) => [p.id, p])),
+    [partners],
+  );
 
   // =========================
   // CARREGAR SOLICITAÇÕES
@@ -106,12 +109,12 @@ const FindPartners = () => {
     const [sentResult, receivedResult] = await Promise.all([
       supabase
         .from("connection_requests")
-        .select('*, receiver:profiles!receiver_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url)')
+        .select('*, receiver:profiles!receiver_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url, looking_for)')
         .eq("sender_id", userId),
       // Inclui os campos necessários para exibir o perfil no modal de revisão (Ver solicitação)
       supabase
         .from("connection_requests")
-        .select('*, sender:profiles!sender_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url)')
+        .select('*, sender:profiles!sender_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url, looking_for)')
         .eq("receiver_id", userId),
     ]);
     if (sentResult.error) throw sentResult.error;
@@ -796,7 +799,7 @@ const FindPartners = () => {
             </div>
           </section>
 
-          {/* GRADE DE CONEXÕES (cards compactos) */}
+          {/* GRADE DE CONEXÕES (mesmo card do Explorar) */}
           {connections.length === 0 ? (
             <div className="connections-empty">
               <p>{t("page.noConnections")}</p>
@@ -813,27 +816,36 @@ const FindPartners = () => {
             <>
               <ul className="connections-grid">
                 {sortedConnections.map((conn) => {
-                  const other = conn.otherProfile;
+                  // A lista do Explorar (já carregada) traz o % de match e a
+                  // ordem dos idiomas que combinam; sem ela, fica o perfil da
+                  // conexão como veio do banco
+                  const other = conn.otherProfile
+                    ? { ...conn.otherProfile, ...partnersById.get(conn.otherProfile.id) }
+                    : {};
 
                   return (
                     <li key={conn.id}>
-                      <PartnerCard
-                        partner={other || {}}
-                        onConnect={() => {
+                      <ExplorePartnerCard
+                        partner={other}
+                        onOpen={() => {
+                          if (!other.id) return;
                           setOpenWithRequestForm(false);
                           setModalOpenCount((count) => count + 1);
                           setSelectedPartner(other);
                         }}
-                        onRegisterSession={() =>
+                        action={{
+                          state: "connected",
+                          onClick: () => other.id && navigate(`/messages/${other.id}`),
+                        }}
+                        onLogSession={() =>
                           navigate("/sessions", {
-                            state: { preselectedPartnerId: other?.id },
+                            state: { preselectedPartnerId: other.id },
                           })
                         }
-                        onMessage={() => other?.id && navigate(`/messages/${other.id}`)}
-                        viewOnly
-                        compact
-                        isFavorited={isFavoritedByMe(conn)}
-                        onToggleFavorite={() => handleToggleFavorite(conn)}
+                        favorite={{
+                          active: isFavoritedByMe(conn),
+                          onToggle: () => handleToggleFavorite(conn),
+                        }}
                       />
                     </li>
                   );

@@ -1,6 +1,5 @@
 {
   "card": {
-    "perfectMatch": "Perfect Match",
     "removeFavorite": "Remove from favorites",
     "addFavorite": "Favorite connection",
     "matchScoreTooltip": "Compatibility is calculated based on the languages you speak, the languages you want to learn, and hub proximity.",
@@ -10,58 +9,40 @@
     "speaks": "Speaks",
     "learns": "Learning",
     "notInformed": "Not informed",
-    "flagAlt": "Flag of {{country}}",
     "actions": {
-      "data": "Data",
       "pending": "Pending",
-      "session": "Session",
-      "message": "Message",
       "invite": "Practice together",
-      "chat": "Chat"
+      "chat": "Chat",
+      "logSession": "Log session"
     }
   },
   "modal": {
-    "hubLabel": "HUB",
+    "close": "Close",
     "about": "About",
     "speaksTitle": "Languages spoken",
     "learnsTitle": "Languages learning",
     "interestsTitle": "Interests",
     "actions": {
       "accept": "Accept",
-      "decline": "Decline",
       "processing": "Processing...",
-      "requestConnection": "Request Connection",
       "sending": "Sending...",
-      "cancelRequest": "Cancel Request",
+      "cancelRequest": "Cancel request",
       "cancelling": "Cancelling...",
       "undoConnection": "Undo connection",
       "undoing": "Undoing...",
-      "message": "Message"
+      "notNow": "Not now"
     },
-    "review": {
-      "title": "Connection Request",
-      "description": "{{name}} wants to connect with you. If you accept, your conversation starts in the chat."
-    },
-    "connect": {
-      "title": "Start with a message",
-      "text": "Send a connection request with a short introduction. If {{name}} accepts, it starts your conversation in the chat."
-    },
-    "pending": {
-      "title": "Pending Request",
-      "sentText": "You sent a request to {{name}}. Once it's accepted, your message starts your conversation in the chat.",
-      "receivedText": "{{name}} sent you a request. Go to the Connections panel to accept it."
+    "status": {
+      "sentWaiting": "Request sent · waiting",
+      "yourMessage": "Your message:",
+      "receivedTitle": "{{name}} sent you a request"
     },
     "unavailable": {
       "title": "Request unavailable",
       "text": "It's not possible to send a connection request to {{name}} right now."
     },
     "connected": {
-      "title": "You're connected",
-      "text": "Your conversation with {{name}} happens in the chat: that's where you plan your first call."
-    },
-    "contact": {
-      "nextStepsPrefix": "Pick a time in the chat and have your practice session. Then come back to log it on the",
-      "nextStepsSessionsLabel": "Sessions"
+      "title": "You're connected"
     },
     "decline": {
       "title": "Decline {{name}}'s request?",

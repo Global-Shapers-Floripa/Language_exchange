@@ -20,23 +20,23 @@
   color: var(--dark-navy);
 }
 
-/* .partner-modal-contact-section p (PartnerModal.css) força display:flex
-   e centraliza todo <p> da seção — aqui os textos são parágrafos comuns. */
-.partner-modal-contact-section .propose-call-tz,
-.partner-modal-contact-section .propose-call-hint,
-.partner-modal-contact-section .propose-call-error {
+/* Textos auxiliares do formulário dentro do modal de perfil (o chat tem
+   os próprios estilos) */
+.partner-modal .propose-call-tz,
+.partner-modal .propose-call-hint,
+.partner-modal .propose-call-error {
   display: block;
   margin: 0;
   font-size: 0.8rem;
   text-align: left;
 }
 
-.partner-modal-contact-section .propose-call-tz,
-.partner-modal-contact-section .propose-call-hint {
+.partner-modal .propose-call-tz,
+.partner-modal .propose-call-hint {
   color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
 }
 
-.partner-modal-contact-section .propose-call-error {
+.partner-modal .propose-call-error {
   color: var(--color-error);
   font-weight: 600;
 }
