@@ -1,0 +1,81 @@
+/* =========================
+PRÉVIA DO MAPA DE BANDEIRAS (fim da página Sessões)
+========================= */
+.flag-map-preview {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #f6c08a;
+}
+
+.flag-map-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.flag-map-preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.flag-map-preview-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #0a3251;
+  font-weight: 700;
+}
+
+.flag-map-preview-count {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.flag-map-preview-header a {
+  flex-shrink: 0;
+  color: #0f2452e7;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.flag-map-preview-header a:hover {
+  color: #2b4f9c;
+}
+
+.flag-map-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.flag-map-preview-flag {
+  width: 40px;
+  height: 27px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.flag-map-preview-flag--locked {
+  filter: grayscale(100%);
+  opacity: 0.4;
+}
+
+.flag-map-preview-empty {
+  margin: 0;
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .flag-map-preview-heading h2 {
+    font-size: 1.1rem;
+  }
+}

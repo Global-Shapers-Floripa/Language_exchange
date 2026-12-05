@@ -96,6 +96,18 @@ export const recordCallOutcome = async (inviteId, reason, reasonText) => {
   requestNotificationsRefresh();
 };
 
+// Dados da call para pré-preencher o registro de sessão (lembrete "Você
+// praticou com {nome}?"): usado em Sessões e no Início (que manda para
+// /sessions com location.state.prefill)
+export const callSessionPrefill = (invite) => ({
+  date: toLocalDateString(invite.chosen_time),
+  duration: invite.duration_minutes,
+  languages: (invite.languages || "")
+    .split(",")
+    .map((code) => code.trim())
+    .filter(Boolean),
+});
+
 // =========================
 // BUSCA E AGRUPAMENTO (compartilhados com o sininho, useNotifications.js)
 // =========================

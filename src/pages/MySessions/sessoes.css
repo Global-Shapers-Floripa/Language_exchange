@@ -1,12 +1,51 @@
+/* =========================
+   PÁGINA: uma coluna, mesmo espaço (~28px) entre as seções
+========================= */
+.sessions-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Sem calls para mostrar, o contêiner #calls fica vazio: não ocupa espaço */
+.sessions-calls-anchor:empty {
+  display: none;
+}
+
+/* Linha 1: "Minhas sessões" + "Nova sessão" */
 .sessions-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 20px 0 40px 0;
+  gap: 12px;
+  margin: 8px 0 0;
 }
 
 .sessions-header h2 {
+  margin: 0;
   font-size: 1.5rem;
+  color: #0A3251;
+  font-weight: 700;
+}
+
+/* Linha 2: pílulas, mais perto do título (~16px) */
+.sessions-page > .stats-pills {
+  margin: -12px 0 0;
+}
+
+/* Títulos de seção ("Próximas calls", "Sessões registradas") */
+.sessions-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.sessions-section-title {
+  margin: 0;
+  font-size: 1.25rem;
   color: #0A3251;
   font-weight: 700;
 }
@@ -53,6 +92,8 @@
   box-shadow: none;
 }
 
+/* Busca na linha do título "Sessões registradas"; no celular desce e
+   ocupa a largura toda */
 @media (max-width: 768px) {
   .sessions-search-wrapper {
     width: 100%;
@@ -157,38 +198,18 @@ MODAL FOTO
 RESPONSIVIDADE MOBILE
 ========================= */
 @media (max-width: 768px) {
-  .sessions-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-    margin: 10px 0 40px 0;
-  }
-
+  /* Título e "Nova sessão" continuam na mesma linha */
   .sessions-header h2 {
     font-size: 1.2rem;
-    text-align: center;
-    margin: 0;
-  }
-
-  .sessions-header-actions {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: 10px;
-  }
-
-  .container-new-session-btn{
-    display: flex;
-    justify-content: center;
-    width: 100%;
   }
 
   .btn-new-session {
-    width: 80%;
+    padding: 8px 14px;
+    font-size: 0.85rem;
   }
 
-  .sessions-grid {
-    padding: 0 15px;
+  .sessions-section-title {
+    font-size: 1.1rem;
   }
 }
 
@@ -287,8 +308,9 @@ RESPONSIVIDADE MOBILE
 
 
 @media (max-width: 768px) {
+  /* 2 por linha se couber, senão 1 */
   .sessions-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
 
   .details-modal {
@@ -345,7 +367,7 @@ RESPONSIVIDADE MOBILE
    PEDIDOS DE SESSÃO PÚBLICA (parceiro)
 ========================= */
 .pending-approvals-section {
-  margin-bottom: 32px;
+  margin: 0;
 }
 
 .pending-approvals-section h3 {

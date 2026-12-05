@@ -177,13 +177,7 @@
     "openMeet": "Crear en Google Meet",
     "meetHint": "En Meet, haz clic en Nueva reunión → Crear una reunión para más tarde, copia el enlace y pégalo aquí.",
     "calendarChatLink": "Acuerden el enlace en el chat de Language Exchange.",
-    "createMeetLink": "Crear enlace en Meet",
-    "pasteLinkLabel": "Pega el enlace de la llamada",
-    "saveLink": "Guardar",
     "savingLink": "Guardando...",
-    "changeLink": "Cambiar enlace",
-    "newLinkLabel": "Nuevo enlace de la llamada",
-    "cancelChangeLink": "Cancelar",
     "linkSaved": "¡Enlace guardado! Ahora aparece para los dos.",
     "linkChanged": "¡Enlace cambiado! El nuevo enlace ahora aparece para los dos.",
     "linkInvalid": "Pega un enlace https:// de Google Meet, Jitsi, Zoom o Teams.",
@@ -203,7 +197,6 @@
     "withName": "Llamada con {{name}}",
     "waiting": "Esperando que {{name}} elija",
     "join": "Unirse a la llamada",
-    "addGoogle": "Añadir a Google Calendar",
     "cancel": "Cancelar llamada",
     "cancelConfirm": "¿Cancelar esta llamada? Le avisaremos a {{name}}.",
     "cancelYes": "Sí, cancelar",
@@ -236,7 +229,20 @@
     "notPracticedOtherPlaceholder": "Hasta 300 caracteres",
     "notPracticedSend": "Enviar",
     "notPracticedThanks": "¡Gracias por contarnos! Esta llamada salió de la lista.",
-    "notPracticedError": "No pudimos guardar tu respuesta. Inténtalo de nuevo."
+    "notPracticedError": "No pudimos guardar tu respuesta. Inténtalo de nuevo.",
+    "createLink": "Crear enlace de la llamada",
+    "editLink": "Editar enlace",
+    "addToCalendar": "Añadir al calendario",
+    "linkModal": {
+      "title": "Enlace de la llamada con {{name}}",
+      "step1": "Abre Google Meet con el botón de abajo.",
+      "step2": "Haz clic en Nueva reunión › Crear una reunión para más tarde.",
+      "step3": "Copia el enlace y pégalo aquí.",
+      "openMeet": "Abrir Meet",
+      "useJitsi": "Usar Jitsi (sala lista)",
+      "label": "Enlace de la llamada",
+      "save": "Guardar enlace"
+    }
   },
   "callInvites": {
     "slotPast": "Este horario ya pasó. Elige otro o pide nuevos horarios.",

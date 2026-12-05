@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PartnerModal from "../../components/common/PartnerModal";
 import ExplorePartnerCard from "../../components/common/ExplorePartnerCard";
+import { ConnectionStatsPills } from "../../components/common/StatsPills";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ReportIssueModal from "../../components/common/ReportIssueModal";
 import ReportBanner from "../../components/common/ReportBanner";
@@ -195,6 +196,33 @@ const FindPartners = () => {
   }, [sentRequests, receivedRequests, connections]);
 
   const currentUserId = currentUser?.id;
+
+  // =========================
+  // COM QUEM JÁ PRATIQUEI (pílula "Já praticou com")
+  // =========================
+  // Consulta leve: só os pares das sessões em que sou dona ou parceira (a
+  // RLS deixa ler as duas). null = carregando.
+  const [practicedPartnerIds, setPracticedPartnerIds] = useState(null);
+  useEffect(() => {
+    if (!currentUserId) return undefined;
+    let active = true;
+    supabase
+      .from("sessions")
+      .select("user_id, partner_id")
+      .or(`user_id.eq.${currentUserId},partner_id.eq.${currentUserId}`)
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) console.error("Erro ao buscar sessões para os números:", error);
+        setPracticedPartnerIds(
+          new Set(
+            (data || []).map((s) => (s.user_id === currentUserId ? s.partner_id : s.user_id)),
+          ),
+        );
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUserId]);
   useEffect(() => {
     if (!currentUserId) return undefined;
     let timer = null;
@@ -762,6 +790,16 @@ const FindPartners = () => {
       {/* ========================= */}
       {activeTab === "connections" && (
         <div className="connections-panel">
+          {/* NÚMEROS: conexões, com quantas já praticou, pedidos esperando */}
+          <ConnectionStatsPills
+            count={connections.length}
+            practicedCount={
+              connections.filter((c) => practicedPartnerIds?.has(c.otherProfile?.id)).length
+            }
+            waitingCount={receivedRequests.length}
+            loading={!requestsLoaded || !practicedPartnerIds}
+          />
+
           {/* SOLICITAÇÕES (acordeon, fechado por padrão) */}
           <section className="requests-accordion">
             <h3 className="partners-subsection-title">{t("page.requestsSection")}</h3>

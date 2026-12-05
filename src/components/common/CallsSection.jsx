@@ -1,26 +1,14 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X, FilePlus, CircleSlash } from "lucide-react";
-import Swal from "sweetalert2";
 import PersonAvatar from "./PersonAvatar";
 import CallInviteCard from "./CallInviteCard";
-import { recordCallOutcome } from "../../hooks/useCallInvites";
+import { promptNotPracticed } from "./notPracticedPrompt";
 import { formatCallDate, getBrowserTimeZone } from "../../utils/calendar";
 import { timeZoneLabel } from "../../utils/timeZoneName";
 import "./CallsSection.css";
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
-
-// Motivos do "Não pratiquei" — mesmos valores do CHECK de
-// call_outcomes.reason (migration 20261213120000_call_outcomes.sql)
-const NOT_PRACTICED_REASONS = [
-  "outro_nao_apareceu",
-  "eu_nao_pude",
-  "remarcamos",
-  "problema_tecnico",
-  "outro",
-];
-const OTHER_REASON_MAX_LENGTH = 300;
 
 // Seção "Calls" do topo da página Sessões (id="calls" fica no contêiner em Sessoes.jsx):
 // convites recebidos pra responder, próximas calls e calls que já passaram.
@@ -63,64 +51,12 @@ const CallsSection = ({
       .filter(Boolean)
       .join(" · ");
 
-  // =========================
-  // "NÃO PRATIQUEI"
-  // =========================
-  // Pop-up em dois passos: motivo (escolha única) e, só em "Outro", um texto
-  // opcional. titleText/text (nunca title/html): o nome vem do perfil e o
-  // i18next não escapa nada. Os rótulos dos motivos são textos fixos nossos.
-  const handleNotPracticed = async (invite) => {
-    const name = firstName(invite.otherProfile?.full_name);
-
-    const { isConfirmed, value: reason } = await Swal.fire({
-      titleText: t("calls.notPracticedTitle", { name }),
-      text: t("calls.notPracticedHint", { name }),
-      input: "radio",
-      inputOptions: Object.fromEntries(
-        NOT_PRACTICED_REASONS.map((key) => [key, t(`calls.notPracticedReasons.${key}`)]),
-      ),
-      inputValidator: (value) => (value ? undefined : t("calls.notPracticedChoose")),
-      showCancelButton: true,
-      confirmButtonText: t("calls.notPracticedNext"),
-      cancelButtonText: t("calls.keep"),
-      confirmButtonColor: "#0B0829",
-      customClass: { input: "calls-outcome-radios" },
+  // "Não pratiquei": fluxo compartilhado com o Início (notPracticedPrompt.js)
+  const handleNotPracticed = (invite) =>
+    promptNotPracticed(invite, t, {
+      onSaving: (saving) => setSavingOutcomeId(saving ? invite.id : null),
+      onRefresh,
     });
-    if (!isConfirmed || !reason) return;
-
-    let reasonText = null;
-    if (reason === "outro") {
-      const otherResult = await Swal.fire({
-        titleText: t("calls.notPracticedOtherTitle"),
-        input: "textarea",
-        inputPlaceholder: t("calls.notPracticedOtherPlaceholder"),
-        inputAttributes: { maxlength: String(OTHER_REASON_MAX_LENGTH) },
-        showCancelButton: true,
-        confirmButtonText: t("calls.notPracticedSend"),
-        cancelButtonText: t("calls.keep"),
-        confirmButtonColor: "#0B0829",
-      });
-      if (!otherResult.isConfirmed) return;
-      reasonText = (otherResult.value || "").trim().slice(0, OTHER_REASON_MAX_LENGTH) || null;
-    }
-
-    setSavingOutcomeId(invite.id);
-    try {
-      await recordCallOutcome(invite.id, reason, reasonText);
-      onRefresh?.();
-      Swal.fire({ text: t("calls.notPracticedThanks"), icon: "success", confirmButtonColor: "#0B0829" });
-    } catch (err) {
-      // 23505 = já respondida (outra aba/aparelho): só tira da lista
-      if (err?.code === "23505") {
-        onRefresh?.();
-        return;
-      }
-      console.error("Erro ao salvar \"Não pratiquei\":", err);
-      Swal.fire({ text: t("calls.notPracticedError"), icon: "error", confirmButtonColor: "#0B0829" });
-    } finally {
-      setSavingOutcomeId(null);
-    }
-  };
 
   const renderCard = (invite) => (
     <CallInviteCard
@@ -131,6 +67,7 @@ const CallsSection = ({
       onCancel={onCancel}
       onDeclined={setDeclinedProfile}
       onRefresh={onRefresh}
+      onLogSession={onLogSession}
     />
   );
 

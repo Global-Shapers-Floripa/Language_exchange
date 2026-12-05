@@ -178,9 +178,7 @@
   },
   "surveyBanner": {
     "close": "Close",
-    "title": "Your opinion matters!",
-    "text": "Tell us how your Language Exchange experience is going. It only takes a few minutes and helps us make the platform better.",
-    "cta": "Share feedback"
+    "title": "Your opinion matters!"
   },
   "surveyPopup": {
     "title": "How's your experience so far?",
@@ -190,37 +188,27 @@
     "dontShowAgain": "Don't show again"
   },
   "dashboardPage": {
-    "loading": "Loading dashboard...",
     "welcomeSwal": {
       "title": "Welcome!",
       "text": "To see your matches and connect, we need to know which languages you speak and which you want to learn.",
       "confirmText": "Set Up Profile"
     },
     "stats": {
-      "title": "Dashboard",
       "connections": "Connections",
       "sessionsLogged": "Sessions logged",
       "hoursPracticed": "Hours practiced",
-      "countriesReached": "Countries reached"
-    },
-    "cta": {
-      "text": "Had a session recently?",
-      "button": "Log session"
-    },
-    "suggestedConnections": {
-      "title": "Suggested Connections",
-      "viewAll": "View all >",
-      "noneFound": "No partner found."
+      "countriesReached": "Countries reached",
+      "practicedWith": "Practiced with",
+      "requestsWaiting": "Requests waiting for you"
     },
     "flagMap": {
       "title": "Flag Map",
-      "viewAll": "View all >",
+      "viewAll": "View all ›",
       "loading": "Loading countries...",
-      "empty": "No country registered on the platform yet."
+      "empty": "No country registered on the platform yet.",
+      "count": "{{count}} of {{total}} countries"
     },
     "resourcesPreview": {
-      "title": "Our Resources",
-      "viewAll": "View resources >",
       "items": {
         "feedback": {
           "title": "Feedback and Practices",
@@ -253,6 +241,54 @@
       "openChat": "Open chat",
       "moreWaiting_one": "+ {{count}} more request waiting",
       "moreWaiting_other": "+ {{count}} more requests waiting"
+    }
+  },
+  "home": {
+    "nextCall": {
+      "title": "Your next call",
+      "today": "today at {{time}}",
+      "tomorrow": "tomorrow at {{time}}",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "startsIn": "starts in {{count}} min",
+      "happeningNow": "Happening now",
+      "join": "Join",
+      "log": "Log it",
+      "createLink": "Create Meet link",
+      "cancel": "Cancel"
+    },
+    "schedule": {
+      "title": "Ready to schedule?",
+      "intro_one": "You have {{count}} connection you haven't practiced with yet",
+      "intro_other": "You have {{count}} connections you haven't practiced with yet",
+      "connectedDaysAgo_one": "connected {{count}} day ago",
+      "connectedDaysAgo_other": "connected {{count}} days ago",
+      "connectedToday": "connected today",
+      "seeAll": "See all ({{count}})"
+    },
+    "level": {
+      "title": "Want to know your level?",
+      "text": "Find out in a few minutes"
+    },
+    "suggestions": {
+      "title": "Start a conversation this week",
+      "subtitle": "The 3 people who match you best right now",
+      "seeAll": "See all ›"
+    },
+    "tip": {
+      "title": "First call tip",
+      "text": "30 minutes is enough: half in each language. Bring 3 questions and let the conversation flow.",
+      "button": "Conversation ideas"
+    },
+    "shortcuts": {
+      "logTitle": "Practiced with someone?",
+      "logText": "Log the session and show up in the Community",
+      "logButton": "Log it",
+      "surveyText": "2 minutes to help improve the platform",
+      "surveyButton": "Answer"
+    },
+    "resources": {
+      "seeAll": "See all resources ›"
     }
   },
   "communityPage": {

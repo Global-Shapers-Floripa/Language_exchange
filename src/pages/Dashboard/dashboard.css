@@ -18,214 +18,519 @@ POPUP "COMPLETE SEU PERFIL" (SweetAlert2)
   letter-spacing: var(--title-letter-spacing, 2px);
   text-transform: uppercase;
 }
+
 /* =========================
-DASHBOARD (ESTATÍSTICAS)
+INÍCIO: PEÇAS COMUNS
 ========================= */
 
-.dashboard-stats-title {
-  font-size: 1.5rem;
-  color: #0c2752;
+/* Título pequeno laranja dos blocos (Poppins, não Bebas — é rótulo) */
+.home-kicker {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-orange, #ff8400);
+}
+
+.home-link {
+  color: #0f2452e7;
+  text-decoration: none;
   font-weight: 700;
-}
-
-.dashboard-stats-grid {
-  display: grid;
-  /* Mantive a sua proporção com o CTA card, caso queira tirar o CTA depois, mude para: grid-template-columns: repeat(4, 1fr); */
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-}
-
-/* Estilo principal dos 4 cards escuros */
-.dashboard-stat-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background-color: #120a3b; /* Azul escuro do seu Figma */
-  border-radius: 16px;
-  padding: 16px ;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-   background-image: radial-gradient(
-    color-mix(in srgb, rgba(130, 167, 248, 0.384) 30%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 10px 10px;
-}
-
-/* Área do título e ícone */
-.dashboard-stat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  width: 100%;
-}
-
-.dashboard-stat-label {
-  font-size: 0.8rem;
-  color: #e2e8f0; /* Texto mais claro pra contrastar com o fundo */
-  font-weight: 300;
-}
-
-.dashboard-stat-icon {
-  color: #ffffff;
-  stroke-width: 1.5px;
-}
-
-/* Área dos números e bandeiras */
-.dashboard-stat-content {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dashboard-stat-value {
-  font-size: 2.6rem; /* Tamanho grande igual ao do Figma */
-  font-weight: 400; 
-  color: #ffffff;
-  line-height: 1;
-}
-
-.dashboard-country-flags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.dashboard-country-flag {
-  width: 26px;
-  height: 18px;
-  object-fit: cover;
-  border-radius: 3px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-/* === PRÉVIA DO MAPA DE BANDEIRAS === */
-.country-flags-preview-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.country-flags-preview-flag {
-  width: 44px;
-  height: 30px;
-  object-fit: cover;
-  border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-}
-
-.country-flags-preview-flag.locked {
-  filter: grayscale(100%);
-  opacity: 0.4;
-}
-
-/* === CARD CTA === */
-.dashboard-cta-card {
-  background: var(--brand-orange);
-  border-radius: 20px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: self-start;
-  gap: 10px;
-  color: white;
-
-  background-image: radial-gradient(
-    color-mix(in srgb, rgb(143, 53, 1) 30%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 10px 10px;
-  
-  /* ADICIONADO: Necessário para segurar a imagem absoluta dentro do card */
-  position: relative; 
-  /* ADICIONADO: Impede que a imagem vaze das bordas arredondadas */
-  overflow: hidden; 
-}
-
-/* NOVA CLASSE: Estilização da imagem de fundo */
-.dashboard-cta-decor {
-  position: absolute;
-  bottom: -8px; 
-  right: -20px; 
-  width: 110px;
-  opacity: 0.6; 
-  transform: scaleX(-1);
-  pointer-events: none; 
-  z-index: 0;
-}
-
-.dashboard-cta-text,
-.dashboard-cta-btn {
-  position: relative;
-  z-index: 1;
-}
-
-/* Texto em cima, botão colado no fundo (o card estica até a altura dos
-   cards de números da mesma linha) */
-.dashboard-cta-btn {
-  margin-top: auto;
-}
-
-.dashboard-cta-text h4 {
-  font-family: var(--font-title);
-  letter-spacing: 0.1em;
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.966);
-}
-
-.dashboard-cta-text p {
-  font-size: 0.8rem;
-  line-height: 1.1;
-}
-
-.dashboard-cta-btn {
-  flex-shrink: 0;
-  background-color: var(--dark-navy);
-  color: white;
-  font-weight: 700;
-  border-radius: 12px;
-  padding: 8px 24px;
+  font-size: 0.9rem;
   white-space: nowrap;
-  border: none;
+  transition: color 0.3s;
+}
+
+.home-link:hover {
+  color: #2b4f9c;
+}
+
+.home-btn-orange,
+.home-btn-outline-light,
+.home-btn-navy,
+.home-btn-chat,
+.home-btn-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  min-height: 36px;
+  padding: 6px 14px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s;
 }
 
-.dashboard-cta-btn:hover:not(:disabled) {
-  background-color: #051a47;
-  transform: translateY(-2px);
+.home-btn-orange {
+  background: var(--brand-orange, #ff8400);
+  color: #fff;
+  border: none;
 }
 
-.section-header-dashboard {
+.home-btn-orange:hover:not(:disabled) {
+  background: #e67600;
+}
+
+.home-btn-outline-light {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+
+.home-btn-outline-light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.home-btn-navy {
+  background: var(--dark-navy, #0b0829);
+  color: #fff;
+  border: none;
+}
+
+.home-btn-navy:hover {
+  background: #1d1650;
+}
+
+.home-btn-orange:disabled,
+.home-btn-outline-light:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* =========================
+2. PRIMEIRA LINHA: DUAS METADES IGUAIS
+========================= */
+/* As duas metades esticam até a mais alta; dentro de cada uma os itens
+   empilham e crescem juntos (flex: 1), com o conteúdo centralizado na
+   vertical — sem buraco no fim de nenhuma delas. */
+.home-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+
+.home-half {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-half > * {
+  flex: 1 1 auto;
+}
+
+/* Botões pequenos (card da call e faixas) */
+.home-btn-sm {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+.home-icon-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.home-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.home-text-btn {
+  margin-left: auto;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: #f9b8ae;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.home-text-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 2a. Sua próxima call (compacta / alta) */
+.home-next-call {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #0b2a45;
+  color: #fff;
+}
+
+.home-next-call--tall {
+  gap: 18px;
+  padding: 20px;
+}
+
+/* Linha de cima: foto | rótulo + nome · idioma · duração | data */
+.home-next-call-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-next-call-top > img {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.home-next-call-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-next-call .home-kicker {
+  margin: 0 0 2px;
+  font-size: 0.68rem;
+}
+
+.home-next-call-line {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.home-next-call-line strong {
+  font-weight: 600;
+}
+
+.home-next-call-line span {
+  color: #c9d4ea;
+}
+
+.home-next-call-when {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.home-next-call-date {
+  font-family: var(--font-title, 'Bebas Neue', sans-serif);
+  letter-spacing: 1px;
+  font-size: 21px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.home-next-call--tall .home-next-call-date {
+  font-size: 24px;
+}
+
+.home-next-call-relative {
+  font-size: 0.75rem;
+  color: #f9dfc6;
+}
+
+.home-next-call-relative--live {
+  color: var(--brand-orange, #ff8400);
+  font-weight: 600;
+}
+
+/* Linha de baixo: botões numa linha só (quebram só no celular) */
+.home-next-call-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 2b. Bora marcar? */
+.home-schedule {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e8edf5;
+}
+
+.home-schedule-intro {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: #0c2752;
+  font-weight: 500;
+}
+
+.home-schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #f0f3f8;
+}
+
+.home-schedule-row:first-child {
+  border-top: none;
+}
+
+.home-schedule-row img {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.home-schedule-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-schedule-text strong {
+  font-size: 0.9rem;
+  color: #0c2752;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-schedule-text span {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.home-btn-chat {
+  flex-shrink: 0;
+  background: #fff;
+  color: var(--dark-navy, #0b0829);
+  border: 1.5px solid var(--dark-navy, #0b0829);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.home-btn-chat:hover {
+  background: #f3f5fb;
+}
+
+.home-schedule .home-link {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+/* =========================
+3. COMECE UMA CONVERSA ESTA SEMANA
+========================= */
+.home-suggested {
+  margin-top: 32px;
+}
+
+.home-section-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-top: 40px;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.section-header-dashboard h3 {
+/* Título de seção do Início */
+.home-section-title {
   font-size: 1.5rem;
   color: #0c2752;
   margin: 0;
 }
 
-.section-header-dashboard a {
-  color: #0f2452e7;
-  text-decoration: none;
-  font-weight: 700;
-  transition: .5s;
-  font-size: 0.95rem;
+.home-section-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: #64748b;
 }
 
-.section-header-dashboard a:hover {
-  color: #2b4f9c;
+/* Computador: 3 cards + dica numa linha */
+.home-suggested-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(200px, 0.9fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.home-suggested-cards {
+  display: contents;
+}
+
+.home-suggested-cards .explore-card {
+  max-width: none;
+}
+
+.home-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1.5px dashed var(--brand-orange, #ff8400);
+  background: #fff8f0;
+  color: var(--dark-navy, #0b0829);
+}
+
+.home-tip-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--brand-orange, #ff8400);
+}
+
+.home-tip-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.home-btn-tip {
+  align-self: flex-start;
+  margin-top: auto;
+  background: var(--brand-orange, #ff8400);
+  color: #fff;
+  border: none;
+}
+
+.home-btn-tip:hover {
+  background: #e67600;
 }
 
 /* =========================
-GRID
+FAIXAS (Registrar, nível, pesquisa)
+========================= */
+/* Ícone + título/subtítulo à esquerda, botão pequeno à direita. A altura
+   vem da metade (cresce junto com os outros itens, conteúdo centralizado). */
+.home-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e8edf5;
+}
+
+.home-shortcut-icon {
+  flex-shrink: 0;
+  color: var(--brand-orange, #ff8400);
+}
+
+.home-shortcut-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-shortcut > .btn {
+  flex-shrink: 0;
+}
+
+.home-shortcut-text strong {
+  font-size: 0.9rem;
+  color: #0c2752;
+}
+
+.home-shortcut-text span {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* =========================
+4. RECURSOS
+========================= */
+.home-resources {
+  margin-top: 32px;
+}
+
+.home-resource-card {
+  cursor: pointer;
+}
+
+.home-resource-card:focus-visible {
+  outline: 3px solid var(--brand-orange, #ff8400);
+  outline-offset: 3px;
+}
+
+/* "Ver todos os recursos ›" só no celular (no computador já estão os 4) */
+.home-resources-all {
+  display: none;
+}
+
+/* =========================
+ESQUELETOS (carregando)
+========================= */
+.home-skeleton {
+  border-radius: 18px;
+  background: #eef1f6;
+  animation: home-pulse 1.5s infinite;
+}
+
+.home-skeleton--block {
+  min-height: 190px;
+}
+
+.home-skeleton--card {
+  min-height: 300px;
+}
+
+@keyframes home-pulse {
+  0% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
+}
+
+/* =========================
+GRID DE PARCEIROS (usado em Parceiros.jsx — Explorar e Minhas conexões)
 ========================= */
 
 .partners-grid {
@@ -253,229 +558,125 @@ GRID
 }
 
 /* =========================
-SKELETON
-========================= */
-
-.match-skeleton {
-  background: white;
-
-  border-radius: 24px;
-
-  padding: 24px;
-
-  min-height: 320px;
-
-  border: 1px solid #edf2f7;
-
-  animation: pulse 1.5s infinite;
-}
-
-.skeleton-avatar {
-  width: 78px;
-
-  height: 78px;
-
-  border-radius: 50%;
-
-  background: #e5e7eb;
-
-  margin-bottom: 20px;
-}
-
-.skeleton-line {
-  height: 14px;
-
-  border-radius: 8px;
-
-  background: #e5e7eb;
-
-  margin-bottom: 12px;
-}
-
-.skeleton-line.short {
-  width: 60%;
-}
-
-.skeleton-tags {
-  display: flex;
-
-  gap: 10px;
-
-  margin-top: 20px;
-}
-
-.skeleton-tags span {
-  width: 80px;
-
-  height: 30px;
-
-  border-radius: 999px;
-
-  background: #e5e7eb;
-}
-
-.skeleton-button {
-  width: 100%;
-
-  height: 44px;
-
-  border-radius: 12px;
-
-  background: #e5e7eb;
-
-  margin-top: 30px;
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.6;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0.6;
-  }
-}
-
-/* =========================
-MODAL
-========================= */
-
-.dashboard-modal-overlay {
-  position: fixed;
-
-  inset: 0;
-
-  background: rgba(15, 23, 42, 0.5);
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  z-index: 999;
-}
-
-.dashboard-connect-modal {
-  background: white;
-
-  padding: 28px;
-
-  border-radius: 24px;
-
-  width: 90%;
-
-  max-width: 420px;
-
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-}
-
-.dashboard-connect-modal h3 {
-  margin-bottom: 20px;
-
-  color: #0A3251;
-}
-
-.dashboard-connect-modal p {
-  margin-bottom: 12px;
-
-  color: #475569;
-}
-
-
-
-/* =========================
 RESPONSIVO
 ========================= */
 
 @media (max-width: 990px) {
-  .banner-image-container {
-    display: none;
-  }
-
+  /* Regra global (o CSS não é isolado por componente): vale para os
+     banners que usam .banner-content (ReportBanner, WhatsAppBanner...) */
   .banner-content {
     max-width: 100%;
   }
 
-  .dashboard-stats-grid {
-    grid-template-columns: repeat(2, 1fr);
+  /* Dica embaixo dos cards */
+  .home-suggested-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .dashboard-cta-card {
-    grid-column: span 2;
+  .home-tip {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 768px) {
-  .dashboard-stats-title {
-    margin: 20px 0 0;
-  }
-
-  .dashboard-stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    margin: 5px 0 0;
-    gap: 5px;
-  }
-
-  .dashboard-cta-card {
-    grid-column: span 2;
-    padding: 20px;
-  }
-
-  .dashboard-cta-btn {
-    width: 60%;
-    text-align: center;
-    justify-content: center;
-  }
-
-  .section-header-dashboard {
+@media (max-width: 767px) {
+  /* Celular: uma coluna só, altura natural, nesta ordem: call (ou
+     "Registrar") → "Bora marcar?" → nível → pesquisa */
+  .home-action-row {
+    display: flex;
     flex-direction: column;
+    gap: 10px;
+  }
 
+  .home-half {
+    display: contents;
+  }
+
+  .home-half > * {
+    flex: 0 0 auto;
+  }
+
+  .home-action-row .home-next-call,
+  .home-action-row .home-shortcut--log {
+    order: 1;
+  }
+
+  .home-action-row .home-schedule {
+    order: 2;
+  }
+
+  .home-action-row .home-shortcut--level {
+    order: 3;
+  }
+
+  .home-action-row .home-shortcut--survey {
+    order: 4;
+  }
+
+  .home-next-call-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Faixa muito estreita: o botão desce para a linha de baixo */
+  .home-shortcut {
+    flex-wrap: wrap;
+  }
+
+  .home-schedule-row {
+    flex-wrap: wrap;
+  }
+
+  .home-btn-chat {
+    margin-left: 52px;
+  }
+
+  .home-section-header {
     align-items: flex-start;
-    margin: 20px 5px 0px;
-    gap: 0px;
   }
 
-
-  .section-header-dashboard h3 {
+  .home-section-title {
     font-size: 1.2rem;
-    width: 100%;
-    text-align: center;
   }
 
-  .section-header-dashboard a {
-    width: 100%;
-    text-align: center;
-    font-size: 0.85rem;
+  /* Celular: cards em carrossel horizontal (~2 visíveis) e dica embaixo */
+  .home-suggested-row {
+    display: flex;
+    flex-direction: column;
   }
 
-  /* .partners-grid é compartilhado entre a prévia "Conexões Sugeridas" do
-     Dashboard e o grid completo "Explorar Rede" em Parceiros.jsx — 1 coluna
-     no mobile vale pros dois, então o ajuste fica na origem (aqui). */
+  .home-suggested-cards {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .home-suggested-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-suggested-cards > * {
+    flex: 0 0 46%;
+    min-width: 150px;
+    scroll-snap-align: start;
+  }
+
+  /* Recursos: só o Quebra-gelos + link */
+  .home-resources-grid > .home-resource-card:not(.home-resource-card--featured) {
+    display: none;
+  }
+
+  .home-resources-all {
+    display: inline-block;
+    margin-top: 10px;
+  }
+
   /* 2 por linha se couber (mínimo 160px), senão 1 */
   .partners-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 10px;
-    /* Reduz o espaçamento entre os cards para caber melhor */
     padding: 10px 0;
   }
-
-  /* Só a prévia do Dashboard (que tem link "Ver todos" ao lado) limita a
-     exibição a 2 cards — Parceiros.jsx deve continuar mostrando todos. */
-  .parceiros-dashboard-preview .partners-grid > *:nth-child(n + 3) {
-    display: none;
-  }
-}
-/* Prévia de recursos: cada card leva a /resources?open=<pdf> */
-.dashboard-resource-card--clickable {
-  cursor: pointer;
-}
-
-.dashboard-resource-card--clickable:focus-visible {
-  outline: 3px solid var(--brand-orange, #FF8400);
-  outline-offset: 3px;
 }

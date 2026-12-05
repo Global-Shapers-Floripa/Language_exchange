@@ -1,53 +1,20 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, Video, Clock, ExternalLink } from "lucide-react";
+import { CalendarPlus, Video, Clock, Link2, Pencil, FilePlus } from "lucide-react";
 import Swal from "sweetalert2";
 import PersonAvatar from "./PersonAvatar";
+import CallLinkModal from "./CallLinkModal";
 import {
   buildGoogleCalendarUrl,
   formatCallDate,
   getCallEnd,
 } from "../../utils/calendar";
-import {
-  GOOGLE_MEET_HOME_URL,
-  MEETING_LINK_MAX_LENGTH,
-  isValidMeetingLink,
-  normalizeMeetingLink,
-} from "../../utils/meetingLink";
-import { setCallMeetingLink } from "../../hooks/useCallInvites";
+import { callSessionPrefill } from "../../hooks/useCallInvites";
+import { getStaleErrorKey } from "../../utils/callInviteErrors";
 import "./CallsSection.css";
 
 const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
-
-// respond_call_invite / cancel_call_invite lançam todas as recusas com o
-// mesmo código genérico (P0001) — só o texto diferencia o motivo (ver
-// migration 20261015120000_add_call_invites.sql). Estes são os casos em que
-// o convite mudou de estado enquanto a página estava aberta:
-// - "Esse horário já passou" (respond)
-// - "Este convite não está mais pendente" (respond: já confirmado/recusado/cancelado)
-// - "Este convite não pode mais ser cancelado" (cancel: já cancelado/recusado)
-// - "Esta call já aconteceu" (cancel: a call confirmada já terminou)
-// Se mudar algum desses textos na migration, atualizar aqui também.
-const STALE_ERROR_PATTERNS = [
-  { match: "já passou", key: "callInvites.slotPast" },
-  { match: "não está mais pendente", key: "callInvites.alreadyChanged" },
-  { match: "não pode mais ser cancelado", key: "callInvites.alreadyChanged" },
-  { match: "já aconteceu", key: "callInvites.alreadyChanged" },
-];
-
-// Chave de tradução da mensagem específica, ou null se o erro é desconhecido
-const getStaleErrorKey = (err) =>
-  STALE_ERROR_PATTERNS.find(({ match }) => (err?.message || "").includes(match))?.key ||
-  null;
-
-// Erros de set_call_meeting_link (migrations 20261211120000_call_meeting_link.sql
-// e 20261215120000_call_meeting_link_change.sql), reconhecidos pelo código —
-// não pelo texto
-const LINK_ERROR_KEYS = {
-  CL422: "calls.linkInvalid",
-  CL410: "callInvites.alreadyChanged",
-  42501: "calls.linkNotConnected",
-};
 
 // De quanto em quanto tempo os horários de um convite recebido são
 // reavaliados, pra um horário que vence com a página aberta deixar de
@@ -67,6 +34,8 @@ const hasPassed = (iso) => new Date(iso).getTime() <= currentTimeMs();
 //   call que já terminou) — só o chat usa; a seção Calls nem recebe esses.
 // - onDeclined(profile): depois de "Nenhum horário serve"
 // - onRefresh: o convite mudou de estado enquanto a tela estava aberta
+// - onLogSession(invite): "Registrar sessão" de uma call confirmada. Sem ele
+//   (chat), vai para Sessões com o registro já preenchido.
 const CallInviteCard = ({
   invite,
   as = "div",
@@ -75,17 +44,16 @@ const CallInviteCard = ({
   onCancel,
   onDeclined,
   onRefresh,
+  onLogSession,
 }) => {
+  const navigate = useNavigate();
   const { t, i18n } = useTranslation("partners");
   const { t: tc } = useTranslation("constants");
   const { t: tm } = useTranslation("messages");
   const Tag = as;
   const [busy, setBusy] = useState(false);
-  // Campo "Colar link da call" (call confirmada sem link, ou "Trocar link")
-  const [editingLink, setEditingLink] = useState(false);
-  const [linkDraft, setLinkDraft] = useState("");
-  const [linkError, setLinkError] = useState("");
-  const [savingLink, setSavingLink] = useState(false);
+  // Modal "Link da call" (criar ou editar)
+  const [linkModalOpen, setLinkModalOpen] = useState(false);
   // Relógio que avança sozinho e decide quais horários ainda podem ser
   // escolhidos — só roda em convite recebido ainda pendente.
   const [clock, setClock] = useState(() => Date.now());
@@ -204,48 +172,19 @@ const CallInviteCard = ({
   };
 
   // =========================
-  // SALVAR LINK DA CALL
+  // REGISTRAR SESSÃO (já preenchido com os dados da call)
   // =========================
-  const handleSaveLink = async (e) => {
-    e.preventDefault();
-    const link = normalizeMeetingLink(linkDraft);
-    if (!isValidMeetingLink(link)) {
-      setLinkError(t("calls.linkInvalid"));
+  const handleLogSession = () => {
+    if (onLogSession) {
+      onLogSession(invite);
       return;
     }
-
-    const isChange = Boolean(invite.meeting_link);
-    setLinkError("");
-    setSavingLink(true);
-    try {
-      await setCallMeetingLink(invite.id, link);
-      setLinkDraft("");
-      setEditingLink(false);
-      onRefresh?.();
-      Swal.fire({
-        text: t(isChange ? "calls.linkChanged" : "calls.linkSaved"),
-        icon: "success",
-        confirmButtonColor: "#0B0829",
-      });
-    } catch (err) {
-      console.error("Erro ao salvar link da call:", err);
-      const key = LINK_ERROR_KEYS[err?.code];
-      if (!key) {
-        setLinkError(t("calls.errorGeneric"));
-        return;
-      }
-      // Call mudou de estado (cancelada/terminou): recarrega o cartão
-      if (err.code === "CL410") onRefresh?.();
-      setLinkError(t(key));
-    } finally {
-      setSavingLink(false);
-    }
-  };
-
-  const handleCancelLinkEdit = () => {
-    setEditingLink(false);
-    setLinkDraft("");
-    setLinkError("");
+    navigate("/sessions", {
+      state: {
+        preselectedPartnerId: invite.otherProfile?.id || null,
+        prefill: callSessionPrefill(invite),
+      },
+    });
   };
 
   // =========================
@@ -344,107 +283,107 @@ const CallInviteCard = ({
   // na próxima atualização do cartão).
   if (invite.status === "confirmado" && getCallEnd(invite).getTime() > clock) {
     const event = calendarEvent();
+    const logSessionButton = (
+      <button type="button" className="btn call-log-btn" onClick={handleLogSession}>
+        <FilePlus size={15} aria-hidden="true" />
+        {t("calls.logSession")}
+      </button>
+    );
+
     return (
       <Tag className="call-item call-item--confirmed">
         {renderPerson(t("calls.withName", { name }), `${formatDate(invite.chosen_time)} · ${callMeta}`)}
-        <div className="call-item-actions">
-          {invite.meeting_link ? (
-            <a
-              className="btn calls-btn-primary"
-              href={invite.meeting_link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Video size={16} />
-              {t("calls.join")}
-            </a>
-          ) : (
-            <a
-              className="btn calls-btn-secondary"
-              href={GOOGLE_MEET_HOME_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink size={16} />
-              {t("calls.createMeetLink")}
-            </a>
-          )}
-          <a
-            className="btn calls-btn-secondary"
-            href={buildGoogleCalendarUrl(event)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <CalendarPlus size={16} />
-            {t("calls.addGoogle")}
-          </a>
-        </div>
-        {(!invite.meeting_link || editingLink) && (
-          <form className="call-link-form" onSubmit={handleSaveLink} noValidate>
-            <p className="call-link-hint">{t("calls.meetHint")}</p>
-            <label className="call-link-field">
-              <span>{editingLink ? t("calls.newLinkLabel") : t("calls.pasteLinkLabel")}</span>
-              <div className="call-link-row">
-                <input
-                  className="input"
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://meet.google.com/..."
-                  maxLength={MEETING_LINK_MAX_LENGTH}
-                  value={linkDraft}
-                  onChange={(e) => {
-                    setLinkDraft(e.target.value);
-                    if (linkError) setLinkError("");
-                  }}
-                  disabled={savingLink}
-                />
-                <button
-                  type="submit"
-                  className="btn calls-btn-primary"
-                  disabled={savingLink || !linkDraft.trim()}
-                >
-                  {savingLink ? t("calls.savingLink") : t("calls.saveLink")}
-                </button>
-              </div>
-            </label>
-            {linkError && (
-              <p className="call-link-error" role="alert">
-                {linkError}
-              </p>
-            )}
-          </form>
+
+        {invite.meeting_link ? (
+          <>
+            {/* Link salvo: mostra encurtado + lápis para editar */}
+            <div className="call-link-display">
+              <Link2 size={15} aria-hidden="true" />
+              <a
+                className="call-link-url"
+                href={invite.meeting_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={invite.meeting_link}
+              >
+                {invite.meeting_link}
+              </a>
+              <button
+                type="button"
+                className="call-square-btn call-square-btn--small"
+                onClick={() => setLinkModalOpen(true)}
+                aria-label={t("calls.editLink")}
+                title={t("calls.editLink")}
+              >
+                <Pencil size={14} />
+              </button>
+            </div>
+            <div className="call-item-actions call-item-actions--join">
+              <a
+                className="btn calls-btn-primary"
+                href={invite.meeting_link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Video size={16} aria-hidden="true" />
+                {t("calls.join")}
+              </a>
+              <a
+                className="call-square-btn"
+                href={buildGoogleCalendarUrl(event)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("calls.addToCalendar")}
+                title={t("calls.addToCalendar")}
+              >
+                <CalendarPlus size={17} />
+              </a>
+            </div>
+            {logSessionButton}
+            <div className="call-text-links call-text-links--end">
+              <button
+                type="button"
+                className="call-text-btn call-text-btn--danger"
+                onClick={handleCancel}
+                disabled={busy}
+              >
+                {t("calls.cancel")}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Sem link: criar (modal) ou cancelar */}
+            <div className="call-item-actions call-item-actions--even">
+              <button
+                type="button"
+                className="btn calls-btn-navy"
+                onClick={() => setLinkModalOpen(true)}
+              >
+                <Link2 size={16} aria-hidden="true" />
+                {t("calls.createLink")}
+              </button>
+              <button
+                type="button"
+                className="btn calls-btn-danger-outline"
+                onClick={handleCancel}
+                disabled={busy}
+              >
+                {t("calls.closeForm")}
+              </button>
+            </div>
+            {logSessionButton}
+          </>
         )}
-        {/* Links de texto numa linha só: Trocar link / Cancelar (edição) à
-            esquerda, Cancelar call (destrutiva) na ponta direita */}
-        <div className="call-text-links">
-          {invite.meeting_link && !editingLink && (
-            <button
-              type="button"
-              className="call-text-btn"
-              onClick={() => setEditingLink(true)}
-            >
-              {t("calls.changeLink")}
-            </button>
-          )}
-          {editingLink && (
-            <button
-              type="button"
-              className="call-text-btn"
-              onClick={handleCancelLinkEdit}
-              disabled={savingLink}
-            >
-              {t("calls.cancelChangeLink")}
-            </button>
-          )}
-          <button
-            type="button"
-            className="call-text-btn call-text-btn--danger"
-            onClick={handleCancel}
-            disabled={busy}
-          >
-            {t("calls.cancel")}
-          </button>
-        </div>
+
+        {linkModalOpen && (
+          <CallLinkModal
+            invite={invite}
+            name={name}
+            onClose={() => setLinkModalOpen(false)}
+            onSaved={onRefresh}
+          />
+        )}
       </Tag>
     );
   }

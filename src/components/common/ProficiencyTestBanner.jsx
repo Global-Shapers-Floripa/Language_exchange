@@ -7,9 +7,7 @@ import "./ProficiencyTestBanner.css";
 import Lupa from "../../assets/lupa.png"
 
 
-// EF (mesma marca do EF SET), com testes gratuitos em 8 idiomas — a pessoa
-// escolhe o idioma que está aprendendo na própria página.
-const EF_TEST_LINK = "https://www.ef.edu/test/";
+import { PROFICIENCY_TEST_LINK } from "./proficiencyTest";
 
 // Banner permanente (sem botão de fechar) — diferente do WhatsAppBanner, que
 // pode ser dispensado e lembra a escolha via sessionStorage.
@@ -31,7 +29,7 @@ const ProficiencyTestBanner = () => {
         </div>
 
         <a
-          href={EF_TEST_LINK}
+          href={PROFICIENCY_TEST_LINK}
           target="_blank"
           rel="noopener noreferrer"
           className="btn proficiency-test-banner-cta"
