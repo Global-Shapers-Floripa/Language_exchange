@@ -93,7 +93,7 @@ const ExplorePartnerCard = ({ partner, onOpen, action }) => {
     if (action.state === "connected") {
       return (
         <button type="button" className="explore-card-btn explore-card-btn--chat" onClick={stop}>
-          <MessageCircle size={18} aria-hidden="true" />
+          <MessageCircle size={16} aria-hidden="true" />
           {tp("card.actions.chat")}
         </button>
       );
@@ -101,14 +101,14 @@ const ExplorePartnerCard = ({ partner, onOpen, action }) => {
     if (action.state === "pending") {
       return (
         <button type="button" className="explore-card-btn explore-card-btn--pending" onClick={stop}>
-          <Clock size={18} aria-hidden="true" />
+          <Clock size={16} aria-hidden="true" />
           {tp("card.actions.pending")}
         </button>
       );
     }
     return (
       <button type="button" className="explore-card-btn" onClick={stop}>
-        <MessageSquare size={18} aria-hidden="true" />
+        <MessageSquare size={16} aria-hidden="true" />
         {tp("card.actions.invite")}
       </button>
     );

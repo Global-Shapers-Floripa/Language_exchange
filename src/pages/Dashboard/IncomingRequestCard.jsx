@@ -171,66 +171,68 @@ const IncomingRequestCard = ({ currentUser, myProfile }) => {
         {!isAccepted && (
           <span className="incoming-request-badge">{td("dashboardPage.incomingRequest.new")}</span>
         )}
-      </div>
-
-      <div className="incoming-request-person">
-        <PersonAvatar
-          photoUrl={sender.photo_url}
-          seed={sender.id}
-          name={sender.full_name}
-          size={56}
-        />
-        <div className="incoming-request-person-text">
-          <strong>{sender.full_name}</strong>
-          {subtitle && <span>{subtitle}</span>}
-        </div>
-      </div>
-
-      {!isAccepted && visible.message && (
-        <p className="incoming-request-message">“{visible.message}”</p>
-      )}
-
-      <div className="incoming-request-actions">
-        {isAccepted ? (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => navigate(`/messages/${accepted.sender_id}`)}
+        {waiting > 0 && (
+          <Link
+            className="incoming-request-more"
+            to="/partners?tab=connections&requests=received"
           >
-            <MessageCircle size={18} aria-hidden="true" />
-            {td("dashboardPage.incomingRequest.openChat")}
-          </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => handleAccept(visible)}
-              disabled={accepting}
-            >
-              <Check size={18} aria-hidden="true" />
-              {accepting ? tp("modal.actions.processing") : td("dashboardPage.incomingRequest.accept")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary incoming-request-outline"
-              onClick={() => setReviewing(visible)}
-              disabled={accepting}
-            >
-              {td("dashboardPage.incomingRequest.viewProfile")}
-            </button>
-          </>
+            {td("dashboardPage.incomingRequest.moreWaiting", { count: waiting })}
+          </Link>
         )}
       </div>
 
-      {waiting > 0 && (
-        <Link
-          className="incoming-request-more"
-          to="/partners?tab=connections&requests=received"
-        >
-          {td("dashboardPage.incomingRequest.moreWaiting", { count: waiting })}
-        </Link>
-      )}
+      {/* Faixa: pessoa | mensagem | botões (empilha no celular) */}
+      <div className="incoming-request-row">
+        <div className="incoming-request-person">
+          <PersonAvatar
+            photoUrl={sender.photo_url}
+            seed={sender.id}
+            name={sender.full_name}
+            size={44}
+          />
+          <div className="incoming-request-person-text">
+            <strong>{sender.full_name}</strong>
+            {subtitle && <span>{subtitle}</span>}
+          </div>
+        </div>
+
+        <p className="incoming-request-message">
+          {!isAccepted && visible.message ? `“${visible.message}”` : ""}
+        </p>
+
+        <div className="incoming-request-actions">
+          {isAccepted ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => navigate(`/messages/${accepted.sender_id}`)}
+            >
+              <MessageCircle size={16} aria-hidden="true" />
+              {td("dashboardPage.incomingRequest.openChat")}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => handleAccept(visible)}
+                disabled={accepting}
+              >
+                <Check size={16} aria-hidden="true" />
+                {accepting ? tp("modal.actions.processing") : td("dashboardPage.incomingRequest.accept")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary incoming-request-outline"
+                onClick={() => setReviewing(visible)}
+                disabled={accepting}
+              >
+                {td("dashboardPage.incomingRequest.viewProfile")}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
 
       <PartnerModal
         mode="review"
