@@ -10,7 +10,10 @@ import { supabase } from "../services/supabaseClient";
 //
 // Realtime: UM canal por aba, que escuta
 // - INSERT em chat_messages com recipient_id = eu (mensagens que chegam);
-// - UPDATE em call_invites (o cartão do convite muda de estado na hora).
+// - UPDATE em call_invites (o cartão do convite muda de estado na hora);
+// - pedidos de conexão em que sou sender ou receiver (INSERT/UPDATE) e
+//   DELETE de qualquer pedido (só o id) — o sininho e a página Conexões
+//   se atualizam sozinhos.
 // A RLS vale no Realtime também: só chegam linhas que eu posso ler.
 // Com a aba escondida por mais de HIDDEN_DISCONNECT_MS, o canal é fechado
 // (libera uma das 200 conexões do plano Free); ao voltar, reabre e recarrega
@@ -99,6 +102,18 @@ const handleIncomingMessage = (message) => {
   emit({ type: "message", message });
 };
 
+// { type: "connection", event: "INSERT" | "UPDATE" | "DELETE", row, id }
+// row = a linha nova (INSERT/UPDATE) ou null (DELETE); id sempre vem.
+const handleConnectionChange = (payload) => {
+  const row = payload.eventType === "DELETE" ? null : payload.new;
+  const id = row?.id ?? payload.old?.id;
+  if (!id) return;
+  // Conexão aceita: a mensagem do pedido entra no chat de quem pediu sem
+  // passar pelo canal (ela é "minha"), então o resumo busca de novo
+  if (row?.status === "aceito") refreshChatSummary();
+  emit({ type: "connection", event: payload.eventType, row, id });
+};
+
 const openChannel = () => {
   if (channel || !state.userId) return;
 
@@ -118,6 +133,38 @@ const openChannel = () => {
       "postgres_changes",
       { event: "UPDATE", schema: "public", table: "call_invites" },
       (payload) => emit({ type: "invite", invite: payload.new }),
+    )
+    // Pedidos de conexão (migration 20261217120000_connection_requests_realtime.sql):
+    // novo, aceito, recusado, expirado — dos dois lados. O filtro aceita uma
+    // coluna só, por isso são dois "ouvidos"; a RLS ainda confere cada linha.
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "connection_requests",
+        filter: `sender_id=eq.${state.userId}`,
+      },
+      handleConnectionChange,
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "connection_requests",
+        filter: `receiver_id=eq.${state.userId}`,
+      },
+      handleConnectionChange,
+    )
+    // Pedido cancelado / conexão desfeita (DELETE). O Realtime não filtra
+    // DELETE nem confere a RLS nele: chega para todos, mas só com o id da
+    // linha (nada de quem enviou, recebeu ou a mensagem). Cada tela só reage
+    // se o id for de um pedido que ela já mostra.
+    .on(
+      "postgres_changes",
+      { event: "DELETE", schema: "public", table: "connection_requests" },
+      handleConnectionChange,
     )
     .subscribe();
 };
@@ -222,7 +269,7 @@ export const recordOwnMessage = (message) => {
 };
 
 // Eventos do canal:{ type: "message", message } | { type: "invite", invite }
-// | { type: "resync" }
+// | { type: "connection", event, row, id } | { type: "resync" }
 export const onChatEvent = (listener) => {
   eventListeners.add(listener);
   return () => eventListeners.delete(listener);

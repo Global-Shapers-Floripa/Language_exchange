@@ -1,77 +1,158 @@
-import { test, expect } from "./fixtures";
-import { login } from "./helpers";
+import { test, expect, preparePage } from "./fixtures";
+import { login, loginAs } from "./helpers";
+import {
+  TEST_PARTNER_NAME,
+  ensureTestPairConnected,
+  getOwnProfile,
+  getTestPartnerId,
+  hasPartnerCredentials,
+  resetTestPairToNoConnection,
+} from "./testData";
 
-// Alvo fixo criado em E2E_TEST_DATA_SETUP.sql — evita enviar solicitações de
-// conexão (e disparar a notificação por e-mail) para usuários reais.
-const TEST_PARTNER_NAME = "E2E Test Partner";
+// Duas contas de teste: A = conta de login (.env.test E2E_TEST_*) e
+// B = "E2E Test Partner" (E2E_PARTNER_*). Elas vivem CONECTADAS (chat, calls
+// e sessões dependem disso): o teste de pedido desfaz a conexão, refaz pelo
+// fluxo novo (pedido com mensagem → aceite) e termina conectado de novo.
+//
+// E-mail/push: os pedidos e aceites do navegador chamam notify-* por
+// /functions/v1, que o fixtures.js bloqueia. A limpeza pelo Node não chama
+// Edge Function nenhuma. O aceite grava a mensagem no chat — o push do chat
+// só sai se B tiver push ativado (não pode ter, ver README).
+//
+// Recusa ("Agora não") e bloqueio NÃO estão aqui: deixam a dupla travada por
+// 30 dias e não há como limpar pelo site (sem service role no E2E). Ficam
+// cobertos por supabase/queries/teste_brechas_conexao_com_mensagem.sql.
 
 test.describe("Conexões", () => {
-  test.beforeEach(async ({ page }) => {
+  test("lista de parceiros sugeridos carrega com pelo menos um card", async ({
+    page,
+  }) => {
     await login(page);
     // Aba "Explorar a rede" explícita: sem ?tab, quem já tem conexão cai em
     // "Minhas conexões" e a grade .partners-grid não aparece.
     await page.goto("/partners?tab=explore");
-  });
 
-  test("lista de parceiros sugeridos carrega com pelo menos um card", async ({
-    page,
-  }) => {
     await expect(page.locator(".card--partner").first()).toBeVisible();
-    // Escopado à grade "Explorar Rede" (.partners-grid): o mesmo parceiro
-    // também pode aparecer em "Minhas Conexões" quando já existe uma conexão
-    // aceita entre as contas de teste (ver E2E_TEST_DATA_SETUP.sql) — sem o
-    // escopo, o locator vira ambíguo (2 matches) e viola o strict mode.
+    // Escopado à grade "Explorar a rede" (.partners-grid): o mesmo parceiro
+    // também aparece em "Minhas conexões".
     await expect(
       page.locator(".partners-grid .partner-name", { hasText: TEST_PARTNER_NAME }),
     ).toBeVisible();
   });
 
-  test("enviar solicitação de conexão para o parceiro de teste muda o status para Pendente", async ({
-    page,
-  }) => {
-    // Mesmo escopo do teste anterior — o parceiro de teste pode aparecer
-    // duplicado (Explorar Rede + Minhas Conexões) quando já existe conexão
-    // aceita entre as contas de teste.
-    const testPartnerCard = page
-      .locator(".partners-grid .card--partner")
-      .filter({ hasText: TEST_PARTNER_NAME });
-    await expect(testPartnerCard).toBeVisible();
-
-    // O card sempre abre o modal ao clicar, independente do status atual —
-    // o rótulo do botão do card pode não ter terminado de carregar ainda,
-    // então o estado real é confirmado dentro do modal (que faz sua própria
-    // busca de conexão) em vez de confiar no texto do card nesse momento.
-    await testPartnerCard.locator(".connect-btn").click();
-
-    const modal = page.locator(".partner-modal");
-    await expect(modal).toBeVisible();
-
-    const requestBtn = modal.getByRole("button", { name: "Solicitar Conexão" });
-    const pendingText = modal.getByText("Solicitação Pendente");
-    // Conexão aceita: o modal não mostra mais e-mail/telefone, só o título
-    // "Vocês estão conectados" (a conversa é pelo chat)
-    const acceptedText = modal.getByRole("heading", { name: "Vocês estão conectados" });
-
-    // Idempotente: se uma execução anterior já deixou a solicitação pendente
-    // (ou aceita), não tentamos enviar de novo — só confirmamos o estado.
-    await expect(requestBtn.or(pendingText).or(acceptedText)).toBeVisible({
-      timeout: 10000,
+  test.describe("pedido de conexão com mensagem", () => {
+    // Volta ao estado de sempre (conectadas) mesmo se o teste falhar no meio
+    test.afterEach(async () => {
+      if (hasPartnerCredentials()) await ensureTestPairConnected();
     });
 
-    if (await requestBtn.isVisible()) {
-      // O pedido agora exige uma mensagem de 20 a 300 caracteres
-      await requestBtn.click();
-      await modal
-        .locator(".conn-request-textarea")
-        .fill("Oi! Teste automatizado do Language Exchange, pode ignorar.");
-      await modal.getByRole("button", { name: "Enviar pedido" }).click();
-      await expect(pendingText).toBeVisible();
-      await page.getByRole("button", { name: "OK" }).click().catch(() => {});
-    }
+    test("A pede com mensagem, B aceita e a mensagem abre o chat", async ({
+      page,
+      browser,
+    }, testInfo) => {
+      test.skip(
+        !hasPartnerCredentials(),
+        "E2E_PARTNER_EMAIL / E2E_PARTNER_PASSWORD não configurados no .env.test",
+      );
+      // Pedido + aceite + chat em duas contas: mais tempo que o padrão
+      test.setTimeout(90_000);
 
-    await modal.locator(".close-modal-btn").click();
-    await expect(testPartnerCard.locator(".connect-btn")).toContainText(
-      /Pendente|Conectado/,
-    );
+      const me = await getOwnProfile();
+      const partnerId = await getTestPartnerId();
+      const message = `[E2E] Oi! Pedido de conexão automático ${Date.now()}`;
+
+      // Ponto de partida: sem conexão nem pedido entre as duas
+      await resetTestPairToNoConnection();
+
+      // Segunda conta num contexto separado (outra sessão de login), com as
+      // mesmas proteções da página principal
+      const { baseURL, locale, timezoneId, viewport } = testInfo.project.use;
+      const partnerContext = await browser.newContext({ baseURL, locale, timezoneId, viewport });
+      const partnerPage = await partnerContext.newPage();
+      await preparePage(partnerPage);
+
+      try {
+        // ===== A: abre o perfil de B e pede com mensagem =====
+        await login(page);
+        await page.goto("/partners?tab=explore");
+
+        const partnerCard = page
+          .locator(".partners-grid .card--partner")
+          .filter({ hasText: TEST_PARTNER_NAME });
+        await expect(partnerCard).toBeVisible();
+        await partnerCard.locator(".connect-btn").click();
+
+        const modal = page.locator(".partner-modal");
+        await expect(modal).toBeVisible();
+        await modal.getByRole("button", { name: "Solicitar Conexão" }).click();
+
+        const textarea = modal.locator(".conn-request-textarea");
+        const sendButton = modal.getByRole("button", { name: "Enviar pedido" });
+
+        // Menos de 20 caracteres: não dá para enviar
+        await textarea.fill("Oi, tudo bem?");
+        await expect(sendButton).toBeDisabled();
+
+        await textarea.fill(message);
+        await expect(sendButton).toBeEnabled();
+        await sendButton.click();
+
+        await expect(page.getByRole("heading", { name: "Enviado!" })).toBeVisible();
+        await page.getByRole("button", { name: "OK" }).click();
+        await expect(modal.getByText("Solicitação Pendente")).toBeVisible();
+        await modal.locator(".close-modal-btn").click();
+
+        // ===== A: vê "Aguardando" em Enviadas =====
+        await page.goto("/partners?tab=connections&requests=sent");
+        const sentItem = page
+          .locator(".request-item")
+          .filter({ hasText: TEST_PARTNER_NAME })
+          .filter({ hasText: message });
+        await expect(sentItem).toBeVisible();
+        await expect(sentItem.locator(".partners-status-badge")).toHaveText("Aguardando");
+
+        // ===== B: vê a mensagem em Recebidas e aceita =====
+        await loginAs(
+          partnerPage,
+          process.env.E2E_PARTNER_EMAIL,
+          process.env.E2E_PARTNER_PASSWORD,
+        );
+        await partnerPage.goto("/partners?tab=connections&requests=received");
+
+        const receivedItem = partnerPage
+          .locator(".request-item")
+          .filter({ hasText: me.full_name })
+          .filter({ hasText: message });
+        await expect(receivedItem).toBeVisible();
+        await receivedItem.getByRole("button", { name: "Ver solicitação" }).click();
+
+        const reviewModal = partnerPage.locator(".partner-modal");
+        await expect(reviewModal.locator(".conn-request-quote")).toHaveText(message);
+        await reviewModal.getByRole("button", { name: "Aceitar" }).click();
+        await expect(
+          partnerPage.getByRole("heading", { name: "Conexão aceita!" }),
+        ).toBeVisible();
+        await partnerPage.getByRole("button", { name: "OK" }).click();
+
+        // ===== O chat começa com a mensagem do pedido =====
+        // A conversa é da dupla (pode ter mensagens de execuções anteriores):
+        // a mensagem do pedido tem de ser a mais recente, enviada por A.
+        await page.goto(`/messages/${partnerId}`);
+        await expect(page.locator(".chat-header-name")).toHaveText(TEST_PARTNER_NAME);
+        await expect(page.locator(".chat-bubble-text").last()).toHaveText(message);
+        await expect(
+          page.locator(".chat-bubble-row--mine .chat-bubble-text", { hasText: message }),
+        ).toBeVisible();
+
+        await partnerPage.goto(`/messages/${me.id}`);
+        await expect(
+          partnerPage.locator(".chat-bubble-row:not(.chat-bubble-row--mine) .chat-bubble-text", {
+            hasText: message,
+          }),
+        ).toBeVisible();
+      } finally {
+        await partnerContext.close();
+      }
+    });
   });
 });

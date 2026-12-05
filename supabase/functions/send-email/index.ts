@@ -719,6 +719,11 @@ const TEMPLATES: Record<
   },
 };
 
+// Domínio reservado às contas de teste do E2E (ver tests/e2e/README.md)
+const TEST_EMAIL_DOMAIN = "@e2etest.local";
+const isTestAddress = (address: string) =>
+  address.trim().toLowerCase().endsWith(TEST_EMAIL_DOMAIN);
+
 Deno.serve(async (req: Request) => {
   // Lida com o preflight do CORS
   if (req.method === "OPTIONS") {
@@ -741,6 +746,15 @@ Deno.serve(async (req: Request) => {
 
     if (!to || typeof to !== "string") {
       return jsonResponse({ error: "'to' é obrigatório (um endereço só)." }, 400);
+    }
+
+    // Contas de teste do E2E (@e2etest.local) não existem de verdade: o
+    // e-mail voltaria como não entregue e prejudicaria a reputação do nosso
+    // domínio no Resend. Responde como sucesso (quem chamou segue normal,
+    // inclusive a de-duplicação) e só não envia.
+    if (isTestAddress(to)) {
+      console.log(`e-mail de teste ignorado: template=${template}`);
+      return jsonResponse({ success: true, skipped: true }, 200);
     }
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");

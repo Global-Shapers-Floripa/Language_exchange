@@ -13,6 +13,7 @@ import { ChevronDown, Compass } from "lucide-react";
 
 import { usePartners } from "../../hooks/usePartners";
 import { supabase } from "../../services/supabaseClient";
+import { onChatEvent } from "../../hooks/useChatSummary";
 import { getFlagUrl } from "../../utils/countryFlag";
 import { parseLanguageString } from "../../utils/languageLevel";
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
@@ -89,7 +90,56 @@ const FindPartners = () => {
   const { partners, loading, error } = usePartners();
 
   // =========================
-  // CARREGAR DADOS DO USUÁRIO E SOLICITAÇÕES
+  // CARREGAR SOLICITAÇÕES
+  // =========================
+  // Usada na abertura da página e sempre que um pedido da pessoa muda em
+  // outro lugar (Realtime, ver abaixo) — Recebidas, Enviadas e a grade de
+  // conexões se atualizam sem F5.
+  const loadRequests = useCallback(async (userId) => {
+    // Nota: O Supabase entende as foreign keys, então pedimos os dados do 'receiver'.
+    // Mesmo shape do join de "recebidas" — usado também para montar "Minhas Conexões".
+    const [sentResult, receivedResult] = await Promise.all([
+      supabase
+        .from("connection_requests")
+        .select('*, receiver:profiles!receiver_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url)')
+        .eq("sender_id", userId),
+      // Inclui os campos necessários para exibir o perfil no modal de revisão (Ver solicitação)
+      supabase
+        .from("connection_requests")
+        .select('*, sender:profiles!sender_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url)')
+        .eq("receiver_id", userId),
+    ]);
+    if (sentResult.error) throw sentResult.error;
+    if (receivedResult.error) throw receivedResult.error;
+    const sent = sentResult.data || [];
+    const received = receivedResult.data || [];
+
+    // Separar aceitas (viram "Minhas Conexões") das pendências —
+    // conexão aceita não deve aparecer duplicada em Enviadas/Recebidas
+    const acceptedFromSent = sent
+      .filter((r) => r.status === "aceito")
+      .map((r) => ({ ...r, otherProfile: r.receiver }));
+
+    const acceptedFromReceived = received
+      .filter((r) => r.status === "aceito")
+      .map((r) => ({ ...r, otherProfile: r.sender }));
+
+    setConnections([...acceptedFromSent, ...acceptedFromReceived]);
+    // Enviadas: aguardando, não aceitas e expiradas (histórico de quem
+    // pediu). Recebidas: só as que ainda esperam resposta.
+    setSentRequests(sent.filter((r) => r.status !== "aceito"));
+    const pendingReceived = received.filter((r) => r.status === "pendente");
+    setReceivedRequests(pendingReceived);
+
+    // Pedido aberto em "Ver solicitação" que deixou de esperar resposta
+    // (quem pediu cancelou, ou foi respondido em outra aba): fecha o modal
+    setReviewingRequest((current) =>
+      current && !pendingReceived.some((r) => r.id === current.id) ? null : current,
+    );
+  }, [setConnections, setSentRequests, setReceivedRequests, setReviewingRequest]);
+
+  // =========================
+  // CARREGAR DADOS DO USUÁRIO
   // =========================
   useEffect(() => {
     const fetchUserDataAndRequests = async () => {
@@ -98,7 +148,7 @@ const FindPartners = () => {
         if (!user) return;
         setCurrentUser(user);
 
-        // 1. Checar se o perfil está completo
+        // Checar se o perfil está completo
         const { data: profile } = await supabase
           .from("profiles")
           .select("full_name, speaks, learns")
@@ -110,38 +160,7 @@ const FindPartners = () => {
           setIsProfileIncomplete(!profile.speaks || !profile.learns);
         }
 
-        // 2. Buscar solicitações enviadas
-        // Nota: O Supabase entende as foreign keys, então pedimos os dados do 'receiver'.
-        // Mesmo shape do join de "recebidas" — usado também para montar "Minhas Conexões".
-        const { data: sent } = await supabase
-          .from("connection_requests")
-          .select('*, receiver:profiles!receiver_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url)')
-          .eq("sender_id", user.id);
-
-        // 3. Buscar solicitações recebidas
-        // Inclui os campos necessários para exibir o perfil no modal de revisão (Ver solicitação)
-        const { data: received } = await supabase
-          .from("connection_requests")
-          .select('*, sender:profiles!sender_id(id, full_name, hub, country, speaks, learns, interests, description, photo_url)')
-          .eq("receiver_id", user.id);
-
-        // 4. Separar aceitas (viram "Minhas Conexões") das pendências —
-        // conexão aceita não deve aparecer duplicada em Enviadas/Recebidas
-        const acceptedFromSent = (sent || [])
-          .filter((r) => r.status === "aceito")
-          .map((r) => ({ ...r, otherProfile: r.receiver }));
-
-        const acceptedFromReceived = (received || [])
-          .filter((r) => r.status === "aceito")
-          .map((r) => ({ ...r, otherProfile: r.sender }));
-
-        setConnections([...acceptedFromSent, ...acceptedFromReceived]);
-        // Enviadas: aguardando, não aceitas e expiradas (histórico de quem
-        // pediu). Recebidas: só as que ainda esperam resposta.
-        setSentRequests((sent || []).filter((r) => r.status !== "aceito"));
-        setReceivedRequests(
-          (received || []).filter((r) => r.status === "pendente"),
-        );
+        await loadRequests(user.id);
       } catch (err) {
         console.error("Erro ao carregar dados:", err);
       } finally {
@@ -150,7 +169,50 @@ const FindPartners = () => {
     };
 
     fetchUserDataAndRequests();
-  }, []);
+  }, [loadRequests]);
+
+  // =========================
+  // ATUALIZAR SOZINHO (Realtime)
+  // =========================
+  // Mesmo canal do chat e do sininho (useChatSummary). INSERT/UPDATE só
+  // chegam de pedidos em que sou sender ou receiver; DELETE chega de
+  // qualquer pedido, só com o id — por isso só busca se o id estiver na tela.
+  // Vários eventos seguidos (ex.: o match mútuo mexe em duas linhas) viram
+  // uma busca só.
+  const knownRequestIdsRef = useRef(new Set());
+  useEffect(() => {
+    knownRequestIdsRef.current = new Set(
+      [...sentRequests, ...receivedRequests, ...connections].map((r) => r.id),
+    );
+  }, [sentRequests, receivedRequests, connections]);
+
+  const currentUserId = currentUser?.id;
+  useEffect(() => {
+    if (!currentUserId) return undefined;
+    let timer = null;
+
+    const unsubscribe = onChatEvent((event) => {
+      if (event.type !== "connection" && event.type !== "resync") return;
+      if (
+        event.type === "connection" &&
+        event.event === "DELETE" &&
+        !knownRequestIdsRef.current.has(event.id)
+      ) {
+        return;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        loadRequests(currentUserId).catch((err) =>
+          console.error("Erro ao atualizar solicitações:", err),
+        );
+      }, 400);
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [currentUserId, loadRequests]);
 
   // =========================
   // ABAS
@@ -305,10 +367,9 @@ const FindPartners = () => {
   // =========================
   // SOLICITAÇÕES (contadores do acordeon)
   // =========================
-  // O número conta só as pendentes; a lista de Enviadas mostra também as não
-  // aceitas e expiradas (mais recentes primeiro).
-  const pendingReceivedCount = receivedRequests.filter((r) => r.status === "pendente").length;
-  const pendingSentCount = sentRequests.filter((r) => r.status === "pendente").length;
+  // O número é a quantidade de itens da lista. Recebidas só tem pendentes;
+  // Enviadas mostra também as não aceitas e expiradas (mais recentes primeiro).
+  const pendingReceivedCount = receivedRequests.length;
   const sortedSentRequests = useMemo(
     () => [...sentRequests].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
     [sentRequests],
@@ -633,7 +694,7 @@ const FindPartners = () => {
     },
     {
       type: "sent",
-      label: t("page.sentCount", { count: pendingSentCount }),
+      label: t("page.sentCount", { count: sentRequests.length }),
       highlight: false,
       renderList: renderSentList,
     },

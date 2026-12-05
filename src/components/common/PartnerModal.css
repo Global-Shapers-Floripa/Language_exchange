@@ -613,10 +613,36 @@
 }
 
 /* Swal da recusa: as duas opções uma embaixo da outra */
+/* As duas opções alinhadas à esquerda, uma embaixo da outra: o rádio fica
+   numa coluna fixa e o texto (inclusive a 2ª linha, quando quebra) começa
+   sempre no mesmo ponto. O SweetAlert2 centraliza e põe margens laterais
+   nos labels por padrão — daí os !important. */
 .decline-choice-radios {
   display: flex !important;
   flex-direction: column;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 12px;
+  text-align: left;
+}
+
+.decline-choice-radios label {
+  display: flex !important;
   align-items: flex-start;
   gap: 10px;
+  width: 100%;
+  margin: 0 !important;
   text-align: left;
+  cursor: pointer;
+}
+
+.decline-choice-radios input[type="radio"] {
+  flex-shrink: 0;
+  margin: 0.25em 0 0 !important;
+}
+
+.decline-choice-radios .swal2-label {
+  flex: 1;
+  margin: 0 !important;
+  line-height: 1.4;
 }

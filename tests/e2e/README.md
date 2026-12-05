@@ -23,6 +23,12 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
   - `call-reminders` (pg_cron, push de 1 hora antes): só vale para calls
     **confirmadas**. O teste de calls cria e cancela o convite, nunca confirma.
   - Nenhum gatilho do banco manda e-mail.
+- **E-mail para `@e2etest.local` é ignorado no servidor** (`send-email`):
+  responde sucesso e só registra "e-mail de teste ignorado" no log. É uma rede
+  de segurança a mais — o bloqueio do navegador continua sendo o principal.
+- **Recusa e bloqueio de pedido não têm E2E**: deixariam a dupla travada por 30
+  dias e não há limpeza com service role. Ficam no teste de brechas
+  `supabase/queries/teste_brechas_conexao_com_mensagem.sql`.
 - **Supabase Auth interceptado no cadastro** (`signup.spec.js`): com "Confirm
   email" ligado, todo cadastro e todo "reenviar" mandam e-mail de verdade pelo
   SMTP (Resend) — e `@e2etest.local` volta como bounce, o que prejudica a
@@ -38,6 +44,9 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
 - Login: e-mail/senha em `.env.test` (ver `.env.test.example`), hub `E2E-TEST`.
 - Alvo fixo: "E2E Test Partner" (hub `E2E-TEST`), conexão já aceita com a
   conta de login. Preparação em `E2E_TEST_DATA_SETUP.sql` (na raiz).
+  E-mail/senha dele em `.env.test` (`E2E_PARTNER_EMAIL`/`E2E_PARTNER_PASSWORD`):
+  o teste de pedido de conexão loga com as duas contas. Sem elas esse teste é
+  pulado (os outros rodam normal).
 - Conta de teste nova: **só pelo painel do Supabase** (Authentication → Users →
   Add user → Create new user, com **Auto Confirm User** marcado). O cadastro
   pelo site exige clicar no link do e-mail, que não chega em `@e2etest.local`.
@@ -51,6 +60,7 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
 | sessions | 1 sessão privada com a nota de teste | apagada no fim (e no início da próxima execução) |
 | calls | 1 convite de call + cartão no chat | convite cancelado no fim; as linhas ficam (sem DELETE) |
 | chat | 1 mensagem `[E2E] …` | não dá para apagar pelo site; somem em 90 dias |
+| connections | desfaz a conexão da dupla, 1 pedido com mensagem `[E2E] …` (aceito) + a mensagem no chat; usa 1 dos 10 pedidos/24 h da conta de login | termina conectada (e o `globalSetup` reconecta se parou no meio); a mensagem some em 90 dias |
 | language | `preferred_language` da conta de teste | volta para `pt` no fim |
 | profilePhoto | `profile-photos/profiles/<id>.jpg` da conta de teste | sobrescrito a cada execução |
 | signup | nada (Supabase Auth interceptado) | — |
