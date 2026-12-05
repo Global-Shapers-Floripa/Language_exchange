@@ -58,7 +58,7 @@ export const usePartners = () => {
         // "E2E Test Partner" na grade.
         let query = supabase
           .from("profiles")
-          .select("id, full_name, description, hub, photo_url, country, speaks, learns, interests")
+          .select("id, full_name, description, hub, photo_url, country, speaks, learns, interests, looking_for")
           .eq("is_approved", true)
           .neq("id", user.id)
           .not("speaks", "is", null)
@@ -107,6 +107,9 @@ export const usePartners = () => {
             learns: profile.learns,
 
             interests: profile.interests,
+
+            // "O que você procura agora" (card do Explorar)
+            looking_for: profile.looking_for,
 
             speaksArray,
 

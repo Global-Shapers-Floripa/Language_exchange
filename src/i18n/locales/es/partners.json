@@ -13,11 +13,11 @@
     "flagAlt": "Bandera de {{country}}",
     "actions": {
       "data": "Datos",
-      "connected": "Conectado",
       "pending": "Pendiente",
-      "connect": "Conectar",
       "session": "Sesión",
-      "message": "Mensaje"
+      "message": "Mensaje",
+      "invite": "Invitar a practicar",
+      "chat": "Conversar"
     }
   },
   "modal": {
@@ -101,6 +101,19 @@
       "undoneTitle": "Conexión deshecha",
       "undoneText": "La conexión con {{name}} fue eliminada.",
       "undoErrorText": "No se pudo deshacer la conexión."
+    },
+    "lookingFor": "Busca ahora",
+    "timezone": {
+      "same": "Mismo huso horario que tú",
+      "ahead": "Allí son las {{time}} · {{diff}} por delante de ti",
+      "behind": "Allí son las {{time}} · {{diff}} por detrás de ti"
+    },
+    "getToKnow": {
+      "title": "Para conocer a {{name}}",
+      "favoriteMovie": "Película favorita",
+      "musicStyle": "Música",
+      "dreamPlace": "Quiere conocer",
+      "regionalFood": "Comida de su región"
     }
   },
   "page": {

@@ -239,6 +239,20 @@
           "desc": "Como lidar com diferentes fusos horários globalmente."
         }
       }
+    },
+    "lookingForTip": {
+      "text": "Conte o que você procura agora: aparece no seu card e ajuda as pessoas a te chamarem.",
+      "button": "Escrever"
+    },
+    "incomingRequest": {
+      "title": "Você recebeu um pedido de conexão!",
+      "new": "Novo",
+      "accept": "Aceitar",
+      "viewProfile": "Ver perfil",
+      "accepted": "Conexão aceita!",
+      "openChat": "Abrir conversa",
+      "moreWaiting_one": "+ {{count}} pedido esperando",
+      "moreWaiting_other": "+ {{count}} pedidos esperando"
     }
   },
   "communityPage": {

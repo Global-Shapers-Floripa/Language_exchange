@@ -1,17 +1,15 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { MessageSquare, MessageCircle, MapPin, Globe, Clock, UserCheck, Eye, CalendarPlus, Star } from "lucide-react";
+import { MessageCircle, MapPin, Eye, CalendarPlus, Star } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries";
 import { getLanguageCodeByName } from "../../constants/languages";
 import PersonAvatar from "./PersonAvatar";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./partner-card.css";
 
-// viewOnly: usado por "Minhas Conexões" (Parceiros.jsx), que reaproveita este
-// card mas troca a ação do botão para abrir os dados da conexão já aceita
-// em vez de solicitar conexão.
-// exploreOnly: usado no Dashboard, onde a solicitação de conexão não deve
-// acontecer — o botão só leva o usuário até a página de conexões.
+// Hoje só a grade de "Minhas conexões" (Parceiros.jsx) usa este card. O
+// Explorar e as "Conexões sugeridas" do Início usam o ExplorePartnerCard.
+// viewOnly: o botão abre os dados da conexão já aceita ("Dados").
 // onToggleFavorite/isFavorited: só usados em "Minhas Conexões" — quando
 // presente, exibe a estrela de favoritar no canto do card.
 // compact: versão menor usada na grade de "Minhas conexões" — foto/bandeira
@@ -19,18 +17,14 @@ import "./partner-card.css";
 // "+N"); o modal (botão Dados) continua mostrando tudo.
 // onMessage: só em "Minhas conexões" — botão largo "Mensagem" em cima, com
 // "Dados" e "Sessão" lado a lado embaixo.
-// onClick: o card inteiro vira botão (Dashboard, "Conexões sugeridas" — abre
-// o PartnerModal). Só é usado junto com exploreOnly, que não tem botões
-// internos, então não há clique aninhado pra tratar.
 const COMPACT_MAX_LANGUAGES = 2;
 
-const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentRequest, isConnected, viewOnly, exploreOnly, isFavorited, onToggleFavorite, compact, onClick }) => {
+const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, viewOnly, isFavorited, onToggleFavorite, compact }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
   // Comparação com o valor bruto calculado por matchService.js — não é
   // texto de UI, não traduzir (só o badge exibido abaixo é traduzido).
   const isPerfectMatch = partner.compatibility === "Match Perfeito";
-  const isPending = sentRequest?.status === "pendente";
 
   // Conexões vêm da tabela com speaks/learns em string; parceiros da busca já
   // chegam com os arrays prontos (ver usePartners) — aceitamos os dois casos.
@@ -76,25 +70,9 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentReq
     ? `https://flagcdn.com/${partner.country.toLowerCase()}.svg`
     : "";
 
-  const clickableProps = onClick
-    ? {
-        role: "button",
-        tabIndex: 0,
-        "aria-label": partner.full_name,
-        onClick,
-        onKeyDown: (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClick();
-          }
-        },
-      }
-    : {};
-
   return (
     <div
-      className={`card--partner partner-card ${isPerfectMatch ? "perfect-match-card" : ""} ${compact ? "partner-card--compact" : ""} ${onClick ? "partner-card--clickable" : ""}`}
-      {...clickableProps}
+      className={`card--partner partner-card ${isPerfectMatch ? "perfect-match-card" : ""} ${compact ? "partner-card--compact" : ""}`}
     >
       {isPerfectMatch && (
         <div className="perfect-match-badge">{tp("card.perfectMatch")}</div>
@@ -183,8 +161,8 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentReq
         </div>
       </div>
 
-      {/* Footer (Botão) — não existe no modo exploreOnly (preview do Dashboard) */}
-      {!exploreOnly && viewOnly && onMessage && (
+      {/* Footer: "Mensagem" largo em cima; "Dados" e "Sessão" embaixo */}
+      {viewOnly && onMessage && (
         <div className="card-footer card-footer--with-message">
           <button className="connect-btn connect-btn--message" onClick={onMessage}>
             <MessageCircle size={18} />
@@ -204,44 +182,6 @@ const PartnerCard = ({ partner, onConnect, onRegisterSession, onMessage, sentReq
               </button>
             )}
           </div>
-        </div>
-      )}
-
-      {!exploreOnly && !(viewOnly && onMessage) && (
-        <div className={`card-footer ${viewOnly && onRegisterSession ? "card-footer--split" : ""}`}>
-          <button
-            className={`connect-btn ${viewOnly && onRegisterSession ? "connect-btn--half" : ""} ${!viewOnly && isConnected ? "connect-btn-connected" : !viewOnly && isPending ? "connect-btn-pending" : ""}`}
-            onClick={onConnect}
-          >
-            {viewOnly ? (
-              <>
-                <Eye size={18} />
-                {tp("card.actions.data")}
-              </>
-            ) : isConnected ? (
-              <>
-                <UserCheck size={18} />
-                {tp("card.actions.connected")}
-              </>
-            ) : isPending ? (
-              <>
-                <Clock size={18} />
-                {tp("card.actions.pending")}
-              </>
-            ) : (
-              <>
-                <MessageSquare size={18} />
-                {tp("card.actions.connect")}
-              </>
-            )}
-          </button>
-
-          {viewOnly && onRegisterSession && (
-            <button className="connect-btn connect-btn--half" onClick={onRegisterSession}>
-              <CalendarPlus size={18} />
-              {tp("card.actions.session")}
-            </button>
-          )}
         </div>
       )}
     </div>

@@ -24,6 +24,7 @@ import NotificationBell from "../common/NotificationBell";
 import InstallAppButton from "../common/InstallAppButton";
 import { disablePushOnThisDevice } from "../../utils/push";
 import { savePreferredLanguage } from "../../utils/preferredLanguage";
+import { saveTimezoneIfMissing } from "../../utils/profileTimezone";
 import { touchLastSeen } from "../../utils/lastSeen";
 import { PROFILE_UPDATED_EVENT } from "../../utils/profileEvents";
 import logoLE from "../../assets/logo-azul-claro.png";
@@ -69,7 +70,7 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
         const { data, error } = await supabase
           .from("profiles")
           .select(
-            "full_name, hub, photo_url, is_admin, is_approved, preferred_language_set_at",
+            "full_name, hub, photo_url, is_admin, is_approved, preferred_language_set_at, timezone",
           )
           .eq("id", user.id)
           .single();
@@ -98,6 +99,12 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
           if (!data.preferred_language_set_at && languageSyncedFor !== user.id) {
             languageSyncedFor = user.id;
             savePreferredLanguage(i18n.resolvedLanguage || i18n.language);
+          }
+
+          // Sem fuso no perfil: grava o do aparelho, uma vez (depois quem
+          // manda é a escolha da pessoa em Editar perfil)
+          if (!data.timezone) {
+            saveTimezoneIfMissing(user.id);
           }
 
           setUserData({

@@ -1,0 +1,150 @@
+/* =========================
+   CARD DE PEDIDO RECEBIDO (topo do Início)
+========================= */
+.incoming-request-card {
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--color-card-border, #FFC489);
+  background: #fff;
+  color: var(--dark-navy, #0B0829);
+  font-family: var(--font-body, 'Poppins', sans-serif);
+}
+
+.incoming-request-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.incoming-request-head h3 {
+  margin: 0;
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.incoming-request-badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--brand-orange, #FF8400);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.incoming-request-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.incoming-request-person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.incoming-request-person-text strong {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.incoming-request-person-text span {
+  font-size: 12px;
+  color: rgba(11, 8, 41, 0.64);
+}
+
+.incoming-request-message {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-style: italic;
+  color: rgba(11, 8, 41, 0.85);
+  overflow-wrap: anywhere;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.incoming-request-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.incoming-request-actions .btn {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+
+.incoming-request-outline {
+  border-color: var(--blue-primary, #0A3251);
+  color: var(--blue-primary, #0A3251);
+}
+
+.incoming-request-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue-primary, #0A3251);
+}
+
+/* =========================
+   AVISO LEVE: "CONTE O QUE VOCÊ PROCURA AGORA"
+========================= */
+.looking-for-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--color-card-border, #FFC489);
+  background: #FFF8F0;
+  color: var(--dark-navy, #0B0829);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.looking-for-tip svg {
+  flex-shrink: 0;
+  color: var(--brand-orange, #FF8400);
+}
+
+.looking-for-tip p {
+  flex: 1;
+  margin: 0;
+}
+
+.looking-for-tip .btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .looking-for-tip {
+    flex-wrap: wrap;
+  }
+
+  .looking-for-tip p {
+    flex-basis: calc(100% - 36px);
+  }
+
+  .looking-for-tip .btn {
+    width: 100%;
+  }
+}

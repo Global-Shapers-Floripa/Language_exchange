@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PartnerCard from "../../components/common/PartnerCard";
 import PartnerModal from "../../components/common/PartnerModal";
+import ExplorePartnerCard from "../../components/common/ExplorePartnerCard";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ReportIssueModal from "../../components/common/ReportIssueModal";
 import ReportBanner from "../../components/common/ReportBanner";
@@ -73,6 +74,10 @@ const FindPartners = () => {
   const [requestsLoaded, setRequestsLoaded] = useState(false);
 
   const [selectedPartner, setSelectedPartner] = useState(null);
+  // "Convidar pra praticar": o modal abre já com o formulário do pedido.
+  // modalOpenCount vira a `key` do modal (remonta a cada abertura).
+  const [openWithRequestForm, setOpenWithRequestForm] = useState(false);
+  const [modalOpenCount, setModalOpenCount] = useState(0);
   const [reviewingRequest, setReviewingRequest] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
 
@@ -571,7 +576,7 @@ const FindPartners = () => {
   // =========================
   // CONECTAR (ABRIR MODAL)
   // =========================
-  const handleConnectClick = (partner) => {
+  const handleConnectClick = (partner, { withRequestForm = false } = {}) => {
     if (isProfileIncomplete) {
       Swal.fire({
         title: t("page.restrictedAccess.title"),
@@ -586,8 +591,31 @@ const FindPartners = () => {
         }
       });
     } else {
+      // Pedido recebido esperando resposta: abre direto com Aceitar/recusar
+      const received = receivedRequests.find((r) => r.sender_id === partner.id);
+      if (received) {
+        setReviewingRequest(received);
+        return;
+      }
+      setOpenWithRequestForm(withRequestForm);
+      setModalOpenCount((count) => count + 1);
       setSelectedPartner(partner);
     }
+  };
+
+  // Estado do botão do card do Explorar
+  const getExploreAction = (partner) => {
+    if (connections.some((c) => c.otherProfile?.id === partner.id)) {
+      return { state: "connected", onClick: () => navigate(`/messages/${partner.id}`) };
+    }
+    const sent = sentRequests.find((r) => r.receiver_id === partner.id);
+    if (sent?.status === "pendente") {
+      return { state: "pending", onClick: () => handleConnectClick(partner) };
+    }
+    return {
+      state: "invite",
+      onClick: () => handleConnectClick(partner, { withRequestForm: true }),
+    };
   };
 
   // =========================
@@ -791,7 +819,11 @@ const FindPartners = () => {
                     <li key={conn.id}>
                       <PartnerCard
                         partner={other || {}}
-                        onConnect={() => setSelectedPartner(other)}
+                        onConnect={() => {
+                          setOpenWithRequestForm(false);
+                          setModalOpenCount((count) => count + 1);
+                          setSelectedPartner(other);
+                        }}
                         onRegisterSession={() =>
                           navigate("/sessions", {
                             state: { preselectedPartnerId: other?.id },
@@ -885,13 +917,11 @@ const FindPartners = () => {
             {!loading &&
               !error &&
               filteredPartners.map((partner) => (
-                <PartnerCard
+                <ExplorePartnerCard
                   key={partner.id}
                   partner={partner}
-                  onConnect={() => handleConnectClick(partner)}
-                  // Passando as requisições para o card saber o status atual:
-                  sentRequest={sentRequests.find(r => r.receiver_id === partner.id)}
-                  isConnected={connections.some((c) => c.otherProfile?.id === partner.id)}
+                  onOpen={() => handleConnectClick(partner)}
+                  action={getExploreAction(partner)}
                 />
               ))}
           </div>
@@ -899,9 +929,11 @@ const FindPartners = () => {
       )}
 
       <PartnerModal
+        key={modalOpenCount}
         partner={selectedPartner}
         currentUser={currentUser}
         myProfile={myProfile}
+        openRequestForm={openWithRequestForm}
         onClose={() => setSelectedPartner(null)}
         onConnectionChange={handleConnectionChange}
       />

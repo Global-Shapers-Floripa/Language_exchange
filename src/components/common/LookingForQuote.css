@@ -1,0 +1,39 @@
+/* =========================
+   "PROCURA AGORA" (card do Explorar e modal de perfil)
+========================= */
+.looking-for-quote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFF1E2;
+  text-align: left;
+}
+
+.looking-for-quote-mark {
+  flex-shrink: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--brand-orange, #FF8400);
+}
+
+.looking-for-quote-text {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dark-navy, #0B0829);
+  overflow-wrap: anywhere;
+}
+
+.looking-for-quote--clamp .looking-for-quote-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

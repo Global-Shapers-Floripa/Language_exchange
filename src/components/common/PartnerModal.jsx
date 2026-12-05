@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MapPin, Globe, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle, MessageSquareText, Users } from "lucide-react";
+import { MapPin, Globe, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle, MessageSquareText, Users, Film, Music, Plane, UtensilsCrossed } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries"; // Ajuste o caminho se necessário
 import { getLanguageCodeByName } from "../../constants/languages";
 import { getInterestCodeByName } from "../../constants/interests";
@@ -13,14 +13,20 @@ import ProposeCallForm from "./ProposeCallForm";
 import Swal from "sweetalert2";
 import { requestPushInvite } from "../../utils/push";
 import { requestNotificationsRefresh } from "../../utils/notificationEvents";
+import { acceptConnectionRequest, notifyConnectionAccepted } from "../../utils/connectionRequests";
+import { describeTimeDifference } from "../../utils/profileTimezone";
 import { onChatEvent } from "../../hooks/useChatSummary";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
+import LookingForQuote from "./LookingForQuote";
 import "./PartnerModal.css";
 
 // mode="connect" (padrão): fluxo de solicitar/cancelar conexão ao navegar pela rede.
 // mode="review": fluxo de aceitar/rejeitar uma solicitação já recebida (prop `request`).
 // hideMessageButton: aberto de dentro da própria conversa (chat) — o botão
-// "Mensagem" não faria sentido ali.
+// "Conversar" não faria sentido ali.
+// openRequestForm: abre já com o formulário do pedido (botão "Convidar pra
+// praticar" do card do Explorar). Só vale na montagem — quem usa passa uma
+// `key` que muda a cada abertura.
 // Códigos de erro de send_connection_request (migration
 // 20261216120000_connection_request_message.sql) → texto da tela
 const SEND_ERROR_KEYS = {
@@ -41,6 +47,18 @@ const pickConnectionRow = (rows, myId) =>
     .filter((r) => r.sender_id === myId)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] ||
   null;
+
+// Perguntinhas do perfil + fuso (migration 20261219120000). O modal busca
+// sozinho porque cada tela que o abre traz um recorte diferente do perfil.
+const EXTRA_PROFILE_COLUMNS =
+  "looking_for, favorite_movie, music_style, dream_place, regional_food, timezone";
+
+const GET_TO_KNOW_FIELDS = [
+  { key: "favorite_movie", label: "modal.getToKnow.favoriteMovie", Icon: Film },
+  { key: "music_style", label: "modal.getToKnow.musicStyle", Icon: Music },
+  { key: "dream_place", label: "modal.getToKnow.dreamPlace", Icon: Plane },
+  { key: "regional_food", label: "modal.getToKnow.regionalFood", Icon: UtensilsCrossed },
+];
 
 // Pedidos entre as duas pessoas (ida e volta) → a linha que vale para a tela
 // e se dá para pedir agora. Sem pedido ativo, o banco diz se dá para pedir;
@@ -77,9 +95,10 @@ const PartnerModal = ({
   mode = "connect",
   request,
   hideMessageButton = false,
+  openRequestForm = false,
 }) => {
   const { t } = useTranslation("constants");
-  const { t: tp } = useTranslation("partners");
+  const { t: tp, i18n } = useTranslation("partners");
   const navigate = useNavigate();
   const [connectionData, setConnectionData] = useState(null);
   const [loadingConnection, setLoadingConnection] = useState(true);
@@ -88,7 +107,12 @@ const PartnerModal = ({
   const [isReviewing, setIsReviewing] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
   // Formulário do pedido aberto (guarda o id do parceiro, como o da call)
-  const [requestFormPartnerId, setRequestFormPartnerId] = useState(null);
+  const [requestFormPartnerId, setRequestFormPartnerId] = useState(
+    () => (openRequestForm ? partner?.id ?? null : null),
+  );
+  // Perguntinhas + fuso da pessoa aberta ({ id, data }); data null enquanto
+  // carrega ou se a busca falhar (as seções só não aparecem)
+  const [extraProfile, setExtraProfile] = useState({ id: null, data: null });
   const showRequestForm = !!partner && requestFormPartnerId === partner.id;
   // false = não dá para pedir agora ("Agora não" há menos de 30 dias ou
   // bloqueio — o banco responde igual nos dois casos)
@@ -133,6 +157,28 @@ const PartnerModal = ({
 
     fetchConnectionStatus();
   }, [partner, currentUser, mode]);
+
+  // =========================
+  // PERGUNTINHAS + FUSO
+  // =========================
+  const extraPartnerId = partner?.id;
+  useEffect(() => {
+    if (!extraPartnerId) return undefined;
+    let active = true;
+    supabase
+      .from("profiles")
+      .select(EXTRA_PROFILE_COLUMNS)
+      .eq("id", extraPartnerId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) console.error("Erro ao buscar detalhes do perfil:", error);
+        setExtraProfile({ id: extraPartnerId, data: data || null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [extraPartnerId]);
 
   // =========================
   // ATUALIZAR SOZINHO (Realtime)
@@ -185,27 +231,6 @@ const PartnerModal = ({
   // o usuário abre a revisão de uma solicitação diferente.
   const effectiveConnectionData = mode === "review" ? (request ?? null) : connectionData;
   const effectiveLoadingConnection = mode === "review" ? false : loadingConnection;
-
-  // =========================
-  // AVISO DE CONEXÃO ACEITA (best-effort)
-  // =========================
-  // E-mail + push para quem tinha enviado o pedido (e também para mim, no
-  // match mútuo). A conexão já foi aceita no banco, então uma falha aqui só
-  // é logada. A Edge Function confere que a linha está 'aceito' e que eu
-  // sou o receiver, e não avisa duas vezes.
-  const notifyConnectionAccepted = (requestId, mutual) => {
-    // O pedido recebido some do sininho
-    requestNotificationsRefresh();
-    supabase.functions
-      .invoke("notify-connection-accepted", {
-        body: { request_id: requestId, mutual },
-      })
-      .then(({ error: notifyError }) => {
-        if (notifyError) {
-          console.error("Erro ao notificar conexão aceita:", notifyError);
-        }
-      });
-  };
 
   // =========================
   // ENVIAR SOLICITAÇÃO (com mensagem)
@@ -342,23 +367,10 @@ const PartnerModal = ({
 
     setIsReviewing(true);
     try {
-      const { data: updated, error } = await supabase
-        .from("connection_requests")
-        .update({ status: "aceito" })
-        .eq("id", request.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      if (!updated) {
-        throw new Error(
-          "Não foi possível aceitar a solicitação (permissão negada).",
-        );
-      }
+      const updated = await acceptConnectionRequest(request.id);
 
       setConnectionData(updated);
       onConnectionChange?.(updated);
-      notifyConnectionAccepted(updated.id, false);
 
       Swal.fire({
         title: tp("modal.swal.acceptedTitle"),
@@ -546,6 +558,17 @@ const PartnerModal = ({
   // chat aceitava /messages/<meu id> antes da correção.
   const isOwnProfile = Boolean(currentUser && partner.id === currentUser.id);
 
+  // Campos novos: da busca própria do modal; enquanto ela não volta, usa o
+  // que a tela já mandou (o Explorar já traz looking_for)
+  const extra = extraProfile.id === partner.id && extraProfile.data ? extraProfile.data : partner;
+  const lookingFor = extra.looking_for?.trim();
+  const getToKnowItems = GET_TO_KNOW_FIELDS
+    .map((field) => ({ ...field, value: extra[field.key]?.trim() }))
+    .filter((field) => field.value);
+  const timeDifference = isOwnProfile
+    ? null
+    : describeTimeDifference(extra.timezone, i18n.resolvedLanguage || i18n.language);
+
   return (
     <div className="partner-modal-overlay" onClick={onClose}>
       <div className="partner-modal" onClick={(e) => e.stopPropagation()}>
@@ -577,13 +600,32 @@ const PartnerModal = ({
           />
 
           <h2>{partner.full_name}</h2>
-          
+
+          {lookingFor && (
+            <div className="partner-modal-looking-for">
+              <span className="partner-modal-looking-for-label">{tp("modal.lookingFor")}</span>
+              <LookingForQuote text={lookingFor} />
+            </div>
+          )}
+
           <div className="modal-location-info">
             <span className="hub-info"><MapPin size={14} color="#FF5A5F" /> {tp("modal.hubLabel")} {partner.hub}</span>
             {countryName && (
               <span className="country-info"><Globe size={14} color="#4A90E2" /> {countryName}</span>
             )}
           </div>
+
+          {timeDifference && (
+            <p className="partner-modal-timezone">
+              <Clock size={14} aria-hidden="true" />
+              {timeDifference.same
+                ? tp("modal.timezone.same")
+                : tp(timeDifference.ahead ? "modal.timezone.ahead" : "modal.timezone.behind", {
+                    time: timeDifference.time,
+                    diff: timeDifference.diff,
+                  })}
+            </p>
+          )}
         </div>
 
         <div className="modal-scrollable-content">
@@ -622,6 +664,26 @@ const PartnerModal = ({
               </div>
             </div>
           </div>
+
+          {getToKnowItems.length > 0 && (
+            <div className="partner-modal-section">
+              <h3>{tp("modal.getToKnow.title", { name: partner.full_name })}</h3>
+              <ul className="partner-modal-get-to-know">
+                {getToKnowItems.map((item) => {
+                  const Icon = item.Icon;
+                  return (
+                    <li key={item.key}>
+                      <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                      <div>
+                        <span className="partner-modal-get-to-know-label">{tp(item.label)}</span>
+                        <span className="partner-modal-get-to-know-value">{item.value}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           {interestsList.length > 0 && (
             <div className="partner-modal-section">
@@ -683,7 +745,7 @@ const PartnerModal = ({
                     onClick={() => setRequestFormPartnerId(partner.id)}
                   >
                     <UserPlus size={18} />
-                    {tp("modal.actions.requestConnection")}
+                    {tp("card.actions.invite")}
                   </button>
                 </div>
               )}
@@ -730,7 +792,7 @@ const PartnerModal = ({
                   <p>{tp("modal.unavailable.text", { name: partner.full_name })}</p>
                   <button type="button" className="btn btn-primary btn-request-connect" disabled>
                     <UserPlus size={18} />
-                    {tp("modal.actions.requestConnection")}
+                    {tp("card.actions.invite")}
                   </button>
                 </div>
               )}
@@ -753,14 +815,14 @@ const PartnerModal = ({
                   {!hideMessageButton && (
                     <button
                       type="button"
-                      className="btn btn-primary btn-message-partner"
+                      className="btn btn-message-partner"
                       onClick={() => {
                         onClose();
                         navigate(`/messages/${partner.id}`);
                       }}
                     >
                       <MessageCircle size={18} />
-                      {tp("modal.actions.message")}
+                      {tp("card.actions.chat")}
                     </button>
                   )}
 

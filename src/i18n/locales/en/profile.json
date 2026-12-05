@@ -12,7 +12,8 @@
     "personalInfo": "Personal information",
     "editInfo": "Edit Information",
     "flagMap": "Flag Map",
-    "badges": "Badges"
+    "badges": "Badges",
+    "getToKnow": "Help people get to know you"
   },
   "fields": {
     "fullName": "Full name",
@@ -41,7 +42,11 @@
     "hub": "Hub",
     "hubNotSet": "Not set",
     "hubHint": "Hub set upon account approval, cannot be changed.",
-    "emailLoginHint": "This is your login email. To change it, contact the team."
+    "emailLoginHint": "This is your login email. To change it, contact the team.",
+    "timezone": "Time zone",
+    "timezoneHint": "Used to show the time difference to people viewing your profile.",
+    "selectTimezone": "Select your time zone",
+    "timezonePending": "Not set"
   },
   "languageSelect": {
     "placeholder": "Select languages...",
@@ -90,10 +95,34 @@
     "countryRequired": "Select your country",
     "invalidWeforumLink": "Invalid link. Use your profile address on WeForum or on the Global Shapers website (e.g. https://my.weforum.org/... or https://www.globalshapers.org/member-details/...).",
     "speaksRequired": "Select at least one language you speak",
-    "learnsRequired": "Select at least one language you want to learn"
+    "learnsRequired": "Select at least one language you want to learn",
+    "maxLength": "Maximum {{max}} characters."
   },
   "success": {
     "photoAdded": "Photo added!",
     "profileUpdated": "Profile updated"
+  },
+  "getToKnow": {
+    "hint": "Optional. Helps people start a conversation with you.",
+    "looking_for": {
+      "label": "What are you looking for right now?",
+      "placeholder": "E.g.: I'm going to Italy in July and want to feel confident speaking Italian."
+    },
+    "favorite_movie": {
+      "label": "All-time favorite movie",
+      "placeholder": "E.g.: Spirited Away"
+    },
+    "music_style": {
+      "label": "Music you listen to the most",
+      "placeholder": "E.g.: Jazz, reggaeton, K-pop"
+    },
+    "dream_place": {
+      "label": "A place you want to visit",
+      "placeholder": "E.g.: Japan"
+    },
+    "regional_food": {
+      "label": "A dish that represents where you're from",
+      "placeholder": "E.g.: Tacos al pastor"
+    }
   }
 }
