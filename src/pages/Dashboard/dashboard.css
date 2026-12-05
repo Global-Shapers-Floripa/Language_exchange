@@ -135,18 +135,20 @@ INÍCIO: PEÇAS COMUNS
   min-width: 0;
 }
 
-/* Coluna da direita: o card é posicionado por cima do espaço da linha,
-   então não aumenta a altura dela — fica no máximo da altura da pilha da
-   esquerda (o excedente é cortado; o "Ver todas" fica sempre visível). */
+/* Coluna da direita: altura natural (no máximo 3 pessoas, ninguém cortado).
+   A linha estica os dois lados até a maior altura; na pilha da esquerda,
+   quem cresce é o card de baixo (pesquisa), com o conteúdo centralizado. */
 .home-schedule-slot {
-  position: relative;
+  display: flex;
   min-width: 0;
 }
 
 .home-schedule-slot > .home-schedule {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+  flex: 1;
+}
+
+.home-action-row:not(.home-action-row--single) .home-left-stack > :last-child {
+  flex: 1 1 auto;
 }
 
 /* 2a. Sua próxima call */
@@ -249,9 +251,6 @@ INÍCIO: PEÇAS COMUNS
   padding: 0;
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
 }
 
 .home-schedule-row {
@@ -429,6 +428,31 @@ ATALHOS DA PILHA (Registrar, pesquisa)
 }
 
 /* =========================
+4. TESTE DE NÍVEL + 5. RECURSOS
+========================= */
+.home-proficiency {
+  margin-top: 32px;
+}
+
+.home-resources {
+  margin-top: 16px;
+}
+
+.home-resource-card {
+  cursor: pointer;
+}
+
+.home-resource-card:focus-visible {
+  outline: 3px solid var(--brand-orange, #ff8400);
+  outline-offset: 3px;
+}
+
+/* "Ver todos os recursos ›" só no celular (no computador já estão os 4) */
+.home-resources-all {
+  display: none;
+}
+
+/* =========================
 ESQUELETOS (carregando)
 ========================= */
 .home-skeleton {
@@ -513,9 +537,8 @@ RESPONSIVO
     grid-template-columns: 1fr;
   }
 
-  /* Empilhado: o "Bora marcar?" volta a ter a altura do próprio conteúdo */
-  .home-schedule-slot > .home-schedule {
-    position: static;
+  .home-action-row:not(.home-action-row--single) .home-left-stack > :last-child {
+    flex: 0 0 auto;
   }
 }
 
@@ -568,6 +591,16 @@ RESPONSIVO
 
   .home-action-row--single .home-left-stack {
     flex-direction: column;
+  }
+
+  /* Recursos: só o Quebra-gelos + link */
+  .home-resources-grid > .home-resource-card:not(.home-resource-card--featured) {
+    display: none;
+  }
+
+  .home-resources-all {
+    display: inline-block;
+    margin-top: 10px;
   }
 
   /* 2 por linha se couber (mínimo 160px), senão 1 */

@@ -4,14 +4,12 @@ import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import ProficiencyTestBanner from "../../components/common/ProficiencyTestBanner";
 import {
-  Book,
-  MessageCircle,
-  Globe,
   Calendar,
   ExternalLink,
   Download,
   X,
 } from "lucide-react";
+import { getResourceList } from "./resourceList";
 import "./recursos.css";
 import {
   HelpCircle,
@@ -47,40 +45,13 @@ const canEmbedPdf = () => {
 const Resources = () => {
   const { t, i18n } = useTranslation("dashboard");
   // ?open=<pdfKey> abre a página já com o recurso aberto (cards da prévia
-  // no Dashboard). Guarda só a chave; o recurso sai de resourceList abaixo.
+  // no Início). Guarda só a chave; o recurso sai de resourceList abaixo.
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedKey, setSelectedKey] = useState(() => searchParams.get("open"));
   const pdfLang = i18n.resolvedLanguage || i18n.language;
 
-  // Exatamente 4 recursos mapeando para os 4 PDFs da sua pasta — mesmo
-  // conteúdo (título/descrição) da prévia em Dashboard.jsx, então reaproveita
-  // as chaves de dashboardPage.resourcesPreview.items em vez de duplicar.
-  const resourceList = [
-    {
-      title: t("dashboardPage.resourcesPreview.items.feedback.title"),
-      desc: t("dashboardPage.resourcesPreview.items.feedback.desc"),
-      icon: <Book size={24} className="icon-blue" />,
-      pdfKey: "guia-feedback",
-    },
-    {
-      title: t("dashboardPage.resourcesPreview.items.icebreakers.title"),
-      desc: t("dashboardPage.resourcesPreview.items.icebreakers.desc"),
-      icon: <MessageCircle size={24} className="icon-purple" />,
-      pdfKey: "quebragelos",
-    },
-    {
-      title: t("dashboardPage.resourcesPreview.items.translationToolkit.title"),
-      desc: t("dashboardPage.resourcesPreview.items.translationToolkit.desc"),
-      icon: <Globe size={24} className="icon-green" />,
-      pdfKey: "traducoes",
-    },
-    {
-      title: t("dashboardPage.resourcesPreview.items.scheduling.title"),
-      desc: t("dashboardPage.resourcesPreview.items.scheduling.desc"),
-      icon: <Calendar size={24} className="icon-orange" />,
-      pdfKey: "guia-agendamento",
-    },
-  ];
+  // Os 4 recursos (mesma lista da prévia do Início — resourceList.jsx)
+  const resourceList = getResourceList(t);
 
   const selectedResource =
     resourceList.find((item) => item.pdfKey === selectedKey) || null;
@@ -143,22 +114,11 @@ const Resources = () => {
       <ProficiencyTestBanner />
 
       <div className="resources-grid">
-        {resourceList.map((item, index) => {
-          // As variáveis ficam dentro das chaves, ANTES do return
-          const colorClasses = [
-            "card-orange",
-            "card-navy",
-            "card-blue",
-            "card-yellow",
-          ];
-          // Alterna a cor baseada no index do loop
-          const themeClass = colorClasses[index % colorClasses.length];
-
-          // Agora retornamos o JSX
+        {resourceList.map((item) => {
           return (
             <div
-              className={` resource-card ${themeClass}`}
-              key={index}
+              className={`resource-card ${item.themeClass}`}
+              key={item.pdfKey}
             >
               <div className="resource-icon-wrapper">
                 {item.icon}

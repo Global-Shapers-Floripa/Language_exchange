@@ -177,13 +177,7 @@
     "openMeet": "Criar no Google Meet",
     "meetHint": "No Meet, clique em Nova reunião → Criar uma reunião para depois, copie o link e cole aqui.",
     "calendarChatLink": "Combinem o link pelo chat do Language Exchange.",
-    "createMeetLink": "Criar link no Meet",
-    "pasteLinkLabel": "Colar link da call",
-    "saveLink": "Salvar",
     "savingLink": "Salvando...",
-    "changeLink": "Trocar link",
-    "newLinkLabel": "Novo link da call",
-    "cancelChangeLink": "Cancelar",
     "linkSaved": "Link salvo! Ele aparece agora para vocês dois.",
     "linkChanged": "Link trocado! O novo link aparece agora para vocês dois.",
     "linkInvalid": "Cole um link https:// do Google Meet, Jitsi, Zoom ou Teams.",
@@ -203,7 +197,6 @@
     "withName": "Call com {{name}}",
     "waiting": "Aguardando {{name}} escolher",
     "join": "Entrar na call",
-    "addGoogle": "Adicionar ao Google Calendar",
     "cancel": "Cancelar call",
     "cancelConfirm": "Cancelar esta call? Vamos avisar {{name}}.",
     "cancelYes": "Sim, cancelar",
@@ -236,7 +229,20 @@
     "notPracticedOtherPlaceholder": "Até 300 caracteres",
     "notPracticedSend": "Enviar",
     "notPracticedThanks": "Obrigada por contar! Essa call saiu da lista.",
-    "notPracticedError": "Não foi possível salvar sua resposta. Tente de novo."
+    "notPracticedError": "Não foi possível salvar sua resposta. Tente de novo.",
+    "createLink": "Criar link da call",
+    "editLink": "Editar link",
+    "addToCalendar": "Adicionar à agenda",
+    "linkModal": {
+      "title": "Link da call com {{name}}",
+      "step1": "Abra o Google Meet no botão abaixo.",
+      "step2": "Clique em Nova reunião › Criar uma reunião para depois.",
+      "step3": "Copie o link e cole aqui.",
+      "openMeet": "Abrir o Meet",
+      "useJitsi": "Usar Jitsi (sala pronta)",
+      "label": "Link da call",
+      "save": "Salvar link"
+    }
   },
   "callInvites": {
     "slotPast": "Esse horário já passou. Escolha outro ou peça novos horários.",

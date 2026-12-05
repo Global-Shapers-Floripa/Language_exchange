@@ -316,162 +316,172 @@ const MySessions = () => {
 
   return (
     <DashboardLayout>
-      {/* CALLS (convites, próximas calls e lembrete "Vocês praticaram?").
-          O contêiner com id existe sempre, mesmo quando a seção não tem nada
-          pra mostrar, pra links /sessions#calls não quebrarem. */}
-      <div id="calls" className="sessions-calls-anchor">
-        <CallsSection
-          received={receivedCalls}
-          upcoming={upcomingCalls}
-          past={pastCalls}
-          onRespond={respondInvite}
-          onCancel={cancelInvite}
-          onRefresh={refetchCalls}
-          onSayHi={(profile) => setSelectedPartner(profile)}
-          onLogSession={handleLogSessionFromCall}
+      <div className="sessions-page">
+        <div className="sessions-header">
+          <h2>{t("sessions.title")}</h2>
+
+          <div className="sessions-header-actions">
+            <div className="container-new-session-btn">
+              <button
+                className="btn btn-primary btn-new-session"
+                onClick={() => setIsModalOpen(true)}
+              >
+                <PlusCircle size={20} />
+                {t("sessions.newSession")}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* NÚMEROS (vieram do Início) */}
+        <SessionStatsPills
+          countries={countryProgress}
+          sessionsCount={statsSessionsCount}
+          totalMinutes={statsTotalMinutes}
+          loading={statsLoading}
         />
-      </div>
 
-      <div className="sessions-header">
-        <h2>{t("sessions.title")}</h2>
+        {/* CALLS (convites, próximas calls e lembrete "Vocês praticaram?").
+            O contêiner com id existe sempre, mesmo quando a seção não tem nada
+            pra mostrar, pra links /sessions#calls não quebrarem. */}
+        <div id="calls" className="sessions-calls-anchor">
+          <CallsSection
+            received={receivedCalls}
+            upcoming={upcomingCalls}
+            past={pastCalls}
+            onRespond={respondInvite}
+            onCancel={cancelInvite}
+            onRefresh={refetchCalls}
+            onSayHi={(profile) => setSelectedPartner(profile)}
+            onLogSession={handleLogSessionFromCall}
+          />
+        </div>
 
-        <div className="sessions-header-actions">
-          {!loading && !error && sessions.length > 0 && (
-            <div className="sessions-search-wrapper">
-              <Search size={16} className="sessions-search-icon" />
-              <input
-                type="text"
-                className="input sessions-search-input"
-                placeholder={t("sessions.searchPlaceholder")}
-                value={sessionSearch}
-                onChange={(e) => setSessionSearch(e.target.value)}
-              />
+        {/* PEDIDOS DE SESSÃO PÚBLICA (eu como parceiro) */}
+        {!pendingLoading && pendingApprovals.length > 0 && (
+          <div className="pending-approvals-section">
+            <h3>{t("sessions.pendingApprovals.sectionTitle")}</h3>
+
+            <div className="pending-approvals-list">
+              {pendingApprovals.map((item) => (
+                <div key={item.id} className="pending-approval-card">
+                  <div className="pending-approval-thumb">
+                    {item.session_photo_url ? (
+                      <img src={item.session_photo_url} alt={item.requester} loading="lazy" />
+                    ) : (
+                      <div className="pending-approval-thumb-placeholder">
+                        {t("sessions.noPhoto")}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pending-approval-body">
+                    <p className="pending-approval-title">
+                      <strong>{item.requester}</strong>{" "}
+                      {t("sessions.pendingApprovals.itemTitle", { hub: item.hub })}
+                    </p>
+
+                    <div className="pending-approval-meta">
+                      <span>
+                        <Calendar size={16} />
+                        {item.date}
+                      </span>
+                      <span>
+                        <Languages size={16} />
+                        {item.languages}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    className="btn btn-secondary pending-approval-review-btn"
+                    onClick={() => setSelectedApproval(item)}
+                  >
+                    {t("sessions.pendingApprovals.review")}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* SESSÕES REGISTRADAS: título + busca na mesma linha */}
+        <section className="sessions-registered">
+          <div className="sessions-section-header">
+            <h2 className="sessions-section-title">{t("dashboardPage.stats.sessionsLogged")}</h2>
+            {!loading && !error && sessions.length > 0 && (
+              <div className="sessions-search-wrapper">
+                <Search size={16} className="sessions-search-icon" />
+                <input
+                  type="text"
+                  className="input sessions-search-input"
+                  placeholder={t("sessions.searchPlaceholder")}
+                  value={sessionSearch}
+                  onChange={(e) => setSessionSearch(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* LOADING */}
+          {loading && (
+            <div className="loading-message">
+              <p>{t("sessions.loading")}</p>
             </div>
           )}
 
-          <div className="container-new-session-btn">
-            <button
-              className="btn btn-primary btn-new-session"
-              onClick={() => setIsModalOpen(true)}
-            >
-              <PlusCircle size={20} />
-              {t("sessions.newSession")}
-            </button>
-          </div>
-        </div>
+          {/* ERRO */}
+          {error && (
+            <div className="error-message">
+              <p>{t("sessions.loadError", { error })}</p>
+            </div>
+          )}
+
+          {/* VAZIO */}
+          {!loading && !error && sessions.length === 0 && (
+            <div className="empty-message">
+              <p>
+                {t("sessions.empty")}
+              </p>
+            </div>
+          )}
+
+          {/* SEM RESULTADOS NA BUSCA */}
+          {!loading && !error && sessions.length > 0 && filteredSessions.length === 0 && (
+            <div className="empty-message">
+              <p>{t("sessions.emptySearch")}</p>
+            </div>
+          )}
+
+          {/* TABELA */}
+          {!loading && !error && filteredSessions.length > 0 && (
+            <div className="sessions-grid">
+              {filteredSessions.map((session) => (
+                <SessionCard
+                  key={session.id}
+                  photoUrl={session.session_photo_url}
+                  personA={session.selfPerson}
+                  personB={session.otherPerson}
+                  date={session.date}
+                  duration={session.duration}
+                  languages={session.languages}
+                  statusBadge={
+                    session.status === "pendente_aprovacao"
+                      ? "pending"
+                      : session.status === "publica"
+                        ? "public"
+                        : "private"
+                  }
+                  onClick={() => setSelectedSession(session)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* MAPA DE BANDEIRAS (fim da página) */}
+        <FlagMapPreview countryProgress={countryProgress} loading={statsLoading} />
       </div>
-
-      {/* NÚMEROS (vieram do Início) + PRÉVIA DO MAPA DE BANDEIRAS */}
-      <SessionStatsPills
-        countries={countryProgress}
-        sessionsCount={statsSessionsCount}
-        totalMinutes={statsTotalMinutes}
-        loading={statsLoading}
-      />
-      <FlagMapPreview countryProgress={countryProgress} loading={statsLoading} />
-
-      {/* PEDIDOS DE SESSÃO PÚBLICA (eu como parceiro) */}
-      {!pendingLoading && pendingApprovals.length > 0 && (
-        <div className="pending-approvals-section">
-          <h3>{t("sessions.pendingApprovals.sectionTitle")}</h3>
-
-          <div className="pending-approvals-list">
-            {pendingApprovals.map((item) => (
-              <div key={item.id} className="pending-approval-card">
-                <div className="pending-approval-thumb">
-                  {item.session_photo_url ? (
-                    <img src={item.session_photo_url} alt={item.requester} loading="lazy" />
-                  ) : (
-                    <div className="pending-approval-thumb-placeholder">
-                      {t("sessions.noPhoto")}
-                    </div>
-                  )}
-                </div>
-
-                <div className="pending-approval-body">
-                  <p className="pending-approval-title">
-                    <strong>{item.requester}</strong>{" "}
-                    {t("sessions.pendingApprovals.itemTitle", { hub: item.hub })}
-                  </p>
-
-                  <div className="pending-approval-meta">
-                    <span>
-                      <Calendar size={16} />
-                      {item.date}
-                    </span>
-                    <span>
-                      <Languages size={16} />
-                      {item.languages}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  className="btn btn-secondary pending-approval-review-btn"
-                  onClick={() => setSelectedApproval(item)}
-                >
-                  {t("sessions.pendingApprovals.review")}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* LOADING */}
-      {loading && (
-        <div className="loading-message">
-          <p>{t("sessions.loading")}</p>
-        </div>
-      )}
-
-      {/* ERRO */}
-      {error && (
-        <div className="error-message">
-          <p>{t("sessions.loadError", { error })}</p>
-        </div>
-      )}
-
-      {/* VAZIO */}
-      {!loading && !error && sessions.length === 0 && (
-        <div className="empty-message">
-          <p>
-            {t("sessions.empty")}
-          </p>
-        </div>
-      )}
-
-      {/* SEM RESULTADOS NA BUSCA */}
-      {!loading && !error && sessions.length > 0 && filteredSessions.length === 0 && (
-        <div className="empty-message">
-          <p>{t("sessions.emptySearch")}</p>
-        </div>
-      )}
-
-      {/* TABELA */}
-      {!loading && !error && filteredSessions.length > 0 && (
-        <div className="sessions-grid">
-          {filteredSessions.map((session) => (
-            <SessionCard
-              key={session.id}
-              photoUrl={session.session_photo_url}
-              personA={session.selfPerson}
-              personB={session.otherPerson}
-              date={session.date}
-              duration={session.duration}
-              languages={session.languages}
-              statusBadge={
-                session.status === "pendente_aprovacao"
-                  ? "pending"
-                  : session.status === "publica"
-                    ? "public"
-                    : "private"
-              }
-              onClick={() => setSelectedSession(session)}
-            />
-          ))}
-        </div>
-      )}
 
       {/* MODAL NOVA SESSÃO */}
       <AddSessionModal

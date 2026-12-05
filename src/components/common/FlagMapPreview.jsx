@@ -6,7 +6,7 @@ import { getFlagUrl } from "../../utils/countryFlag";
 import "./FlagMapPreview.css";
 
 // =========================
-// PRÉVIA DO MAPA DE BANDEIRAS (topo de Sessões)
+// PRÉVIA DO MAPA DE BANDEIRAS (fim da página Sessões)
 // =========================
 // Mesma ordenação da versão completa (Perfil): desbloqueados primeiro (mais
 // sessões -> menos), depois bloqueados — só uma amostra, sem os ~67 países.
@@ -29,7 +29,17 @@ const FlagMapPreview = ({ countryProgress, loading }) => {
   return (
     <section className="flag-map-preview">
       <div className="flag-map-preview-header">
-        <h3>{t("dashboardPage.flagMap.title")}</h3>
+        <div className="flag-map-preview-heading">
+          <h2>{t("dashboardPage.flagMap.title")}</h2>
+          {!loading && (
+            <span className="flag-map-preview-count">
+              {t("dashboardPage.flagMap.count", {
+                count: unlocked.length,
+                total: COUNTRIES.length,
+              })}
+            </span>
+          )}
+        </div>
         <Link to="/profile?scrollTo=mapa-bandeiras">{t("dashboardPage.flagMap.viewAll")}</Link>
       </div>
       <div className="flag-map-preview-row">

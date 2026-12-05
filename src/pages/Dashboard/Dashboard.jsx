@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { supabase } from "../../services/supabaseClient";
@@ -12,12 +12,15 @@ import SuggestedPeople from "./SuggestedPeople";
 import { LogSessionCard, SurveyCard } from "./HomeShortcuts";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import PushCard from "../../components/common/PushCard";
+import ProficiencyTestBanner from "../../components/common/ProficiencyTestBanner";
+import { getResourceList } from "../Resources/resourceList";
 import SurveyPopup from "../../components/common/SurveyPopup";
 import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
 import { useHomeData } from "../../hooks/useHomeData";
 import { PenLine } from "lucide-react";
 
 import "./dashboard.css";
+import "../Resources/recursos.css";
 
 // Banner do grupo do WhatsApp ("Toda a comunidade em um só lugar") em
 // stand-by: escondido por enquanto, sem apagar o componente. Para voltar a
@@ -29,8 +32,9 @@ const SHOW_WHATSAPP_BANNER = false;
 // =========================
 // De cima para baixo: avisos → pedido recebido → próxima call + "Bora
 // marcar?" (com a pesquisa e o "Registrar" na pilha da esquerda) →
-// "Comece uma conversa esta semana". Cada bloco só aparece se tiver
-// conteúdo; os números e o Mapa de Bandeiras foram para Sessões e Conexões.
+// "Comece uma conversa esta semana" → teste de nível → balões de recursos.
+// Cada bloco só aparece se tiver conteúdo; os números e o Mapa de Bandeiras
+// foram para Sessões e Conexões.
 const Dashboard = () => {
   const navigate = useNavigate();
   const { t: td } = useTranslation("dashboard");
@@ -237,6 +241,41 @@ const Dashboard = () => {
           waiting={showHomeSkeleton}
           onOpen={openPartner}
         />
+
+        {/* 4. TESTE DE NÍVEL (o mesmo banner da página Recursos) */}
+        <div className="home-proficiency">
+          <ProficiencyTestBanner />
+        </div>
+
+        {/* 5. RECURSOS: os 4 no computador; no celular só Quebra-gelos + link */}
+        <section className="home-resources">
+          <div className="resources-grid home-resources-grid">
+            {getResourceList(td).map((item) => (
+              <div
+                className={`resource-card ${item.themeClass} home-resource-card${item.pdfKey === "quebragelos" ? " home-resource-card--featured" : ""}`}
+                key={item.pdfKey}
+                role="link"
+                tabIndex={0}
+                onClick={() => navigate(`/resources?open=${item.pdfKey}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/resources?open=${item.pdfKey}`);
+                  }
+                }}
+              >
+                <div className="resource-icon-wrapper">
+                  {item.icon}
+                  <h3>{item.title}</h3>
+                </div>
+                <p>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+          <Link className="home-link home-resources-all" to="/resources">
+            {td("home.resources.seeAll")}
+          </Link>
+        </section>
 
       </div>
 

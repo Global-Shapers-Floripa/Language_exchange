@@ -67,6 +67,7 @@ const CallsSection = ({
       onCancel={onCancel}
       onDeclined={setDeclinedProfile}
       onRefresh={onRefresh}
+      onLogSession={onLogSession}
     />
   );
 
