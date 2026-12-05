@@ -28,6 +28,8 @@ import "./PartnerModal.css";
 // openRequestForm: abre já com o formulário do pedido (botão "Convidar pra
 // praticar" do card do Explorar). Só vale na montagem — quem usa passa uma
 // `key` que muda a cada abertura.
+// openCallForm: idem, mas com o formulário "Propor horário" (bloco "Bora
+// marcar?" do Início). Só aparece se a conexão estiver aceita.
 // Códigos de erro de send_connection_request (migration
 // 20261216120000_connection_request_message.sql) → texto da tela
 const SEND_ERROR_KEYS = {
@@ -118,6 +120,7 @@ const PartnerModal = ({
   request,
   hideMessageButton = false,
   openRequestForm = false,
+  openCallForm = false,
 }) => {
   const { t } = useTranslation("constants");
   const { t: tp, i18n } = useTranslation("partners");
@@ -141,7 +144,9 @@ const PartnerModal = ({
   const [canRequest, setCanRequest] = useState(true);
   // Guarda o id do parceiro cujo formulário de call está aberto — ao trocar
   // de parceiro, o formulário volta fechado sozinho, sem precisar de efeito.
-  const [callFormPartnerId, setCallFormPartnerId] = useState(null);
+  const [callFormPartnerId, setCallFormPartnerId] = useState(
+    () => (openCallForm ? partner?.id ?? null : null),
+  );
   const showCallForm = !!partner && callFormPartnerId === partner.id;
   const isDesktop = useIsDesktop();
   const modalRef = useRef(null);

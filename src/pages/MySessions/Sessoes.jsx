@@ -18,15 +18,15 @@ import Swal from "sweetalert2";
 import { useSessions } from "../../hooks/useSessions";
 import { usePendingApprovals } from "../../hooks/usePendingApprovals";
 import { useAcceptedConnections } from "../../hooks/useAcceptedConnections";
-import { useCallInvites } from "../../hooks/useCallInvites";
+import { useCallInvites, callSessionPrefill } from "../../hooks/useCallInvites";
 import { supabase } from "../../services/supabaseClient";
-import { toLocalDateString } from "../../utils/calendar";
 import CallsSection from "../../components/common/CallsSection";
 import PartnerModal from "../../components/common/PartnerModal";
 import AddSessionModal from "../../components/common/AddSessionModal";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import PendingApprovalModal from "../../components/common/PendingApprovalModal";
 import SessionCard, { SessionCardPeople } from "../../components/common/SessionCard";
+import { SessionStatsPills } from "../../components/common/StatsPills";
 
 import "./sessoes.css";
 
@@ -63,9 +63,12 @@ const MySessions = () => {
   // Rota /sessions é montada do zero a cada navegação (troca de rota do
   // react-router), então ler location.state direto no estado inicial já
   // basta — sem precisar de efeito pra sincronizar.
+  // openAddSession: atalho "Registrar" do Início (abre o formulário vazio)
   const [isModalOpen, setIsModalOpen] = useState(
-    () => Boolean(location.state?.preselectedPartnerId),
+    () => Boolean(location.state?.preselectedPartnerId || location.state?.openAddSession),
   );
+  // Muda depois de registrar uma sessão, pra recarregar os números do topo
+  const [statsReloadKey, setStatsReloadKey] = useState(0);
   const [selectedImage, setSelectedImage] = useState(null);
   const [sessionSearch, setSessionSearch] = useState("");
   const [preselectedPartnerId, setPreselectedPartnerId] = useState(
@@ -87,7 +90,7 @@ const MySessions = () => {
 
   // Limpa o state da navegação pra um refresh/voltar não reabrir o modal
   useEffect(() => {
-    if (location.state?.preselectedPartnerId) {
+    if (location.state?.preselectedPartnerId || location.state?.openAddSession) {
       navigate(location.pathname + location.hash, { replace: true, state: {} });
     }
   }, [location, navigate]);
@@ -129,6 +132,7 @@ const MySessions = () => {
     if (refetch) {
       refetch();
     }
+    setStatsReloadKey((key) => key + 1);
     // A sessão nova pode ser a de uma call do lembrete "Vocês praticaram?"
     // — recarrega pra ele sumir
     refetchCalls();
@@ -138,14 +142,7 @@ const MySessions = () => {
   // dados da call (a pessoa ainda pode editar tudo)
   const handleLogSessionFromCall = (invite) => {
     setPreselectedPartnerId(invite.otherProfile?.id || null);
-    setSessionPrefill({
-      date: toLocalDateString(invite.chosen_time),
-      duration: invite.duration_minutes,
-      languages: (invite.languages || "")
-        .split(",")
-        .map((code) => code.trim())
-        .filter(Boolean),
-    });
+    setSessionPrefill(callSessionPrefill(invite));
     setIsModalOpen(true);
   };
 
@@ -188,6 +185,7 @@ const MySessions = () => {
 
     if (result.success) {
       setSelectedSession(null);
+      setStatsReloadKey((key) => key + 1);
     } else {
       setDeleteErrorMessage(result.error);
     }
@@ -309,6 +307,9 @@ const MySessions = () => {
 
   return (
     <DashboardLayout>
+      {/* NÚMEROS (vieram do Início): sessões, horas e países */}
+      <SessionStatsPills reloadKey={statsReloadKey} />
+
       {/* CALLS (convites, próximas calls e lembrete "Vocês praticaram?").
           O contêiner com id existe sempre, mesmo quando a seção não tem nada
           pra mostrar, pra links /sessions#calls não quebrarem. */}

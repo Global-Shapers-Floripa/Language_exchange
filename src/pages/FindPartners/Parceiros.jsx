@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PartnerModal from "../../components/common/PartnerModal";
 import ExplorePartnerCard from "../../components/common/ExplorePartnerCard";
+import { ConnectionStatsPills } from "../../components/common/StatsPills";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ReportIssueModal from "../../components/common/ReportIssueModal";
 import ReportBanner from "../../components/common/ReportBanner";
@@ -733,6 +734,9 @@ const FindPartners = () => {
 
   return (
     <DashboardLayout>
+      {/* NÚMERO DE CONEXÕES (veio do Início) */}
+      <ConnectionStatsPills count={connections.length} loading={!requestsLoaded} />
+
       {/* ========================= */}
       {/* ABAS */}
       {/* ========================= */}

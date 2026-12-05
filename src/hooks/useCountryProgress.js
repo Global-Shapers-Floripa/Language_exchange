@@ -11,7 +11,9 @@ import { useSessionUserId } from "./useSessionUserId";
 // card de stats do Dashboard (só precisa da lista de países distintos)
 // quanto pelo Mapa de Bandeiras (precisa do detalhe: quantas sessões e
 // com quem, por país).
-export const useCountryProgress = () => {
+// reloadKey (opcional): mudar o valor busca de novo (ex.: Sessões, depois de
+// registrar ou apagar uma sessão)
+export const useCountryProgress = (reloadKey = 0) => {
   const { t } = useTranslation("dashboard");
   const userId = useSessionUserId();
   const [countries, setCountries] = useState([]); // [{ code, count, people: [{ name, hub, sessionCount }] }]
@@ -31,7 +33,9 @@ export const useCountryProgress = () => {
 
     const fetchCountryProgress = async () => {
       try {
-        setLoading(true);
+        // Recarga (reloadKey) não volta para "carregando": os números da
+        // tela só trocam quando o valor novo chega
+        if (reloadKey === 0) setLoading(true);
 
         const { data: sessions, error: sessionsError } = await supabase
           .from("sessions")
@@ -97,7 +101,7 @@ export const useCountryProgress = () => {
     };
 
     fetchCountryProgress();
-  }, [t, userId]);
+  }, [t, userId, reloadKey]);
 
   return {
     countries,

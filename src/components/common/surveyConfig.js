@@ -1,7 +1,8 @@
 // =========================
 // PESQUISA DE SATISFAÇÃO
 // =========================
-// Config compartilhada entre SurveyPopup e SurveyBanner. As chaves de storage
+// Config compartilhada entre SurveyPopup e o atalho da pesquisa do Início
+// (HomeShortcuts). As chaves de storage
 // levam um sufixo de versão: numa pesquisa futura, basta trocar o sufixo
 // (e o link) para que todo mundo volte a ver os avisos.
 export const SURVEY_LINK = "https://forms.gle/Pi4v3qvDdFzDbsGp9";
@@ -15,8 +16,6 @@ export const SURVEY_STORAGE_KEYS = {
   popupDismissed: `${SURVEY_VERSION}_popup_dismissed`,
   // sessionStorage: "Agora não"/X/Esc/clique fora — volta no próximo acesso
   popupClosed: `${SURVEY_VERSION}_popup_closed`,
-  // sessionStorage: X do banner — volta no próximo acesso
-  bannerClosed: `${SURVEY_VERSION}_banner_closed`,
 };
 
 // =========================

@@ -178,9 +178,7 @@
   },
   "surveyBanner": {
     "close": "Fechar",
-    "title": "Sua opinião importa!",
-    "text": "Conta pra gente como está sendo sua experiência no Language Exchange. Leva só alguns minutinhos e ajuda a gente a melhorar a plataforma.",
-    "cta": "Dar minha opinião"
+    "title": "Sua opinião importa!"
   },
   "surveyPopup": {
     "title": "Como tá sendo sua experiência?",
@@ -190,27 +188,16 @@
     "dontShowAgain": "Não mostrar mais"
   },
   "dashboardPage": {
-    "loading": "Carregando dashboard...",
     "welcomeSwal": {
       "title": "Bem-vindo(a)!",
       "text": "Para ver seus matches e se conectar, precisamos saber quais idiomas você fala e quais quer aprender.",
       "confirmText": "Configurar Perfil"
     },
     "stats": {
-      "title": "Dashboard",
       "connections": "Conexões",
       "sessionsLogged": "Sessões registradas",
       "hoursPracticed": "Horas praticadas",
       "countriesReached": "Países alcançados"
-    },
-    "cta": {
-      "text": "Realizou uma sessão recentemente?",
-      "button": "Registrar"
-    },
-    "suggestedConnections": {
-      "title": "Conexões Sugeridas",
-      "viewAll": "Ver todos >",
-      "noneFound": "Nenhum parceiro encontrado."
     },
     "flagMap": {
       "title": "Mapa de Bandeiras",
@@ -253,6 +240,44 @@
       "openChat": "Abrir conversa",
       "moreWaiting_one": "+ {{count}} pedido esperando",
       "moreWaiting_other": "+ {{count}} pedidos esperando"
+    }
+  },
+  "home": {
+    "nextCall": {
+      "title": "Sua próxima call",
+      "today": "hoje às {{time}}",
+      "tomorrow": "amanhã às {{time}}",
+      "inDays_one": "daqui a {{count}} dia",
+      "inDays_other": "daqui a {{count}} dias",
+      "startsIn": "começa em {{count}} min",
+      "happeningNow": "Acontecendo agora",
+      "join": "Entrar na call"
+    },
+    "schedule": {
+      "title": "Bora marcar?",
+      "intro_one": "Você tem {{count}} conexão e ainda não praticou com ela",
+      "intro_other": "Você tem {{count}} conexões e ainda não praticou com elas",
+      "connectedDaysAgo_one": "conectados há {{count}} dia",
+      "connectedDaysAgo_other": "conectados há {{count}} dias",
+      "connectedToday": "conectados hoje",
+      "seeAll": "Ver todas ({{count}})"
+    },
+    "suggestions": {
+      "title": "Comece uma conversa esta semana",
+      "subtitle": "As 3 pessoas que mais combinam com você agora",
+      "seeAll": "Ver todas ›"
+    },
+    "tip": {
+      "title": "Dica pra primeira call",
+      "text": "30 minutos já bastam: metade em cada idioma. Leve 3 perguntas e deixe a conversa fluir.",
+      "button": "Ideias de assunto"
+    },
+    "shortcuts": {
+      "logTitle": "Praticou com alguém?",
+      "logText": "Registre a sessão e apareça na Comunidade",
+      "logButton": "Registrar",
+      "surveyText": "2 minutos pra ajudar a melhorar a plataforma",
+      "surveyButton": "Responder"
     }
   },
   "communityPage": {

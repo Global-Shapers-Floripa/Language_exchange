@@ -9,14 +9,14 @@ import { getFlagUrl } from "../../utils/countryFlag";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./explore-partner-card.css";
 
-// Card do Explorar, das "Conexões sugeridas" do Início e de "Minhas
+// Card do Explorar, do "Comece uma conversa esta semana" do Início e de "Minhas
 // conexões".
 //
 // O card inteiro abre o perfil (onOpen). O nome é um botão de verdade (para
 // teclado/leitor de tela); o resto do card só estende a área de clique.
 // O botão de ação não propaga o clique.
 //
-// action (opcional — o Início não tem botão):
+// action (opcional):
 //   { state: "invite" | "pending" | "connected", onClick }
 // onLogSession (opcional, "Minhas conexões"): botão quadrado de calendário
 //   ao lado do principal — abre o registro de sessão com a pessoa.
