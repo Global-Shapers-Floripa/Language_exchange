@@ -162,32 +162,38 @@ const Dashboard = () => {
   const hasScheduleBlock = unpracticed.length > 0;
   const showHomeSkeleton = !currentUser || loadingHome;
 
-  // Pilha da esquerda: card da call (ou "Registrar", se não houver call)
-  // + pesquisa. Sem "Bora marcar?", os dois cards ficam lado a lado.
+  // Três jeitos de montar a linha (no celular tudo empilha):
+  // - com "Bora marcar?": esquerda (40%) = call ou "Registrar" (cresce para
+  //   igualar a altura) + faixa da pesquisa; direita (60%) = "Bora marcar?";
+  // - sem ele, com call: call na linha inteira e a faixa da pesquisa embaixo;
+  // - sem ele e sem call: "Registrar" e pesquisa, duas faixas lado a lado.
   let actionRow;
   if (showHomeSkeleton) {
     actionRow = (
-      <div className="home-action-row">
+      <div className="home-action-row home-action-row--split">
         <div className="home-skeleton home-skeleton--block" />
         <div className="home-skeleton home-skeleton--block" />
       </div>
     );
   } else {
-    actionRow = (
-      <div className={`home-action-row${hasScheduleBlock ? "" : " home-action-row--single"}`}>
-        <div className="home-left-stack">
-          {hasCallBlock ? (
-            <NextCallCard
-              nextCall={nextCall}
-              pendingPractice={pendingPractice}
-              onRefresh={refreshHome}
-            />
-          ) : (
-            <LogSessionCard />
-          )}
-          <SurveyCard onAnswered={handleSurveyAnswered} />
-        </div>
-        {hasScheduleBlock && (
+    const topCard = hasCallBlock ? (
+      <NextCallCard
+        nextCall={nextCall}
+        pendingPractice={pendingPractice}
+        onRefresh={refreshHome}
+      />
+    ) : (
+      <LogSessionCard />
+    );
+    const surveyCard = <SurveyCard onAnswered={handleSurveyAnswered} />;
+
+    if (hasScheduleBlock) {
+      actionRow = (
+        <div className="home-action-row home-action-row--split">
+          <div className="home-left-stack">
+            {topCard}
+            {surveyCard}
+          </div>
           <div className="home-schedule-slot">
             <ScheduleCard
               connections={unpracticed}
@@ -195,9 +201,18 @@ const Dashboard = () => {
               onPropose={(profile) => openPartner(profile, { withCallForm: true })}
             />
           </div>
-        )}
-      </div>
-    );
+        </div>
+      );
+    } else {
+      actionRow = (
+        <div
+          className={`home-action-row ${hasCallBlock ? "home-action-row--full" : "home-action-row--strips"}`}
+        >
+          {topCard}
+          {surveyCard}
+        </div>
+      );
+    }
   }
 
   return (

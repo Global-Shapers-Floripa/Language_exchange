@@ -14,6 +14,9 @@ import { formatCallDate } from "../../utils/calendar";
 //   {nome}?" — tem prioridade e ocupa o lugar da próxima call.
 // - nextCall: próxima call confirmada (até 1 h depois de começar).
 // Os dois vêm de useHomeData. Datas sempre no fuso de quem vê.
+// Layout: duas partes lado a lado (esquerda = título + pessoa; direita =
+// data/hora, texto relativo e botões), empilhadas quando o card tem menos de
+// ~460px (container query em dashboard.css).
 
 // O texto relativo ("começa em 10 min") anda sozinho com a página aberta
 const CLOCK_TICK_MS = 30_000;
@@ -95,47 +98,53 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh }) => {
 
     return (
       <section className="home-next-call">
-        <p className="home-kicker home-kicker--on-dark">{t("home.nextCall.title")}</p>
-        <div className="home-next-call-person">
-          <PersonAvatar
-            photoUrl={person?.photo_url}
-            seed={person?.id}
-            name={person?.full_name}
-            size={36}
-          />
-          <div>
-            <strong className="home-next-call-question">
-              {tp("calls.didYouPractice", { name: firstName(person?.full_name) })}
-            </strong>
-            <span className="home-next-call-meta">
-              {`${formatCallDate(pendingPractice.chosen_time, locale)} · ${meta}`}
-            </span>
+        <div className="home-next-call-body">
+          <div className="home-next-call-main">
+            <p className="home-kicker home-kicker--on-dark">{t("home.nextCall.title")}</p>
+            <div className="home-next-call-person">
+              <PersonAvatar
+                photoUrl={person?.photo_url}
+                seed={person?.id}
+                name={person?.full_name}
+                size={36}
+              />
+              <div>
+                <strong className="home-next-call-question">
+                  {tp("calls.didYouPractice", { name: firstName(person?.full_name) })}
+                </strong>
+                <span className="home-next-call-meta">
+                  {`${formatCallDate(pendingPractice.chosen_time, locale)} · ${meta}`}
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="home-next-call-actions">
-          <button
-            type="button"
-            className="btn home-btn-orange"
-            onClick={handleLogSession}
-            disabled={savingOutcome}
-          >
-            <FilePlus size={16} aria-hidden="true" />
-            {tp("calls.logSession")}
-          </button>
-          <button
-            type="button"
-            className="btn home-btn-outline-light"
-            onClick={() =>
-              promptNotPracticed(pendingPractice, tp, {
-                onSaving: setSavingOutcome,
-                onRefresh,
-              })
-            }
-            disabled={savingOutcome}
-          >
-            <CircleSlash size={16} aria-hidden="true" />
-            {tp("calls.notPracticed")}
-          </button>
+          <div className="home-next-call-side">
+            <div className="home-next-call-actions">
+              <button
+                type="button"
+                className="btn home-btn-orange"
+                onClick={handleLogSession}
+                disabled={savingOutcome}
+              >
+                <FilePlus size={16} aria-hidden="true" />
+                {tp("calls.logSession")}
+              </button>
+              <button
+                type="button"
+                className="btn home-btn-outline-light"
+                onClick={() =>
+                  promptNotPracticed(pendingPractice, tp, {
+                    onSaving: setSavingOutcome,
+                    onRefresh,
+                  })
+                }
+                disabled={savingOutcome}
+              >
+                <CircleSlash size={16} aria-hidden="true" />
+                {tp("calls.notPracticed")}
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     );
@@ -162,59 +171,65 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh }) => {
 
   return (
     <section className="home-next-call">
-      <p className="home-kicker home-kicker--on-dark">{t("home.nextCall.title")}</p>
-      <div className="home-next-call-person">
-        <PersonAvatar
-          photoUrl={person?.photo_url}
-          seed={person?.id}
-          name={person?.full_name}
-          size={36}
-        />
-        <div>
-          <strong className="home-next-call-name">{person?.full_name}</strong>
-          <span className="home-next-call-meta">{meta}</span>
+      <div className="home-next-call-body">
+        <div className="home-next-call-main">
+          <p className="home-kicker home-kicker--on-dark">{t("home.nextCall.title")}</p>
+          <div className="home-next-call-person">
+            <PersonAvatar
+              photoUrl={person?.photo_url}
+              seed={person?.id}
+              name={person?.full_name}
+              size={36}
+            />
+            <div>
+              <strong className="home-next-call-name">{person?.full_name}</strong>
+              <span className="home-next-call-meta">{meta}</span>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div className="home-next-call-when">
-        <span className="home-next-call-date">{formatBigDate(start, locale)}</span>
-        <span
-          className={`home-next-call-relative${msToStart <= 0 ? " home-next-call-relative--live" : ""}`}
-        >
-          {relative}
-        </span>
-      </div>
+        <div className="home-next-call-side">
+          <div className="home-next-call-when">
+            <span className="home-next-call-date">{formatBigDate(start, locale)}</span>
+            <span
+              className={`home-next-call-relative${msToStart <= 0 ? " home-next-call-relative--live" : ""}`}
+            >
+              {relative}
+            </span>
+          </div>
 
-      <div className="home-next-call-actions">
-        {nextCall.meeting_link ? (
-          <a
-            className="btn home-btn-orange"
-            href={nextCall.meeting_link}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Video size={16} aria-hidden="true" />
-            {t("home.nextCall.join")}
-          </a>
-        ) : (
-          <button
-            type="button"
-            className="btn home-btn-orange"
-            onClick={() => navigate("/sessions#calls")}
-          >
-            <Video size={16} aria-hidden="true" />
-            {t("home.nextCall.join")}
-          </button>
-        )}
-        <button
-          type="button"
-          className="btn home-btn-outline-light"
-          onClick={() => navigate(`/messages/${person?.id}`)}
-          disabled={!person?.id}
-        >
-          <MessageCircle size={16} aria-hidden="true" />
-          {tp("card.actions.chat")}
-        </button>
+          <div className="home-next-call-actions">
+            {nextCall.meeting_link ? (
+              <a
+                className="btn home-btn-orange"
+                href={nextCall.meeting_link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Video size={16} aria-hidden="true" />
+                {t("home.nextCall.join")}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="btn home-btn-orange"
+                onClick={() => navigate("/sessions#calls")}
+              >
+                <Video size={16} aria-hidden="true" />
+                {t("home.nextCall.join")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn home-btn-outline-light"
+              onClick={() => navigate(`/messages/${person?.id}`)}
+              disabled={!person?.id}
+            >
+              <MessageCircle size={16} aria-hidden="true" />
+              {tp("card.actions.chat")}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

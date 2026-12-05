@@ -106,18 +106,33 @@ INÍCIO: PEÇAS COMUNS
 2. LINHA "PRÓXIMA CALL" + "BORA MARCAR?"
 ========================= */
 .home-action-row {
-  display: grid;
-  grid-template-columns: 38fr 62fr;
-  align-items: stretch;
-  gap: 16px;
+  gap: 12px 16px;
   margin-bottom: 8px;
 }
 
-.home-action-row--single {
-  grid-template-columns: 1fr;
+/* Com "Bora marcar?": esquerda 40% / direita 60%, as duas colunas terminam
+   na mesma altura (a linha estica as duas) */
+.home-action-row--split {
+  display: grid;
+  grid-template-columns: 40fr 60fr;
+  align-items: stretch;
 }
 
-/* Pilha da esquerda: card da call (ou "Registrar") + pesquisa */
+/* Sem "Bora marcar?", com call: call na linha inteira, pesquisa embaixo */
+.home-action-row--full {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sem "Bora marcar?" e sem call: duas faixas lado a lado, altura natural */
+.home-action-row--strips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+/* Pilha da esquerda: card de cima (call ou "Registrar") absorve a diferença
+   de altura; a faixa da pesquisa fica com a altura natural */
 .home-left-stack {
   display: flex;
   flex-direction: column;
@@ -125,19 +140,15 @@ INÍCIO: PEÇAS COMUNS
   min-width: 0;
 }
 
-/* Sem "Bora marcar?": os dois cards lado a lado, ocupando a linha */
-.home-action-row--single .home-left-stack {
-  flex-direction: row;
+.home-left-stack > :first-child {
+  flex: 1 1 auto;
 }
 
-.home-action-row--single .home-left-stack > * {
-  flex: 1 1 0;
-  min-width: 0;
+.home-left-stack > .home-shortcut--survey {
+  flex: 0 0 auto;
 }
 
-/* Coluna da direita: altura natural (no máximo 3 pessoas, ninguém cortado).
-   A linha estica os dois lados até a maior altura; na pilha da esquerda,
-   quem cresce é o card de baixo (pesquisa), com o conteúdo centralizado. */
+/* Coluna da direita: altura natural (no máximo 3 pessoas, ninguém cortado) */
 .home-schedule-slot {
   display: flex;
   min-width: 0;
@@ -147,19 +158,68 @@ INÍCIO: PEÇAS COMUNS
   flex: 1;
 }
 
-.home-action-row:not(.home-action-row--single) .home-left-stack > :last-child {
-  flex: 1 1 auto;
-}
-
 /* 2a. Sua próxima call */
 .home-next-call {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  box-sizing: border-box;
   padding: 16px 18px;
   border-radius: 18px;
   background: #0b2a45;
   color: #fff;
+  /* As duas partes se arrumam pela largura do próprio card */
+  container-type: inline-size;
+}
+
+/* Duas partes lado a lado: esquerda (título + pessoa) e direita (data,
+   relativo, botões). Se o card crescer na altura, o conteúdo se distribui
+   (topo e base de cada parte), sem buraco no meio. */
+.home-next-call-body {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 12px 20px;
+}
+
+.home-next-call-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-next-call-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.home-next-call-side .home-next-call-actions {
+  justify-content: flex-end;
+}
+
+/* Card estreito (< ~460px): empilha, tudo alinhado à esquerda */
+@container (max-width: 460px) {
+  .home-next-call-body {
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .home-next-call-side {
+    align-items: flex-start;
+    text-align: left;
+    flex-shrink: 1;
+  }
+
+  .home-next-call-side .home-next-call-actions {
+    justify-content: flex-start;
+  }
 }
 
 .home-next-call .home-kicker {
@@ -197,11 +257,11 @@ INÍCIO: PEÇAS COMUNS
   color: #c9d4ea;
 }
 
+/* Data/hora grande com o texto relativo embaixo */
 .home-next-call-when {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .home-next-call-date {
@@ -395,26 +455,38 @@ INÍCIO: PEÇAS COMUNS
 }
 
 /* =========================
-ATALHOS DA PILHA (Registrar, pesquisa)
+FAIXAS DE ATALHO (Registrar, pesquisa)
 ========================= */
+/* Faixa baixa (~64px): ícone + textos à esquerda, botão à direita, numa
+   linha só. Só cresce quando é o card de cima da pilha (ver .home-left-stack);
+   aí o conteúdo fica centralizado na vertical. */
 .home-shortcut {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 12px;
+  gap: 12px;
   box-sizing: border-box;
-  padding: 14px 18px;
+  min-height: 64px;
+  padding: 12px 16px;
   border-radius: 16px;
   background: #fff;
   border: 1px solid #e8edf5;
 }
 
+.home-shortcut-icon {
+  flex-shrink: 0;
+  color: var(--brand-orange, #ff8400);
+}
+
 .home-shortcut-text {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.home-shortcut > .btn {
+  flex-shrink: 0;
 }
 
 .home-shortcut-text strong {
@@ -532,19 +604,28 @@ RESPONSIVO
   }
 }
 
+/* Celular/tablet: tudo empilhado, altura natural, sem igualar alturas */
 @media (max-width: 900px) {
-  .home-action-row {
-    grid-template-columns: 1fr;
+  .home-action-row--split,
+  .home-action-row--strips {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .home-action-row:not(.home-action-row--single) .home-left-stack > :last-child {
+  .home-left-stack > :first-child {
     flex: 0 0 auto;
   }
 }
 
 @media (max-width: 768px) {
   .home-next-call-date {
-    font-size: 1.8rem;
+    font-size: 1.4rem;
+  }
+
+  /* Faixa muito estreita: o botão desce para a linha de baixo */
+  .home-shortcut {
+    flex-wrap: wrap;
   }
 
   .home-schedule-row {
@@ -587,10 +668,6 @@ RESPONSIVO
     flex: 0 0 46%;
     min-width: 150px;
     scroll-snap-align: start;
-  }
-
-  .home-action-row--single .home-left-stack {
-    flex-direction: column;
   }
 
   /* Recursos: só o Quebra-gelos + link */
