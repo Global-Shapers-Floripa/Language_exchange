@@ -74,7 +74,7 @@ const FindPartners = () => {
   const [requestsLoaded, setRequestsLoaded] = useState(false);
 
   const [selectedPartner, setSelectedPartner] = useState(null);
-  // "Convidar pra praticar": o modal abre já com o formulário do pedido.
+  // "Praticar juntos": o modal abre já com o formulário do pedido.
   // modalOpenCount vira a `key` do modal (remonta a cada abertura).
   const [openWithRequestForm, setOpenWithRequestForm] = useState(false);
   const [modalOpenCount, setModalOpenCount] = useState(0);

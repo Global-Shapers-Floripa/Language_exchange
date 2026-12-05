@@ -80,8 +80,8 @@ test.describe("Conexões", () => {
           .locator(".partners-grid .explore-card")
           .filter({ hasText: TEST_PARTNER_NAME });
         await expect(partnerCard).toBeVisible();
-        // "Convidar pra praticar" abre o perfil já com o formulário do pedido
-        await partnerCard.getByRole("button", { name: "Convidar pra praticar" }).click();
+        // "Praticar juntos" abre o perfil já com o formulário do pedido
+        await partnerCard.getByRole("button", { name: "Praticar juntos" }).click();
 
         const modal = page.locator(".partner-modal");
         await expect(modal).toBeVisible();
