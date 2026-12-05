@@ -1,6 +1,5 @@
 {
   "card": {
-    "perfectMatch": "Match Perfeito",
     "removeFavorite": "Remover dos favoritos",
     "addFavorite": "Favoritar conexão",
     "matchScoreTooltip": "A compatibilidade é calculada com base nos idiomas que você fala, idiomas que deseja aprender e proximidade de hub.",
@@ -10,58 +9,40 @@
     "speaks": "Fala",
     "learns": "Aprende",
     "notInformed": "Não informado",
-    "flagAlt": "Bandeira {{country}}",
     "actions": {
-      "data": "Dados",
       "pending": "Pendente",
-      "session": "Sessão",
-      "message": "Mensagem",
       "invite": "Praticar juntos",
-      "chat": "Conversar"
+      "chat": "Conversar",
+      "logSession": "Registrar sessão"
     }
   },
   "modal": {
-    "hubLabel": "HUB",
+    "close": "Fechar",
     "about": "Sobre",
     "speaksTitle": "Idiomas que fala",
     "learnsTitle": "Idiomas que aprende",
     "interestsTitle": "Interesses",
     "actions": {
       "accept": "Aceitar",
-      "decline": "Recusar",
       "processing": "Processando...",
-      "requestConnection": "Solicitar Conexão",
       "sending": "Enviando...",
-      "cancelRequest": "Cancelar Solicitação",
+      "cancelRequest": "Cancelar pedido",
       "cancelling": "Cancelando...",
       "undoConnection": "Desfazer conexão",
       "undoing": "Desfazendo...",
-      "message": "Mensagem"
+      "notNow": "Agora não"
     },
-    "review": {
-      "title": "Solicitação de Conexão",
-      "description": "{{name}} quer se conectar com você. Se você aceitar, a conversa de vocês começa no chat."
-    },
-    "connect": {
-      "title": "Comece com uma mensagem",
-      "text": "Mande um pedido de conexão com uma mensagem de apresentação. Se {{name}} aceitar, ela abre a conversa de vocês no chat."
-    },
-    "pending": {
-      "title": "Solicitação Pendente",
-      "sentText": "Você enviou um pedido para {{name}}. Assim que for aceito, sua mensagem abre a conversa de vocês no chat.",
-      "receivedText": "{{name}} enviou uma solicitação para você. Acesse o painel de Conexões para aceitar."
+    "status": {
+      "sentWaiting": "Pedido enviado · aguardando",
+      "yourMessage": "Sua mensagem:",
+      "receivedTitle": "{{name}} te mandou um pedido"
     },
     "unavailable": {
       "title": "Pedido indisponível",
       "text": "No momento não é possível enviar um pedido de conexão para {{name}}."
     },
     "connected": {
-      "title": "Vocês estão conectados",
-      "text": "A conversa com {{name}} acontece pelo chat: é lá que vocês combinam a primeira call."
-    },
-    "contact": {
-      "nextStepsPrefix": "Combinem um horário pelo chat e realizem a sessão de prática. Depois, volte na plataforma para registrar essa sessão na tela de",
-      "nextStepsSessionsLabel": "Sessões"
+      "title": "Vocês estão conectados"
     },
     "decline": {
       "title": "Recusar o pedido de {{name}}?",

@@ -96,12 +96,6 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
-.card--partner {
-  border-color: #e9ebf8;
-  border-radius: 15px;
-  padding: 15px;
-}
-
 .card--stat {
   border-color: #e7e5e4;
   border-radius: 20px;

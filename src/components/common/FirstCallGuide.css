@@ -50,9 +50,8 @@
   line-height: 1.5;
 }
 
-/* Mesmo vazamento de display:flex/justify-content do
-   .partner-modal-contact-section p — reforça o alinhamento à esquerda. */
-.partner-modal-contact-section .first-call-format {
+/* Linha do formato da call (ícone + texto, alinhada à esquerda) */
+.partner-modal .first-call-format {
   display: flex;
   justify-content: flex-start;
   align-items: flex-start;

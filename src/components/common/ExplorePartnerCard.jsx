@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Clock, MessageCircle, MessageSquare } from "lucide-react";
+import { CalendarPlus, Clock, MessageCircle, MessageSquare, Star } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries";
 import { getLanguageCodeByName } from "../../constants/languages";
 import PersonAvatar from "./PersonAvatar";
@@ -9,8 +9,8 @@ import { getFlagUrl } from "../../utils/countryFlag";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./explore-partner-card.css";
 
-// Card do Explorar e das "Conexões sugeridas" do Início (o compacto de
-// "Minhas conexões" continua sendo o PartnerCard).
+// Card do Explorar, das "Conexões sugeridas" do Início e de "Minhas
+// conexões".
 //
 // O card inteiro abre o perfil (onOpen). O nome é um botão de verdade (para
 // teclado/leitor de tela); o resto do card só estende a área de clique.
@@ -18,6 +18,10 @@ import "./explore-partner-card.css";
 //
 // action (opcional — o Início não tem botão):
 //   { state: "invite" | "pending" | "connected", onClick }
+// onLogSession (opcional, "Minhas conexões"): botão quadrado de calendário
+//   ao lado do principal — abre o registro de sessão com a pessoa.
+// favorite (opcional, "Minhas conexões"): { active, onToggle } — estrela no
+//   canto superior esquerdo da foto (o selo de match fica no direito).
 const MAX_LANGUAGES = 2;
 
 // Idiomas que combinam comigo primeiro, o resto na ordem atual. `matches`
@@ -30,7 +34,7 @@ const orderByMatch = (languages, matches) => {
   ];
 };
 
-const ExplorePartnerCard = ({ partner, onOpen, action }) => {
+const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite }) => {
   const { t } = useTranslation("constants");
   const { t: tp } = useTranslation("partners");
 
@@ -125,6 +129,22 @@ const ExplorePartnerCard = ({ partner, onOpen, action }) => {
           clickable={false}
         />
 
+        {favorite && (
+          <button
+            type="button"
+            className="explore-card-favorite"
+            aria-pressed={favorite.active}
+            aria-label={favorite.active ? tp("card.removeFavorite") : tp("card.addFavorite")}
+            title={favorite.active ? tp("card.removeFavorite") : tp("card.addFavorite")}
+            onClick={(e) => {
+              e.stopPropagation();
+              favorite.onToggle();
+            }}
+          >
+            <Star size={15} aria-hidden="true" fill={favorite.active ? "currentColor" : "none"} />
+          </button>
+        )}
+
         {typeof partner.matchScore === "number" && (
           <span className="explore-card-match" title={tp("card.matchScoreTooltip")}>
             {tp("card.matchScore", { score: partner.matchScore })}
@@ -162,7 +182,25 @@ const ExplorePartnerCard = ({ partner, onOpen, action }) => {
 
         {lookingFor && <LookingForQuote text={lookingFor} clamp />}
 
-        {action && <div className="explore-card-footer">{renderAction()}</div>}
+        {action && (
+          <div className="explore-card-footer">
+            {renderAction()}
+            {onLogSession && (
+              <button
+                type="button"
+                className="explore-card-icon-btn"
+                aria-label={tp("card.actions.logSession")}
+                title={tp("card.actions.logSession")}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLogSession();
+                }}
+              >
+                <CalendarPlus size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

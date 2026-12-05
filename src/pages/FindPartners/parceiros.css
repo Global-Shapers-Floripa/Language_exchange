@@ -52,7 +52,7 @@
   padding: 0;
   margin: 0;
   display: grid;
-  /* Cards compactos (PartnerCard compact): mais cards por linha */
+  /* Mesmo card do Explorar (ExplorePartnerCard), colunas de 190px */
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 12px;
 }

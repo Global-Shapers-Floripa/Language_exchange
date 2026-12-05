@@ -269,7 +269,7 @@
   font-weight: 600;
 }
 
-/* Mesmas cores das tags de "Fala"/"Aprende" do PartnerCard (partner-card.css)
+/* Mesmas cores das tags de "Fala"/"Aprende" do card de perfil (explore-partner-card.css)
    e de interesses (tokens de --color-tag-purple em index.css) — reforça a
    mesma identidade visual em toda a base */
 .view-tag--orange {

@@ -37,6 +37,6 @@ export const formatLanguageString = (items) => {
 // LABEL PARA BADGE
 // =========================
 // Usado por todo componente que exibe idioma+nível num único badge
-// (PartnerCard, PartnerModal, EditProfile, Admin).
+// (ExplorePartnerCard, PartnerModal, EditProfile, Admin).
 export const formatLanguageLabel = ({ name, level }) =>
   level ? `${name} · ${level}` : name;
