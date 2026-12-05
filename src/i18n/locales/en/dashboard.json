@@ -252,7 +252,10 @@
       "inDays_other": "in {{count}} days",
       "startsIn": "starts in {{count}} min",
       "happeningNow": "Happening now",
-      "join": "Join call"
+      "join": "Join",
+      "log": "Log it",
+      "createLink": "Create Meet link",
+      "cancel": "Cancel"
     },
     "schedule": {
       "title": "Ready to schedule?",
@@ -262,6 +265,10 @@
       "connectedDaysAgo_other": "connected {{count}} days ago",
       "connectedToday": "connected today",
       "seeAll": "See all ({{count}})"
+    },
+    "level": {
+      "title": "Want to know your level?",
+      "text": "Find out in a few minutes"
     },
     "suggestions": {
       "title": "Start a conversation this week",

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import { calculateMatch } from "../../services/matchService";
 import { getLanguageCodeByName } from "../../constants/languages";
@@ -12,14 +12,16 @@ import { parseLanguageString } from "../../utils/languageLevel";
 // =========================
 // Conexões aceitas sem nenhuma sessão registrada (em qualquer direção) e
 // sem call confirmada no futuro — a lista vem pronta de useHomeData, mais
-// recentes primeiro. Mostra até 3; o resto fica no "Ver todas".
-const MAX_ROWS = 3;
+// recentes primeiro. Mostra no máximo 2; o resto fica no "Ver todas".
+// "Conversar" abre o chat com a pessoa (como em "Minhas conexões").
+const MAX_ROWS = 2;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const ScheduleCard = ({ connections, myProfile, onPropose }) => {
+const ScheduleCard = ({ connections, myProfile }) => {
+  const navigate = useNavigate();
   const { t } = useTranslation("dashboard");
   const { t: tc } = useTranslation("constants");
-  const { t: tm } = useTranslation("messages");
+  const { t: tp } = useTranslation("partners");
   // "Agora" fixo da montagem — basta para contar dias
   const [now] = useState(() => Date.now());
 
@@ -83,11 +85,11 @@ const ScheduleCard = ({ connections, myProfile, onPropose }) => {
               </div>
               <button
                 type="button"
-                className="btn home-btn-propose"
-                onClick={() => onPropose(profile)}
+                className="btn home-btn-chat"
+                onClick={() => navigate(`/messages/${profile.id}`)}
               >
-                <CalendarPlus size={15} aria-hidden="true" />
-                {tm("proposeTime")}
+                <MessageCircle size={15} aria-hidden="true" />
+                {tp("card.actions.chat")}
               </button>
             </li>
           );

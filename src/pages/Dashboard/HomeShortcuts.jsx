@@ -1,65 +1,104 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ExternalLink, FilePlus, MessageSquareHeart, NotebookPen } from "lucide-react";
+import { ExternalLink, FilePlus, GraduationCap, MessageSquareHeart, NotebookPen } from "lucide-react";
 import { SURVEY_LINK, markSurveyAnswered } from "../../components/common/surveyConfig";
+import { PROFICIENCY_TEST_LINK } from "../../components/common/proficiencyTest";
 
 // =========================
-// FAIXAS DE ATALHO (Início)
+// FAIXAS DO INÍCIO ("Registrar", nível, pesquisa)
 // =========================
-// Faixa baixa: ícone + título + subtítulo à esquerda, botão à direita.
-// Altura natural — quem decide se ela cresce é o CSS da linha (só o
-// "Registrar" cresce, e só quando é o card de cima ao lado do "Bora marcar?").
-// LogSessionCard: só quando não há call (ocupa o lugar do card azul).
-// SurveyCard: sempre — não some depois de responder; o clique só marca a
-// pesquisa como respondida, pra o pop-up automático não voltar.
+// Um padrão só para as três: ícone laranja + título + subtítulo à esquerda,
+// botão pequeno à direita. A altura vem da linha (Dashboard): cada item cresce
+// para as duas metades terminarem juntas, com o conteúdo centralizado.
 
+const Strip = ({ className, icon, title, text, action }) => (
+  <div className={`home-shortcut ${className}`}>
+    {React.createElement(icon, { size: 22, className: "home-shortcut-icon", "aria-hidden": true })}
+    <div className="home-shortcut-text">
+      <strong>{title}</strong>
+      <span>{text}</span>
+    </div>
+    {action}
+  </div>
+);
+
+// "Praticou com alguém?" — só quando não há call
 export const LogSessionCard = () => {
   const navigate = useNavigate();
   const { t } = useTranslation("dashboard");
 
   return (
-    <div className="home-shortcut home-shortcut--log">
-      <NotebookPen size={22} className="home-shortcut-icon" aria-hidden="true" />
-      <div className="home-shortcut-text">
-        <strong>{t("home.shortcuts.logTitle")}</strong>
-        <span>{t("home.shortcuts.logText")}</span>
-      </div>
-      <button
-        type="button"
-        className="btn home-btn-orange"
-        onClick={() => navigate("/sessions", { state: { openAddSession: true } })}
-      >
-        <FilePlus size={16} aria-hidden="true" />
-        {t("home.shortcuts.logButton")}
-      </button>
-    </div>
+    <Strip
+      className="home-shortcut--log"
+      icon={NotebookPen}
+      title={t("home.shortcuts.logTitle")}
+      text={t("home.shortcuts.logText")}
+      action={
+        <button
+          type="button"
+          className="btn home-btn-orange home-btn-sm"
+          onClick={() => navigate("/sessions", { state: { openAddSession: true } })}
+        >
+          <FilePlus size={14} aria-hidden="true" />
+          {t("home.shortcuts.logButton")}
+        </button>
+      }
+    />
   );
 };
 
+// "Quer saber seu nível?" — mesmo destino do banner da página Recursos
+export const ProficiencyCard = () => {
+  const { t } = useTranslation("dashboard");
+
+  return (
+    <Strip
+      className="home-shortcut--level"
+      icon={GraduationCap}
+      title={t("home.level.title")}
+      text={t("home.level.text")}
+      action={
+        <a
+          className="btn home-btn-navy home-btn-sm"
+          href={PROFICIENCY_TEST_LINK}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("resourcesPage.proficiencyTestBanner.cta")}
+          <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      }
+    />
+  );
+};
+
+// "Sua opinião importa" — sempre; o clique só marca a pesquisa como
+// respondida, pra o pop-up automático não voltar
 export const SurveyCard = ({ onAnswered }) => {
   const { t } = useTranslation("dashboard");
 
   return (
-    <div className="home-shortcut home-shortcut--survey">
-      <MessageSquareHeart size={22} className="home-shortcut-icon" aria-hidden="true" />
-      <div className="home-shortcut-text">
-        <strong>{t("surveyBanner.title")}</strong>
-        <span>{t("home.shortcuts.surveyText")}</span>
-      </div>
-      <a
-        className="btn home-btn-navy"
-        href={SURVEY_LINK}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => {
-          markSurveyAnswered();
-          onAnswered?.();
-        }}
-      >
-        {t("home.shortcuts.surveyButton")}
-        <ExternalLink size={15} aria-hidden="true" />
-      </a>
-    </div>
+    <Strip
+      className="home-shortcut--survey"
+      icon={MessageSquareHeart}
+      title={t("surveyBanner.title")}
+      text={t("home.shortcuts.surveyText")}
+      action={
+        <a
+          className="btn home-btn-navy home-btn-sm"
+          href={SURVEY_LINK}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            markSurveyAnswered();
+            onAnswered?.();
+          }}
+        >
+          {t("home.shortcuts.surveyButton")}
+          <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      }
+    />
   );
 };

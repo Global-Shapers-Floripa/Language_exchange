@@ -49,7 +49,7 @@ INÍCIO: PEÇAS COMUNS
 .home-btn-orange,
 .home-btn-outline-light,
 .home-btn-navy,
-.home-btn-propose,
+.home-btn-chat,
 .home-btn-tip {
   display: inline-flex;
   align-items: center;
@@ -103,176 +103,153 @@ INÍCIO: PEÇAS COMUNS
 }
 
 /* =========================
-2. LINHA "PRÓXIMA CALL" + "BORA MARCAR?"
+2. PRIMEIRA LINHA: DUAS METADES IGUAIS
 ========================= */
+/* As duas metades esticam até a mais alta; dentro de cada uma os itens
+   empilham e crescem juntos (flex: 1), com o conteúdo centralizado na
+   vertical — sem buraco no fim de nenhuma delas. */
 .home-action-row {
-  gap: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
   margin-bottom: 8px;
 }
 
-/* Com "Bora marcar?": esquerda 40% / direita 60%, as duas colunas terminam
-   na mesma altura (a linha estica as duas) */
-.home-action-row--split {
-  display: grid;
-  grid-template-columns: 40fr 60fr;
-  align-items: stretch;
-}
-
-/* Sem "Bora marcar?", com call: call na linha inteira, pesquisa embaixo */
-.home-action-row--full {
+.home-half {
   display: flex;
   flex-direction: column;
-}
-
-/* Sem "Bora marcar?" e sem call: duas faixas lado a lado, altura natural */
-.home-action-row--strips {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-}
-
-/* Pilha da esquerda: card de cima (call ou "Registrar") absorve a diferença
-   de altura; a faixa da pesquisa fica com a altura natural */
-.home-left-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
-.home-left-stack > :first-child {
+.home-half > * {
   flex: 1 1 auto;
 }
 
-.home-left-stack > .home-shortcut--survey {
-  flex: 0 0 auto;
+/* Botões pequenos (card da call e faixas) */
+.home-btn-sm {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 9px;
 }
 
-/* Coluna da direita: altura natural (no máximo 3 pessoas, ninguém cortado) */
-.home-schedule-slot {
-  display: flex;
-  min-width: 0;
+.home-icon-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  box-sizing: border-box;
 }
 
-.home-schedule-slot > .home-schedule {
-  flex: 1;
+.home-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
-/* 2a. Sua próxima call */
+.home-text-btn {
+  margin-left: auto;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: #f9b8ae;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.home-text-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 2a. Sua próxima call (compacta / alta) */
 .home-next-call {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 12px;
   box-sizing: border-box;
-  padding: 16px 18px;
+  padding: 14px 16px;
   border-radius: 18px;
   background: #0b2a45;
   color: #fff;
-  /* As duas partes se arrumam pela largura do próprio card */
-  container-type: inline-size;
 }
 
-/* Duas partes lado a lado: esquerda (título + pessoa) e direita (data,
-   relativo, botões). Se o card crescer na altura, o conteúdo se distribui
-   (topo e base de cada parte), sem buraco no meio. */
-.home-next-call-body {
-  flex: 1 1 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: 12px 20px;
+.home-next-call--tall {
+  gap: 18px;
+  padding: 20px;
 }
 
-.home-next-call-main {
+/* Linha de cima: foto | rótulo + nome · idioma · duração | data */
+.home-next-call-top {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.home-next-call-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.home-next-call-side .home-next-call-actions {
-  justify-content: flex-end;
-}
-
-/* Card estreito (< ~460px): empilha, tudo alinhado à esquerda */
-@container (max-width: 460px) {
-  .home-next-call-body {
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .home-next-call-side {
-    align-items: flex-start;
-    text-align: left;
-    flex-shrink: 1;
-  }
-
-  .home-next-call-side .home-next-call-actions {
-    justify-content: flex-start;
-  }
-}
-
-.home-next-call .home-kicker {
-  margin-bottom: 0;
-}
-
-.home-next-call-person {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.home-next-call-person img {
+.home-next-call-top > img {
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.home-next-call-person > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.home-next-call-info {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.home-next-call-name,
-.home-next-call-question {
-  font-size: 0.95rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.home-next-call .home-kicker {
+  margin: 0 0 2px;
+  font-size: 0.68rem;
 }
 
-.home-next-call-meta {
-  font-size: 0.8rem;
+.home-next-call-line {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.home-next-call-line strong {
+  font-weight: 600;
+}
+
+.home-next-call-line span {
   color: #c9d4ea;
 }
 
-/* Data/hora grande com o texto relativo embaixo */
 .home-next-call-when {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
 }
 
 .home-next-call-date {
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
-  letter-spacing: var(--title-letter-spacing, 2px);
-  font-size: 1.5rem;
+  letter-spacing: 1px;
+  font-size: 21px;
   line-height: 1;
+  white-space: nowrap;
+}
+
+.home-next-call--tall .home-next-call-date {
+  font-size: 24px;
 }
 
 .home-next-call-relative {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   color: #f9dfc6;
 }
 
@@ -281,16 +258,19 @@ INÍCIO: PEÇAS COMUNS
   font-weight: 600;
 }
 
+/* Linha de baixo: botões numa linha só (quebram só no celular) */
 .home-next-call-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
 }
 
 /* 2b. Bora marcar? */
 .home-schedule {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   box-sizing: border-box;
   padding: 16px 20px;
   border-radius: 18px;
@@ -352,7 +332,7 @@ INÍCIO: PEÇAS COMUNS
   color: #64748b;
 }
 
-.home-btn-propose {
+.home-btn-chat {
   flex-shrink: 0;
   background: #fff;
   color: var(--dark-navy, #0b0829);
@@ -361,7 +341,7 @@ INÍCIO: PEÇAS COMUNS
   font-size: 0.8rem;
 }
 
-.home-btn-propose:hover {
+.home-btn-chat:hover {
   background: #f3f5fb;
 }
 
@@ -455,18 +435,16 @@ INÍCIO: PEÇAS COMUNS
 }
 
 /* =========================
-FAIXAS DE ATALHO (Registrar, pesquisa)
+FAIXAS (Registrar, nível, pesquisa)
 ========================= */
-/* Faixa baixa (~64px): ícone + textos à esquerda, botão à direita, numa
-   linha só. Só cresce quando é o card de cima da pilha (ver .home-left-stack);
-   aí o conteúdo fica centralizado na vertical. */
+/* Ícone + título/subtítulo à esquerda, botão pequeno à direita. A altura
+   vem da metade (cresce junto com os outros itens, conteúdo centralizado). */
 .home-shortcut {
   display: flex;
   align-items: center;
   gap: 12px;
   box-sizing: border-box;
-  min-height: 64px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-radius: 16px;
   background: #fff;
   border: 1px solid #e8edf5;
@@ -490,7 +468,7 @@ FAIXAS DE ATALHO (Registrar, pesquisa)
 }
 
 .home-shortcut-text strong {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: #0c2752;
 }
 
@@ -500,14 +478,10 @@ FAIXAS DE ATALHO (Registrar, pesquisa)
 }
 
 /* =========================
-4. TESTE DE NÍVEL + 5. RECURSOS
+4. RECURSOS
 ========================= */
-.home-proficiency {
-  margin-top: 32px;
-}
-
 .home-resources {
-  margin-top: 16px;
+  margin-top: 32px;
 }
 
 .home-resource-card {
@@ -604,23 +578,42 @@ RESPONSIVO
   }
 }
 
-/* Celular/tablet: tudo empilhado, altura natural, sem igualar alturas */
-@media (max-width: 900px) {
-  .home-action-row--split,
-  .home-action-row--strips {
+@media (max-width: 767px) {
+  /* Celular: uma coluna só, altura natural, nesta ordem: call (ou
+     "Registrar") → "Bora marcar?" → nível → pesquisa */
+  .home-action-row {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
+    gap: 10px;
   }
 
-  .home-left-stack > :first-child {
+  .home-half {
+    display: contents;
+  }
+
+  .home-half > * {
     flex: 0 0 auto;
   }
-}
 
-@media (max-width: 768px) {
-  .home-next-call-date {
-    font-size: 1.4rem;
+  .home-action-row .home-next-call,
+  .home-action-row .home-shortcut--log {
+    order: 1;
+  }
+
+  .home-action-row .home-schedule {
+    order: 2;
+  }
+
+  .home-action-row .home-shortcut--level {
+    order: 3;
+  }
+
+  .home-action-row .home-shortcut--survey {
+    order: 4;
+  }
+
+  .home-next-call-actions {
+    flex-wrap: wrap;
   }
 
   /* Faixa muito estreita: o botão desce para a linha de baixo */
@@ -632,7 +625,7 @@ RESPONSIVO
     flex-wrap: wrap;
   }
 
-  .home-btn-propose {
+  .home-btn-chat {
     margin-left: 52px;
   }
 

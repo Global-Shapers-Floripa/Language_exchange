@@ -252,7 +252,10 @@
       "inDays_other": "en {{count}} días",
       "startsIn": "empieza en {{count}} min",
       "happeningNow": "En curso",
-      "join": "Unirse a la llamada"
+      "join": "Unirse",
+      "log": "Registrar",
+      "createLink": "Crear enlace en Meet",
+      "cancel": "Cancelar"
     },
     "schedule": {
       "title": "¿Agendamos?",
@@ -262,6 +265,10 @@
       "connectedDaysAgo_other": "conectados hace {{count}} días",
       "connectedToday": "conectados hoy",
       "seeAll": "Ver todas ({{count}})"
+    },
+    "level": {
+      "title": "¿Quieres saber tu nivel?",
+      "text": "Descúbrelo en pocos minutos"
     },
     "suggestions": {
       "title": "Empieza una conversación esta semana",

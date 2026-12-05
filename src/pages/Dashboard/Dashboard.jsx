@@ -9,10 +9,9 @@ import IncomingRequestCard from "./IncomingRequestCard";
 import NextCallCard from "./NextCallCard";
 import ScheduleCard from "./ScheduleCard";
 import SuggestedPeople from "./SuggestedPeople";
-import { LogSessionCard, SurveyCard } from "./HomeShortcuts";
+import { LogSessionCard, ProficiencyCard, SurveyCard } from "./HomeShortcuts";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import PushCard from "../../components/common/PushCard";
-import ProficiencyTestBanner from "../../components/common/ProficiencyTestBanner";
 import { getResourceList } from "../Resources/resourceList";
 import SurveyPopup from "../../components/common/SurveyPopup";
 import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
@@ -32,7 +31,7 @@ const SHOW_WHATSAPP_BANNER = false;
 // =========================
 // De cima para baixo: avisos → pedido recebido → próxima call + "Bora
 // marcar?" (com a pesquisa e o "Registrar" na pilha da esquerda) →
-// "Comece uma conversa esta semana" → teste de nível → balões de recursos.
+// "Comece uma conversa esta semana" → balões de recursos.
 // Cada bloco só aparece se tiver conteúdo; os números e o Mapa de Bandeiras
 // foram para Sessões e Conexões.
 const Dashboard = () => {
@@ -46,10 +45,9 @@ const Dashboard = () => {
   // Perfil completo mas sem "o que você procura agora": aviso leve no topo
   const [missingLookingFor, setMissingLookingFor] = useState(false);
 
-  // Modal da pessoa (card do "Comece uma conversa" ou "Propor horário" do
-  // "Bora marcar?"). modalOpenCount vira a `key`: remonta a cada abertura,
-  // pra openRequestForm/openCallForm valerem de novo.
-  const [modal, setModal] = useState({ partner: null, requestForm: false, callForm: false });
+  // Modal da pessoa (cards do "Comece uma conversa"). modalOpenCount vira a
+  // `key`: remonta a cada abertura, pra openRequestForm valer de novo.
+  const [modal, setModal] = useState({ partner: null, requestForm: false });
   const [modalOpenCount, setModalOpenCount] = useState(0);
 
   // Pesquisa de satisfação (remover quando encerrar): o pop-up some depois
@@ -73,7 +71,7 @@ const Dashboard = () => {
   // ABRIR PESSOA
   // =========================
   // Mesma trava de Parceiros.jsx: sem idiomas no perfil não dá pra conectar
-  const openPartner = (partner, { withRequestForm = false, withCallForm = false } = {}) => {
+  const openPartner = (partner, { withRequestForm = false } = {}) => {
     if (isProfileIncomplete) {
       Swal.fire({
         title: tp("page.restrictedAccess.title"),
@@ -90,7 +88,7 @@ const Dashboard = () => {
       return;
     }
     setModalOpenCount((count) => count + 1);
-    setModal({ partner, requestForm: withRequestForm, callForm: withCallForm });
+    setModal({ partner, requestForm: withRequestForm });
   };
 
   // =========================
@@ -162,15 +160,18 @@ const Dashboard = () => {
   const hasScheduleBlock = unpracticed.length > 0;
   const showHomeSkeleton = !currentUser || loadingHome;
 
-  // Três jeitos de montar a linha (no celular tudo empilha):
-  // - com "Bora marcar?": esquerda (40%) = call ou "Registrar" (cresce para
-  //   igualar a altura) + faixa da pesquisa; direita (60%) = "Bora marcar?";
-  // - sem ele, com call: call na linha inteira e a faixa da pesquisa embaixo;
-  // - sem ele e sem call: "Registrar" e pesquisa, duas faixas lado a lado.
+  // Duas metades iguais; em cada uma os itens empilham e crescem juntos para
+  // as duas terminarem na mesma altura (CSS). O que vai em cada metade:
+  // - com "Bora marcar?": esquerda = call compacta (ou "Registrar") + nível
+  //   + pesquisa; direita = "Bora marcar?";
+  // - sem ele: esquerda = call alta (ou "Registrar"); direita = nível +
+  //   pesquisa.
+  // No celular vira uma coluna: call/"Registrar" → "Bora marcar?" → nível →
+  // pesquisa (ordem pelo CSS).
   let actionRow;
   if (showHomeSkeleton) {
     actionRow = (
-      <div className="home-action-row home-action-row--split">
+      <div className="home-action-row">
         <div className="home-skeleton home-skeleton--block" />
         <div className="home-skeleton home-skeleton--block" />
       </div>
@@ -181,38 +182,34 @@ const Dashboard = () => {
         nextCall={nextCall}
         pendingPractice={pendingPractice}
         onRefresh={refreshHome}
+        size={hasScheduleBlock ? "compact" : "tall"}
       />
     ) : (
       <LogSessionCard />
     );
+    const levelCard = <ProficiencyCard />;
     const surveyCard = <SurveyCard onAnswered={handleSurveyAnswered} />;
 
-    if (hasScheduleBlock) {
-      actionRow = (
-        <div className="home-action-row home-action-row--split">
-          <div className="home-left-stack">
-            {topCard}
-            {surveyCard}
-          </div>
-          <div className="home-schedule-slot">
-            <ScheduleCard
-              connections={unpracticed}
-              myProfile={myProfile}
-              onPropose={(profile) => openPartner(profile, { withCallForm: true })}
-            />
-          </div>
-        </div>
-      );
-    } else {
-      actionRow = (
-        <div
-          className={`home-action-row ${hasCallBlock ? "home-action-row--full" : "home-action-row--strips"}`}
-        >
+    actionRow = hasScheduleBlock ? (
+      <div className="home-action-row">
+        <div className="home-half">
           {topCard}
+          {levelCard}
           {surveyCard}
         </div>
-      );
-    }
+        <div className="home-half">
+          <ScheduleCard connections={unpracticed} myProfile={myProfile} />
+        </div>
+      </div>
+    ) : (
+      <div className="home-action-row">
+        <div className="home-half">{topCard}</div>
+        <div className="home-half">
+          {levelCard}
+          {surveyCard}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -257,12 +254,7 @@ const Dashboard = () => {
           onOpen={openPartner}
         />
 
-        {/* 4. TESTE DE NÍVEL (o mesmo banner da página Recursos) */}
-        <div className="home-proficiency">
-          <ProficiencyTestBanner />
-        </div>
-
-        {/* 5. RECURSOS: os 4 no computador; no celular só Quebra-gelos + link */}
+        {/* 4. RECURSOS: os 4 no computador; no celular só Quebra-gelos + link */}
         <section className="home-resources">
           <div className="resources-grid home-resources-grid">
             {getResourceList(td).map((item) => (
@@ -300,8 +292,7 @@ const Dashboard = () => {
         currentUser={currentUser}
         myProfile={myProfile}
         openRequestForm={modal.requestForm}
-        openCallForm={modal.callForm}
-        onClose={() => setModal({ partner: null, requestForm: false, callForm: false })}
+        onClose={() => setModal({ partner: null, requestForm: false })}
         onConnectionChange={refreshHome}
         onCallChange={refreshHome}
       />
