@@ -1415,3 +1415,191 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* =========================
+   ABA FUNIL (AdminFunnel.jsx) — reaproveita .admin-status-filter,
+   .stats-grid/.list-card e .admin-modal-*; aqui só o que é próprio do funil
+========================= */
+.admin-funnel--refreshing {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.admin-funnel-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.admin-funnel-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 30px;
+  color: #78716c;
+}
+
+.admin-funnel-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-funnel-step {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.admin-funnel-step--biggest {
+  border-color: var(--brand-orange, #FF8400);
+  background: #fff7ed;
+}
+
+.admin-funnel-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.admin-funnel-count {
+  font-weight: 700;
+  color: #1c1917;
+  font-size: 1.1rem;
+}
+
+.admin-funnel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--brand-orange, #FF8400);
+}
+
+.admin-funnel-bar {
+  height: 10px;
+  background: #f5f5f4;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.admin-funnel-bar-fill {
+  height: 100%;
+  background: #44403c;
+  border-radius: 999px;
+}
+
+.admin-funnel-step--biggest .admin-funnel-bar-fill {
+  background: var(--brand-orange, #FF8400);
+}
+
+.admin-funnel-step-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #78716c;
+}
+
+.admin-funnel-who-btn {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.admin-funnel-note {
+  font-size: 0.8rem;
+  color: #a8a29e;
+  margin: 0 0 30px 0;
+}
+
+.admin-funnel-highlight {
+  border-top: 1px solid #f5f5f4;
+  padding-top: 12px;
+}
+
+.admin-funnel-highlight .item-count {
+  color: #1c1917;
+  font-weight: 700;
+}
+
+.admin-funnel-subtitle {
+  margin: 20px 0 12px 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #78716c;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.admin-funnel-empty {
+  margin: 16px 0 0 0;
+  font-size: 0.8rem;
+  color: #a8a29e;
+  font-style: italic;
+}
+
+.admin-funnel-people-modal {
+  max-width: 720px;
+}
+
+.admin-funnel-people-title {
+  margin: 0 40px 16px 0;
+}
+
+.admin-funnel-people-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.admin-funnel-people-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #78716c;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid #f5f5f4;
+}
+
+.admin-funnel-people-table td {
+  padding: 8px 12px;
+  color: #44403c;
+  border-bottom: 1px solid #f5f5f4;
+}
+
+.admin-funnel-person-link {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #1c1917;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: #d6d3d1;
+  text-underline-offset: 3px;
+}
+
+.admin-funnel-person-link:hover {
+  color: var(--brand-orange, #FF8400);
+}

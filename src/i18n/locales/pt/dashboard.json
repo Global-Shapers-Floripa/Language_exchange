@@ -403,7 +403,8 @@
       "label": "Seções do painel de administração",
       "data": "Dados",
       "users": "Usuários",
-      "sessions": "Sessões"
+      "sessions": "Sessões",
+      "funnel": "Funil"
     },
     "loadMore": "Ver mais",
     "statusFilter": {
@@ -417,6 +418,69 @@
     "approveErrorTitle": "Não foi possível aprovar",
     "approveErrorGeneric": "Ocorreu um erro ao tentar aprovar o usuário.",
     "deleteErrorTitle": "Não foi possível excluir",
-    "deleteErrorGeneric": "Ocorreu um erro ao tentar excluir o usuário."
+    "deleteErrorGeneric": "Ocorreu um erro ao tentar excluir o usuário.",
+    "funnel": {
+      "loading": "Carregando funil...",
+      "error": "Não foi possível carregar o funil.",
+      "retry": "Tentar de novo",
+      "filterLabel": "Período do funil",
+      "filter": {
+        "last30": "Últimos 30 dias",
+        "last90": "Últimos 90 dias",
+        "all": "Desde sempre"
+      },
+      "steps": {
+        "signed_up": "Cadastraram",
+        "confirmed": "Confirmaram o e-mail",
+        "approved": "Foram aprovadas",
+        "profile_complete": "Completaram o perfil",
+        "sent_request": "Enviaram um pedido de conexão",
+        "has_connection": "Têm uma conexão aceita",
+        "call_scheduled": "Marcaram uma call",
+        "first_session": "Praticaram pela 1ª vez",
+        "repeat_session": "Praticaram de novo"
+      },
+      "biggestDrop": "Maior queda",
+      "ofTotal": "do total",
+      "ofPrevious": "da etapa anterior",
+      "seeWhoStopped": "Ver quem parou aqui",
+      "nobodyStopped": "Ninguém parou nesta etapa.",
+      "peopleLimit": "Mostrando as 200 pessoas cadastradas mais recentemente.",
+      "close": "Fechar",
+      "columns": {
+        "name": "Nome",
+        "hub": "Hub",
+        "signedUp": "Cadastro",
+        "lastSeen": "Último acesso"
+      },
+      "periodNote": "Pedidos e calls contam o que foi criado no período. Atividade não depende do período.",
+      "requests": {
+        "title": "Pedidos de conexão",
+        "sent": "Enviados",
+        "accepted": "Aceitos",
+        "notNow": "Agora não",
+        "blocks": "Bloqueios",
+        "expired": "Expirados",
+        "waiting": "Aguardando",
+        "acceptanceRate": "Taxa de aceite"
+      },
+      "calls": {
+        "title": "Calls",
+        "proposed": "Propostas",
+        "scheduled": "Com horário marcado",
+        "becameSession": "Viraram sessão",
+        "whyNotPracticed": "Por que não praticaram",
+        "noReasons": "Nenhuma resposta ainda."
+      },
+      "activity": {
+        "title": "Atividade",
+        "active7": "Ativos nos últimos 7 dias",
+        "active30": "Ativos nos últimos 30 dias",
+        "retention30": "Voltaram em 30 dias",
+        "sessionsPerPracticer": "Sessões por pessoa que praticou",
+        "since": "Dados de acesso desde {{date}}",
+        "noData": "Ainda sem dados de acesso. Começa a contar a partir de agora."
+      }
+    }
   }
 }

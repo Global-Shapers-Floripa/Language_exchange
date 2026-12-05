@@ -6,6 +6,7 @@ import { supabase } from "../../services/supabaseClient";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ConfirmModal from "../../components/common/ConfirmModal";
+import AdminFunnel from "./AdminFunnel";
 import { COUNTRIES } from "../../constants/countries";
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
@@ -17,11 +18,12 @@ import "./admin.css";
 
 // Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
 // valor desconhecido) cai em "dados". Mesmo padrão de Parceiros.jsx.
-const ADMIN_TABS = ["dados", "usuarios", "sessoes"];
+const ADMIN_TABS = ["dados", "usuarios", "sessoes", "funil"];
 const ADMIN_TAB_LABEL_KEYS = {
   dados: "adminPage.tabs.data",
   usuarios: "adminPage.tabs.users",
   sessoes: "adminPage.tabs.sessions",
+  funil: "adminPage.tabs.funnel",
 };
 
 // Usuários e sessões já vêm inteiros do banco (filtro/busca/exportar valem
@@ -958,7 +960,7 @@ const Admin = () => {
       </div>
 
       <div className="admin-desktop-view">
-      {/* ABAS: Dados / Usuários (com nº de pendentes) / Sessões */}
+      {/* ABAS: Dados / Usuários (com nº de pendentes) / Sessões / Funil */}
       <div className="admin-tabs" role="tablist" aria-label={td("adminPage.tabs.label")}>
         {ADMIN_TABS.map((tab) => (
           <button
@@ -1752,6 +1754,10 @@ const Admin = () => {
                 )}
               </div>
               </>
+            )}
+
+            {activeTab === "funil" && (
+              <AdminFunnel users={users} onOpenUser={setSelectedUser} />
             )}
           </>
         )}
