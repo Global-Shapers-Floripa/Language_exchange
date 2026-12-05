@@ -420,11 +420,13 @@
     "deleteErrorTitle": "No se pudo eliminar",
     "deleteErrorGeneric": "Ocurrió un error al intentar eliminar al usuario.",
     "funnel": {
+      "title": "Embudo de uso",
       "loading": "Cargando embudo...",
       "error": "No se pudo cargar el embudo.",
       "retry": "Intentar de nuevo",
       "filterLabel": "Período del embudo",
       "filter": {
+        "last7": "Últimos 7 días",
         "last30": "Últimos 30 días",
         "last90": "Últimos 90 días",
         "all": "Desde siempre"
@@ -442,7 +444,7 @@
       },
       "biggestDrop": "Mayor caída",
       "ofTotal": "del total",
-      "ofPrevious": "del paso anterior",
+      "ofPrevious": "del anterior",
       "seeWhoStopped": "Ver quién se detuvo aquí",
       "nobodyStopped": "Nadie se detuvo en este paso.",
       "peopleLimit": "Mostrando las 200 personas registradas más recientemente.",

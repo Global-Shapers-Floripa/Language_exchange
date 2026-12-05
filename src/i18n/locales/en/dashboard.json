@@ -420,11 +420,13 @@
     "deleteErrorTitle": "Couldn't delete",
     "deleteErrorGeneric": "Something went wrong while trying to delete this user.",
     "funnel": {
+      "title": "Usage funnel",
       "loading": "Loading funnel...",
       "error": "Couldn't load the funnel.",
       "retry": "Try again",
       "filterLabel": "Funnel period",
       "filter": {
+        "last7": "Last 7 days",
         "last30": "Last 30 days",
         "last90": "Last 90 days",
         "all": "All time"
@@ -442,7 +444,7 @@
       },
       "biggestDrop": "Biggest drop",
       "ofTotal": "of total",
-      "ofPrevious": "of previous step",
+      "ofPrevious": "of previous",
       "seeWhoStopped": "See who stopped here",
       "nobodyStopped": "Nobody stopped at this step.",
       "peopleLimit": "Showing the 200 most recent sign-ups.",
