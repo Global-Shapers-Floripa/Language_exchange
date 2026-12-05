@@ -230,12 +230,22 @@ GRID
 
 .partners-grid {
   display: grid;
-  /* Colunas elásticas (1fr) para o grid ocupar 100% da largura, sem vão
-     nas laterais — os cards esticam um pouco além do tamanho ideal quando
-     necessário para a última coluna terminar na borda direita do grid */
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  /* Colunas elásticas (1fr) para a grade cheia ocupar 100% da largura.
+     auto-fill (e não auto-fit) mantém as colunas vazias: com só 1 ou 2
+     resultados (ex.: busca no Explorar), os cards ficam com a mesma largura
+     da grade cheia, alinhados à esquerda, em vez de esticar até a borda. */
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 10px;
   width: 100%;
+}
+
+/* Avisos dentro da grade (carregando, erro, nenhum resultado) ocupam a
+   linha toda, não só a primeira coluna */
+.partners-grid > .loading-message,
+.partners-grid > .error-message,
+.partners-grid > .empty-message,
+.partners-grid > p {
+  grid-column: 1 / -1;
 }
 
 /* =========================

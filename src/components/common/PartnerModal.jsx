@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MapPin, Globe, UserPlus, Clock, Check, X, Info, CalendarClock, MessageCircle, MessageSquareText, Users } from "lucide-react";
@@ -13,6 +13,7 @@ import ProposeCallForm from "./ProposeCallForm";
 import Swal from "sweetalert2";
 import { requestPushInvite } from "../../utils/push";
 import { requestNotificationsRefresh } from "../../utils/notificationEvents";
+import { onChatEvent } from "../../hooks/useChatSummary";
 import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLevel";
 import "./PartnerModal.css";
 
@@ -40,6 +41,31 @@ const pickConnectionRow = (rows, myId) =>
     .filter((r) => r.sender_id === myId)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] ||
   null;
+
+// Pedidos entre as duas pessoas (ida e volta) → a linha que vale para a tela
+// e se dá para pedir agora. Sem pedido ativo, o banco diz se dá para pedir;
+// se a função ainda não existir (migration não aplicada), fica liberado.
+const loadConnectionStatus = async (myId, partnerId) => {
+  const { data, error } = await supabase
+    .from("connection_requests")
+    .select("*")
+    .or(
+      `and(sender_id.eq.${myId},receiver_id.eq.${partnerId}),and(sender_id.eq.${partnerId},receiver_id.eq.${myId})`
+    );
+  if (error) throw error;
+
+  const row = pickConnectionRow(data || [], myId);
+  let allowed = true;
+  if (!row || (row.status !== "aceito" && row.status !== "pendente")) {
+    const { data: canSend, error: canError } = await supabase.rpc(
+      "can_send_connection_request",
+      { p_receiver: partnerId },
+    );
+    if (canError) console.error("Erro ao conferir se dá para pedir conexão:", canError);
+    else allowed = canSend !== false;
+  }
+  return { row, allowed };
+};
 
 const PartnerModal = ({
   partner,
@@ -92,30 +118,11 @@ const PartnerModal = ({
       setLoadingConnection(true);
       setCanRequest(true);
       try {
-        // Busca as requisições entre os dois usuários (ida e volta)
-        const { data, error } = await supabase
-          .from("connection_requests")
-          .select("*")
-          .or(
-            `and(sender_id.eq.${currentUser.id},receiver_id.eq.${partner.id}),and(sender_id.eq.${partner.id},receiver_id.eq.${currentUser.id})`
-          );
-        if (error) throw error;
-
+        const { row, allowed } = await loadConnectionStatus(currentUser.id, partner.id);
         // Sempre reflete o resultado desta busca (mesmo quando não há conexão),
         // para não manter o status de um parceiro anterior exibido na tela.
-        const row = pickConnectionRow(data || [], currentUser.id);
         setConnectionData(row);
-
-        // Sem pedido ativo: o banco diz se dá para pedir agora. Se a função
-        // ainda não existir (migration não aplicada), o botão fica liberado.
-        if (!row || (row.status !== "aceito" && row.status !== "pendente")) {
-          const { data: allowed, error: canError } = await supabase.rpc(
-            "can_send_connection_request",
-            { p_receiver: partner.id },
-          );
-          if (canError) console.error("Erro ao conferir se dá para pedir conexão:", canError);
-          else setCanRequest(allowed !== false);
-        }
+        setCanRequest(allowed);
       } catch (err) {
         console.error("Erro ao buscar conexão:", err);
         setConnectionData(null);
@@ -126,6 +133,52 @@ const PartnerModal = ({
 
     fetchConnectionStatus();
   }, [partner, currentUser, mode]);
+
+  // =========================
+  // ATUALIZAR SOZINHO (Realtime)
+  // =========================
+  // A outra pessoa aceitou, recusou, cancelou ou me pediu enquanto o modal
+  // está aberto: busca o status de novo, sem mostrar "carregando". DELETE
+  // chega só com o id, então compara com a linha que está na tela.
+  const connectionIdRef = useRef(null);
+  useEffect(() => {
+    connectionIdRef.current = connectionData?.id ?? null;
+  }, [connectionData]);
+
+  const partnerId = partner?.id;
+  const myId = currentUser?.id;
+  useEffect(() => {
+    if (mode === "review" || !partnerId || !myId || partnerId === myId) return undefined;
+    let timer = null;
+    let active = true;
+
+    const refresh = async () => {
+      try {
+        const { row, allowed } = await loadConnectionStatus(myId, partnerId);
+        if (!active) return;
+        setConnectionData(row);
+        setCanRequest(allowed);
+      } catch (err) {
+        console.error("Erro ao atualizar conexão:", err);
+      }
+    };
+
+    const unsubscribe = onChatEvent((event) => {
+      if (event.type !== "connection") return;
+      const involvesPartner = event.row
+        ? event.row.sender_id === partnerId || event.row.receiver_id === partnerId
+        : event.id === connectionIdRef.current;
+      if (!involvesPartner) return;
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 400);
+    });
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [mode, partnerId, myId]);
 
   // No modo de revisão, os dados vêm prontos via prop — derivados direto no
   // render (sem passar por state/efeito) pra nunca ficar desatualizado quando

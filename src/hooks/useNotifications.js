@@ -28,8 +28,8 @@ import { NOTIFICATIONS_REFRESH_EVENT } from "../utils/notificationEvents";
 // Atualiza: ao abrir o site, ao voltar para a aba (evento "resync" do chat),
 // ao abrir o painel e depois das ações da própria pessoa
 // (requestNotificationsRefresh). Mensagens não lidas vêm ao vivo do resumo
-// do chat; convites de call usam o mesmo canal Realtime do chat. Nada de
-// consultar a cada X segundos.
+// do chat; convites de call e pedidos de conexão usam o mesmo canal Realtime
+// do chat. Nada de consultar a cada X segundos.
 //
 // Segurança: todas as consultas rodam como a pessoa logada, sob a RLS — só
 // voltam linhas em que ela é participante. Dos outros, só nome e foto (e o
@@ -235,7 +235,13 @@ const handleChatEvent = (event) => {
   if (event.type === "invite") scheduleRefresh();
   // Convite novo vira um cartão no chat (kind = 'call_invite')
   else if (event.type === "message" && event.message?.kind === "call_invite") scheduleRefresh();
-  else if (event.type === "resync") refreshIfStale();
+  // Pedido de conexão novo/aceito/recusado/expirado. DELETE chega de
+  // qualquer pedido (só o id): só busca se for um que está na lista
+  else if (event.type === "connection") {
+    if (event.event !== "DELETE" || state.pendingRequests.some((r) => r.id === event.id)) {
+      scheduleRefresh();
+    }
+  } else if (event.type === "resync") refreshIfStale();
 };
 
 // =========================

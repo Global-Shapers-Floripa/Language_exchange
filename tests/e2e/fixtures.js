@@ -21,35 +21,41 @@ const CORS_HEADERS = {
   "access-control-allow-methods": "POST, GET, OPTIONS",
 };
 
+// Proteções de toda página de teste. Exportada para páginas extras abertas
+// num segundo contexto (ex.: a segunda conta no teste de conexão).
+export const preparePage = async (page) => {
+  const blockedCalls = [];
+
+  await page.route("**/functions/v1/**", async (route) => {
+    const request = route.request();
+    if (request.method() !== "OPTIONS") {
+      blockedCalls.push(new URL(request.url()).pathname);
+    }
+    await route.fulfill({
+      status: 200,
+      headers: CORS_HEADERS,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, e2eBlocked: true }),
+    });
+  });
+
+  // Pop-up da pesquisa de satisfação no Início: cobre a tela e bloqueia os
+  // cliques. Marca como "dispensado" (o banner continua aparecendo).
+  await page.addInitScript((key) => {
+    try {
+      // roda no navegador (globalThis = window); o ESLint dos testes só conhece os globais do Node
+      globalThis.localStorage.setItem(key, "true");
+    } catch {
+      // sem localStorage: o pop-up aparece e o teste mostra o motivo
+    }
+  }, SURVEY_STORAGE_KEYS.popupDismissed);
+
+  page.blockedFunctionCalls = blockedCalls;
+};
+
 export const test = base.extend({
   page: async ({ page }, use) => {
-    const blockedCalls = [];
-
-    await page.route("**/functions/v1/**", async (route) => {
-      const request = route.request();
-      if (request.method() !== "OPTIONS") {
-        blockedCalls.push(new URL(request.url()).pathname);
-      }
-      await route.fulfill({
-        status: 200,
-        headers: CORS_HEADERS,
-        contentType: "application/json",
-        body: JSON.stringify({ ok: true, e2eBlocked: true }),
-      });
-    });
-
-    // Pop-up da pesquisa de satisfação no Início: cobre a tela e bloqueia os
-    // cliques. Marca como "dispensado" (o banner continua aparecendo).
-    await page.addInitScript((key) => {
-      try {
-        // roda no navegador (globalThis = window); o ESLint dos testes só conhece os globais do Node
-        globalThis.localStorage.setItem(key, "true");
-      } catch {
-        // sem localStorage: o pop-up aparece e o teste mostra o motivo
-      }
-    }, SURVEY_STORAGE_KEYS.popupDismissed);
-
-    page.blockedFunctionCalls = blockedCalls;
+    await preparePage(page);
     await use(page);
   },
 });

@@ -14,7 +14,7 @@ export const TEST_CHAT_PREFIX = "[E2E]";
 
 let clientPromise = null;
 
-const createTestClient = async () => {
+const createClientFor = async (email, password) => {
   const url = process.env.VITE_SUPABASE_URL;
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !anonKey) {
@@ -25,18 +25,56 @@ const createTestClient = async () => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data, error } = await client.auth.signInWithPassword({
-    email: process.env.E2E_TEST_EMAIL,
-    password: process.env.E2E_TEST_PASSWORD,
-  });
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error) throw error;
 
   return { client, userId: data.user.id };
 };
 
+const createTestClient = () =>
+  createClientFor(process.env.E2E_TEST_EMAIL, process.env.E2E_TEST_PASSWORD);
+
 export const getTestClient = () => {
   if (!clientPromise) clientPromise = createTestClient();
   return clientPromise;
+};
+
+// Segunda conta de teste ("E2E Test Partner"), usada só pelo teste de
+// pedido de conexão: é ela quem aceita. Credenciais em .env.test
+// (E2E_PARTNER_EMAIL / E2E_PARTNER_PASSWORD).
+let partnerClientPromise = null;
+
+export const hasPartnerCredentials = () =>
+  Boolean(process.env.E2E_PARTNER_EMAIL && process.env.E2E_PARTNER_PASSWORD);
+
+export const getPartnerClient = () => {
+  if (!hasPartnerCredentials()) {
+    throw new Error(
+      "E2E_PARTNER_EMAIL / E2E_PARTNER_PASSWORD não configurados no .env.test (conta \"E2E Test Partner\").",
+    );
+  }
+  if (!partnerClientPromise) {
+    partnerClientPromise = (async () => {
+      const partner = await createClientFor(
+        process.env.E2E_PARTNER_EMAIL,
+        process.env.E2E_PARTNER_PASSWORD,
+      );
+      // Mesma trava da conta de login: só segue se for a conta de teste
+      const { data, error } = await partner.client
+        .from("profiles")
+        .select("full_name, hub")
+        .eq("id", partner.userId)
+        .single();
+      if (error) throw error;
+      if (data.hub !== TEST_HUB || data.full_name !== TEST_PARTNER_NAME) {
+        throw new Error(
+          `E2E_PARTNER_EMAIL não é a conta "${TEST_PARTNER_NAME}" do hub ${TEST_HUB}.`,
+        );
+      }
+      return partner;
+    })();
+  }
+  return partnerClientPromise;
 };
 
 // =========================
@@ -129,4 +167,110 @@ export const setPreferredLanguage = async (lang) => {
     .update({ preferred_language: lang })
     .eq("id", userId);
   if (error) throw error;
+};
+
+// =========================
+// CONEXÃO ENTRE AS DUAS CONTAS DE TESTE
+// =========================
+// O estado "normal" da dupla é CONECTADA (chat, calls e sessões dependem
+// disso). O teste de pedido de conexão desfaz e refaz; estas funções levam a
+// dupla para "sem conexão" no começo e de volta para "conectada" no fim (e no
+// globalSetup, se uma execução anterior parou no meio).
+const TEST_REQUEST_MESSAGE = "[E2E] Pedido automático de teste, pode ignorar.";
+
+const getPairRows = async () => {
+  const { client, userId } = await getTestClient();
+  const partnerId = await getTestPartnerId();
+  const { data, error } = await client
+    .from("connection_requests")
+    .select("id, sender_id, receiver_id, status")
+    .or(
+      `and(sender_id.eq.${userId},receiver_id.eq.${partnerId}),and(sender_id.eq.${partnerId},receiver_id.eq.${userId})`,
+    );
+  if (error) throw error;
+  return { rows: data || [], userId, partnerId };
+};
+
+// Recusa/expiração deixam a dupla travada por 30 dias (não dá para apagar
+// pelo site). O teste nunca recusa; se aparecer, é para arrumar à mão.
+const assertNoClosedRows = (rows) => {
+  const closed = rows.filter((r) => r.status === "rejeitado" || r.status === "expirado");
+  if (closed.length > 0) {
+    throw new Error(
+      "Há pedido recusado/expirado entre as contas de teste — a dupla fica travada. " +
+        "Apague à mão no SQL Editor: DELETE FROM public.connection_requests WHERE id IN (" +
+        closed.map((r) => `'${r.id}'`).join(", ") +
+        ");",
+    );
+  }
+};
+
+const deleteRow = async (client, id) => {
+  const { data, error } = await client
+    .from("connection_requests")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error(`Não consegui apagar o pedido ${id}.`);
+};
+
+const acceptAsPartner = async (id) => {
+  const { client } = await getPartnerClient();
+  const { data, error } = await client
+    .from("connection_requests")
+    .update({ status: "aceito" })
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error(`Não consegui aceitar o pedido ${id}.`);
+};
+
+// Começo do teste: nenhuma linha entre as duas (desfaz a conexão aceita e
+// cancela pedidos pendentes dos dois lados)
+export const resetTestPairToNoConnection = async () => {
+  const { rows, userId } = await getPairRows();
+  assertNoClosedRows(rows);
+  const { client } = await getTestClient();
+  const { client: partnerClient } = await getPartnerClient();
+
+  for (const row of rows) {
+    // Conexão aceita: qualquer lado desfaz. Pendente: só quem enviou cancela.
+    const owner = row.status === "pendente" && row.sender_id !== userId ? partnerClient : client;
+    await deleteRow(owner, row.id);
+  }
+};
+
+// Fim do teste (e globalSetup): garante a conexão aceita
+export const ensureTestPairConnected = async () => {
+  const { rows, userId } = await getPairRows();
+  assertNoClosedRows(rows);
+  if (rows.some((r) => r.status === "aceito")) return;
+
+  const { client } = await getTestClient();
+  // Pendente do parceiro para mim: eu aceito (sou o receiver)
+  const fromPartner = rows.find((r) => r.status === "pendente" && r.sender_id !== userId);
+  if (fromPartner) {
+    const { data, error } = await client
+      .from("connection_requests")
+      .update({ status: "aceito" })
+      .eq("id", fromPartner.id)
+      .select("id");
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error("Não consegui aceitar o pedido do parceiro.");
+    return;
+  }
+
+  let mine = rows.find((r) => r.status === "pendente" && r.sender_id === userId);
+  if (!mine) {
+    const partnerId = await getTestPartnerId();
+    const { data, error } = await client.rpc("send_connection_request", {
+      p_receiver: partnerId,
+      p_message: TEST_REQUEST_MESSAGE,
+    });
+    if (error) throw error;
+    mine = data?.request;
+    if (data?.mutual) return;
+  }
+  await acceptAsPartner(mine.id);
 };
