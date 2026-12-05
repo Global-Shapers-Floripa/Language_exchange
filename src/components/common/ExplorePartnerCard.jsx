@@ -96,9 +96,14 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
 
     if (action.state === "connected") {
       return (
-        <button type="button" className="explore-card-btn explore-card-btn--chat" onClick={stop}>
+        <button
+          type="button"
+          className="explore-card-btn explore-card-btn--chat"
+          aria-label={tp("card.actions.chat")}
+          onClick={stop}
+        >
           <MessageCircle size={16} aria-hidden="true" />
-          {tp("card.actions.chat")}
+          <span className="explore-card-btn-label">{tp("card.actions.chat")}</span>
         </button>
       );
     }
@@ -106,14 +111,14 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
       return (
         <button type="button" className="explore-card-btn explore-card-btn--pending" onClick={stop}>
           <Clock size={16} aria-hidden="true" />
-          {tp("card.actions.pending")}
+          <span className="explore-card-btn-label">{tp("card.actions.pending")}</span>
         </button>
       );
     }
     return (
       <button type="button" className="explore-card-btn" onClick={stop}>
         <MessageSquare size={16} aria-hidden="true" />
-        {tp("card.actions.invite")}
+        <span className="explore-card-btn-label">{tp("card.actions.invite")}</span>
       </button>
     );
   };
@@ -183,7 +188,7 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
         {lookingFor && <LookingForQuote text={lookingFor} clamp />}
 
         {action && (
-          <div className="explore-card-footer">
+          <div className={`explore-card-footer${onLogSession ? " explore-card-footer--with-icon" : ""}`}>
             {renderAction()}
             {onLogSession && (
               <button

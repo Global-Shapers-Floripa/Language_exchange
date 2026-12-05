@@ -52,7 +52,8 @@
   padding: 0;
   margin: 0;
   display: grid;
-  /* Mesmo card do Explorar (ExplorePartnerCard), colunas de 190px */
+  /* Mesma grade do Explorar (.partners-grid em dashboard.css): 190px no
+     notebook, 160px no celular (ver @media abaixo) */
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 12px;
 }
@@ -623,6 +624,12 @@
 }
 
 @media (max-width: 768px) {
+  /* Igual ao .partners-grid do Explorar no celular: 2 por linha */
+  .connections-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+
   /* Abas: se não couberem, rolam pro lado sem barra visível */
   .partners-tabs {
     overflow-x: auto;

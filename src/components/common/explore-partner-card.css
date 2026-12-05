@@ -12,6 +12,8 @@
   box-sizing: border-box;
   overflow: hidden;
   position: relative;
+  /* Deixa o rodapé reagir à largura do próprio card (@container abaixo) */
+  container-type: inline-size;
 
   background: #fff;
   border: 1px solid var(--color-card-border, #FFC489);
@@ -351,4 +353,25 @@
 .explore-card .looking-for-quote-text {
   font-size: 12px;
   line-height: 1.4;
+}
+
+/* Celular: o limite de 230px é só para grade com poucos cards no notebook.
+   Numa grade de 1 coluna (tela bem estreita) o card ocupa a coluna toda em
+   vez de ficar estreito e sozinho. */
+@media (max-width: 768px) {
+  .explore-card {
+    max-width: none;
+  }
+}
+
+/* Card estreito (~160px) com o botão de calendário ao lado: "Conversar"
+   não cabe, então fica só o ícone (o botão tem aria-label) */
+@container (max-width: 179px) {
+  .explore-card-footer--with-icon .explore-card-btn-label {
+    display: none;
+  }
+
+  .explore-card-footer--with-icon .explore-card-btn {
+    padding: 0 6px;
+  }
 }
