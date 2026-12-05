@@ -1425,10 +1425,33 @@
   transition: opacity 0.15s;
 }
 
+/* Cartão do funil: título curto à esquerda + filtro à direita na mesma
+   linha, e as 9 etapas logo abaixo — tudo cabendo num notebook sem rolar */
+.admin-funnel-card {
+  padding: 12px 14px;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 10px;
+}
+
 .admin-funnel-toolbar {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+/* Mesmo estilo dos títulos dos cartões (.stat-card h3) */
+.admin-funnel-title {
+  font-family: var(--font-title, 'Bebas Neue', sans-serif);
+  font-size: 1rem;
+  color: #78716c;
+  font-weight: 400;
+  letter-spacing: var(--title-letter-spacing, 2px);
+  text-transform: uppercase;
+  margin: 0;
 }
 
 .admin-funnel-error {
@@ -1443,16 +1466,25 @@
 .admin-funnel-steps {
   list-style: none;
   padding: 0;
-  margin: 0 0 12px 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 6px;
 }
 
+/* Uma linha por etapa:
+   [nº] [nome] [barra] [total] [% total · % anterior] [ver quem parou] */
 .admin-funnel-step {
-  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 22px 240px minmax(80px, 1fr) 56px 190px 150px;
+  grid-template-areas: "rank name bar count pct who";
+  align-items: center;
+  column-gap: 12px;
+  min-height: 36px;
+  padding: 4px 10px;
   border-radius: 8px;
   border: 1px solid transparent;
+  font-size: 0.85rem;
 }
 
 .admin-funnel-step--biggest {
@@ -1460,29 +1492,46 @@
   background: #fff7ed;
 }
 
-.admin-funnel-step-head {
+.admin-funnel-rank {
+  grid-area: rank;
+  color: #a8a29e;
+  font-size: 0.72rem;
+}
+
+/* Nome + selo "Maior queda" ao lado; se não couber, o selo desce para
+   baixo do nome (dentro da mesma coluna, sem empurrar o total) */
+.admin-funnel-name {
+  grid-area: name;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.admin-funnel-name-text {
+  color: #1c1917;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .admin-funnel-count {
+  grid-area: count;
+  text-align: right;
   font-weight: 700;
   color: #1c1917;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
 }
 
 .admin-funnel-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 3px;
+  padding: 1px 6px;
   border-radius: 20px;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
   white-space: nowrap;
   color: #fff;
@@ -1490,42 +1539,82 @@
 }
 
 .admin-funnel-bar {
-  height: 10px;
+  grid-area: bar;
+  display: block;
+  height: 8px;
   background: #f5f5f4;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .admin-funnel-bar-fill {
+  display: block;
   height: 100%;
   background: #44403c;
   border-radius: 999px;
+}
+
+.admin-funnel-step--biggest .admin-funnel-bar {
+  background: #ffedd5;
 }
 
 .admin-funnel-step--biggest .admin-funnel-bar-fill {
   background: var(--brand-orange, #FF8400);
 }
 
-.admin-funnel-step-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-  font-size: 0.8rem;
+.admin-funnel-pct {
+  grid-area: pct;
+  font-size: 0.75rem;
   color: #78716c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-funnel-who {
+  grid-area: who;
+  text-align: right;
 }
 
 .admin-funnel-who-btn {
-  font-size: 0.8rem;
-  padding: 4px 10px;
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #57534e;
+  cursor: pointer;
   white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: #d6d3d1;
+  text-underline-offset: 3px;
+}
+
+.admin-funnel-who-btn:hover {
+  color: var(--brand-orange, #FF8400);
+}
+
+/* Telas estreitas: % e link descem para uma segunda linha */
+@media (max-width: 900px) {
+  .admin-funnel-step {
+    grid-template-columns: 22px minmax(140px, 200px) minmax(60px, 1fr) 48px;
+    grid-template-areas:
+      "rank name bar count"
+      ".    pct  pct who";
+    row-gap: 2px;
+  }
+
+  .admin-funnel-toolbar {
+    flex-wrap: wrap;
+  }
 }
 
 .admin-funnel-note {
   font-size: 0.8rem;
   color: #a8a29e;
-  margin: 0 0 30px 0;
+  margin: 0 0 24px 0;
 }
 
 .admin-funnel-highlight {
@@ -1538,13 +1627,16 @@
   font-weight: 700;
 }
 
+/* "Por que não praticaram": mesmo estilo dos títulos dos cartões
+   (.stat-card h3), só um pouco menor */
 .admin-funnel-subtitle {
   margin: 20px 0 12px 0;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-family: var(--font-title, 'Bebas Neue', sans-serif);
+  font-size: 0.85rem;
+  font-weight: 400;
   color: #78716c;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: var(--title-letter-spacing, 2px);
 }
 
 .admin-funnel-empty {

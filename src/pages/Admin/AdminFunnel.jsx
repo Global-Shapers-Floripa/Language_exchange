@@ -25,6 +25,7 @@ const FUNNEL_STEPS = [
 
 // Filtro de período pela data de cadastro (days null = desde sempre)
 const PERIODS = [
+  { key: "last7", days: 7 },
   { key: "last30", days: 30 },
   { key: "last90", days: 90 },
   { key: "all", days: null },
@@ -155,6 +156,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
   // =========================
   const periodFilter = (
     <div className="admin-funnel-toolbar">
+      <h3 className="admin-funnel-title">{t("adminPage.funnel.title")}</h3>
       <div className="admin-status-filter" role="group" aria-label={t("adminPage.funnel.filterLabel")}>
         {PERIODS.map(({ key }) => (
           <button
@@ -174,9 +176,11 @@ const AdminFunnel = ({ users, onOpenUser }) => {
   if (loading && !stats) {
     return (
       <div className="admin-funnel">
-        {periodFilter}
-        <div className="loading-message">
-          <p>{t("adminPage.funnel.loading")}</p>
+        <div className="admin-funnel-card">
+          {periodFilter}
+          <div className="loading-message">
+            <p>{t("adminPage.funnel.loading")}</p>
+          </div>
         </div>
       </div>
     );
@@ -185,7 +189,9 @@ const AdminFunnel = ({ users, onOpenUser }) => {
   if (error || !stats) {
     return (
       <div className="admin-funnel">
-        {periodFilter}
+        <div className="admin-funnel-card">
+          {periodFilter}
+        </div>
         <div className="admin-funnel-error">
           <p>{t("adminPage.funnel.error")}</p>
           <button type="button" className="btn btn-secondary" onClick={() => setReloadKey((k) => k + 1)}>
@@ -207,66 +213,73 @@ const AdminFunnel = ({ users, onOpenUser }) => {
 
   return (
     <div className={`admin-funnel ${loading ? "admin-funnel--refreshing" : ""}`}>
-      {periodFilter}
+      {/* FUNIL — uma linha por etapa, em grid (ver .admin-funnel-step no CSS) */}
+      <div className="admin-funnel-card">
+        {periodFilter}
 
-      {/* FUNIL */}
-      <ol className="admin-funnel-steps">
-        {FUNNEL_STEPS.map((step, index) => {
-          const count = steps[step] || 0;
-          const prev = index > 0 ? steps[FUNNEL_STEPS[index - 1]] || 0 : null;
-          const pctTotal = total > 0 ? (count / total) * 100 : 0;
-          // Acima de 100% da anterior (ex.: quem só recebe pedido não
-          // "envia") mostra só a % do total
-          const showPrev = index > 0 && prev > 0 && count <= prev;
-          const pctPrev = showPrev ? (count / prev) * 100 : null;
-          const isBiggest = step === biggestDrop;
+        <ol className="admin-funnel-steps">
+          {FUNNEL_STEPS.map((step, index) => {
+            const count = steps[step] || 0;
+            const prev = index > 0 ? steps[FUNNEL_STEPS[index - 1]] || 0 : null;
+            const pctTotal = total > 0 ? (count / total) * 100 : 0;
+            // Acima de 100% da anterior (ex.: quem só recebe pedido não
+            // "envia") mostra só a % do total
+            const showPrev = index > 0 && prev > 0 && count <= prev;
+            const pctPrev = showPrev ? (count / prev) * 100 : null;
+            const isBiggest = step === biggestDrop;
 
-          return (
-            <li
-              key={step}
-              className={`admin-funnel-step ${isBiggest ? "admin-funnel-step--biggest" : ""}`}
-            >
-              <div className="admin-funnel-step-head">
-                <span className="item-rank">{String(index + 1).padStart(2, "0")}</span>
-                <span className="item-name">{t(`adminPage.funnel.steps.${step}`)}</span>
-                {isBiggest && (
-                  <span className="admin-funnel-badge">
-                    <TrendingDown size={12} />
-                    {t("adminPage.funnel.biggestDrop")}
-                  </span>
-                )}
+            return (
+              <li
+                key={step}
+                className={`admin-funnel-step ${isBiggest ? "admin-funnel-step--biggest" : ""}`}
+              >
+                <span className="admin-funnel-rank">{String(index + 1).padStart(2, "0")}</span>
+                <span className="admin-funnel-name">
+                  <span className="admin-funnel-name-text">{t(`adminPage.funnel.steps.${step}`)}</span>
+                  {isBiggest && (
+                    <span className="admin-funnel-badge">
+                      <TrendingDown size={11} />
+                      {t("adminPage.funnel.biggestDrop")}
+                    </span>
+                  )}
+                </span>
+                <span className="admin-funnel-bar">
+                  <span
+                    className="admin-funnel-bar-fill"
+                    style={{ width: `${Math.min(100, pctTotal)}%` }}
+                  ></span>
+                </span>
                 <span className="admin-funnel-count">{formatNumber(count)}</span>
-              </div>
-              <div className="admin-funnel-bar">
-                <div
-                  className="admin-funnel-bar-fill"
-                  style={{ width: `${Math.min(100, pctTotal)}%` }}
-                ></div>
-              </div>
-              {index > 0 && (
-                <div className="admin-funnel-step-meta">
-                  <span>
-                    {formatPercent(pctTotal)} {t("adminPage.funnel.ofTotal")}
-                    {showPrev && (
-                      <>
-                        {" · "}
-                        {formatPercent(pctPrev)} {t("adminPage.funnel.ofPrevious")}
-                      </>
-                    )}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-ghost admin-funnel-who-btn"
-                    onClick={() => openPeople(step)}
-                  >
-                    {t("adminPage.funnel.seeWhoStopped")}
-                  </button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+                {/* Etapa 1: colunas vazias, só para manter o alinhamento */}
+                <span className="admin-funnel-pct">
+                  {index > 0 && (
+                    <>
+                      {formatPercent(pctTotal)} {t("adminPage.funnel.ofTotal")}
+                      {showPrev && (
+                        <>
+                          {" · "}
+                          {formatPercent(pctPrev)} {t("adminPage.funnel.ofPrevious")}
+                        </>
+                      )}
+                    </>
+                  )}
+                </span>
+                <span className="admin-funnel-who">
+                  {index > 0 && (
+                    <button
+                      type="button"
+                      className="admin-funnel-who-btn"
+                      onClick={() => openPeople(step)}
+                    >
+                      {t("adminPage.funnel.seeWhoStopped")}
+                    </button>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
 
       <p className="admin-funnel-note">{t("adminPage.funnel.periodNote")}</p>
 
