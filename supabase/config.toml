@@ -83,3 +83,19 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/connection-request-notices/deno.json"
 entrypoint = "./functions/connection-request-notices/index.ts"
+
+[functions.notify-event]
+enabled = true
+# false pelo mesmo motivo do admin-delete-user (preflight OPTIONS sem JWT);
+# a autenticação real (e o is_admin) acontece dentro da function.
+verify_jwt = false
+import_map = "./functions/notify-event/deno.json"
+entrypoint = "./functions/notify-event/index.ts"
+
+[functions.event-reminders]
+enabled = true
+# false porque quem chama é o pg_cron (via pg_net), sem JWT de usuário; a
+# function confere o header x-cron-secret contra o secret CRON_SECRET.
+verify_jwt = false
+import_map = "./functions/event-reminders/deno.json"
+entrypoint = "./functions/event-reminders/index.ts"

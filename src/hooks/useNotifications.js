@@ -43,6 +43,9 @@ const TEST_HUB = "E2E-TEST";
 const MIN_REFRESH_GAP_MS = 20 * 1000;
 const REFRESH_DEBOUNCE_MS = 600;
 const PROFILE_FIELDS = "id, full_name, photo_url, hub";
+const EVENT_FIELDS =
+  "id, title, starts_at, duration_minutes, created_at, published_at, cancelled_at, rescheduled_at";
+const EVENTS_TAB = "/comunidade?tab=eventos";
 
 const emptyData = {
   callData: null,
@@ -51,6 +54,8 @@ const emptyData = {
   closedRequests: [],
   sessionsToApprove: [],
   decidedSessions: [],
+  newEvents: [],
+  myEventRsvps: [],
 };
 
 let state = {
@@ -145,8 +150,17 @@ export const refreshNotifications = async () => {
   const since = new Date(Date.now() - NEWS_WINDOW_DAYS * DAY_MS);
   const sinceIso = since.toISOString();
 
-  const [seen, callData, pendingRequests, acceptedRequests, closedRequests, sessionsToApprove, decidedSessions] =
-    await Promise.all([
+  const [
+    seen,
+    callData,
+    pendingRequests,
+    acceptedRequests,
+    closedRequests,
+    sessionsToApprove,
+    decidedSessions,
+    newEvents,
+    myEventRsvps,
+  ] = await Promise.all([
       settle(
         "visto",
         supabase.from("notification_reads").select("seen_at").eq("user_id", userId).maybeSingle(),
@@ -196,6 +210,28 @@ export const refreshNotifications = async () => {
           .eq("user_id", userId)
           .gte("public_decided_at", sinceIso),
       ),
+      // Eventos (migration 20261220120000_events.sql): publicados nos
+      // últimos 14 dias. Rascunho (published_at nulo) nunca entra — nem para
+      // o admin, que é o único que enxerga rascunhos.
+      settle(
+        "eventos novos",
+        supabase
+          .from("events")
+          .select(EVENT_FIELDS)
+          .is("cancelled_at", null)
+          .gte("published_at", sinceIso),
+      ),
+      // ...e as minhas confirmações, com o evento (lembretes, cancelamento e
+      // mudança de horário). Quem confirmou continua lendo o cancelado.
+      settle(
+        "minhas confirmações de evento",
+        supabase
+          .from("event_rsvps")
+          .select(`reminded_day_at, reminded_hour_at, event:events(${EVENT_FIELDS})`)
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(50),
+      ),
     ]);
 
   // A pessoa pode ter saído enquanto a busca acontecia
@@ -209,6 +245,8 @@ export const refreshNotifications = async () => {
   if (closedRequests.ok) patch.closedRequests = closedRequests.data || [];
   if (sessionsToApprove.ok) patch.sessionsToApprove = sessionsToApprove.data || [];
   if (decidedSessions.ok) patch.decidedSessions = decidedSessions.data || [];
+  if (newEvents.ok) patch.newEvents = newEvents.data || [];
+  if (myEventRsvps.ok) patch.myEventRsvps = (myEventRsvps.data || []).filter((r) => r.event);
   setState(patch);
 
   // Convites já trazem os perfis embutidos; o resto precisa buscar
@@ -312,13 +350,14 @@ const buildItems = (snapshot, conversations) => {
   const visible = (person) => person && person.hub !== TEST_HUB;
   // Sem arrivedAt próprio, o item surgiu no horário que mostra
   const withArrival = (item) => ({ ...item, arrivedAt: item.arrivedAt ?? item.time });
+  // Itens de evento não têm pessoa (system: true)
   const addPending = (item) => {
-    if (!visible(item.person)) return;
+    if (!item.system && !visible(item.person)) return;
     const full = withArrival(item);
     pending.push({ ...full, isNews: false, isNew: full.arrivedAt > seenAtMs });
   };
   const addNews = (item) => {
-    if (visible(item.person) && item.time >= newsSince) {
+    if ((item.system || visible(item.person)) && item.time >= newsSince) {
       const full = withArrival(item);
       news.push({ ...full, isNews: true, isNew: full.arrivedAt > seenAtMs });
     }
@@ -479,6 +518,71 @@ const buildItems = (snapshot, conversations) => {
         to: s.public_decision === "publica" ? "/comunidade" : "/sessions",
       }),
     );
+
+  // ----- Eventos -----
+  const eventEnd = (e) => new Date(e.starts_at).getTime() + e.duration_minutes * 60_000;
+
+  // Novidade: evento publicado (some quando o evento termina). Quem já
+  // confirmou também vê — o item só leva para a aba Eventos.
+  snapshot.newEvents
+    .filter((e) => eventEnd(e) > now)
+    .forEach((e) =>
+      addNews({
+        key: `event-new-${e.id}`,
+        type: "eventNew",
+        system: true,
+        time: new Date(e.published_at).getTime(),
+        to: EVENTS_TAB,
+        extra: { title: e.title, start: e.starts_at },
+      }),
+    );
+
+  snapshot.myEventRsvps.forEach((r) => {
+    const e = r.event;
+    if (e.cancelled_at) {
+      addNews({
+        key: `event-cancelled-${e.id}`,
+        type: "eventCancelled",
+        system: true,
+        time: new Date(e.cancelled_at).getTime(),
+        to: EVENTS_TAB,
+        extra: { title: e.title, start: e.starts_at },
+      });
+      return;
+    }
+    if (eventEnd(e) <= now) return;
+
+    if (e.rescheduled_at) {
+      addNews({
+        key: `event-rescheduled-${e.id}-${e.rescheduled_at}`,
+        type: "eventRescheduled",
+        system: true,
+        time: new Date(e.rescheduled_at).getTime(),
+        to: EVENTS_TAB,
+        extra: { title: e.title, start: e.starts_at },
+      });
+    }
+
+    // Pendência: lembrete enviado (24 h ou 1 h) — fica até o evento acabar.
+    // Surge quando a função event-reminders marcou a coluna.
+    const remindedAt = r.reminded_hour_at || r.reminded_day_at;
+    if (remindedAt) {
+      addPending({
+        key: `event-soon-${e.id}`,
+        type: "eventSoon",
+        system: true,
+        time: new Date(e.starts_at).getTime(),
+        arrivedAt: new Date(remindedAt).getTime(),
+        to: EVENTS_TAB,
+        extra: {
+          title: e.title,
+          start: e.starts_at,
+          isToday: toLocalDateString(e.starts_at) === toLocalDateString(new Date(now).toISOString()),
+          started: new Date(e.starts_at).getTime() <= now,
+        },
+      });
+    }
+  });
 
   const byTimeDesc = (a, b) => b.time - a.time;
   pending.sort(byTimeDesc);

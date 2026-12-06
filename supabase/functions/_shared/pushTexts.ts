@@ -21,7 +21,14 @@ export type PushKind =
   | "chat_message"
   | "chat_message_no_preview"
   | "session_approval_reminder"
-  | "session_approval_reminder_many";
+  | "session_approval_reminder_many"
+  | "event_new"
+  | "event_cancelled"
+  | "event_rescheduled"
+  | "event_reminder_tomorrow"
+  | "event_reminder_today"
+  | "event_reminder_hour"
+  | "event_reminder_soon";
 
 type Texts = Record<Lang, { title: string; body: string }>;
 
@@ -116,6 +123,45 @@ const TEXTS: Record<PushKind, Texts> = {
     en: { title: "Sessions waiting for your approval", body: "You have {{count}} sessions waiting for your approval to appear in the Community." },
     es: { title: "Sesiones esperando tu aprobación", body: "Tienes {{count}} sesiones esperando tu aprobación para aparecer en la Comunidad." },
   },
+  // Eventos (notify-event / event-reminders). {{date}} e {{time}} já vêm no
+  // fuso e idioma de quem recebe (format.ts)
+  event_new: {
+    pt: { title: "Novo evento: {{title}}", body: "{{date}}. Confirme sua presença na Comunidade!" },
+    en: { title: "New event: {{title}}", body: "{{date}}. RSVP in the Community!" },
+    es: { title: "Nuevo evento: {{title}}", body: "{{date}}. ¡Confirma tu asistencia en la Comunidad!" },
+  },
+  event_cancelled: {
+    pt: { title: "Evento cancelado", body: "O evento \"{{title}}\" de {{date}} foi cancelado." },
+    en: { title: "Event cancelled", body: "The event \"{{title}}\" on {{date}} was cancelled." },
+    es: { title: "Evento cancelado", body: "El evento \"{{title}}\" del {{date}} fue cancelado." },
+  },
+  event_rescheduled: {
+    pt: { title: "Evento com novo horário", body: "\"{{title}}\" agora é {{date}}." },
+    en: { title: "Event time changed", body: "\"{{title}}\" is now {{date}}." },
+    es: { title: "Evento con nuevo horario", body: "\"{{title}}\" ahora es el {{date}}." },
+  },
+  event_reminder_tomorrow: {
+    pt: { title: "Amanhã: {{title}}", body: "Às {{time}}. Te vemos lá!" },
+    en: { title: "Tomorrow: {{title}}", body: "At {{time}}. See you there!" },
+    es: { title: "Mañana: {{title}}", body: "A las {{time}}. ¡Nos vemos allí!" },
+  },
+  // Quem confirmou no mesmo dia (menos de 24 h antes, mas o evento é hoje)
+  event_reminder_today: {
+    pt: { title: "Hoje: {{title}}", body: "Às {{time}}. Te vemos lá!" },
+    en: { title: "Today: {{title}}", body: "At {{time}}. See you there!" },
+    es: { title: "Hoy: {{title}}", body: "A las {{time}}. ¡Nos vemos allí!" },
+  },
+  event_reminder_hour: {
+    pt: { title: "Começa em 1 hora: {{title}}", body: "Às {{time}}. O link do Meet está na Comunidade." },
+    en: { title: "Starts in 1 hour: {{title}}", body: "At {{time}}. The Meet link is in the Community." },
+    es: { title: "Empieza en 1 hora: {{title}}", body: "A las {{time}}. El enlace de Meet está en la Comunidad." },
+  },
+  // Confirmou em cima da hora: o lembrete sai com os minutos que faltam
+  event_reminder_soon: {
+    pt: { title: "Começa em {{minutes}} min: {{title}}", body: "Às {{time}}. O link do Meet está na Comunidade." },
+    en: { title: "Starts in {{minutes}} min: {{title}}", body: "At {{time}}. The Meet link is in the Community." },
+    es: { title: "Empieza en {{minutes}} min: {{title}}", body: "A las {{time}}. El enlace de Meet está en la Comunidad." },
+  },
 };
 
 // Caminho (sempre relativo ao domínio do app) aberto ao tocar no aviso —
@@ -139,6 +185,13 @@ const URLS: Record<PushKind, string> = {
   chat_message_no_preview: "/messages",
   session_approval_reminder: "/sessions",
   session_approval_reminder_many: "/sessions",
+  event_new: "/comunidade?tab=eventos",
+  event_cancelled: "/comunidade?tab=eventos",
+  event_rescheduled: "/comunidade?tab=eventos",
+  event_reminder_tomorrow: "/comunidade?tab=eventos",
+  event_reminder_today: "/comunidade?tab=eventos",
+  event_reminder_hour: "/comunidade?tab=eventos",
+  event_reminder_soon: "/comunidade?tab=eventos",
 };
 
 // A tag agrupa avisos do mesmo tipo: um aviso novo substitui o anterior com
@@ -148,6 +201,8 @@ const TAGS: Partial<Record<PushKind, string>> = {
   session_approval_reminder_many: "session_approval_reminder",
   connection_not_available_many: "connection_not_available",
   connection_request_reminder_many: "connection_request_reminder",
+  // As funções de evento trocam por uma tag por evento (event-<id>), para o
+  // aviso de um evento não substituir o de outro
 };
 
 const fill = (text: string, vars: Record<string, string>) =>
