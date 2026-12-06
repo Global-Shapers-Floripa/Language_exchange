@@ -316,8 +316,8 @@
       "empty": "No events scheduled yet. Keep an eye on the bell!",
       "yourTime": "(your time)",
       "googleMeet": "Google Meet",
-      "confirmedCount_one": "{{count}} is going",
-      "confirmedCount_other": "{{count}} are going",
+      "confirmedCount_one": "{{count}} confirmed",
+      "confirmedCount_other": "{{count}} confirmed",
       "youConfirmed": "You're going",
       "youAndOthers_one": "You and {{count}} other are going",
       "youAndOthers_other": "You and {{count}} others are going",
@@ -345,7 +345,9 @@
         "confirm": "Couldn't confirm your attendance. The event may have been cancelled or already ended — reload the page.",
         "undo": "Couldn't undo your attendance. Reload the page and try again."
       },
-      "draftTag": "Draft · only admins can see it"
+      "draftTag": "Draft · only admins can see it",
+      "confirmedCount_zero": "0 confirmed",
+      "participated_zero": "0 attended"
     }
   },
   "badgeCatalog": {
@@ -609,8 +611,8 @@
       "listEmpty": "No events created yet.",
       "loading": "Loading...",
       "brasiliaShown": "{{date}} (Brasília)",
-      "confirmedCount_one": "{{count}} RSVP",
-      "confirmedCount_other": "{{count}} RSVPs",
+      "confirmedCount_one": "{{count}} confirmed",
+      "confirmedCount_other": "{{count}} confirmed",
       "status": {
         "upcoming": "Upcoming",
         "past": "Past",
@@ -661,7 +663,8 @@
       "draftSavedTitle": "Draft saved",
       "draftSavedText": "Only admins can see it. Nobody was notified — publish it when it's ready.",
       "publishConfirmTitle": "Publish event?",
-      "publishConfirmMessage": "All users will get a push and a bell notification. Publish?"
+      "publishConfirmMessage": "All users will get a push and a bell notification. Publish?",
+      "confirmedCount_zero": "0 confirmed"
     }
   }
 }

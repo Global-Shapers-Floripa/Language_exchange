@@ -240,6 +240,10 @@ const PastEventCard = ({ event, rsvps }) => {
         <span className="past-event-date">
           <CalendarDays size={14} aria-hidden="true" /> {dateText}
         </span>
+        {/* Rascunho passado: só admin recebe da RLS */}
+        {!event.published_at && (
+          <span className="event-draft-tag">{t("communityPage.events.draftTag")}</span>
+        )}
         <h4 className="past-event-title">{event.title}</h4>
         {event.description && <p className="past-event-description">{event.description}</p>}
         <div className="event-card-attendees event-card-attendees--small">

@@ -345,7 +345,9 @@
         "confirm": "Não foi possível confirmar sua presença. O evento pode ter sido cancelado ou já ter terminado — recarregue a página.",
         "undo": "Não foi possível desfazer sua presença. Recarregue a página e tente de novo."
       },
-      "draftTag": "Rascunho · só admins veem"
+      "draftTag": "Rascunho · só admins veem",
+      "confirmedCount_zero": "0 confirmaram",
+      "participated_zero": "0 participaram"
     }
   },
   "badgeCatalog": {
@@ -661,7 +663,8 @@
       "draftSavedTitle": "Rascunho salvo",
       "draftSavedText": "Só admins veem. Ninguém foi avisado — publique quando estiver pronto.",
       "publishConfirmTitle": "Publicar evento?",
-      "publishConfirmMessage": "Todos os usuários vão receber push e sininho. Publicar?"
+      "publishConfirmMessage": "Todos os usuários vão receber push e sininho. Publicar?",
+      "confirmedCount_zero": "0 confirmados"
     }
   }
 }

@@ -345,7 +345,9 @@
         "confirm": "No se pudo confirmar tu asistencia. Puede que el evento se haya cancelado o ya haya terminado — recarga la página.",
         "undo": "No se pudo deshacer tu asistencia. Recarga la página e inténtalo de nuevo."
       },
-      "draftTag": "Borrador · solo lo ven admins"
+      "draftTag": "Borrador · solo lo ven admins",
+      "confirmedCount_zero": "0 confirmaron",
+      "participated_zero": "0 participaron"
     }
   },
   "badgeCatalog": {
@@ -661,7 +663,8 @@
       "draftSavedTitle": "Borrador guardado",
       "draftSavedText": "Solo lo ven admins. Nadie fue avisado — publícalo cuando esté listo.",
       "publishConfirmTitle": "¿Publicar evento?",
-      "publishConfirmMessage": "Todos los usuarios van a recibir push y campanita. ¿Publicar?"
+      "publishConfirmMessage": "Todos los usuarios van a recibir push y campanita. ¿Publicar?",
+      "confirmedCount_zero": "0 confirmados"
     }
   }
 }

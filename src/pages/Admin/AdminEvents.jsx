@@ -714,7 +714,8 @@ const AdminEvents = () => {
                       <Users size={15} aria-hidden="true" />
                       {te("actions.viewConfirmed")}
                     </button>
-                    {status === "past" && (
+                    {/* Todo evento passado não cancelado, publicado ou rascunho */}
+                    {status !== "cancelled" && isEventPast(event) && (
                       <button
                         type="button"
                         className="btn btn-secondary"
