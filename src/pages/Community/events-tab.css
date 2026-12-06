@@ -65,16 +65,34 @@ CAPA (imagem ou gradiente laranja → azul)
 
 /* =========================
 CARD DE PRÓXIMO EVENTO
-Desktop: altura fixa de 260px — capa à esquerda (380px) na altura toda, e à
-direita título (2 linhas), infos, descrição (3 linhas), fotinhas e botões
-colados embaixo. Se o título ocupar 2 linhas e as infos quebrarem, quem
-encolhe é a descrição (os botões nunca somem).
+Desktop: capa à esquerda (380px) na altura toda e, à direita, título (até 2
+linhas), infos, descrição, fotinhas e botões colados embaixo. Alturas de
+linha em px para a conta fechar:
+  padding 36 + título 2×26 + infos 18 + descrição 3×20 + fotinhas 28
+  + botões 44 + 4 espaços de 8 = 270
+  (título 2 linhas + infos em 2 linhas (40) + descrição 2×20 = 272)
+→ 272px. Quantas linhas de descrição cabem é medido em EventsTab.jsx
+(useDescriptionLines): o corte é sempre do line-clamp, nunca do card.
 ========================= */
 .event-card {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
-  height: 260px;
+  height: 272px;
   overflow: hidden;
+}
+
+.event-card--clickable {
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.event-card--clickable:hover {
+  box-shadow: 0 8px 28px rgba(11, 8, 41, 0.1);
+}
+
+.event-card--clickable:focus-visible {
+  outline: 3px solid #FF8400;
+  outline-offset: 2px;
 }
 
 .event-card-cover {
@@ -131,12 +149,17 @@ encolhe é a descrição (os botões nunca somem).
   overflow: hidden;
 }
 
+.event-card-body > * {
+  flex: none;
+}
+
 .event-card-title {
   flex-shrink: 0;
   font-family: var(--font-title);
   letter-spacing: var(--title-letter-spacing);
-  font-size: 1.5rem;
-  line-height: 1.1;
+  font-size: 24px;
+  line-height: 26px;
+  max-height: 52px;
   font-weight: 400;
   color: #0B0829;
   margin: 0;
@@ -156,8 +179,8 @@ encolhe é a descrição (os botões nunca somem).
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.84rem;
-  line-height: 1.35;
+  font-size: 13.5px;
+  line-height: 18px;
   color: #334155;
 }
 
@@ -176,15 +199,14 @@ encolhe é a descrição (os botões nunca somem).
   color: #94a3b8;
 }
 
-/* 3 linhas com "..." (o texto completo continua salvo). Pode encolher mais
-   se faltar altura no card. */
+/* Até 3 linhas com "..." (o texto completo continua salvo e aparece no
+   modal de detalhes). O número de linhas vem do JS (style inline). */
 .event-card-description {
-  flex: 0 1 auto;
-  min-height: 0;
   margin: 0;
   color: #475569;
-  font-size: 0.86rem;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 20px;
+  max-height: 60px;
   white-space: pre-line;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -375,6 +397,10 @@ EVENTOS PASSADOS
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
+}
+
+.past-event-card.event-card--clickable:hover {
+  box-shadow: 0 8px 28px rgba(11, 8, 41, 0.1);
 }
 
 .past-event-card {

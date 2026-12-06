@@ -343,11 +343,26 @@
       "errors": {
         "title": "Something went wrong",
         "confirm": "Couldn't confirm your attendance. The event may have been cancelled or already ended — reload the page.",
-        "undo": "Couldn't undo your attendance. Reload the page and try again."
+        "undo": "Couldn't undo your attendance. Reload the page and try again.",
+        "download": "Could not download the photo. Try again."
       },
       "draftTag": "Draft · only admins can see it",
       "confirmedCount_zero": "0 confirmed",
-      "participated_zero": "0 attended"
+      "participated_zero": "0 attended",
+      "close": "Close",
+      "openPhoto": "View photo full screen",
+      "openDetails": "See details of the event {{title}}",
+      "statusCancelled": "Cancelled",
+      "statusPast": "Past",
+      "participantsTitle_zero": "Who attended",
+      "participantsTitle_one": "Who attended (1)",
+      "participantsTitle_other": "Who attended ({{count}})",
+      "confirmedTitle_zero": "Who is going",
+      "confirmedTitle_one": "Who is going (1)",
+      "confirmedTitle_other": "Who is going ({{count}})",
+      "you": "{{name}} (you)",
+      "downloadPhoto": "Download photo",
+      "downloading": "Downloading..."
     }
   },
   "badgeCatalog": {
@@ -590,7 +605,6 @@
       "editTitle": "Edit event",
       "cover": "Cover (optional)",
       "chooseCover": "Choose image",
-      "removeCover": "Remove cover",
       "coverHint": "JPG, PNG or WEBP. Landscape (16:9) looks best. Without a cover, the orange → blue gradient shows.",
       "titleLabel": "Title",
       "description": "Description",
@@ -664,7 +678,13 @@
       "draftSavedText": "Only admins can see it. Nobody was notified — publish it when it's ready.",
       "publishConfirmTitle": "Publish event?",
       "publishConfirmMessage": "All users will get a push and a bell notification. Publish?",
-      "confirmedCount_zero": "0 confirmed"
+      "confirmedCount_zero": "0 confirmed",
+      "changeImage": "Change",
+      "removeImage": "Remove",
+      "photoLabel": "Event photo (screenshot)",
+      "photoHint": "Shown in Past events instead of the cover.",
+      "choosePhoto": "Choose photo",
+      "openDetails": "See details of the event {{title}}"
     }
   }
 }

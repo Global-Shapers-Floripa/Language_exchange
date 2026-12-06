@@ -343,11 +343,26 @@
       "errors": {
         "title": "Algo salió mal",
         "confirm": "No se pudo confirmar tu asistencia. Puede que el evento se haya cancelado o ya haya terminado — recarga la página.",
-        "undo": "No se pudo deshacer tu asistencia. Recarga la página e inténtalo de nuevo."
+        "undo": "No se pudo deshacer tu asistencia. Recarga la página e inténtalo de nuevo.",
+        "download": "No se pudo descargar la foto. Inténtalo de nuevo."
       },
       "draftTag": "Borrador · solo lo ven admins",
       "confirmedCount_zero": "0 confirmaron",
-      "participated_zero": "0 participaron"
+      "participated_zero": "0 participaron",
+      "close": "Cerrar",
+      "openPhoto": "Ver foto en pantalla completa",
+      "openDetails": "Ver detalles del evento {{title}}",
+      "statusCancelled": "Cancelado",
+      "statusPast": "Pasado",
+      "participantsTitle_zero": "Quién participó",
+      "participantsTitle_one": "Quién participó (1)",
+      "participantsTitle_other": "Quién participó ({{count}})",
+      "confirmedTitle_zero": "Quién va",
+      "confirmedTitle_one": "Quién va (1)",
+      "confirmedTitle_other": "Quién va ({{count}})",
+      "you": "{{name}} (tú)",
+      "downloadPhoto": "Descargar foto",
+      "downloading": "Descargando..."
     }
   },
   "badgeCatalog": {
@@ -590,7 +605,6 @@
       "editTitle": "Editar evento",
       "cover": "Portada (opcional)",
       "chooseCover": "Elegir imagen",
-      "removeCover": "Quitar portada",
       "coverHint": "JPG, PNG o WEBP. Se ve mejor en formato horizontal (16:9). Sin portada, aparece el degradado naranja → azul.",
       "titleLabel": "Título",
       "description": "Descripción",
@@ -664,7 +678,13 @@
       "draftSavedText": "Solo lo ven admins. Nadie fue avisado — publícalo cuando esté listo.",
       "publishConfirmTitle": "¿Publicar evento?",
       "publishConfirmMessage": "Todos los usuarios van a recibir push y campanita. ¿Publicar?",
-      "confirmedCount_zero": "0 confirmados"
+      "confirmedCount_zero": "0 confirmados",
+      "changeImage": "Cambiar",
+      "removeImage": "Quitar",
+      "photoLabel": "Foto del evento (captura)",
+      "photoHint": "Aparece en Eventos pasados en lugar de la portada.",
+      "choosePhoto": "Elegir foto",
+      "openDetails": "Ver detalles del evento {{title}}"
     }
   }
 }

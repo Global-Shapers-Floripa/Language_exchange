@@ -107,3 +107,72 @@ export const formatInBrasilia = (iso, locale) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
+
+// =========================
+// CONFIRMAR / DESFAZER PRESENÇA (event_rsvps)
+// =========================
+// Usado pela Comunidade (useEvents) e pelo modal de detalhes no Admin. A RLS
+// pode recusar em silêncio (lista vazia, sem erro), então confere o retorno.
+export const EVENT_RSVP_FIELDS =
+  "event_id, user_id, created_at, profile:profiles(id, full_name, photo_url, hub)";
+
+export const insertEventRsvp = async (eventId, userId) => {
+  const { data, error } = await supabase
+    .from("event_rsvps")
+    .insert({ event_id: eventId, user_id: userId })
+    .select(EVENT_RSVP_FIELDS);
+  // 23505 = já tinha confirmado: tudo certo
+  if (error && error.code !== "23505") throw error;
+  if (!error && !data?.length) throw new Error("RSVP_BLOCKED");
+  return data?.[0] || null;
+};
+
+export const deleteEventRsvp = async (eventId, userId) => {
+  const { data, error } = await supabase
+    .from("event_rsvps")
+    .delete()
+    .eq("event_id", eventId)
+    .eq("user_id", userId)
+    .select("event_id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("RSVP_BLOCKED");
+};
+
+// =========================
+// IMAGEM PRINCIPAL / DOWNLOAD
+// =========================
+// Passado com foto → foto; senão a capa; senão null (gradiente)
+export const getEventMainImagePath = (event, now = Date.now()) =>
+  (isEventPast(event, now) && event.photo_path) || event.cover_path || event.photo_path || null;
+
+// "evento-noite-de-idiomas-2026-12-20.jpg"
+export const buildEventPhotoFileName = (event) => {
+  const slug = (event.title || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  const day = new Date(event.starts_at).toISOString().slice(0, 10);
+  return `evento-${slug || "foto"}-${day}.jpg`;
+};
+
+// O bucket fica em outro domínio: <a download> sozinho não funciona, então
+// baixa o arquivo (o original, sem redimensionar) e salva pelo navegador
+export const downloadEventPhoto = async (url, fileName) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+};

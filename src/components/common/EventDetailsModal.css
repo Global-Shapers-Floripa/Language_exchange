@@ -1,0 +1,219 @@
+/* =========================
+MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
+========================= */
+.event-details-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.event-details-modal {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 24px;
+  outline: none;
+}
+
+.event-details-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+}
+
+.event-details-cover {
+  aspect-ratio: 16 / 9;
+  max-height: 380px;
+  width: 100%;
+}
+
+/* Imagem clicável (abre em tela cheia) */
+.event-cover-zoom {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.event-cover-zoom .event-cover-img {
+  position: absolute;
+  inset: 0;
+}
+
+.event-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 28px 28px;
+}
+
+.event-details-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.event-status-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.event-status-tag--cancelled {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.event-details-title {
+  margin: 0;
+  font-family: var(--font-title);
+  letter-spacing: var(--title-letter-spacing);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #0B0829;
+  overflow-wrap: anywhere;
+}
+
+/* Descrição completa, sem corte */
+.event-details-description {
+  margin: 0;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.event-details-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.event-details-admin-actions .btn {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.event-details-people {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 14px;
+}
+
+.event-details-people-title {
+  margin: 0 0 10px 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0B0829;
+}
+
+.event-details-muted {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+.event-details-people-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+}
+
+.event-details-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #0B0829;
+  text-align: left;
+  min-width: 0;
+}
+
+.event-details-person span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-details-person img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.event-details-person--button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.event-details-person--button:hover,
+.event-details-person--button:focus-visible {
+  background: #f1f5f9;
+}
+
+/* Foto em tela cheia: botão "Baixar foto" embaixo da imagem */
+.event-photo-viewer-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.event-photo-viewer-actions .event-btn {
+  width: auto;
+  padding: 0 20px;
+}
+
+/* Celular: tela cheia */
+@media (max-width: 768px) {
+  .event-details-overlay {
+    padding: 0;
+  }
+
+  .event-details-modal {
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .event-details-cover {
+    max-height: 240px;
+  }
+
+  .event-details-body {
+    padding: 16px 18px 24px;
+  }
+
+  .event-details-title {
+    font-size: 1.6rem;
+  }
+
+  .event-details-people-list {
+    grid-template-columns: 1fr;
+  }
+}

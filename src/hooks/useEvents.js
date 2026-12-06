@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../services/supabaseClient";
 import { useSessionUserId } from "./useSessionUserId";
 import { requestNotificationsRefresh } from "../utils/notificationEvents";
+import { EVENT_RSVP_FIELDS, deleteEventRsvp, insertEventRsvp } from "../utils/events";
 
 // =========================
 // EVENTOS DA COMUNIDADE (aba Eventos)
@@ -16,7 +17,7 @@ import { requestNotificationsRefresh } from "../utils/notificationEvents";
 
 const EVENT_FIELDS =
   "id, title, description, starts_at, duration_minutes, languages, meet_url, cover_path, photo_path, created_at, published_at";
-const RSVP_FIELDS = "event_id, user_id, created_at, profile:profiles(id, full_name, photo_url, hub)";
+const RSVP_FIELDS = EVENT_RSVP_FIELDS;
 const TEST_HUB = "E2E-TEST";
 
 // Busca tudo de uma vez; não mexe em estado (quem chama aplica)
@@ -99,17 +100,11 @@ export const useEvents = () => {
       }));
 
       try {
-        const { data, error: insertError } = await supabase
-          .from("event_rsvps")
-          .insert({ event_id: eventId, user_id: userId })
-          .select(RSVP_FIELDS);
-        // RLS pode bloquear em silêncio (lista vazia, sem erro)
-        if (insertError && insertError.code !== "23505") throw insertError;
-        if (!insertError && !data?.length) throw new Error("RSVP_BLOCKED");
-        if (data?.[0]) {
+        const row = await insertEventRsvp(eventId, userId);
+        if (row) {
           setRsvps((prev) => ({
             ...prev,
-            [eventId]: (prev[eventId] || []).map((r) => (r.user_id === userId ? data[0] : r)),
+            [eventId]: (prev[eventId] || []).map((r) => (r.user_id === userId ? row : r)),
           }));
         }
         requestNotificationsRefresh();
@@ -134,14 +129,7 @@ export const useEvents = () => {
       }));
 
       try {
-        const { data, error: deleteError } = await supabase
-          .from("event_rsvps")
-          .delete()
-          .eq("event_id", eventId)
-          .eq("user_id", userId)
-          .select("event_id");
-        if (deleteError) throw deleteError;
-        if (!data?.length) throw new Error("RSVP_BLOCKED");
+        await deleteEventRsvp(eventId, userId);
         requestNotificationsRefresh();
       } catch (err) {
         setRsvps((prev) => ({ ...prev, [eventId]: previous }));

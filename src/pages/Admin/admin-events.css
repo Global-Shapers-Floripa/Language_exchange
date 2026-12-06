@@ -268,3 +268,23 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   color: #475569;
   border: 1px dashed #94a3b8;
 }
+
+/* Item da lista abre o modal de detalhes */
+.admin-events-item[role="button"] {
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.admin-events-item[role="button"]:hover {
+  background: #f8fafc;
+}
+
+.admin-events-item[role="button"]:focus-visible {
+  outline: 3px solid #FF8400;
+  outline-offset: 2px;
+}
+
+.admin-events-item-actions {
+  cursor: default;
+}

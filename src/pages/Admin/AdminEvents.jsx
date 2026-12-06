@@ -5,6 +5,9 @@ import { CalendarPlus, Pencil, Users, CircleSlash, ImagePlus, X } from "lucide-r
 import { supabase } from "../../services/supabaseClient";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ConfirmModal from "../../components/common/ConfirmModal";
+import EventDetailsModal from "../../components/common/EventDetailsModal";
+import { cardKeyHandler } from "../../components/common/eventCardKeys";
+import { useSessionUserId } from "../../hooks/useSessionUserId";
 import TagSelect from "../../components/common/TagSelect";
 import { LANGUAGES, ALLOWED_PHOTO_TYPES, MAX_PHOTO_SIZE, MAX_UPLOAD_SANITY_SIZE } from "../../constants/languages";
 import { compressImageFile } from "../../utils/imageResize";
@@ -13,6 +16,9 @@ import {
   EVENT_IMAGE_JPEG_QUALITY,
   EVENT_IMAGE_MAX_DIMENSION,
   EVENT_MEET_URL_MAX_LENGTH,
+  EVENT_RSVP_FIELDS,
+  deleteEventRsvp,
+  insertEventRsvp,
   brasiliaInputsToIso,
   buildEventImagePath,
   formatEventDuration,
@@ -117,6 +123,67 @@ const notifyEvent = async (eventId, event) => {
   }
 };
 
+// =========================
+// CAMPO DE IMAGEM (capa / foto do evento)
+// =========================
+// edit = { file, remove }: nada escolhido = mantém a imagem atual. "Trocar"
+// guarda o arquivo novo (só sobe ao salvar); "Remover" marca para tirar.
+// Sem nenhuma das duas, o salvar NÃO mexe em cover_path/photo_path.
+const FORM_ID = "admin-events-form";
+const EMPTY_IMAGE_EDIT = { file: null, remove: false };
+const EMPTY_IMAGE_EDITS = { cover: EMPTY_IMAGE_EDIT, photo: EMPTY_IMAGE_EDIT };
+const IMAGE_ACCEPT = ALLOWED_PHOTO_TYPES.filter((type) => type !== "image/gif").join(",");
+
+const EventImageField = ({ label, hint, currentPath, edit, onChange, chooseLabel, changeLabel, removeLabel }) => {
+  const inputRef = useRef(null);
+  // Prévia do arquivo escolhido (a URL temporária é liberada ao trocar/sair)
+  const filePreview = useMemo(() => (edit.file ? URL.createObjectURL(edit.file) : null), [edit.file]);
+  useEffect(
+    () => () => {
+      if (filePreview) URL.revokeObjectURL(filePreview);
+    },
+    [filePreview],
+  );
+
+  const shownUrl = filePreview || (!edit.remove && currentPath ? getEventImageUrl(currentPath) : null);
+
+  return (
+    <div className="admin-events-cover-field">
+      <span className="admin-events-label">{label}</span>
+      <div className="admin-events-cover-preview">{shownUrl && <img src={shownUrl} alt="" />}</div>
+      <div className="admin-events-cover-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => inputRef.current?.click()}>
+          <ImagePlus size={16} aria-hidden="true" />
+          {shownUrl ? changeLabel : chooseLabel}
+        </button>
+        {shownUrl && (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              onChange({ file: null, remove: Boolean(currentPath) });
+              if (inputRef.current) inputRef.current.value = "";
+            }}
+          >
+            {removeLabel}
+          </button>
+        )}
+      </div>
+      {hint && <small className="admin-events-hint">{hint}</small>}
+      <input
+        ref={inputRef}
+        type="file"
+        accept={IMAGE_ACCEPT}
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0] || null;
+          if (file) onChange({ file, remove: false });
+        }}
+      />
+    </div>
+  );
+};
+
 const AdminEvents = () => {
   const { t, i18n } = useTranslation("dashboard");
   const { t: tc } = useTranslation("constants");
@@ -129,8 +196,7 @@ const AdminEvents = () => {
 
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null); // evento sendo editado
-  const [coverFile, setCoverFile] = useState(null);
-  const [removeCover, setRemoveCover] = useState(false);
+  const [imageEdits, setImageEdits] = useState(EMPTY_IMAGE_EDITS);
   // null | "draft" | "publish" (qual botão do formulário está salvando)
   const [saving, setSaving] = useState(null);
 
@@ -138,9 +204,11 @@ const AdminEvents = () => {
   const [publishTarget, setPublishTarget] = useState(null);
   const [confirmedModal, setConfirmedModal] = useState(null); // { event, people, loading }
   const [photoBusyId, setPhotoBusyId] = useState(null);
+  // Modal de detalhes: id do evento aberto + confirmações dele
+  const [openEventId, setOpenEventId] = useState(null);
+  const [detailRsvps, setDetailRsvps] = useState([]);
+  const userId = useSessionUserId();
 
-  const formRef = useRef(null);
-  const coverInputRef = useRef(null);
   const photoInputRef = useRef(null);
   const photoTargetRef = useRef(null);
 
@@ -195,14 +263,6 @@ const AdminEvents = () => {
     loadEvents();
   }, [loadEvents]);
 
-  // Prévia da capa escolhida (a URL temporária é liberada ao trocar/sair)
-  const coverPreview = useMemo(() => (coverFile ? URL.createObjectURL(coverFile) : null), [coverFile]);
-  useEffect(
-    () => () => {
-      if (coverPreview) URL.revokeObjectURL(coverPreview);
-    },
-    [coverPreview],
-  );
 
   const languageOptions = useMemo(
     () =>
@@ -220,9 +280,7 @@ const AdminEvents = () => {
   const resetForm = () => {
     setForm(emptyForm);
     setEditing(null);
-    setCoverFile(null);
-    setRemoveCover(false);
-    if (coverInputRef.current) coverInputRef.current.value = "";
+    setImageEdits(EMPTY_IMAGE_EDITS);
   };
 
   const startEdit = (event) => {
@@ -237,9 +295,9 @@ const AdminEvents = () => {
       languages: event.languages || [],
       meetUrl: event.meet_url,
     });
-    setCoverFile(null);
-    setRemoveCover(false);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setImageEdits(EMPTY_IMAGE_EDITS);
+    // Pelo id (e não por ref): startEdit também é chamado pelos botões do modal
+    document.getElementById(FORM_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   // Devolve a chave do erro, ou null se está tudo certo
@@ -283,16 +341,25 @@ const AdminEvents = () => {
     };
 
     setSaving(publish ? "publish" : "draft");
+    // Arquivos novos já enviados nesta tentativa (apagados se der erro)
+    const uploaded = [];
     let newCoverPath = null;
+    let newPhotoPath = null;
     try {
-      if (coverFile) {
-        try {
-          newCoverPath = await uploadEventImage(coverFile, "cover");
-        } catch (err) {
-          console.error("Erro ao enviar a capa:", err);
-          showError("image");
-          return;
+      try {
+        if (imageEdits.cover.file) {
+          newCoverPath = await uploadEventImage(imageEdits.cover.file, "cover");
+          uploaded.push(newCoverPath);
         }
+        if (editing && imageEdits.photo.file) {
+          newPhotoPath = await uploadEventImage(imageEdits.photo.file, "photo");
+          uploaded.push(newPhotoPath);
+        }
+      } catch (err) {
+        console.error("Erro ao enviar a imagem:", err);
+        await Promise.all(uploaded.map(removeEventImage));
+        showError("image");
+        return;
       }
 
       if (!editing) {
@@ -326,9 +393,14 @@ const AdminEvents = () => {
               : JSON.stringify(before ?? null) === JSON.stringify(value);
           if (!same) changes[key] = value;
         });
+        // Imagens: só entram no UPDATE se o admin trocou ou removeu. Mudar
+        // data/horário ou outro campo nunca mexe nelas.
         const oldCover = editing.cover_path;
+        const oldPhoto = editing.photo_path;
         if (newCoverPath) changes.cover_path = newCoverPath;
-        else if (removeCover && oldCover) changes.cover_path = null;
+        else if (imageEdits.cover.remove && oldCover) changes.cover_path = null;
+        if (newPhotoPath) changes.photo_path = newPhotoPath;
+        else if (imageEdits.photo.remove && oldPhoto) changes.photo_path = null;
         const publishingNow = publish && !editing.published_at;
         if (publishingNow) changes.published_at = new Date().toISOString();
 
@@ -342,7 +414,9 @@ const AdminEvents = () => {
           if (!data?.length) throw new Error("EVENT_WRITE_BLOCKED");
         }
 
+        // Arquivo antigo sai do bucket depois que o UPDATE deu certo
         if ("cover_path" in changes && oldCover) await removeEventImage(oldCover);
+        if ("photo_path" in changes && oldPhoto) await removeEventImage(oldPhoto);
 
         // Mudança de horário avisa só quem confirmou (também em rascunho);
         // "novo evento" só sai ao publicar
@@ -358,8 +432,8 @@ const AdminEvents = () => {
       }
     } catch (err) {
       console.error("Erro ao salvar evento:", err);
-      // Não deixa a capa nova órfã no bucket
-      if (newCoverPath) await removeEventImage(newCoverPath);
+      // Não deixa imagem nova órfã no bucket
+      await Promise.all(uploaded.map(removeEventImage));
       showError("save");
     } finally {
       setSaving(null);
@@ -483,8 +557,101 @@ const AdminEvents = () => {
     return isEventPast(event) ? "past" : "upcoming";
   };
 
-  const currentCoverUrl =
-    coverPreview || (!removeCover && editing?.cover_path ? getEventImageUrl(editing.cover_path) : null);
+  // =========================
+  // MODAL DE DETALHES
+  // =========================
+  const openDetails = async (event) => {
+    setOpenEventId(event.id);
+    setDetailRsvps([]);
+    try {
+      const { data, error } = await supabase
+        .from("event_rsvps")
+        .select(EVENT_RSVP_FIELDS)
+        .eq("event_id", event.id)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      setDetailRsvps(data || []);
+    } catch (err) {
+      console.error("Erro ao carregar confirmados:", err);
+      showError("confirmedLoad");
+    }
+  };
+
+  const detailConfirm = async (eventId) => {
+    const row = await insertEventRsvp(eventId, userId);
+    if (row) setDetailRsvps((prev) => [...prev.filter((r) => r.user_id !== userId), row]);
+    setCounts((prev) => ({ ...prev, [eventId]: (prev[eventId] || 0) + (row ? 1 : 0) }));
+  };
+
+  const detailUndo = async (eventId) => {
+    await deleteEventRsvp(eventId, userId);
+    setDetailRsvps((prev) => prev.filter((r) => r.user_id !== userId));
+    setCounts((prev) => ({ ...prev, [eventId]: Math.max(0, (prev[eventId] || 0) - 1) }));
+  };
+
+  // Botões de admin conforme o status (lista e modal)
+  const renderAdminActions = (event, { inModal = false } = {}) => {
+    const status = statusOf(event);
+    const past = isEventPast(event);
+    const closeModal = () => inModal && setOpenEventId(null);
+    return (
+      <>
+        {status !== "cancelled" && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              closeModal();
+              startEdit(event);
+            }}
+          >
+            <Pencil size={15} aria-hidden="true" />
+            {te("actions.edit")}
+          </button>
+        )}
+        {!inModal && (
+          <button type="button" className="btn btn-secondary" onClick={() => openConfirmed(event)}>
+            <Users size={15} aria-hidden="true" />
+            {te("actions.viewConfirmed")}
+          </button>
+        )}
+        {/* Todo evento passado não cancelado, publicado ou rascunho */}
+        {status !== "cancelled" && past && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => pickPhoto(event)}
+            disabled={photoBusyId === event.id}
+          >
+            <ImagePlus size={15} aria-hidden="true" />
+            {photoBusyId === event.id
+              ? te("actions.photoSending")
+              : event.photo_path
+                ? te("actions.changePhoto")
+                : te("actions.photo")}
+          </button>
+        )}
+        {status === "draft" && !past && (
+          <button
+            type="button"
+            className="btn btn-primary admin-events-publish"
+            onClick={() => setPublishTarget(event)}
+          >
+            <CalendarPlus size={15} aria-hidden="true" />
+            {te("actions.publish")}
+          </button>
+        )}
+        {(status === "upcoming" || (status === "draft" && !past)) && (
+          <button type="button" className="btn btn-danger" onClick={() => setCancelTarget(event)}>
+            <CircleSlash size={15} aria-hidden="true" />
+            {te("actions.cancel")}
+          </button>
+        )}
+      </>
+    );
+  };
+
+  const openEvent = events.find((e) => e.id === openEventId) || null;
 
   return (
     <div className="admin-events">
@@ -492,7 +659,7 @@ const AdminEvents = () => {
       {/* FORMULÁRIO */}
       {/* ========================= */}
       <form
-        ref={formRef}
+        id={FORM_ID}
         className="card admin-events-form"
         // Enter num campo não publica nada: só os botões salvam
         onSubmit={(e) => e.preventDefault()}
@@ -500,43 +667,30 @@ const AdminEvents = () => {
       >
         <h3 className="admin-events-heading">{editing ? te("editTitle") : te("createTitle")}</h3>
 
-        <div className="admin-events-cover-field">
-          <span className="admin-events-label">{te("cover")}</span>
-          <div className="admin-events-cover-preview">
-            {currentCoverUrl && <img src={currentCoverUrl} alt="" />}
-          </div>
-          <div className="admin-events-cover-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => coverInputRef.current?.click()}>
-              <ImagePlus size={16} aria-hidden="true" />
-              {te("chooseCover")}
-            </button>
-            {currentCoverUrl && (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  setCoverFile(null);
-                  setRemoveCover(true);
-                  if (coverInputRef.current) coverInputRef.current.value = "";
-                }}
-              >
-                {te("removeCover")}
-              </button>
-            )}
-          </div>
-          <small className="admin-events-hint">{te("coverHint")}</small>
-          <input
-            ref={coverInputRef}
-            type="file"
-            accept={ALLOWED_PHOTO_TYPES.filter((type) => type !== "image/gif").join(",")}
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0] || null;
-              setCoverFile(file);
-              if (file) setRemoveCover(false);
-            }}
+        <EventImageField
+          label={te("cover")}
+          hint={te("coverHint")}
+          currentPath={editing?.cover_path}
+          edit={imageEdits.cover}
+          onChange={(edit) => setImageEdits((prev) => ({ ...prev, cover: edit }))}
+          chooseLabel={te("chooseCover")}
+          changeLabel={te("changeImage")}
+          removeLabel={te("removeImage")}
+        />
+
+        {/* Foto do evento (print): só ao editar um evento passado ou que já tem foto */}
+        {editing && (editing.photo_path || isEventPast(editing)) && (
+          <EventImageField
+            label={te("photoLabel")}
+            hint={te("photoHint")}
+            currentPath={editing.photo_path}
+            edit={imageEdits.photo}
+            onChange={(edit) => setImageEdits((prev) => ({ ...prev, photo: edit }))}
+            chooseLabel={te("choosePhoto")}
+            changeLabel={te("changeImage")}
+            removeLabel={te("removeImage")}
           />
-        </div>
+        )}
 
         <label className="admin-events-field">
           <span className="admin-events-label">{te("titleLabel")}</span>
@@ -685,7 +839,15 @@ const AdminEvents = () => {
               const status = statusOf(event);
               const count = counts[event.id] || 0;
               return (
-                <li key={event.id} className={`admin-events-item admin-events-item--${status}`}>
+                <li
+                  key={event.id}
+                  className={`admin-events-item admin-events-item--${status}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={te("openDetails", { title: event.title })}
+                  onClick={() => openDetails(event)}
+                  onKeyDown={cardKeyHandler(() => openDetails(event))}
+                >
                   <div className="admin-events-item-thumb">
                     {(event.photo_path || event.cover_path) && (
                       <img src={getEventImageUrl(event.photo_path || event.cover_path)} alt="" loading="lazy" />
@@ -703,49 +865,9 @@ const AdminEvents = () => {
                       {formatEventDuration(event.duration_minutes)} · {te("confirmedCount", { count })}
                     </span>
                   </div>
-                  <div className="admin-events-item-actions">
-                    {status !== "cancelled" && (
-                      <button type="button" className="btn btn-secondary" onClick={() => startEdit(event)}>
-                        <Pencil size={15} aria-hidden="true" />
-                        {te("actions.edit")}
-                      </button>
-                    )}
-                    <button type="button" className="btn btn-secondary" onClick={() => openConfirmed(event)}>
-                      <Users size={15} aria-hidden="true" />
-                      {te("actions.viewConfirmed")}
-                    </button>
-                    {/* Todo evento passado não cancelado, publicado ou rascunho */}
-                    {status !== "cancelled" && isEventPast(event) && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() => pickPhoto(event)}
-                        disabled={photoBusyId === event.id}
-                      >
-                        <ImagePlus size={15} aria-hidden="true" />
-                        {photoBusyId === event.id
-                          ? te("actions.photoSending")
-                          : event.photo_path
-                            ? te("actions.changePhoto")
-                            : te("actions.photo")}
-                      </button>
-                    )}
-                    {status === "draft" && !isEventPast(event) && (
-                      <button
-                        type="button"
-                        className="btn btn-primary admin-events-publish"
-                        onClick={() => setPublishTarget(event)}
-                      >
-                        <CalendarPlus size={15} aria-hidden="true" />
-                        {te("actions.publish")}
-                      </button>
-                    )}
-                    {(status === "upcoming" || (status === "draft" && !isEventPast(event))) && (
-                      <button type="button" className="btn btn-danger" onClick={() => setCancelTarget(event)}>
-                        <CircleSlash size={15} aria-hidden="true" />
-                        {te("actions.cancel")}
-                      </button>
-                    )}
+                  {/* Os botões não abrem o modal de detalhes */}
+                  <div className="admin-events-item-actions" onClick={(e) => e.stopPropagation()}>
+                    {renderAdminActions(event)}
                   </div>
                 </li>
               );
@@ -765,6 +887,18 @@ const AdminEvents = () => {
       {/* ========================= */}
       {/* MODAIS */}
       {/* ========================= */}
+      {openEvent && (
+        <EventDetailsModal
+          event={openEvent}
+          rsvps={detailRsvps}
+          userId={userId}
+          onConfirm={userId ? detailConfirm : undefined}
+          onUndo={userId ? detailUndo : undefined}
+          adminActions={renderAdminActions(openEvent, { inModal: true })}
+          onClose={() => setOpenEventId(null)}
+        />
+      )}
+
       {publishTarget && (
         <ConfirmModal
           title={te("publishConfirmTitle")}

@@ -1,96 +1,90 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
-import { CalendarDays, Clock, Hourglass, Languages, Video, CalendarPlus, Check } from "lucide-react";
-import PersonAvatar from "../../components/common/PersonAvatar";
-import { buildGoogleCalendarUrl } from "../../utils/calendar";
+import { CalendarDays, Hourglass } from "lucide-react";
+import EventDetailsModal from "../../components/common/EventDetailsModal";
+import EventPhotoViewer from "../../components/common/EventPhotoViewer";
 import {
-  formatEventDuration,
-  getEventCountdown,
-  getEventImageUrl,
-  isEventPast,
-  isValidEventMeetUrl,
-} from "../../utils/events";
+  AttendeeStack,
+  EventActions,
+  EventCover,
+  EventInfoList,
+} from "../../components/common/EventParts";
+import { cardKeyHandler } from "../../components/common/eventCardKeys";
+import { getEventCountdown, getEventMainImagePath, isEventPast } from "../../utils/events";
 
 import "./events-tab.css";
 
 // Aba "Eventos" da Comunidade: próximos eventos (cards grandes, confirmar
 // presença, Meet, agenda, contagem regressiva para quem confirmou) e
-// eventos passados (foto + quem esteve lá). Os dados vêm de useEvents, que
-// a página Comunidade chama (a pílula "Novo" da aba usa a mesma lista).
+// eventos passados (foto + quem esteve lá). Clicar num card abre o modal de
+// detalhes (os botões de dentro do card não abrem). Os dados vêm de
+// useEvents, que a página Comunidade chama (a pílula "Novo" da aba usa a
+// mesma lista).
 
 const PAST_PAGE_SIZE = 6;
-const MAX_AVATARS = 5;
+const DESCRIPTION_MAX_LINES = 3;
+// Mesmo line-height da descrição em events-tab.css (.event-card-description)
+const DESCRIPTION_LINE_HEIGHT = 20;
+const MOBILE_QUERY = "(max-width: 900px)";
 
 // =========================
-// FOTINHAS SOBREPOSTAS
+// QUANTAS LINHAS DE DESCRIÇÃO CABEM
 // =========================
-const AttendeeStack = ({ rsvps }) => {
-  if (rsvps.length === 0) return null;
-  return (
-    <div className="event-attendees-stack" aria-hidden="true">
-      {rsvps.slice(0, MAX_AVATARS).map((r) => (
-        <PersonAvatar
-          key={r.user_id}
-          photoUrl={r.profile?.photo_url}
-          seed={r.user_id}
-          name={r.profile?.full_name}
-          className="event-attendee-avatar"
-          clickable={false}
-        />
-      ))}
-    </div>
-  );
-};
+// No computador o card tem altura fixa. Mede o espaço que sobra para a
+// descrição depois do título, infos, fotinhas e botões e escolhe 3, 2 ou 1
+// linha inteira — o corte é sempre do line-clamp (com "..."), nunca do card.
+// No celular a altura é livre: sempre 3 linhas.
+const useDescriptionLines = () => {
+  const bodyRef = useRef(null);
+  const descRef = useRef(null);
+  const [lines, setLines] = useState(DESCRIPTION_MAX_LINES);
 
-// =========================
-// CAPA (imagem ou gradiente padrão)
-// =========================
-const EventCover = ({ path, className, children }) => {
-  const url = getEventImageUrl(path);
-  return (
-    <div className={`event-cover ${className || ""}`}>
-      {url && <img src={url} alt="" loading="lazy" className="event-cover-img" />}
-      {children}
-    </div>
-  );
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const desc = descRef.current;
+    if (!body || !desc || typeof ResizeObserver === "undefined") return undefined;
+
+    const measure = () => {
+      if (window.matchMedia(MOBILE_QUERY).matches) {
+        setLines(DESCRIPTION_MAX_LINES);
+        return;
+      }
+      const style = getComputedStyle(body);
+      const gap = parseFloat(style.rowGap) || 0;
+      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const children = [...body.children].filter((child) => !child.hidden);
+      const others = children
+        .filter((child) => child !== desc)
+        .reduce((sum, child) => sum + child.offsetHeight, 0);
+      const available = body.clientHeight - padding - others - gap * (children.length - 1);
+      const fit = Math.floor(available / DESCRIPTION_LINE_HEIGHT);
+      setLines(Math.max(1, Math.min(DESCRIPTION_MAX_LINES, fit)));
+    };
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    [...body.children].forEach((child) => child !== desc && observer.observe(child));
+    return () => observer.disconnect();
+  }, []);
+
+  return { bodyRef, descRef, lines };
 };
 
 // =========================
 // CARD DE PRÓXIMO EVENTO
 // =========================
-const UpcomingEventCard = ({ event, rsvps, userId, now, onConfirm, onUndo }) => {
+const UpcomingEventCard = ({ event, rsvps, userId, now, onConfirm, onUndo, onOpen }) => {
   const { t, i18n } = useTranslation("dashboard");
-  const { t: tc } = useTranslation("constants");
-  const [busy, setBusy] = useState(false);
+  const { bodyRef, descRef, lines } = useDescriptionLines();
   const locale = i18n.language;
   const start = new Date(event.starts_at);
 
   const iConfirmed = rsvps.some((r) => r.user_id === userId);
   const othersCount = rsvps.filter((r) => r.user_id !== userId).length;
   const countdown = iConfirmed ? getEventCountdown(event, now) : null;
-  const meetUrl = isValidEventMeetUrl(event.meet_url) ? event.meet_url.trim() : null;
 
   const sealMonth = new Intl.DateTimeFormat(locale, { month: "short" }).format(start).replace(".", "");
   const sealDay = new Intl.DateTimeFormat(locale, { day: "numeric" }).format(start);
-  const dateText = new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(start);
-  const languagesText = (event.languages || []).map((code) => tc(`languages.${code}`)).join(", ");
-
-  const calendarUrl = buildGoogleCalendarUrl({
-    title: event.title,
-    start: event.starts_at,
-    durationMinutes: event.duration_minutes,
-    details: [event.description, meetUrl ? t("communityPage.events.calendarDetails", { link: meetUrl }) : ""]
-      .filter(Boolean)
-      .join("\n\n"),
-    location: meetUrl || undefined,
-  });
 
   let countText;
   if (iConfirmed) {
@@ -105,26 +99,15 @@ const UpcomingEventCard = ({ event, rsvps, userId, now, onConfirm, onUndo }) => 
         : t("communityPage.events.confirmedCount", { count: rsvps.length });
   }
 
-  const run = async (action, errorKey) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await action(event.id);
-    } catch (err) {
-      console.error("Erro na confirmação de presença:", err);
-      Swal.fire({
-        icon: "error",
-        titleText: t("communityPage.events.errors.title"),
-        text: t(`communityPage.events.errors.${errorKey}`),
-        confirmButtonColor: "#FF8400",
-      });
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
-    <article className="card event-card">
+    <article
+      className="card event-card event-card--clickable"
+      role="button"
+      tabIndex={0}
+      aria-label={t("communityPage.events.openDetails", { title: event.title })}
+      onClick={onOpen}
+      onKeyDown={cardKeyHandler(onOpen)}
+    >
       <EventCover path={event.cover_path} className="event-card-cover">
         <div className="event-date-seal" aria-hidden="true">
           <span className="event-date-seal-month">{sealMonth}</span>
@@ -137,86 +120,30 @@ const UpcomingEventCard = ({ event, rsvps, userId, now, onConfirm, onUndo }) => 
         )}
       </EventCover>
 
-      <div className="event-card-body">
+      <div className="event-card-body" ref={bodyRef}>
         {/* Rascunho: só admin recebe da RLS */}
         {!event.published_at && (
           <span className="event-draft-tag">{t("communityPage.events.draftTag")}</span>
         )}
         <h3 className="event-card-title">{event.title}</h3>
 
-        <ul className="event-card-infos">
-          <li>
-            <CalendarDays size={16} aria-hidden="true" />
-            <span>
-              {dateText} <span className="event-card-muted">{t("communityPage.events.yourTime")}</span>
-            </span>
-          </li>
-          <li>
-            <Clock size={16} aria-hidden="true" />
-            <span>{formatEventDuration(event.duration_minutes)}</span>
-          </li>
-          {languagesText && (
-            <li>
-              <Languages size={16} aria-hidden="true" />
-              <span>{languagesText}</span>
-            </li>
-          )}
-          <li>
-            <Video size={16} aria-hidden="true" />
-            <span>{t("communityPage.events.googleMeet")}</span>
-          </li>
-        </ul>
+        <EventInfoList event={event} />
 
-        {event.description && <p className="event-card-description">{event.description}</p>}
+        <p
+          ref={descRef}
+          className="event-card-description"
+          style={{ WebkitLineClamp: lines, lineClamp: lines, maxHeight: lines * DESCRIPTION_LINE_HEIGHT }}
+          hidden={!event.description}
+        >
+          {event.description}
+        </p>
 
         <div className="event-card-attendees">
           <AttendeeStack rsvps={rsvps} />
           <span className="event-attendees-text">{countText}</span>
         </div>
 
-        <div className="event-card-actions">
-          <div className="event-rsvp-slot">
-            {iConfirmed ? (
-              <>
-                <div className="event-btn event-attending-tag">
-                  <Check size={18} aria-hidden="true" />
-                  {t("communityPage.events.attending")}
-                </div>
-                <button
-                  type="button"
-                  className="event-undo-link"
-                  onClick={() => run(onUndo, "undo")}
-                  disabled={busy}
-                >
-                  {t("communityPage.events.undo")}
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="event-btn event-btn--attend"
-                onClick={() => run(onConfirm, "confirm")}
-                disabled={busy}
-              >
-                {t("communityPage.events.attend")}
-              </button>
-            )}
-          </div>
-
-          {meetUrl ? (
-            <a className="event-btn event-btn--meet" href={meetUrl} target="_blank" rel="noopener noreferrer">
-              <Video size={18} aria-hidden="true" />
-              {t("communityPage.events.joinMeet")}
-            </a>
-          ) : (
-            <span />
-          )}
-
-          <a className="event-btn event-btn--calendar" href={calendarUrl} target="_blank" rel="noopener noreferrer">
-            <CalendarPlus size={18} aria-hidden="true" />
-            {t("communityPage.events.addToCalendar")}
-          </a>
-        </div>
+        <EventActions event={event} iConfirmed={iConfirmed} onConfirm={onConfirm} onUndo={onUndo} />
       </div>
     </article>
   );
@@ -225,7 +152,7 @@ const UpcomingEventCard = ({ event, rsvps, userId, now, onConfirm, onUndo }) => 
 // =========================
 // CARD DE EVENTO PASSADO
 // =========================
-const PastEventCard = ({ event, rsvps }) => {
+const PastEventCard = ({ event, rsvps, onOpen, onOpenPhoto }) => {
   const { t, i18n } = useTranslation("dashboard");
   const dateText = new Intl.DateTimeFormat(i18n.language, {
     day: "numeric",
@@ -234,8 +161,20 @@ const PastEventCard = ({ event, rsvps }) => {
   }).format(new Date(event.starts_at));
 
   return (
-    <article className="card past-event-card">
-      <EventCover path={event.photo_path || event.cover_path} className="past-event-cover" />
+    <article
+      className="card past-event-card event-card--clickable"
+      role="button"
+      tabIndex={0}
+      aria-label={t("communityPage.events.openDetails", { title: event.title })}
+      onClick={onOpen}
+      onKeyDown={cardKeyHandler(onOpen)}
+    >
+      <EventCover
+        path={getEventMainImagePath(event)}
+        className="past-event-cover"
+        onImageClick={onOpenPhoto}
+        imageAlt={t("communityPage.events.openPhoto")}
+      />
       <div className="past-event-body">
         <span className="past-event-date">
           <CalendarDays size={14} aria-hidden="true" /> {dateText}
@@ -266,6 +205,8 @@ const EventsTab = ({ eventsState, now }) => {
   const { t } = useTranslation("dashboard");
   const { userId, events, rsvps, loading, error, confirmAttendance, undoAttendance } = eventsState;
   const [pastVisible, setPastVisible] = useState(PAST_PAGE_SIZE);
+  const [openEventId, setOpenEventId] = useState(null);
+  const [photo, setPhoto] = useState(null); // { url, event }
 
   if (loading) {
     return (
@@ -286,6 +227,7 @@ const EventsTab = ({ eventsState, now }) => {
   // events vem do mais recente para o mais antigo (starts_at desc)
   const upcoming = events.filter((e) => !isEventPast(e, now)).reverse();
   const past = events.filter((e) => isEventPast(e, now));
+  const openEvent = events.find((e) => e.id === openEventId) || null;
 
   return (
     <div className="events-tab">
@@ -310,6 +252,7 @@ const EventsTab = ({ eventsState, now }) => {
                 now={now}
                 onConfirm={confirmAttendance}
                 onUndo={undoAttendance}
+                onOpen={() => setOpenEventId(event.id)}
               />
             ))}
           </div>
@@ -325,7 +268,13 @@ const EventsTab = ({ eventsState, now }) => {
 
           <div className="events-past-grid">
             {past.slice(0, pastVisible).map((event) => (
-              <PastEventCard key={event.id} event={event} rsvps={rsvps[event.id] || []} />
+              <PastEventCard
+                key={event.id}
+                event={event}
+                rsvps={rsvps[event.id] || []}
+                onOpen={() => setOpenEventId(event.id)}
+                onOpenPhoto={(url) => setPhoto({ url, event })}
+              />
             ))}
           </div>
 
@@ -342,6 +291,19 @@ const EventsTab = ({ eventsState, now }) => {
           )}
         </section>
       )}
+
+      {openEvent && (
+        <EventDetailsModal
+          event={openEvent}
+          rsvps={rsvps[openEvent.id] || []}
+          userId={userId}
+          onConfirm={confirmAttendance}
+          onUndo={undoAttendance}
+          onClose={() => setOpenEventId(null)}
+        />
+      )}
+
+      {photo && <EventPhotoViewer url={photo.url} event={photo.event} onClose={() => setPhoto(null)} />}
     </div>
   );
 };
