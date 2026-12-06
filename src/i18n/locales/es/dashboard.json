@@ -326,7 +326,7 @@
       "attending": "Vas a participar",
       "undo": "Deshacer",
       "joinMeet": "Entrar a Meet",
-      "addToCalendar": "Añadir a Google Calendar",
+      "addToCalendar": "Añadir al calendario",
       "calendarDetails": "Enlace de Google Meet: {{link}}",
       "participated_one": "{{count}} participó",
       "participated_other": "{{count}} participaron",
