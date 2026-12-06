@@ -1,6 +1,8 @@
 -- =========================================================
--- TESTE DE BRECHAS dos eventos — rodar DEPOIS de aplicar a migration
--- 20261220120000_events.sql
+-- TESTE DE BRECHAS dos eventos — rodar DEPOIS de aplicar as migrations
+-- 20261220120000_events.sql E 20261220120200_events_rls_fix.sql (sem a
+-- segunda, os checks que mexem em event_rsvps dão 42P17 — recursão nas
+-- policies — e os que dependem deles, como o 13 e o 17, falham em cascata)
 --
 -- Simula usuários (SET LOCAL ROLE authenticated/anon + JWT falso via
 -- set_config) e tenta as brechas. NADA fica gravado: o bloco termina com um
@@ -262,6 +264,11 @@ BEGIN
       ELSE E'\n❌ 16d. Recusado com erro inesperado (' || SQLSTATE || ')' END;
   END;
 
+  -- Função auxiliar não responde por outra pessoa (não revela quem é admin)
+  r := r || CASE WHEN NOT public.event_accepts_rsvp(v_draft, v_adm)
+    THEN E'\n✅ 16e. event_accepts_rsvp com o id de outra pessoa devolve false'
+    ELSE E'\n❌ 16e. event_accepts_rsvp respondeu pelo admin para A' END;
+
   RESET ROLE;
 
   -- =========================================================
@@ -408,6 +415,15 @@ BEGIN
     r := r || CASE WHEN SQLSTATE = '42501'
       THEN E'\n✅ 27. Visitante não chama as funções de lembrete (42501)'
       ELSE E'\n❌ 27. Função recusada com erro inesperado (' || SQLSTATE || ')' END;
+  END;
+
+  BEGIN
+    PERFORM public.event_accepts_rsvp(v_future, v_a);
+    r := r || E'\n❌ 28. Visitante chamou as funções auxiliares das policies';
+  EXCEPTION WHEN OTHERS THEN
+    r := r || CASE WHEN SQLSTATE = '42501'
+      THEN E'\n✅ 28. Visitante não chama as funções auxiliares das policies (42501)'
+      ELSE E'\n❌ 28. Função auxiliar recusada com erro inesperado (' || SQLSTATE || ')' END;
   END;
 
   RESET ROLE;

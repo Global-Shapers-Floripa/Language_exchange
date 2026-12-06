@@ -32,6 +32,11 @@ DROP POLICY IF EXISTS "Imagens de evento: admin envia" ON storage.objects;
 DROP POLICY IF EXISTS "Imagens de evento: admin troca" ON storage.objects;
 DROP POLICY IF EXISTS "Imagens de evento: admin apaga" ON storage.objects;
 
+-- Funções auxiliares das policies (20261220120200_events_rls_fix.sql)
+DROP FUNCTION IF EXISTS public.event_accepts_rsvp(UUID, UUID);
+DROP FUNCTION IF EXISTS public.event_is_open(UUID);
+DROP FUNCTION IF EXISTS public.event_has_my_rsvp(UUID);
+
 DROP FUNCTION IF EXISTS public.claim_due_event_reminders();
 DROP FUNCTION IF EXISTS public.event_reminders_due();
 
