@@ -153,7 +153,7 @@ export const EventActions = ({ event, iConfirmed, onConfirm, onUndo }) => {
             </div>
             <button
               type="button"
-              className="event-undo-link"
+              className="btn btn-ghost event-undo-link"
               onClick={(e) => run(e, onUndo, "undo")}
               disabled={busy}
             >
@@ -163,7 +163,7 @@ export const EventActions = ({ event, iConfirmed, onConfirm, onUndo }) => {
         ) : (
           <button
             type="button"
-            className="event-btn event-btn--attend"
+            className="btn btn-accent event-btn"
             onClick={(e) => run(e, onConfirm, "confirm")}
             disabled={busy}
           >
@@ -174,7 +174,7 @@ export const EventActions = ({ event, iConfirmed, onConfirm, onUndo }) => {
 
       {meetUrl ? (
         <a
-          className="event-btn event-btn--meet"
+          className="btn btn-primary event-btn"
           href={meetUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -188,7 +188,7 @@ export const EventActions = ({ event, iConfirmed, onConfirm, onUndo }) => {
       )}
 
       <a
-        className="event-btn event-btn--calendar"
+        className="btn btn-secondary event-btn"
         href={calendarUrl}
         target="_blank"
         rel="noopener noreferrer"

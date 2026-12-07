@@ -242,7 +242,7 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
               {times.length > 1 && (
                 <button
                   type="button"
-                  className="propose-call-icon-btn"
+                  className="btn btn-icon propose-call-icon-btn"
                   onClick={() => removeTime(index)}
                   aria-label={t("calls.removeOption")}
                   title={t("calls.removeOption")}

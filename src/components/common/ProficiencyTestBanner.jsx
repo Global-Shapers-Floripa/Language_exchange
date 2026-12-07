@@ -32,7 +32,7 @@ const ProficiencyTestBanner = () => {
           href={PROFICIENCY_TEST_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn proficiency-test-banner-cta"
+          className="btn btn-accent proficiency-test-banner-cta"
         >
           {t("resourcesPage.proficiencyTestBanner.cta")} <ExternalLink size={16} />
         </a>

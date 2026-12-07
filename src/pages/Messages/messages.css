@@ -16,9 +16,9 @@
 
 .messages-list-pane,
 .messages-thread-pane {
-  background: var(--bg-white, #ffffff);
-  border: 1px solid #e8ebf0;
-  border-radius: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -28,7 +28,7 @@
 
 .messages-title {
   font-size: 1.5rem;
-  color: var(--blue-primary, #142B57);
+  color: var(--color-navy-900);
   font-weight: 700;
   margin: 0;
   padding: 16px 18px 10px;
@@ -36,7 +36,7 @@
 
 .messages-empty-list {
   padding: 12px 18px;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -48,14 +48,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: var(--support-blue, #8FA0D8);
+  color: var(--color-border-strong);
   text-align: center;
   padding: 24px;
 }
 
 .messages-placeholder p {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* =========================
@@ -88,7 +88,7 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,8 +98,8 @@
 
 .conversation-clear-btn:hover,
 .conversation-clear-btn:focus-visible {
-  color: #c62828;
-  background-color: #fdecea;
+  color: var(--color-error);
+  background-color: var(--color-error-bg);
 }
 
 /* Com mouse, o botão só aparece ao passar por cima da linha (no celular,
@@ -122,16 +122,16 @@
   padding: 10px;
   border-radius: 14px;
   text-decoration: none;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   transition: background-color 0.2s ease;
 }
 
 .conversation-item:hover {
-  background-color: color-mix(in srgb, var(--support-peach, #F9DFC6) 40%, white);
+  background-color: var(--color-bg);
 }
 
 .conversation-item--active {
-  background-color: color-mix(in srgb, var(--support-peach, #F9DFC6) 70%, white);
+  background-color: var(--color-primary-soft);
 }
 
 .conversation-item .person-avatar-img {
@@ -167,20 +167,20 @@
 
 .conversation-item-time {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   flex-shrink: 0;
 }
 
 .conversation-item-snippet {
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .conversation-item--unread .conversation-item-snippet {
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   font-weight: 600;
 }
 
@@ -189,9 +189,9 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 999px;
-  background: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: 0.72rem;
   font-weight: 700;
   display: inline-flex;
@@ -216,7 +216,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-bottom: 1px solid #e8ebf0;
+  border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
 }
 
@@ -228,7 +228,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   flex-shrink: 0;
 }
 
@@ -245,11 +245,11 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
 }
 
 .chat-header-person:hover {
-  background-color: color-mix(in srgb, var(--support-peach, #F9DFC6) 40%, white);
+  background-color: var(--color-bg);
 }
 
 .chat-header-person .person-avatar-img {
@@ -261,7 +261,7 @@
 /* Nome: texto pequeno, Poppins (a fonte condensada fica só nos títulos
    grandes de seção) */
 .chat-header-name {
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: 1rem;
   white-space: nowrap;
@@ -280,7 +280,7 @@
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -288,7 +288,7 @@
 }
 
 .chat-menu-btn:hover {
-  background-color: #f1f5f9;
+  background-color: var(--color-bg);
 }
 
 .chat-menu {
@@ -298,9 +298,9 @@
   z-index: 20;
   min-width: 160px;
   background: white;
-  border: 1px solid #e8ebf0;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(11, 8, 41, 0.15);
+  box-shadow: 0 8px 24px rgba(11, 21, 48, 0.15);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -314,17 +314,17 @@
   border-radius: 8px;
   font-family: inherit;
   font-size: 0.9rem;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   cursor: pointer;
 }
 
 .chat-menu button:hover {
-  background-color: #f1f5f9;
+  background-color: var(--color-bg);
 }
 
 /* "Apagar conversa": ação destrutiva, em vermelho */
 .chat-menu button.chat-menu-danger {
-  color: #c62828;
+  color: var(--color-error);
 }
 
 /* Linha fixa com o aviso dos 90 dias */
@@ -333,8 +333,8 @@
   padding: 6px 14px;
   font-size: 0.78rem;
   line-height: 1.4;
-  color: var(--dark-navy, #0B1530);
-  background: color-mix(in srgb, var(--support-peach, #F9DFC6) 60%, white);
+  color: var(--color-text);
+  background: var(--color-primary-soft);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -358,32 +358,23 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: var(--color-bg, #F5F7FA);
+  background: var(--color-bg);
 }
 
+/* "Carregar anteriores" (.btn-secondary): só tamanho e posição */
 .chat-load-more {
   align-self: center;
-  background: white;
-  border: 1px solid var(--support-blue, #8FA0D8);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-family: inherit;
+  min-height: 32px;
+  padding: 0 14px;
   font-size: 0.8rem;
-  color: var(--dark-navy, #0B1530);
-  cursor: pointer;
   margin-bottom: 4px;
-}
-
-.chat-load-more:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 
 .chat-status {
   margin: auto;
   max-width: 320px;
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -396,12 +387,12 @@
 
 .chat-day-separator span {
   background: white;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.72rem;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid #e8ebf0;
+  border: 1px solid var(--color-border);
 }
 
 /* Balões */
@@ -416,9 +407,9 @@
 
 .chat-bubble {
   max-width: min(75%, 560px);
-  background: white;
-  color: var(--dark-navy, #0B1530);
-  border: 1px solid #e8ebf0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
   border-radius: 16px 16px 16px 4px;
   padding: 8px 12px 6px;
   display: flex;
@@ -427,9 +418,9 @@
 }
 
 .chat-bubble-row--mine .chat-bubble {
-  background: var(--dark-navy, #0B1530);
-  color: white;
-  border-color: var(--dark-navy, #0B1530);
+  background: var(--color-primary);
+  color: #ffffff;
+  border-color: var(--color-primary);
   border-radius: 16px 16px 4px 16px;
 }
 
@@ -468,7 +459,7 @@
    CAMPO DE TEXTO
 ========================= */
 .chat-composer {
-  border-top: 1px solid #e8ebf0;
+  border-top: 1px solid var(--color-border);
   padding: 10px 12px;
   background: white;
   flex-shrink: 0;
@@ -484,7 +475,7 @@
   flex: 1;
   min-width: 0;
   resize: none;
-  border: 1px solid #d5dbe6;
+  border: 1px solid var(--color-border-strong);
   border-radius: 18px;
   padding: 9px 14px;
   font-family: inherit;
@@ -495,8 +486,8 @@
   height: 40px;
   min-height: 40px;
   max-height: 120px;
-  color: var(--dark-navy, #0B1530);
-  background: #f8fafc;
+  color: var(--color-text);
+  background: var(--color-bg);
   /* Sem barra até passar de 5 linhas — quem liga é o resize() do
      ChatComposer.jsx */
   overflow-y: hidden;
@@ -505,77 +496,51 @@
 
 .chat-composer-input:focus {
   outline: none;
-  border-color: var(--brand-orange, #FF8400);
-  background: white;
+  border-color: var(--color-primary);
+  background: var(--color-surface);
 }
 
-.chat-propose-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* "Propor horário" (.btn-secondary) e "Enviar" (.btn-primary): só tamanho */
+.chat-propose-btn,
+.chat-send-btn {
+  min-height: 40px;
   height: 40px;
   padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--support-blue, #8FA0D8);
-  background: white;
-  color: var(--dark-navy, #0B1530);
-  font-family: inherit;
+  gap: 6px;
   font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.chat-propose-btn:hover {
-  border-color: var(--brand-orange, #FF8400);
-}
-
 .chat-send-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
   padding: 0 16px;
-  border-radius: 999px;
-  border: none;
-  background: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
-  font-family: inherit;
   font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.chat-send-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .chat-counter {
   margin: 6px 4px 0;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-align: right;
 }
 
 .chat-counter--limit {
-  color: var(--color-error, #C7362F);
+  color: var(--color-error);
 }
 
 .chat-composer-error {
   margin: 0 4px 8px;
   font-size: 0.82rem;
-  color: var(--color-error, #C7362F);
+  color: var(--color-error);
 }
 
 /* Conexão desfeita: aviso no lugar do campo */
 .chat-readonly {
   margin: 0;
   padding: 14px;
-  border-top: 1px solid #e8ebf0;
-  background: var(--color-pending-bg, #FBF1DE);
-  color: var(--dark-navy, #0B1530);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-pending-bg);
+  color: var(--color-navy-900);
   font-size: 0.88rem;
   text-align: center;
   flex-shrink: 0;
@@ -673,7 +638,7 @@
   margin: 0 12px 8px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: var(--color-pending-bg, #FBF1DE);
-  color: var(--dark-navy, #0B1530);
+  background: var(--color-pending-bg);
+  color: var(--color-navy-900);
   font-size: 0.85rem;
 }

@@ -32,17 +32,17 @@ const PushCard = () => {
         <p>{status === "ios-needs-install" ? t("push.iosInstallFirst") : t("push.text")}</p>
       </div>
       {status === "ios-needs-install" ? (
-        <button type="button" className="btn push-btn-primary" onClick={() => setShowInstallSteps(true)}>
+        <button type="button" className="btn btn-primary" onClick={() => setShowInstallSteps(true)}>
           {t("install.button")}
         </button>
       ) : (
-        <button type="button" className="btn push-btn-primary" onClick={enable} disabled={busy}>
+        <button type="button" className="btn btn-primary" onClick={enable} disabled={busy}>
           {t("push.enable")}
         </button>
       )}
       <button
         type="button"
-        className="push-card-close"
+        className="btn btn-ghost btn-ghost--icon push-card-close"
         onClick={handleDismiss}
         aria-label={t("push.close")}
         title={t("push.close")}

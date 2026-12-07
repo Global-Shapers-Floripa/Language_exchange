@@ -32,12 +32,12 @@
 }
 
 .pam-lang-badge {
-  background-color: #ffedd5;
-  color: #ea580c;
+  background-color: var(--tag-speaks-bg);
+  color: var(--tag-speaks-text);
   padding: 6px 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pam-notes-box {

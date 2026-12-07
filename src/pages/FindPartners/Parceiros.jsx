@@ -731,7 +731,7 @@ const FindPartners = () => {
               {req.message && <p className="request-message">{req.message}</p>}
               <div className="request-actions">
                 <button
-                  className="btn btn-primary btn-view-request"
+                  className="btn btn-ghost"
                   onClick={() => setReviewingRequest(req)}
                 >
                   {t("page.viewRequest")}
@@ -900,7 +900,7 @@ const FindPartners = () => {
                   </div>
                   <button
                     type="button"
-                    className="btn explore-invite-cta"
+                    className="btn btn-accent explore-invite-cta"
                     onClick={() => switchTab("explore")}
                   >
                     <Compass width={28} height={28} />

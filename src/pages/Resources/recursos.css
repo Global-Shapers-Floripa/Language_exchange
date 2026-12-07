@@ -4,7 +4,7 @@
 
 .resources-header h2 {
   font-size: 1.5rem;
-  color: #0A3251;
+  color: var(--color-navy-900);
   font-weight: 700;
 }
 
@@ -27,11 +27,6 @@
   padding: 20px;
   margin-bottom: 15px;
   /* Espaço extra embaixo para o "dente" não encostar em nada */
-
-  /* Textura de pontilhados sutil */
-  background-image: radial-gradient(color-mix(in srgb, currentColor 15%, transparent) 1.5px,
-      transparent 1.5px);
-  background-size: 10px 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   transition: transform 0.2s ease;
 }
@@ -92,80 +87,67 @@
   gap: 12px;
 }
 
-/* Estilização base para os dois botões mesclarem com as cores */
+/* "Acessar agora" (.btn-ghost): só tamanho/posição; branco no balão marinho */
 .resource-link {
-  display: flex;
-  align-items: center;
   gap: 6px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
-  padding: 8px 16px;
-  border-radius: 12px;
-  text-decoration: none;
-  cursor: pointer;
-  color: var(--dark-navy, #0B1530);
-  /* Fundo semitransparente usando a própria cor do texto */
-  background-color: rgba(255, 255, 255, 0.836);
-  border: none;
-  transition: background-color 0.2s;
   margin-top: 10px;
 }
 
-.resource-link:hover,
-.resource-download-btn:hover {
-  background-color: white;
+.resource-card--navy .resource-link {
+  color: #ffffff;
 }
 
 
 /* =========================================
-   CLASSES DE CORES (TEMAS)
+   TEMAS: só dois, alternados (marinho e branco)
    ========================================= */
+.resource-card--navy {
+  background-color: var(--color-primary);
+  color: #C9D1DF;
+}
 
-/* 1. Laranja */
-.card-orange {
-  background-color: #f36601;
+.resource-card--navy h3 {
   color: #ffffff;
-  /* Texto branco */
 }
 
-.card-orange::after {
-  border-top-color: #f36601;
-  /* Pinta o dente do balão */
+.resource-card--navy::after {
+  border-top-color: var(--color-primary);
 }
 
-/* 2. Azul Marinho Escuro */
-.card-navy {
-  background-color: var(--dark-navy, #0B1530);
+.resource-card--light {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.resource-card--light h3 {
+  color: var(--color-navy-900);
+}
+
+/* Dente do balão branco: a borda cinza por fora e o branco por dentro */
+.resource-card--light::after {
+  border-top-color: var(--color-border);
+}
+
+.resource-card--light::before {
+  content: '';
+  position: absolute;
+  bottom: -12px;
+  left: 31px;
+  z-index: 1;
+  border-top: 13px solid var(--color-surface);
+  border-right: 13px solid transparent;
+}
+
+.resource-card--navy .resource-icon-wrapper svg {
   color: #ffffff;
-  /* Texto branco */
 }
 
-.card-navy::after {
-  border-top-color: var(--dark-navy, #0B1530);
+.resource-card--light .resource-icon-wrapper svg {
+  color: var(--color-primary);
 }
-
-/* 3. Azul Claro (Lilás/Periwinkle) */
-.card-blue {
-  background-color: #8fa3d4;
-  color: #0b1121;
-  /* Texto escuro para dar contraste */
-}
-
-.card-blue::after {
-  border-top-color: #8fa3d4;
-}
-
-/* 4. Amarelo / Bege */
-.card-yellow {
-  background-color: var(--support-peach, #fae4c3);
-  color: #0b1121;
-  /* Texto escuro para dar contraste */
-}
-
-.card-yellow::after {
-  border-top-color: var(--support-peach, #fae4c3);
-}
-
 
 @media (max-width: 768px) {
   .resources-grid {
@@ -201,7 +183,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(10, 50, 81, 0.6);
+  background: rgba(11, 21, 48, 0.55);
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
@@ -213,8 +195,8 @@
 }
 
 .resources-modal-content {
-  background: white;
-  border-radius: 24px 0px 0px 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   padding: 20px;
   width: 100%;
   max-width: 1000px;
@@ -227,25 +209,12 @@
   animation: slideUp 0.3s ease-out;
 }
 
+/* X de fechar (.btn-ghost--icon): só posição */
 .resources-modal-close {
   position: absolute;
   top: 24px;
   right: 24px;
-  background: #f1f5f9;
-  border: none;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s;
   z-index: 10;
-}
-
-.resources-modal-close:hover {
-  background: #e2e8f0;
 }
 
 .modal-header-resource {
@@ -258,14 +227,15 @@
 
 .modal-header-resource h3 {
   font-size: 1.5rem;
-  color: #0A3251;
+  color: var(--color-navy-900);
   margin: 0;
 }
 
 .modal-icon-wrapper {
-  background: #f8fafc;
+  background: var(--color-bg);
+  color: var(--color-primary);
   padding: 12px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -277,9 +247,9 @@
   height: 70vh;
   /* AUMENTADO para ocupar mais a tela */
   min-height: 500px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: #f1f5f9;
+  background-color: var(--color-bg);
   margin-bottom: 25px;
   /* Espaço entre o PDF e o botão abaixo */
 }
@@ -303,57 +273,13 @@
 
 /* Aviso no lugar do iframe quando o navegador não mostra PDF embutido */
 .modal-pdf-no-preview {
-  background-color: #f1f5f9;
-  border-radius: 12px;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-md);
   padding: 20px;
   margin: 0 0 25px;
-  color: #475569;
+  color: var(--color-text-muted);
   text-align: center;
   line-height: 1.5;
-}
-
-/* Botão secundário "Abrir em nova aba" */
-.modal-open-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background-color: white;
-  color: var(--dark-navy, #0B1530);
-  border: 2px solid var(--dark-navy, #0B1530);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 12px 28px;
-  border-radius: 12px;
-  transition: background 0.2s;
-}
-
-.modal-open-action:hover {
-  background-color: #f1f5f9;
-}
-
-/* Botão de destaque para o Download no footer do Modal */
-.modal-download-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background-color: var(--dark-navy, #0B1530);
-  color: white;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1rem;
-  /* Fonte levemente maior */
-  padding: 14px 30px;
-  /* Botão mais gordinho */
-  border-radius: 12px;
-  transition: background 0.2s;
-  box-shadow: 0 4px 12px rgba(10, 50, 81, 0.15);
-}
-
-.modal-download-action:hover {
-  background-color: #072237;
 }
 
 @keyframes fadeIn {
@@ -395,8 +321,7 @@
     min-height: 400px;
   }
 
-  .modal-download-action,
-  .modal-open-action {
+  .resources-modal-footer .btn {
     width: 100%;
   }
 
@@ -415,7 +340,7 @@
 
 .resource-help-card h2{
   margin-bottom: 10px;
-  color: #0A3251;
+  color: var(--color-navy-900);
 }
 
 .tools-grid {
@@ -425,9 +350,9 @@
 }
 
 .tool-card {
-  background: var(--dark-navy, #0B1530);
-   border: 3px solid #ffffff;
-  border-radius: 18px;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
   padding: 20px;
 
   text-decoration: none;
@@ -438,16 +363,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-
-  background-image: radial-gradient(rgba(156, 176, 225, 0.15) 1px, transparent 1px);
-  background-size: 10px 10px;
-
 }
 
 .tool-card:hover {
   transform: translateY(-3px);
-  border: 3px solid #08b9ff;
-  box-shadow: 0 8px 24px rgba(8, 185, 255, 0.08);
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .tool-header {
@@ -457,12 +378,12 @@
 }
 
 .tool-header svg {
-  color: #08b9ff;
+  color: #ffffff;
   flex-shrink: 0;
 }
 
 .tool-header h4 {
-  color: white;
+  color: #ffffff;
   margin: 0;
   font-size: 1.3rem;
   letter-spacing: 1.8px;
@@ -471,7 +392,7 @@
 
 .tool-card p {
   margin: 0;
-  color: #c7dbf8;
+  color: #C9D1DF;
   font-size: 14px;
   line-height: 1.6;
 }

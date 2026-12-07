@@ -14,12 +14,12 @@ HEADER
 .projects-header h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0A3251;
+  color: var(--color-navy-900);
   margin-bottom: 8px;
 }
 
 .projects-header p {
-  color: #64748b;
+  color: var(--color-text-muted);
   max-width: 650px;
   line-height: 1.6;
 }
@@ -96,34 +96,34 @@ laranja/navy/azul/pêssego da identidade visual da marca)
   border-radius: 12px;
   border: none;
   cursor: pointer;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   background-color: rgba(255, 255, 255, 0.85);
   transition: background-color 0.2s;
 }
 
 .project-card-link:hover {
-  background-color: white;
+  background-color: var(--color-surface);
 }
 
 /* Temas de cor (mesma paleta de recursos.css) */
 .card-orange {
-  background-color: #f36601;
-  color: #ffffff;
+  background-color: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .card-navy {
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
   color: #ffffff;
 }
 
 .card-blue {
   background-color: #8fa3d4;
-  color: #0b1121;
+  color: var(--color-navy-900);
 }
 
 .card-yellow {
-  background-color: var(--support-peach, #fae4c3);
-  color: #0b1121;
+  background-color: var(--support-peach);
+  color: var(--color-navy-900);
 }
 
 /* =========================
@@ -159,7 +159,7 @@ MODAL
   position: absolute;
   top: 20px;
   right: 20px;
-  background: #f1f5f9;
+  background: var(--color-bg);
   border: none;
   border-radius: 50%;
   width: 36px;
@@ -168,20 +168,20 @@ MODAL
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #64748b;
+  color: var(--color-text-muted);
   transition: background 0.2s;
 }
 
 .project-modal-close:hover {
-  background: #e2e8f0;
+  background: var(--color-border);
 }
 
 .project-modal-icon {
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: #fff0e0;
-  color: var(--brand-orange);
+  background: var(--color-bg);
+  color: var(--color-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -191,12 +191,12 @@ MODAL
 .project-modal-content h3 {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #0A3251;
+  color: var(--color-navy-900);
   margin-bottom: 12px;
 }
 
 .project-modal-content p {
-  color: #64748b;
+  color: var(--color-text-muted);
   line-height: 1.6;
   margin-bottom: 24px;
 }
@@ -205,8 +205,8 @@ MODAL
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background-color: var(--dark-navy, #0B1530);
-  color: white;
+  background-color: var(--color-navy-900);
+  color: #ffffff;
   text-decoration: none;
   font-weight: 700;
   padding: 12px 24px;
@@ -216,7 +216,7 @@ MODAL
 }
 
 .project-modal-link:hover {
-  background-color: #03243f;
+  background-color: var(--color-navy-900);
   transform: translateY(-2px);
 }
 

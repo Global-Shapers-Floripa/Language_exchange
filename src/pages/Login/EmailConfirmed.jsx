@@ -70,7 +70,7 @@ const EmailConfirmed = () => {
 
   if (status === "loading") {
     return (
-      <div className="pending-page dotted-texture">
+      <div className="pending-page">
         <div className="card card--pending pending-card">
           <p className="email-confirmed-loading">{t("emailConfirmed.loading")}</p>
         </div>
@@ -80,7 +80,7 @@ const EmailConfirmed = () => {
 
   if (status === "pending") {
     return (
-      <div className="pending-page dotted-texture">
+      <div className="pending-page">
         <div className="card card--pending pending-card">
           <div className="pending-title-row">
             <MailCheck size={26} className="pending-icon" />
@@ -97,7 +97,7 @@ const EmailConfirmed = () => {
   }
 
   return (
-    <div className="pending-page dotted-texture">
+    <div className="pending-page">
       <div className="card card--pending pending-card">
         <div className="pending-title-row">
           <MailWarning size={26} className="pending-icon" />

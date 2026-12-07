@@ -1,7 +1,9 @@
+/* PendingApproval e /email-confirmed: fundo liso claro e cartão branco
+   padrão (mesmo padrão das telas de login: .card, .input, .btn-primary) */
 .pending-page {
   width: 100%;
   min-height: 100vh;
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-bg);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -11,6 +13,8 @@
 .pending-card {
   width: 100%;
   max-width: 520px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px rgba(11, 21, 48, 0.06);
 }
 
 .pending-title-row {
@@ -23,37 +27,38 @@
 
 .pending-icon {
   flex-shrink: 0;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-primary);
 }
 
 .pending-card h1 {
   min-width: 0;
   font-size: 32px;
+  font-weight: 400;
   margin: 0;
-  color: var(--dark-navy, #0B1530);
-  letter-spacing: var(--title-letter-spacing, 2px);
+  color: var(--color-navy-900);
+  letter-spacing: var(--title-letter-spacing);
 }
 
 .pending-card p {
   font-size: 16px;
   line-height: 1.7;
-  color: #4b5563;
+  color: var(--color-text-muted);
 }
 
 .pending-subtext {
   margin-top: 12px;
 }
 
+/* Botão de ação (.btn-primary): só largura e espaçamento */
 .pending-card .btn {
   margin-top: 32px;
   width: 100%;
-  border-radius: 14px;
   font-size: 16px;
-  background-color: var(--dark-navy, #0B1530);
 }
 
-.pending-card .btn:hover {
-  background-color: #150f3d;
+.pending-card a {
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 @media (max-width: 480px) {

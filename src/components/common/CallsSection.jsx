@@ -88,7 +88,7 @@ const CallsSection = ({
           <div className="calls-declined-actions">
             <button
               type="button"
-              className="btn calls-btn-primary"
+              className="btn btn-primary"
               onClick={() => {
                 onSayHi(declinedProfile);
                 setDeclinedProfile(null);
@@ -98,7 +98,7 @@ const CallsSection = ({
             </button>
             <button
               type="button"
-              className="calls-icon-btn"
+              className="btn btn-ghost btn-ghost--icon"
               onClick={() => setDeclinedProfile(null)}
               aria-label={t("calls.dismiss")}
               title={t("calls.dismiss")}
@@ -149,7 +149,7 @@ const CallsSection = ({
                 <div className="call-item-actions call-item-actions--even">
                   <button
                     type="button"
-                    className="btn calls-btn-primary"
+                    className="btn btn-primary"
                     onClick={() => onLogSession(invite)}
                     disabled={savingOutcomeId === invite.id}
                   >
@@ -158,7 +158,7 @@ const CallsSection = ({
                   </button>
                   <button
                     type="button"
-                    className="btn calls-btn-secondary"
+                    className="btn btn-secondary"
                     onClick={() => handleNotPracticed(invite)}
                     disabled={savingOutcomeId === invite.id}
                   >

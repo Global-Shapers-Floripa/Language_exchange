@@ -59,7 +59,7 @@ const SurveyPopup = ({ onAnswered }) => {
   return (
     <div className="survey-popup-overlay" onClick={handleClose}>
       <div
-        className="card survey-popup dotted-texture"
+        className="survey-popup"
         role="dialog"
         aria-modal="true"
         aria-labelledby="survey-popup-title"
@@ -67,7 +67,7 @@ const SurveyPopup = ({ onAnswered }) => {
       >
         <button
           type="button"
-          className="survey-popup-close"
+          className="btn btn-ghost btn-ghost--icon survey-popup-close"
           onClick={handleClose}
           aria-label={t("surveyBanner.close")}
         >
@@ -84,14 +84,14 @@ const SurveyPopup = ({ onAnswered }) => {
             href={SURVEY_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn survey-popup-cta"
+            className="btn btn-accent survey-popup-cta"
             onClick={handleAnswer}
           >
             {t("surveyPopup.cta")}
           </a>
           <button
             type="button"
-            className="btn survey-popup-later"
+            className="btn btn-secondary"
             onClick={handleClose}
           >
             {t("surveyPopup.later")}
@@ -100,7 +100,7 @@ const SurveyPopup = ({ onAnswered }) => {
 
         <button
           type="button"
-          className="survey-popup-dont-show"
+          className="btn btn-ghost survey-popup-dont-show"
           onClick={handleDontShowAgain}
         >
           {t("surveyPopup.dontShowAgain")}

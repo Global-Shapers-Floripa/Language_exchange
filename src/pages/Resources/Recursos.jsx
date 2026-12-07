@@ -180,10 +180,11 @@ const Resources = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                className="resources-modal-close"
+                className="btn btn-ghost btn-ghost--icon resources-modal-close"
+                aria-label={t("common:push.close")}
                 onClick={closeResource}
               >
-                <X size={24} color="#64748b" />
+                <X size={22} />
               </button>
 
               {/* Header limpo, só com o título */}
@@ -218,14 +219,14 @@ const Resources = () => {
                   href={pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="modal-open-action"
+                  className="btn btn-secondary"
                 >
                   <ExternalLink size={18} /> {t("resourcesPage.openPdf")}
                 </a>
                 <a
                   href={pdfUrl}
                   download
-                  className="modal-download-action"
+                  className="btn btn-primary"
                 >
                   <Download size={18} /> {t("resourcesPage.downloadPdf")}
                 </a>

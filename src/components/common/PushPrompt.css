@@ -2,15 +2,6 @@
    NOTIFICAÇÕES E INSTALAÇÃO
    (PushPromptModal, PushCard, InstallIosModal, chave do Perfil)
 ========================= */
-.push-btn-primary {
-  background-color: var(--brand-orange, #FF8400);
-  color: #0B0829;
-}
-
-.push-btn-primary:hover:not(:disabled) {
-  background-color: #ff9a2e;
-}
-
 /* =========================
    MODAL (convite e passo a passo do iPhone)
 ========================= */
@@ -29,10 +20,10 @@
   width: 100%;
   max-width: 400px;
   padding: 28px;
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  color: #fff;
+  color: #ffffff;
   animation: pushModalFade 0.2s ease;
 }
 
@@ -49,8 +40,8 @@
   height: 44px;
   border-radius: 50%;
   margin-bottom: 12px;
-  background: rgba(255, 132, 0, 0.15);
-  color: var(--brand-orange, #FF8400);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
 /* Título pequeno: Poppins 600 (Bebas só para títulos grandes de seção) */
@@ -59,12 +50,12 @@
   font-family: var(--font-body);
   font-size: 1.15rem;
   font-weight: 600;
-  color: #fff;
+  color: #ffffff;
 }
 
 .push-modal p {
   margin: 0 0 24px;
-  color: #F9DFC6;
+  color: #C9D1DF;
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -75,9 +66,20 @@
   gap: 12px;
 }
 
+/* Fundo marinho: o botão principal fica branco com texto marinho (mesma
+   exceção do card "Sua próxima call" no Início) */
+.push-modal-actions .btn-primary {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.push-modal-actions .btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+}
+
 .push-modal-actions .btn-secondary {
   background-color: transparent;
-  color: #fff;
+  color: #ffffff;
   border-color: rgba(255, 255, 255, 0.35);
 }
 
@@ -98,7 +100,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  color: #F9DFC6;
+  color: #C9D1DF;
   font-size: 0.95rem;
   line-height: 1.45;
 }
@@ -135,9 +137,10 @@
   gap: 16px;
   padding: 16px 48px 16px 20px;
   margin-bottom: 24px;
-  border-radius: 16px;
-  background: #F9DFC6;
-  color: #0B0829;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
 }
 
 .push-card-icon {
@@ -148,8 +151,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #0B0829;
-  color: var(--brand-orange, #FF8400);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .push-card-body {
@@ -170,28 +173,19 @@
   line-height: 1.45;
 }
 
-.push-card .push-btn-primary {
+.push-card .btn-primary {
   flex-shrink: 0;
-  padding: 10px 20px;
+  padding: 0 20px;
 }
 
+/* X de fechar (.btn-ghost--icon): só posição e tamanho menor */
 .push-card-close {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  padding: 4px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: #0B0829;
-  opacity: 0.6;
-  cursor: pointer;
-}
-
-.push-card-close:hover {
-  opacity: 1;
-  background: rgba(11, 8, 41, 0.08);
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
 }
 
 @media (max-width: 640px) {
@@ -203,7 +197,7 @@
     flex-basis: calc(100% - 60px);
   }
 
-  .push-card .push-btn-primary {
+  .push-card .btn-primary {
     width: 100%;
   }
 }
@@ -220,12 +214,12 @@
 
 .push-setting-label {
   font-weight: 600;
-  color: #0B0829;
+  color: var(--color-navy-900);
 }
 
 .push-setting-message {
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
   line-height: 1.45;
 }
@@ -273,13 +267,13 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s;
 }
 
 .push-switch input:checked + .push-switch-track {
-  background: var(--brand-orange, #FF8400);
+  background: var(--color-accent);
 }
 
 .push-switch input:checked + .push-switch-track::after {
@@ -287,7 +281,7 @@
 }
 
 .push-switch input:focus-visible + .push-switch-track {
-  outline: 2px solid #0A3251;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 

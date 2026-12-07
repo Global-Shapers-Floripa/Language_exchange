@@ -28,7 +28,7 @@ const InstallIosModal = ({ onClose }) => {
           ))}
         </ol>
         <div className="push-modal-actions">
-          <button type="button" className="btn push-btn-primary" onClick={onClose}>
+          <button type="button" className="btn btn-primary" onClick={onClose}>
             {t("install.gotIt")}
           </button>
         </div>

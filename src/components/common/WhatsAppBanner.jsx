@@ -34,11 +34,11 @@ const WhatsAppBanner = () => {
       <img src={Megafone} alt="" className="dashboard-whats-decor" />
 
       <button
-        className=" whatsapp-banner-close"
+        className="btn btn-ghost btn-ghost--icon whatsapp-banner-close"
         onClick={handleClose}
         aria-label={t("whatsAppBanner.close")}
       >
-        <X size={12} />
+        <X size={14} />
       </button>
 
       <div className="whatsapp-banner-content">
@@ -54,7 +54,7 @@ const WhatsAppBanner = () => {
           href={WHATSAPP_GROUP_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn whatsapp-banner-cta"
+          className="btn btn-accent whatsapp-banner-cta"
         > <WhatsAppIcon width={28} height={28} />
           {t("whatsAppBanner.cta")}
         </a>

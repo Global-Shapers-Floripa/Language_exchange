@@ -234,7 +234,7 @@ const CallInviteCard = ({
             </button>
           ))}
         </div>
-        <button type="button" className="call-text-btn" onClick={handleDecline} disabled={busy}>
+        <button type="button" className="btn btn-ghost call-text-btn" onClick={handleDecline} disabled={busy}>
           {t("calls.noneWorks")}
         </button>
       </Tag>
@@ -258,7 +258,7 @@ const CallInviteCard = ({
         </ul>
         <button
           type="button"
-          className="call-text-btn call-text-btn--danger"
+          className="btn btn-ghost call-text-btn call-text-btn--danger"
           onClick={handleCancel}
           disabled={busy}
         >
@@ -277,7 +277,7 @@ const CallInviteCard = ({
   if (invite.status === "confirmado" && getCallEnd(invite).getTime() > clock) {
     const event = calendarEvent();
     const logSessionButton = (
-      <button type="button" className="btn call-log-btn" onClick={handleLogSession}>
+      <button type="button" className="btn btn-secondary call-log-btn" onClick={handleLogSession}>
         <FilePlus size={15} aria-hidden="true" />
         {t("calls.logSession")}
       </button>
@@ -303,7 +303,7 @@ const CallInviteCard = ({
               </a>
               <button
                 type="button"
-                className="call-square-btn call-square-btn--small"
+                className="btn btn-icon"
                 onClick={() => setLinkModalOpen(true)}
                 aria-label={t("calls.editLink")}
                 title={t("calls.editLink")}
@@ -313,7 +313,7 @@ const CallInviteCard = ({
             </div>
             <div className="call-item-actions call-item-actions--join">
               <a
-                className="btn calls-btn-primary"
+                className="btn btn-primary"
                 href={invite.meeting_link}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -322,7 +322,7 @@ const CallInviteCard = ({
                 {t("calls.join")}
               </a>
               <a
-                className="call-square-btn"
+                className="btn btn-icon"
                 href={buildGoogleCalendarUrl(event)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -336,7 +336,7 @@ const CallInviteCard = ({
             <div className="call-text-links call-text-links--end">
               <button
                 type="button"
-                className="call-text-btn call-text-btn--danger"
+                className="btn btn-ghost call-text-btn call-text-btn--danger"
                 onClick={handleCancel}
                 disabled={busy}
               >
@@ -350,7 +350,7 @@ const CallInviteCard = ({
             <div className="call-item-actions call-item-actions--even">
               <button
                 type="button"
-                className="btn calls-btn-navy"
+                className="btn btn-primary"
                 onClick={() => setLinkModalOpen(true)}
               >
                 <Link2 size={16} aria-hidden="true" />
@@ -358,7 +358,7 @@ const CallInviteCard = ({
               </button>
               <button
                 type="button"
-                className="btn calls-btn-danger-outline"
+                className="btn btn-danger"
                 onClick={handleCancel}
                 disabled={busy}
               >

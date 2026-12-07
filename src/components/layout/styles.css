@@ -2,11 +2,11 @@
    LAYOUT BASE
 ========================= */
 .dashboard-root {
-  background-color: var(--dark-navy, #0B1530); /* O fundo azul cobre a tela toda */
+  background-color: var(--color-navy-900); /* O fundo azul cobre a tela toda */
   height: 100vh;
   width: 100vw;
   overflow: hidden;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-body);
   display: flex;
   justify-content: center; /* Centraliza o contêiner interno */
 
@@ -58,11 +58,11 @@
 .sidebar-logo p {
   color: #fca311; /* Laranja/Amarelo logo (aplicado na palavra Exchange) */
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.5px;
   margin: 0;
-  font-family: Poppins, sans-serif;
+  font-family: var(--font-body);
 }
 
 /* Isolando a cor da palavra Language */
@@ -111,7 +111,7 @@
   padding: 4px 10px;
   color: #ffedd9;
   text-decoration: none;
-  border-radius: 99px;
+  border-radius: var(--radius-sm);
   font-size: .9rem;
   font-weight: 500;
   transition: all 0.3s ease;
@@ -149,22 +149,22 @@
 
 /* =========================
    ABA ATIVA
+   Fundo marinho um pouco mais claro + fio laranja de 3px à esquerda
 ========================= */
 .nav-item.active {
-  background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
-  font-weight: 600;
+  background-color: #1C2C55;
+  color: #ffffff;
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-/* O fundo da bolinha fica escuro na aba ativa */
 .nav-item.active .icon-wrapper {
-  background-color: var(--dark-navy, #0B1530);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* O ícone fica laranja na aba ativa */
 .nav-item.active svg,
 .nav-item.active i {
-  color: var(--brand-orange, #FF8400);
+  color: #ffffff;
 }
 
 /* =========================
@@ -188,12 +188,12 @@
   justify-content: center;
   margin-top: 10px; 
   margin-bottom: 20px;
-  border: 4px solid var(--brand-orange); 
+  border: 4px solid #1C2C55;
   box-sizing: border-box;
 }
 
 .sidebar-banner p {
-  color: white;
+  color: #ffffff;
   font-size: .8rem;
   font-weight: 500;
   text-align: center; 
@@ -207,14 +207,14 @@
   top: -5px;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: #ffffff;
+  background: var(--color-surface);
   color: #000000;
   /* Mantenha aqui a cor exata do fundo da sua sidebar para fazer o efeito de corte */
   border: 8px solid #0f172a;
 }
 
 .banner-btn:hover {
-  background: #ffffff;
+  background: var(--color-surface);
   transform: translate(-50%, -50%) scale(1.05);
 }
 
@@ -228,7 +228,7 @@
 
 .btn-footer {
   font-size: 0.9rem;
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
 .btn-footer:hover {
@@ -264,7 +264,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
-  border-bottom: #e8ebf0 solid 1px;
+  border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
   padding: 10px 30px;
 }
@@ -272,7 +272,7 @@
 .greeting-text {
   font-size: 1.4rem;
   font-weight: 600;
-  color: #17253b;
+  color: var(--color-navy-900);
   margin: 0;
   letter-spacing: 1.5px;
 }
@@ -308,7 +308,7 @@
   height: 48px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #f1f5f9;
+  border: 2px solid var(--color-border);
   transition: 0.2s ease;
 }
 
@@ -323,7 +323,7 @@
   justify-content: center;
   opacity: 0;
   transition: 0.2s ease;
-  color: white;
+  color: #ffffff;
   font-size: 10px;
   font-weight: 700;
 }
@@ -350,7 +350,7 @@
 ========================= */
 @media (max-width: 900px) {
   .dashboard-root {
-    background-color: #ffffff; /* Fundo branco no mobile */
+    background-color: var(--color-surface); /* Fundo branco no mobile */
   }
 
   .dashboard-container {
@@ -368,9 +368,9 @@
     padding: 0;
     /* Fundo dark navy com pontinhos, mesma linguagem visual usada em outros
        cards escuros do projeto (ex: cards de "Solicitações") */
-    background-color: var(--dark-navy, #0B1530);
+    background-color: var(--color-navy-900);
     background-image: radial-gradient(var(--dotted-texture-color, rgba(143, 160, 216, 0.35)) var(--dot-size, 1px), transparent var(--dot-size, 1px));
-    background-size: var(--dot-pattern-size, 15px) var(--dot-pattern-size, 15px);
+    background-size: var(--dot-pattern-size) var(--dot-pattern-size);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     z-index: 1000;
     overflow-x: auto;
@@ -429,12 +429,14 @@
     height: 22px;
   }
 
+  /* Celular: item ativo em branco com o fio laranja em cima */
   .nav-item.active {
-    color: var(--brand-orange, #FF8400);
+    color: #ffffff;
+    box-shadow: inset 0 3px 0 var(--color-accent) !important;
   }
 
   .nav-item.active svg {
-    color: var(--brand-orange, #FF8400);
+    color: #ffffff;
   }
 
   /* Ajuda/Sair entram na mesma barra horizontal só no mobile/tablet */
@@ -489,10 +491,10 @@
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 999px;
-  background: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
-  border: 2px solid var(--dark-navy, #0B1530);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border: 2px solid var(--color-navy-900);
   font-size: 0.62rem;
   font-weight: 700;
   line-height: 1;
@@ -502,11 +504,9 @@
   box-sizing: content-box;
 }
 
-/* Aba ativa já é laranja: a bolinha vira azul-escura pra continuar visível */
+/* Na aba ativa a borda acompanha o fundo do item */
 .nav-item.active .nav-badge {
-  background: var(--dark-navy, #0B1530);
-  color: var(--brand-orange, #FF8400);
-  border-color: var(--brand-orange, #FF8400);
+  border-color: #1C2C55;
 }
 
 /* fillHeight (DashboardLayout): o card branco não rola; quem rola é o

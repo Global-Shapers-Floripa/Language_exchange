@@ -11,18 +11,19 @@ CONTAINER
 INÍCIO: PEÇAS COMUNS
 ========================= */
 
-/* Título pequeno laranja dos blocos (Poppins, não Bebas — é rótulo) */
+/* Rótulo pequeno de destaque dos blocos (Poppins, não Bebas — é rótulo).
+   Sobre branco usa o laranja de texto; sobre marinho, o laranja cheio. */
 .home-kicker {
   margin: 0 0 10px;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--brand-orange, #ff8400);
+  color: var(--color-accent-text);
 }
 
 .home-link {
-  color: #0f2452e7;
+  color: var(--color-primary);
   text-decoration: none;
   font-weight: 700;
   font-size: 0.9rem;
@@ -31,63 +32,28 @@ INÍCIO: PEÇAS COMUNS
 }
 
 .home-link:hover {
-  color: #2b4f9c;
+  color: var(--color-primary-hover);
 }
 
-.home-btn-orange,
-.home-btn-outline-light,
-.home-btn-navy,
-.home-btn-chat,
-.home-btn-tip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  min-height: 36px;
-  padding: 6px 14px;
-  white-space: nowrap;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 0.2s, transform 0.2s;
+/* Botões do card "Sua próxima call" (fundo marinho): exceção às classes
+   globais, porque o card é escuro. Usados junto com .btn. */
+.home-next-call-btn--light {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
 }
 
-.home-btn-orange {
-  background: var(--brand-orange, #ff8400);
-  color: #fff;
-  border: none;
+.home-next-call-btn--light:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
 }
 
-.home-btn-orange:hover:not(:disabled) {
-  background: #e67600;
+.home-next-call-btn--outline {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: #5C6F96;
 }
 
-.home-btn-outline-light {
-  background: transparent;
-  color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-}
-
-.home-btn-outline-light:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.home-btn-navy {
-  background: var(--dark-navy, #0B1530);
-  color: #fff;
-  border: none;
-}
-
-.home-btn-navy:hover {
-  background: #1d1650;
-}
-
-.home-btn-orange:disabled,
-.home-btn-outline-light:disabled {
-  opacity: 0.6;
-  cursor: default;
+.home-next-call-btn--outline:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 /* =========================
@@ -115,48 +81,33 @@ INÍCIO: PEÇAS COMUNS
   flex: 1 1 auto;
 }
 
-/* Botões pequenos (card da call e faixas) */
+/* Botões pequenos (card da call e faixas): só tamanho */
 .home-btn-sm {
   min-height: 32px;
   padding: 4px 12px;
+  gap: 6px;
   font-size: 12px;
-  border-radius: 9px;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.home-icon-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.home-next-call-actions .btn-icon {
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-  box-sizing: border-box;
+  min-height: 32px;
 }
 
-.home-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.home-text-btn {
+/* "Cancelar" da call: texto branco sublinhado, discreto (.btn-ghost) */
+.home-next-call-cancel {
   margin-left: auto;
   padding: 4px 2px;
-  border: none;
-  background: none;
-  color: #f9b8ae;
+  color: rgba(255, 255, 255, 0.8);
   font-size: 12px;
-  font-weight: 600;
   text-decoration: underline;
-  cursor: pointer;
 }
 
-.home-text-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+.home-next-call-cancel:hover:not(:disabled) {
+  color: #ffffff;
 }
 
 /* 2a. Sua próxima call (compacta / alta) */
@@ -167,9 +118,9 @@ INÍCIO: PEÇAS COMUNS
   gap: 12px;
   box-sizing: border-box;
   padding: 14px 16px;
-  border-radius: 18px;
-  background: #0b2a45;
-  color: #fff;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #ffffff;
 }
 
 .home-next-call--tall {
@@ -199,6 +150,7 @@ INÍCIO: PEÇAS COMUNS
 .home-next-call .home-kicker {
   margin: 0 0 2px;
   font-size: 0.68rem;
+  color: var(--color-accent);
 }
 
 .home-next-call-line {
@@ -212,7 +164,7 @@ INÍCIO: PEÇAS COMUNS
 }
 
 .home-next-call-line span {
-  color: #c9d4ea;
+  color: #ffffff;
 }
 
 .home-next-call-when {
@@ -225,8 +177,9 @@ INÍCIO: PEÇAS COMUNS
 }
 
 .home-next-call-date {
-  font-family: var(--font-title, 'Bebas Neue', sans-serif);
+  font-family: var(--font-title);
   letter-spacing: 1px;
+  color: #C9D1DF;
   font-size: 21px;
   line-height: 1;
   white-space: nowrap;
@@ -238,11 +191,11 @@ INÍCIO: PEÇAS COMUNS
 
 .home-next-call-relative {
   font-size: 0.75rem;
-  color: #f9dfc6;
+  color: #C9D1DF;
 }
 
 .home-next-call-relative--live {
-  color: var(--brand-orange, #ff8400);
+  color: var(--color-accent);
   font-weight: 600;
 }
 
@@ -261,15 +214,15 @@ INÍCIO: PEÇAS COMUNS
   justify-content: center;
   box-sizing: border-box;
   padding: 16px 20px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid #e8edf5;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
 .home-schedule-intro {
   margin: 0 0 6px;
   font-size: 0.95rem;
-  color: #0c2752;
+  color: var(--color-navy-900);
   font-weight: 500;
 }
 
@@ -286,7 +239,7 @@ INÍCIO: PEÇAS COMUNS
   align-items: center;
   gap: 12px;
   padding: 8px 0;
-  border-top: 1px solid #f0f3f8;
+  border-top: 1px solid var(--color-border);
 }
 
 .home-schedule-row:first-child {
@@ -309,7 +262,7 @@ INÍCIO: PEÇAS COMUNS
 
 .home-schedule-text strong {
   font-size: 0.9rem;
-  color: #0c2752;
+  color: var(--color-navy-900);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -317,20 +270,16 @@ INÍCIO: PEÇAS COMUNS
 
 .home-schedule-text span {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
-.home-btn-chat {
+/* "Conversar" da lista (.btn-secondary): só tamanho */
+.home-schedule-chat {
   flex-shrink: 0;
-  background: #fff;
-  color: var(--dark-navy, #0B1530);
-  border: 1.5px solid var(--dark-navy, #0B1530);
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
   font-size: 0.8rem;
-}
-
-.home-btn-chat:hover {
-  background: #f3f5fb;
 }
 
 .home-schedule .home-link {
@@ -357,14 +306,14 @@ INÍCIO: PEÇAS COMUNS
 /* Título de seção do Início */
 .home-section-title {
   font-size: 1.5rem;
-  color: #0c2752;
+  color: var(--color-navy-900);
   margin: 0;
 }
 
 .home-section-subtitle {
   margin: 2px 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* Computador: 3 cards + dica numa linha */
@@ -388,10 +337,9 @@ INÍCIO: PEÇAS COMUNS
   flex-direction: column;
   gap: 8px;
   padding: 18px;
-  border-radius: 18px;
-  border: 1.5px dashed var(--brand-orange, #ff8400);
-  background: #fff8f0;
-  color: var(--dark-navy, #0B1530);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
 }
 
 .home-tip-title {
@@ -401,7 +349,7 @@ INÍCIO: PEÇAS COMUNS
   margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--brand-orange, #ff8400);
+  color: var(--color-primary);
 }
 
 .home-tip-text {
@@ -410,16 +358,10 @@ INÍCIO: PEÇAS COMUNS
   line-height: 1.5;
 }
 
-.home-btn-tip {
+/* Botão da dica (.btn-secondary): só posição */
+.home-tip-btn {
   align-self: flex-start;
   margin-top: auto;
-  background: var(--brand-orange, #ff8400);
-  color: #fff;
-  border: none;
-}
-
-.home-btn-tip:hover {
-  background: #e67600;
 }
 
 /* =========================
@@ -433,14 +375,14 @@ FAIXAS (Registrar, nível, pesquisa)
   gap: 12px;
   box-sizing: border-box;
   padding: 10px 14px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid #e8edf5;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
 .home-shortcut-icon {
   flex-shrink: 0;
-  color: var(--brand-orange, #ff8400);
+  color: var(--color-primary);
 }
 
 .home-shortcut-text {
@@ -457,12 +399,12 @@ FAIXAS (Registrar, nível, pesquisa)
 
 .home-shortcut-text strong {
   font-size: 0.9rem;
-  color: #0c2752;
+  color: var(--color-navy-900);
 }
 
 .home-shortcut-text span {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* =========================
@@ -477,7 +419,7 @@ FAIXAS (Registrar, nível, pesquisa)
 }
 
 .home-resource-card:focus-visible {
-  outline: 3px solid var(--brand-orange, #ff8400);
+  outline: 3px solid var(--color-primary);
   outline-offset: 3px;
 }
 
@@ -490,8 +432,8 @@ FAIXAS (Registrar, nível, pesquisa)
 ESQUELETOS (carregando)
 ========================= */
 .home-skeleton {
-  border-radius: 18px;
-  background: #eef1f6;
+  border-radius: var(--radius-md);
+  background: var(--color-border);
   animation: home-pulse 1.5s infinite;
 }
 
@@ -613,7 +555,7 @@ RESPONSIVO
     flex-wrap: wrap;
   }
 
-  .home-btn-chat {
+  .home-schedule-chat {
     margin-left: 52px;
   }
 

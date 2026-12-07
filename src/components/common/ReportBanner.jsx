@@ -25,11 +25,11 @@ const ReportBanner = ({ onReportClick }) => {
       <ShieldAlert className="report-banner-decor" />
 
       <button
-        className="report-banner-close"
+        className="btn btn-ghost btn-ghost--icon report-banner-close"
         onClick={handleClose}
         aria-label={t("whatsAppBanner.close")}
       >
-        <X size={12} />
+        <X size={14} />
       </button>
 
       <div className="report-banner-content">
@@ -42,7 +42,7 @@ const ReportBanner = ({ onReportClick }) => {
 
         <button
           type="button"
-          className="btn report-banner-cta"
+          className="btn btn-accent report-banner-cta"
           onClick={onReportClick}
         >
           <ShieldAlert width={28} height={28} />
