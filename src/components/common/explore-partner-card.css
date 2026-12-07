@@ -16,7 +16,7 @@
   container-type: inline-size;
 
   background: #fff;
-  border: 1px solid var(--color-card-border, #FFC489);
+  border: 1px solid var(--color-card-border, #E3E7EE);
   border-radius: 20px;
   font-family: var(--font-body, 'Poppins', sans-serif);
 
@@ -185,13 +185,13 @@
 }
 
 .explore-card-chip--orange {
-  background: var(--color-tag-orange-bg, #FFD9B1);
-  color: var(--color-tag-orange-text, #FF8D2F);
+  background: var(--color-tag-orange-bg, #FFEDD9);
+  color: var(--color-tag-orange-text, #8F4500);
 }
 
 .explore-card-chip--blue {
-  background: var(--color-tag-blue-bg, rgba(158, 218, 255, 0.59));
-  color: var(--color-tag-blue-text, #117BBD);
+  background: var(--color-tag-blue-bg, #E1EDFB);
+  color: var(--color-tag-blue-text, #1F4F8F);
 }
 
 .explore-card-chip--more {
@@ -228,10 +228,10 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid var(--color-card-border, #FFC489);
+  border: 1px solid var(--color-card-border, #E3E7EE);
   border-radius: 10px;
   background: #fff;
-  color: var(--blue-primary, #0A3251);
+  color: var(--blue-primary, #142B57);
   cursor: pointer;
   transition: transform .2s ease, background .2s ease;
 }
@@ -290,7 +290,7 @@
 
   border: none;
   border-radius: 10px;
-  background: var(--blue-primary, #0A3251);
+  background: var(--blue-primary, #142B57);
   color: #fff;
 
   font-family: var(--font-body, 'Poppins', sans-serif);
@@ -321,16 +321,16 @@
 
 .explore-card-btn--pending:hover {
   background: rgb(236, 98, 23);
-  box-shadow: 3px 3px 0 var(--dark-navy, #0B0829);
+  box-shadow: 3px 3px 0 var(--dark-navy, #0B1530);
 }
 
 .explore-card-btn--chat {
-  background: var(--color-success, #3F9D6B);
+  background: var(--color-success, #1E7A4E);
 }
 
 .explore-card-btn--chat:hover {
   background: #348a5c;
-  box-shadow: 3px 3px 0 var(--dark-navy, #0B0829);
+  box-shadow: 3px 3px 0 var(--dark-navy, #0B1530);
 }
 
 .explore-card-btn svg {

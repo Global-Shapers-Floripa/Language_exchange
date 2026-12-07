@@ -40,9 +40,9 @@
 
 /* Foto INTEIRA (a maioria são prints de tela, mais largos que 4:3): largura
    do modal, altura automática até 45vh, sem recorte. Foto vertical ou
-   quadrada não preenche a largura — as laterais ficam com o creme do site */
+   quadrada não preenche a largura — as laterais ficam com o fundo neutro do site */
 .community-session-modal-photo {
-  background: var(--bg-cream, #FBF1E7);
+  background: var(--color-bg, #F5F7FA);
 }
 
 .community-session-modal-image {

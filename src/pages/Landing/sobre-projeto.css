@@ -37,7 +37,7 @@
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
   font-size: 4rem;
   line-height: 0.9;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: var(--title-letter-spacing, 2px);
@@ -51,14 +51,14 @@
 .sobre-text {
   font-size: 1rem;
   line-height: 1.6;
-  color: var(--text-gray, #333333);
+  color: var(--text-gray, #1B2333);
   margin-bottom: 25px;
   max-width: 90%;
 }
 
 .sobre-text strong {
   font-weight: 700;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 /* Decoração inferior esquerda */
@@ -114,13 +114,13 @@
   line-height: 1;
   letter-spacing: 2px;
   margin-bottom: 5px;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 .blob-text {
   font-size: 0.85rem;
   line-height: 1.5;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   font-weight: 500;
 }
 
@@ -135,7 +135,7 @@
 }
 
 .blob-navy {
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   border-radius: 40% 60% 30% 70% / 60% 30% 70% 40%;
 
   background-image: radial-gradient(#1b2455 1px, transparent 1px);

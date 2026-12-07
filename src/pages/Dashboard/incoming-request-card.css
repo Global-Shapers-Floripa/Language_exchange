@@ -7,9 +7,9 @@
   margin-bottom: 20px;
   padding: 12px 16px;
   border-radius: 16px;
-  border: 1px solid var(--color-card-border, #FFC489);
+  border: 1px solid var(--color-card-border, #E3E7EE);
   background: #fff;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   font-family: var(--font-body, 'Poppins', sans-serif);
 }
 
@@ -42,7 +42,7 @@
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-  color: var(--blue-primary, #0A3251);
+  color: var(--blue-primary, #142B57);
 }
 
 .incoming-request-row {
@@ -104,8 +104,8 @@
 }
 
 .incoming-request-outline {
-  border-color: var(--blue-primary, #0A3251);
-  color: var(--blue-primary, #0A3251);
+  border-color: var(--blue-primary, #142B57);
+  color: var(--blue-primary, #142B57);
 }
 
 @media (max-width: 700px) {
@@ -142,9 +142,9 @@
   margin-bottom: 24px;
   padding: 10px 14px;
   border-radius: 14px;
-  border: 1px dashed var(--color-card-border, #FFC489);
+  border: 1px dashed var(--color-card-border, #E3E7EE);
   background: #FFF8F0;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   font-size: 13px;
   line-height: 1.45;
 }

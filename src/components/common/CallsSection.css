@@ -238,7 +238,7 @@
 
 /* "Criar link da call" (cheio, azul-escuro) */
 .calls-btn-navy {
-  background-color: var(--dark-navy, #0b0829);
+  background-color: var(--dark-navy, #0B1530);
   color: white;
 }
 

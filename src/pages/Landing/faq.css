@@ -2,7 +2,7 @@
    WRAPPER PRINCIPAL (Fundo Escuro e Pontinhos)
    ========================================= */
 .site-faq-wrapper {
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   /* Padrão de pontinhos em um azul claro suave */
   background-image: radial-gradient(rgba(156, 176, 225, 0.15) 2px, transparent 2px);
   background-size: 30px 30px;
@@ -109,7 +109,7 @@
 /* Ícone de (+) e (-) no círculo escuro/branco */
 .site-faq-icon {
   background-color: var(--bg-cream, #FBF1E7); /* Bolinha begezinha claro */
-  color: var(--dark-navy, #0B0829); /* Ícone escuro */
+  color: var(--dark-navy, #0B1530); /* Ícone escuro */
   width: 36px;
   height: 36px;
   border-radius: 50%;

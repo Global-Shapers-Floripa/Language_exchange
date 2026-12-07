@@ -14,7 +14,7 @@
 .email-confirmed-resend label {
   font-size: 14px;
   font-weight: 600;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 .email-confirmed-input {

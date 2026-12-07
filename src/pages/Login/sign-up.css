@@ -7,7 +7,7 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
 }
 
 /* Sem max-width/centralização: as duas colunas sempre preenchem 100% da
@@ -29,7 +29,7 @@
   height: 100%;
   position: relative;
 
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   background-image: radial-gradient(
     color-mix(in srgb, rgb(1, 98, 143) 30%, transparent) 1.5px,
     transparent 1.5px

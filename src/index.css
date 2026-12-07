@@ -9,43 +9,87 @@
 }
 
 :root {
-  /* Paleta oficial de marca */
-  --dark-navy: #0B0829;
+  /* =========================
+     DESIGN SYSTEM — TOKENS SEMÂNTICOS
+     Use estes nos arquivos novos/migrados. As variáveis antigas abaixo
+     continuam existindo (reapontadas para os valores novos) até a
+     migração arquivo por arquivo terminar.
+  ========================= */
+  --color-navy-900: #0B1530;      /* menu lateral */
+  --color-primary: #142B57;       /* botão primário */
+  --color-primary-hover: #3A5288;
+  --color-primary-soft: #E6EBF4;  /* seleção, hover do secundário */
+  --color-accent: #FF8400;        /* laranja oficial, só destaque */
+  --color-accent-hover: #E67700;
+  --color-accent-text: #B35C00;   /* laranja usado como texto sobre branco */
+  --color-on-accent: #0B1530;     /* texto em cima do laranja é marinho, nunca branco */
+  --color-text: #1B2333;
+  --color-text-muted: #5B6475;
+  --color-border: #E3E7EE;
+  --color-border-strong: #C9D1DF; /* borda de input e botão secundário */
+  --color-bg: #F5F7FA;            /* fundo das telas logadas, no lugar do creme */
+  --color-surface: #FFFFFF;       /* cards e modais */
+
+  --tag-speaks-bg: #FFEDD9;
+  --tag-speaks-text: #8F4500;
+  --tag-learns-bg: #E1EDFB;
+  --tag-learns-text: #1F4F8F;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --shadow-float: 0 20px 50px rgba(11, 21, 48, 0.25); /* só modal, menu, notificação */
+
+  /* =========================
+     VARIÁVEIS ANTIGAS (reapontadas para o design system)
+  ========================= */
+  /* Paleta de marca */
+  --dark-navy: #0B1530;
   --brand-orange: #FF8400;
   --support-blue: #8FA0D8;
   --support-peach: #F9DFC6;
 
-  /* Azuis existentes, fora da paleta oficial */
-  --blue-primary: #0A3251;
-  --blue-secondary: #2C6E9D;
+  /* Azuis */
+  --blue-primary: #142B57;
+  --blue-secondary: #3A5288;
   --blue-glow: #23a7ff;
 
   /* Fundos neutros */
-  --bg-light: #F8F9FA;
+  --bg-light: #F5F7FA;
   --bg-white: #FFFFFF;
-  --bg-cream: #FBF1E7;
+  --bg-cream: #FBF1E7; /* ainda usado pela landing e pelo login — sai numa etapa futura */
 
-  --text-gray: #333333; /* Substituiu o #545454 pelo mais escuro da nova paleta */
+  --text-gray: #1B2333;
 
   /* Cores semânticas de estado */
-  --color-success: #3F9D6B;
+  --color-success: #1E7A4E;
   --color-success-bg: #E8F5EC;
-  --color-error: #C6483A;
+  --color-error: #C7362F;
   --color-error-bg: #FBEAE6;
   --color-pending: #D99A3C;
   --color-pending-bg: #FBF1DE;
 
-  /* Cores de tags/acentos (Figma) sem equivalente próximo na paleta acima */
+  /* Tags/acentos */
   --color-orange-light: #FFAC52;
-  --color-card-border: #FFC489;
-  --color-tag-orange-bg: #FFD9B1;
-  --color-tag-orange-text: #FF8D2F;
-  --color-tag-blue-bg: rgba(158, 218, 255, 0.59);
-  --color-tag-blue-text: #117BBD;
+  --color-card-border: #E3E7EE; /* borda de card deixou de ser laranja */
+  --color-tag-orange-bg: #FFEDD9;
+  --color-tag-orange-text: #8F4500;
+  --color-tag-blue-bg: #E1EDFB;
+  --color-tag-blue-text: #1F4F8F;
   --color-tag-purple-bg: #ECE1FB;
   --color-tag-purple-text: #7A4FD1;
 
-  /* Tipografia: Criamos duas variáveis separadas */
+  /* Tipografia */
   --font-title: 'Bebas Neue', sans-serif;
   --font-body: 'Poppins', sans-serif;
   --title-letter-spacing: 2px;
@@ -69,7 +113,7 @@ html {
 
 /* 2. O fundo da barra (a trilha) */
 ::-webkit-scrollbar-track {
-  background: #f1f1f1; 
+  background: var(--color-border);
   border-radius: 10px;
 }
 
@@ -77,12 +121,12 @@ html {
 ::-webkit-scrollbar-thumb {
   background: var(--dark-navy); /* Usando sua variável de azul */
   border-radius: 10px;
-  border: 2px solid #f1f1f1; /* Cria um espaçamento sutil em volta */
+  border: 2px solid var(--color-border); /* Cria um espaçamento sutil em volta */
 }
 
 /* 4. Efeito ao passar o mouse na barra */
 ::-webkit-scrollbar-thumb:hover {
-  background: #134b9e; /* Um azul mais escuro no hover */
+  background: var(--color-primary-hover);
 }
 
 a {
@@ -103,7 +147,7 @@ a {
 
 
 ::-webkit-scrollbar-thumb {
-  background: rgb(32, 79, 150); /* Usando sua variável de azul */
+  background: var(--color-primary);
   border:none; /* Cria um espaçamento sutil em volta */
 }
 

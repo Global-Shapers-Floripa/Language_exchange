@@ -74,13 +74,13 @@
    ========================================= */
 .site-cta-header {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-weight: 700;
   border: none;
   cursor: pointer;
   border-radius: 10px;
-  box-shadow: 4px 4px 0px var(--dark-navy, #0B0829);
+  box-shadow: 4px 4px 0px var(--dark-navy, #0B1530);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
   white-space: nowrap;
   transition: 0.3s;
@@ -89,7 +89,7 @@
 
 .site-cta-banner-1 {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-weight: 700;
   border: none;
@@ -154,7 +154,7 @@
 .site-hamburger span {
   width: 28px;
   height: 3px;
-  background: var(--dark-navy, #0B0829);
+  background: var(--dark-navy, #0B1530);
   /* Hambúrguer branco */
   border-radius: 999px;
   transition: 0.3s;
@@ -168,7 +168,7 @@
   width: 100%;
 
 
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   background-image: radial-gradient(rgba(156, 176, 225, 0.15) 2px, transparent 2px);
   background-size: 30px 30px;
 
@@ -333,7 +333,7 @@
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  border: 6px solid var(--dark-navy, #0B0829);
+  border: 6px solid var(--dark-navy, #0B1530);
   object-fit: cover;
   background-color: #ffffff;
   z-index: 3;
@@ -431,7 +431,7 @@
 
   .site-hamburger {
     display: flex;
-    color: var(--dark-navy, #0B0829);
+    color: var(--dark-navy, #0B1530);
   }
 
   .site-nav-links {

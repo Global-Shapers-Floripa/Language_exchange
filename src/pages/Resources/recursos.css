@@ -103,7 +103,7 @@
   border-radius: 12px;
   text-decoration: none;
   cursor: pointer;
-  color: var(--dark-navy, #0A3251);
+  color: var(--dark-navy, #0B1530);
   /* Fundo semitransparente usando a própria cor do texto */
   background-color: rgba(255, 255, 255, 0.836);
   border: none;
@@ -135,13 +135,13 @@
 
 /* 2. Azul Marinho Escuro */
 .card-navy {
-  background-color: var(--dark-navy, #0A3251);
+  background-color: var(--dark-navy, #0B1530);
   color: #ffffff;
   /* Texto branco */
 }
 
 .card-navy::after {
-  border-top-color: var(--dark-navy, #0A3251);
+  border-top-color: var(--dark-navy, #0B1530);
 }
 
 /* 3. Azul Claro (Lilás/Periwinkle) */
@@ -319,8 +319,8 @@
   justify-content: center;
   gap: 10px;
   background-color: white;
-  color: var(--dark-navy, #0B0829);
-  border: 2px solid var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
+  border: 2px solid var(--dark-navy, #0B1530);
   text-decoration: none;
   font-weight: 700;
   font-size: 1rem;
@@ -339,7 +339,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   color: white;
   text-decoration: none;
   font-weight: 700;
@@ -425,7 +425,7 @@
 }
 
 .tool-card {
-  background: var(--dark-navy, #0A3251);
+  background: var(--dark-navy, #0B1530);
    border: 3px solid #ffffff;
   border-radius: 18px;
   padding: 20px;

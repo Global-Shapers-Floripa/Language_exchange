@@ -2,7 +2,7 @@
    WRAPPER DA SEÇÃO CTA
    ========================================= */
 .site-cta-wrapper {
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   /* Fundo com pontinhos azul claro */
   background-image: radial-gradient(rgba(156, 176, 225, 0.15) 2px, transparent 2px);
   background-size: 30px 30px;
@@ -72,7 +72,7 @@
    ========================================= */
 .site-cta-btn-main {
   background-color: var(--bg-cream, #FBF1E7); /* Cor igual ao fundo do card da referência */
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-weight: 700;
   font-size: 1.15rem;

@@ -23,7 +23,7 @@
 /* O "Card" base */
 .chat-connection-card {
     width: 290px;
-    border: 2px solid var(--dark-navy, #0B0829);
+    border: 2px solid var(--dark-navy, #0B1530);
     border-radius: 20px;
     padding: 12px 12px;
     box-shadow: 6px 6px 0px rgba(11, 15, 36, 0.4);
@@ -186,7 +186,7 @@
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    border: 2px solid var(--dark-navy, #0B0829);
+    border: 2px solid var(--dark-navy, #0B1530);
     object-fit: cover;
     background-color: #fff;
 }
@@ -201,7 +201,7 @@
     height: 20px;
     object-fit: cover;
     border-radius: 2px;
-    border: 1px solid var(--dark-navy, #0B0829);
+    border: 1px solid var(--dark-navy, #0B1530);
     z-index: 2;
 }
 

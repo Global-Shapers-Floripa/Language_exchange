@@ -58,7 +58,7 @@
 
 .btn-new-session {
   border-radius: 12px;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
 }
 
 .btn-new-session:hover:not(:disabled) {

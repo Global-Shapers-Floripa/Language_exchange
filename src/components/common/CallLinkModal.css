@@ -23,7 +23,7 @@ MODAL "LINK DA CALL" (CallLinkModal)
   padding: 22px;
   border-radius: 18px;
   background: #fff;
-  color: var(--dark-navy, #0b0829);
+  color: var(--dark-navy, #0B1530);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
   box-sizing: border-box;
 }

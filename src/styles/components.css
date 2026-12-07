@@ -1,46 +1,91 @@
 /* =========================
    BOTÕES
+   3 tipos (primário, secundário, texto) + 2 exceções (destaque laranja e
+   perigo). Tokens em src/index.css.
 ========================= */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 8px;
-  padding: 12px 24px;
-  font-family: inherit;
-  font-weight: 600;
-  font-size: 0.95rem;
-  border: 1px solid transparent;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
+/* Primário: marinho */
 .btn-primary {
-  background-color: var(--blue-primary);
-  color: white;
+  background-color: var(--color-primary);
+  color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0d4169;
+  background-color: var(--color-primary-hover);
 }
 
+/* Secundário: contorno */
 .btn-secondary {
-  background-color: white;
-  color: var(--text-gray);
-  border-color: #e2e8f0;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-border-strong);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #f1f5f9;
-  border-color: #cbd5e1;
+  background-color: var(--color-primary-soft);
 }
 
+/* Texto: sem fundo e sem borda */
+.btn-ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--color-primary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* X padrão de fechar (redondo, 40px) */
+.btn-ghost--icon {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: #F0F2F6;
+  color: var(--color-text-muted);
+}
+
+.btn-ghost--icon:hover:not(:disabled) {
+  background: var(--color-border);
+  text-decoration: none;
+}
+
+/* Exceção 1 — destaque laranja: "Praticar juntos"/"Conversar" no card de
+   pessoa e chamadas especiais. Texto marinho, nunca branco. */
+.btn-accent {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+/* Exceção 2 — perigo. Contorno no uso comum... */
 .btn-danger {
   background-color: transparent;
   color: var(--color-error);
@@ -48,42 +93,28 @@
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: var(--color-error-bg);
+  background-color: #FBE7E5;
 }
 
-.btn-ghost {
-  background: none;
-  border: none;
-  padding: 0;
-  border-radius: 0;
-  color: var(--blue-primary);
+/* ...e sólido só no botão de confirmar dentro de modal de ação destrutiva */
+.btn-danger--solid {
+  background-color: var(--color-error);
+  color: #ffffff;
+  border-color: var(--color-error);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  text-decoration: underline;
-}
-
-.btn-ghost--icon {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--text-gray);
-}
-
-.btn-ghost--icon:hover:not(:disabled) {
-  background: #ffffff;
-  text-decoration: none;
+.btn-danger--solid:hover:not(:disabled) {
+  background-color: #A62C26;
+  border-color: #A62C26;
 }
 
 /* =========================
    CARDS
 ========================= */
 .card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
@@ -97,39 +128,27 @@
 }
 
 .card--stat {
-  border-color: #e7e5e4;
-  border-radius: 20px;
   padding: 15px 30px;
 }
 
 .card--session {
-  border: none;
-  border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .card--resource {
-  border-color: #f8fafc;
-  border-radius: 20px;
   padding: 25px;
 }
 
 .card--help {
-  border-color: #f1f5f9;
-  border-radius: 24px;
   padding: 28px;
 }
 
 .card--profile {
-  border: none;
-  border-radius: 24px;
   padding: 32px;
 }
 
 .card--pending {
-  border: none;
-  border-radius: 24px;
   padding: 48px;
   text-align: center;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
@@ -137,28 +156,44 @@
 
 /* =========================
    INPUTS
+   Vale para <input>, <select> e <textarea> com a classe .input.
+   (Sem select customizado por enquanto: só o visual do nativo.)
 ========================= */
 .input {
   width: 100%;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 12px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  color: var(--text-gray);
-  background-color: white;
+  height: 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-text);
+  background-color: var(--color-surface);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--blue-primary);
-  box-shadow: 0 0 0 3px rgba(10, 50, 81, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
+}
+
+select.input {
+  cursor: pointer;
+}
+
+textarea.input {
+  height: auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 /* Quando o input está dentro de um wrapper com ícone, o wrapper
    assume a borda/padding/foco e o input fica "nu" por dentro */
 .input-wrapper .input {
+  height: auto;
   border: none;
   padding: 0;
   box-shadow: none;
@@ -181,12 +216,12 @@
    MODAL DE INFORMAÇÃO
 ========================= */
 /* Overlay + card usados em confirmações simples (ex: sucesso de cadastro,
-   link de recuperação de senha enviado). Combine .info-modal-box com
-   .dotted-texture para herdar o padrão pontilhado oficial do site. */
+   link de recuperação de senha enviado, erro ao excluir sessão).
+   Caixa branca; o botão tem o visual do .btn-primary. */
 .info-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(11, 21, 48, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,41 +232,47 @@
 .info-modal-box {
   width: 100%;
   max-width: 420px;
-  background-color: var(--dark-navy, #0B0829);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 24px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 32px;
   text-align: center;
-  color: #fff;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
 }
 
 .info-modal-box h3 {
-  color: #fff;
+  font-family: var(--font-title);
+  color: var(--color-navy-900);
   letter-spacing: var(--title-letter-spacing, 2px);
   margin-bottom: 10px;
 }
 
 .info-modal-box p {
-  color: #fff;
+  color: var(--color-text-muted);
   font-size: 14px;
-  opacity: 0.8;
   margin-bottom: 20px;
 }
 
 .info-modal-box button {
-  background: var(--brand-orange, #FF8400);
-  border: none;
-  padding: 10px 20px;
-  border-radius: 10px;
-  color: var(--dark-navy, #0B0829);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
-.info-modal-box button:hover {
-  background: #fa811e;
+.info-modal-box button:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
 }
 
 /* =========================
@@ -242,8 +283,4 @@
   border: 3px solid var(--brand-orange);
   border-radius: 20px;
   box-shadow: 8px 8px 0 var(--dark-navy);
-}
-
-.btn--sticker {
-  box-shadow: 4px 4px 0 var(--brand-orange);
 }

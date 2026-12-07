@@ -204,7 +204,7 @@
 }
 
 .photo-remove-btn:hover {
-  background-color: var(--color-error, #dc2626);
+  background-color: var(--color-error, #C7362F);
 }
 
 .error-message {

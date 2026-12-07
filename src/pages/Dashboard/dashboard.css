@@ -87,7 +87,7 @@ INÍCIO: PEÇAS COMUNS
 }
 
 .home-btn-navy {
-  background: var(--dark-navy, #0b0829);
+  background: var(--dark-navy, #0B1530);
   color: #fff;
   border: none;
 }
@@ -335,8 +335,8 @@ INÍCIO: PEÇAS COMUNS
 .home-btn-chat {
   flex-shrink: 0;
   background: #fff;
-  color: var(--dark-navy, #0b0829);
-  border: 1.5px solid var(--dark-navy, #0b0829);
+  color: var(--dark-navy, #0B1530);
+  border: 1.5px solid var(--dark-navy, #0B1530);
   padding: 6px 12px;
   font-size: 0.8rem;
 }
@@ -403,7 +403,7 @@ INÍCIO: PEÇAS COMUNS
   border-radius: 18px;
   border: 1.5px dashed var(--brand-orange, #ff8400);
   background: #fff8f0;
-  color: var(--dark-navy, #0b0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 .home-tip-title {
