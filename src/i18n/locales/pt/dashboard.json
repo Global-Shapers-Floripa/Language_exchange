@@ -292,7 +292,10 @@
       "logText": "Registre a sessão e apareça na Comunidade",
       "logButton": "Registrar",
       "surveyText": "2 minutos pra ajudar a melhorar a plataforma",
-      "surveyButton": "Responder"
+      "surveyButton": "Responder",
+      "installTitle": "Receba as mensagens no celular",
+      "installText": "Instale o app em poucos segundos",
+      "installButton": "Instalar"
     },
     "resources": {
       "seeAll": "Ver todos os recursos ›"

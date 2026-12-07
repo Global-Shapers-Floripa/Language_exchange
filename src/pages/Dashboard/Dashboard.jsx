@@ -9,7 +9,8 @@ import IncomingRequestCard from "./IncomingRequestCard";
 import NextCallCard from "./NextCallCard";
 import ScheduleCard from "./ScheduleCard";
 import SuggestedPeople from "./SuggestedPeople";
-import { LogSessionCard, ProficiencyCard, SurveyCard } from "./HomeShortcuts";
+import { InstallCard, LogSessionCard, ProficiencyCard, SurveyCard } from "./HomeShortcuts";
+import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import PushCard from "../../components/common/PushCard";
 import { getResourceList } from "../Resources/resourceList";
@@ -54,6 +55,9 @@ const Dashboard = () => {
   // de responder; o card da pilha da esquerda fica sempre.
   const [surveyAnswered, setSurveyAnswered] = useState(hasAnsweredSurvey);
   const handleSurveyAnswered = () => setSurveyAnswered(true);
+  // App não instalado num navegador que instala: o card "Instale o app"
+  // ocupa o lugar do "Sua opinião importa" (mesmo lugar e tamanho)
+  const { canInstall } = useInstallPrompt();
   // Mesma condição do Sweetalert de boas-vindas: quando ele aparece, o
   // pop-up da pesquisa não é mostrado nesse acesso (sem salvar nada no storage).
   const [showWelcomeSwal, setShowWelcomeSwal] = useState(false);
@@ -180,7 +184,11 @@ const Dashboard = () => {
       <LogSessionCard />
     );
     const levelCard = <ProficiencyCard />;
-    const surveyCard = <SurveyCard onAnswered={handleSurveyAnswered} />;
+    const surveyCard = canInstall ? (
+      <InstallCard />
+    ) : (
+      <SurveyCard onAnswered={handleSurveyAnswered} />
+    );
 
     actionRow = hasScheduleBlock ? (
       <div className="home-action-row">

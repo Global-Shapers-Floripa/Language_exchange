@@ -292,7 +292,10 @@
       "logText": "Log the session and show up in the Community",
       "logButton": "Log it",
       "surveyText": "2 minutes to help improve the platform",
-      "surveyButton": "Answer"
+      "surveyButton": "Answer",
+      "installTitle": "Get your messages on your phone",
+      "installText": "Install the app in a few seconds",
+      "installButton": "Install"
     },
     "resources": {
       "seeAll": "See all resources ›"

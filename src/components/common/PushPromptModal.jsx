@@ -4,6 +4,12 @@ import { BellRing, X } from "lucide-react";
 import { usePushNotifications } from "../../hooks/usePushNotifications";
 import { dismissPushPrompt, isPushPromptDismissed, PUSH_INVITE_EVENT } from "../../utils/push";
 import InstallIosModal from "./InstallIosModal";
+import { canInstallNow, isMobileDevice } from "../../hooks/useInstallPrompt";
+import {
+  isInstallInviteRetired,
+  markPushPromptShownThisSession,
+  wasInstallInviteShownThisSession,
+} from "../../utils/installInvite";
 import "./PushPrompt.css";
 
 // =========================
@@ -71,14 +77,20 @@ const PushPromptModal = ({ status, busy, onEnable, onClose }) => {
 // Escuta o evento de requestPushInvite() (disparado depois de enviar um
 // pedido de conexão ou convite de call) e só abre o modal se der para
 // ativar, a pessoa ainda não ativou e não disse "Agora não" nos últimos 30
-// dias.
+// dias. Ordem com a faixa "Instale o app" (InstallBanner):
+// - se a faixa apareceu nesta sessão, este convite não aparece;
+// - no celular sem o app instalado, o convite de instalar tem prioridade —
+//   este só volta depois de instalar (ou se a pessoa recusou a faixa 3 vezes).
 const PushPromptHost = () => {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     const handleInvite = () => {
-      if (!isPushPromptDismissed()) setOpen(true);
+      if (isPushPromptDismissed()) return;
+      if (wasInstallInviteShownThisSession()) return;
+      if (isMobileDevice() && canInstallNow() && !isInstallInviteRetired()) return;
+      setOpen(true);
     };
     window.addEventListener(PUSH_INVITE_EVENT, handleInvite);
     return () => window.removeEventListener(PUSH_INVITE_EVENT, handleInvite);
@@ -99,6 +111,11 @@ const PushPromptGate = ({ onClose }) => {
   useEffect(() => {
     if (status !== null && !canOffer) onClose();
   }, [status, canOffer, onClose]);
+
+  // Apareceu: a faixa "Instale o app" não aparece mais nesta sessão
+  useEffect(() => {
+    if (canOffer) markPushPromptShownThisSession();
+  }, [canOffer]);
 
   if (!canOffer) return null;
 

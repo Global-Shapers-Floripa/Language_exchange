@@ -22,6 +22,8 @@ import Messages from './pages/Messages/Messages';
 import UpdatePrompt from './components/common/UpdatePrompt';
 import NotFoundRedirect from './components/common/NotFoundRedirect';
 import PushPromptHost from './components/common/PushPromptModal';
+import InstallBannerHost from './components/common/InstallBanner';
+import { InstallIosHost } from './components/common/InstallIosModal';
 import './App.css';
 
 import { Analytics } from "@vercel/analytics/react"
@@ -59,6 +61,8 @@ function App() {
        <Analytics />
        <UpdatePrompt />
        <PushPromptHost />
+       <InstallBannerHost />
+       <InstallIosHost />
     </Router>
   );
 }

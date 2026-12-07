@@ -1,6 +1,6 @@
 /* =========================
    NOTIFICAÇÕES E INSTALAÇÃO
-   (PushPromptModal, PushCard, InstallIosModal, chave do Perfil)
+   (PushPromptModal, PushCard, InstallIosModal, InstallBanner, chave do Perfil)
 ========================= */
 /* =========================
    MODAL (convite e passo a passo do iPhone)
@@ -308,4 +308,84 @@
 
 .push-setting-card .section-title {
   margin-bottom: 8px;
+}
+
+/* =========================
+   FAIXA "INSTALE O APP" (InstallBanner)
+   Desktop: cantinho inferior direito. Celular: acima da barra de menu de
+   baixo (75px, ver .sidebar em layout/styles.css). Abaixo dos modais
+   (9999) e acima da barra de menu (1000).
+========================= */
+.install-banner {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: calc(100% - 48px);
+  max-width: 380px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 12px 12px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  animation: installBannerIn 0.3s ease-out;
+}
+
+@keyframes installBannerIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-banner {
+    animation: none;
+  }
+}
+
+.install-banner__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.install-banner__text {
+  margin: 0;
+  align-self: center;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+/* X de fechar (.btn-ghost--icon): só tamanho menor */
+.install-banner__close {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+
+.install-banner__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .install-banner {
+    left: 12px;
+    right: 12px;
+    bottom: calc(75px + 12px);
+    width: auto;
+    max-width: none;
+  }
 }

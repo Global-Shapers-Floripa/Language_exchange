@@ -23,6 +23,7 @@ import LanguageSwitcher from "../common/LanguageSwitcher";
 import NotificationBell from "../common/NotificationBell";
 import InstallAppButton from "../common/InstallAppButton";
 import { disablePushOnThisDevice } from "../../utils/push";
+import { markLoggedAreaReady } from "../../utils/installInvite";
 import { savePreferredLanguage } from "../../utils/preferredLanguage";
 import { saveTimezoneIfMissing } from "../../utils/profileTimezone";
 import { touchLastSeen } from "../../utils/lastSeen";
@@ -92,6 +93,8 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
           startNotifications(user.id);
           // Último acesso (aba Funil do Admin): 1x por dia por aparelho
           touchLastSeen(user.id);
+          // Libera a faixa "Instale o app" (InstallBanner, em App.jsx)
+          markLoggedAreaReady();
 
           // Nunca escolheu idioma (conta antiga): salva o da tela, uma vez.
           // Depois disso o banco marca preferred_language_set_at e isto não

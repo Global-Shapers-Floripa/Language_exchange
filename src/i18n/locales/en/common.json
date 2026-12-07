@@ -26,6 +26,11 @@
     "step1": "Tap the Share button (the square with an arrow pointing up).",
     "step2": "Choose \"Add to Home Screen\".",
     "step3": "Open Language Exchange from the new icon on your screen.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "banner": {
+      "text": "Install Language Exchange and get notified about new messages on your phone.",
+      "install": "Install",
+      "notNow": "Not now"
+    }
   }
 }

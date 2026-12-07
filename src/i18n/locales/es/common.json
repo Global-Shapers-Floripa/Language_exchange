@@ -26,6 +26,11 @@
     "step1": "Toca el botón Compartir (el cuadrado con una flecha hacia arriba).",
     "step2": "Elige \"Agregar a pantalla de inicio\".",
     "step3": "Abre Language Exchange desde el nuevo ícono en tu pantalla.",
-    "gotIt": "Entendido"
+    "gotIt": "Entendido",
+    "banner": {
+      "text": "Instala Language Exchange y recibe avisos de nuevos mensajes en tu celular.",
+      "install": "Instalar",
+      "notNow": "Ahora no"
+    }
   }
 }
