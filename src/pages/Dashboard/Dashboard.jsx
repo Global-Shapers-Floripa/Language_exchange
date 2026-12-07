@@ -14,8 +14,6 @@ import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 import WhatsAppBanner from "../../components/common/WhatsAppBanner";
 import PushCard from "../../components/common/PushCard";
 import { getResourceList } from "../Resources/resourceList";
-import SurveyPopup from "../../components/common/SurveyPopup";
-import { hasAnsweredSurvey } from "../../components/common/surveyConfig";
 import { useHomeData } from "../../hooks/useHomeData";
 import { PenLine } from "lucide-react";
 
@@ -51,16 +49,11 @@ const Dashboard = () => {
   const [modal, setModal] = useState({ partner: null, requestForm: false });
   const [modalOpenCount, setModalOpenCount] = useState(0);
 
-  // Pesquisa de satisfação (remover quando encerrar): o pop-up some depois
-  // de responder; o card da pilha da esquerda fica sempre.
-  const [surveyAnswered, setSurveyAnswered] = useState(hasAnsweredSurvey);
-  const handleSurveyAnswered = () => setSurveyAnswered(true);
   // App não instalado num navegador que instala: o card "Instale o app"
-  // ocupa o lugar do "Sua opinião importa" (mesmo lugar e tamanho)
+  // ocupa o lugar do "Sua opinião importa" (mesmo lugar e tamanho) e o
+  // PushCard some (o convite de instalar já cobre as notificações).
+  // A pesquisa não abre mais sozinha: fica só nesse card.
   const { canInstall } = useInstallPrompt();
-  // Mesma condição do Sweetalert de boas-vindas: quando ele aparece, o
-  // pop-up da pesquisa não é mostrado nesse acesso (sem salvar nada no storage).
-  const [showWelcomeSwal, setShowWelcomeSwal] = useState(false);
 
   const {
     nextCall,
@@ -125,7 +118,6 @@ const Dashboard = () => {
 
         setCurrentUser(user);
         setIsProfileIncomplete(incomplete);
-        setShowWelcomeSwal(incomplete);
 
         // =========================
         // "TERMINE SEU PERFIL"
@@ -187,7 +179,7 @@ const Dashboard = () => {
     const surveyCard = canInstall ? (
       <InstallCard />
     ) : (
-      <SurveyCard onAnswered={handleSurveyAnswered} />
+      <SurveyCard />
     );
 
     actionRow = hasScheduleBlock ? (
@@ -230,13 +222,9 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* PESQUISA DE SATISFAÇÃO (pop-up) — remover quando encerrar */}
-        {!surveyAnswered && !showWelcomeSwal && (
-          <SurveyPopup onAnswered={handleSurveyAnswered} />
-        )}
-
-        {/* CONVITE PARA ATIVAR NOTIFICAÇÕES (só para quem ainda não ativou) */}
-        <PushCard />
+        {/* CONVITE PARA ATIVAR NOTIFICAÇÕES (só para quem ainda não ativou;
+            escondido enquanto o card "Receba as mensagens no celular" aparece) */}
+        {!canInstall && <PushCard />}
 
         {/* BANNER WHATSAPP */}
         {SHOW_WHATSAPP_BANNER && <WhatsAppBanner />}

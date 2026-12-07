@@ -184,15 +184,7 @@
     "cta": "Join the group"
   },
   "surveyBanner": {
-    "close": "Close",
     "title": "Your opinion matters!"
-  },
-  "surveyPopup": {
-    "title": "How's your experience so far?",
-    "text": "We're listening to the community to understand what's working and what we can improve in Language Exchange. It only takes a few minutes!",
-    "cta": "I'll answer it",
-    "later": "Not now",
-    "dontShowAgain": "Don't show again"
   },
   "dashboardPage": {
     "welcomeSwal": {

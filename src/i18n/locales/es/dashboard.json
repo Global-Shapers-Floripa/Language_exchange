@@ -184,15 +184,7 @@
     "cta": "Unirme al grupo"
   },
   "surveyBanner": {
-    "close": "Cerrar",
     "title": "¡Tu opinión importa!"
-  },
-  "surveyPopup": {
-    "title": "¿Cómo va tu experiencia?",
-    "text": "Estamos escuchando a la comunidad para entender qué funciona y qué podemos mejorar en Language Exchange. ¡Solo toma unos minutos!",
-    "cta": "Quiero responder",
-    "later": "Ahora no",
-    "dontShowAgain": "No mostrar más"
   },
   "dashboardPage": {
     "welcomeSwal": {

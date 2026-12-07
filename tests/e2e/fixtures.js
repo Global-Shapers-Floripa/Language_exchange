@@ -1,5 +1,4 @@
 import { test as base, expect } from "@playwright/test";
-import { SURVEY_STORAGE_KEYS } from "../../src/components/common/surveyConfig";
 
 // =========================
 // BLOQUEIO DAS EDGE FUNCTIONS
@@ -39,16 +38,20 @@ export const preparePage = async (page) => {
     });
   });
 
-  // Pop-up da pesquisa de satisfação no Início: cobre a tela e bloqueia os
-  // cliques. Marca como "dispensado" (o banner continua aparecendo).
-  await page.addInitScript((key) => {
+  // Faixa "Instale o app" (InstallBanner): fica fixa no canto de baixo e
+  // poderia cobrir cliques. Marca como "mostrada agora" — pela regra de 7
+  // dias ela não aparece durante o teste.
+  await page.addInitScript(() => {
     try {
       // roda no navegador (globalThis = window); o ESLint dos testes só conhece os globais do Node
-      globalThis.localStorage.setItem(key, "true");
+      globalThis.localStorage.setItem(
+        "installInvite",
+        JSON.stringify({ lastShownAt: Date.now(), notNowCount: 0 }),
+      );
     } catch {
-      // sem localStorage: o pop-up aparece e o teste mostra o motivo
+      // sem localStorage: a faixa pode aparecer e o teste mostra o motivo
     }
-  }, SURVEY_STORAGE_KEYS.popupDismissed);
+  });
 
   page.blockedFunctionCalls = blockedCalls;
 };
