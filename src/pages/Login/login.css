@@ -17,7 +17,7 @@
 }
 
 /* Lado da Foto (laranja pontilhado) */
-.login-side-photo {
+.login-page .login-side-photo {
   min-width: 0;
   min-height: 100vh;
 
@@ -47,7 +47,7 @@
   margin-bottom: 20px;
 }
 
-.logo-text {
+.login-page .logo-text {
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 1.2rem;
   font-weight: 800;
@@ -55,7 +55,7 @@
   color: var(--color-navy-900);
 }
 
-.login-hero-text h1 {
+.login-page .login-hero-text h1 {
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 2.5rem;
   font-weight: 800;
@@ -64,13 +64,13 @@
   color: var(--color-navy-900);
 }
 
-.login-hero-text p {
+.login-page .login-hero-text p {
   font-size: 1rem;
   margin-top: 10px;
   color: color-mix(in srgb, var(--color-navy-900) 75%, transparent);
 }
 
-.login-hero-text span {
+.login-page .login-hero-text span {
   color: var(--color-navy-900); /* Mesma cor do resto, diferenciado só pelo peso */
 }
 
@@ -275,12 +275,12 @@
     grid-template-columns: 1fr;
   }
 
-  .login-side-photo {
+  .login-page .login-side-photo {
     min-height: auto;
     padding: 30px 20px;
   }
 
-  .login-hero-text h1 {
+  .login-page .login-hero-text h1 {
     font-size: 2rem;
   }
 
@@ -304,7 +304,7 @@
     grid-template-columns: 1fr;
   }
 
-  .login-side-photo {
+  .login-page .login-side-photo {
     padding: 20px;
     min-height: 40vh;
   }
@@ -313,11 +313,11 @@
     max-width: 100%;
   }
 
-  .login-hero-text h1 {
+  .login-page .login-hero-text h1 {
     font-size: 1.5rem;
   }
 
-  .logo-text {
+  .login-page .logo-text {
     font-size: 1rem;
   }
 
@@ -392,21 +392,21 @@
     grid-template-columns: 1fr;
   }
 
-  .login-side-photo {
+  .login-page .login-side-photo {
     padding: 15px;
     min-height: 35vh;
   }
 
-  .login-hero-text h1 {
+  .login-page .login-hero-text h1 {
     font-size: 1.3rem;
     margin-top: 15px;
   }
 
-  .login-hero-text p {
+  .login-page .login-hero-text p {
     font-size: 0.9rem;
   }
 
-  .logo-text {
+  .login-page .logo-text {
     font-size: 0.9rem;
     letter-spacing: 1px;
   }
