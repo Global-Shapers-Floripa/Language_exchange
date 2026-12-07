@@ -1,9 +1,17 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ExternalLink, FilePlus, GraduationCap, MessageSquareHeart, NotebookPen } from "lucide-react";
-import { SURVEY_LINK, markSurveyAnswered } from "../../components/common/surveyConfig";
+import {
+  ExternalLink,
+  FilePlus,
+  GraduationCap,
+  MessageSquareHeart,
+  NotebookPen,
+  Smartphone,
+} from "lucide-react";
+import { SURVEY_LINK } from "../../components/common/surveyConfig";
 import { PROFICIENCY_TEST_LINK } from "../../components/common/proficiencyTest";
+import { useInstallPrompt } from "../../hooks/useInstallPrompt";
 
 // =========================
 // FAIXAS DO INÍCIO ("Registrar", nível, pesquisa)
@@ -73,9 +81,9 @@ export const ProficiencyCard = () => {
   );
 };
 
-// "Sua opinião importa" — sempre; o clique só marca a pesquisa como
-// respondida, pra o pop-up automático não voltar
-export const SurveyCard = ({ onAnswered }) => {
+// "Sua opinião importa" — quando o card de instalar não aparece (ver
+// Dashboard). É o único acesso à pesquisa (o pop-up automático saiu).
+export const SurveyCard = () => {
   const { t } = useTranslation("dashboard");
 
   return (
@@ -90,14 +98,31 @@ export const SurveyCard = ({ onAnswered }) => {
           href={SURVEY_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => {
-            markSurveyAnswered();
-            onAnswered?.();
-          }}
         >
           {t("home.shortcuts.surveyButton")}
           <ExternalLink size={13} aria-hidden="true" />
         </a>
+      }
+    />
+  );
+};
+
+// "Receba as mensagens no celular" — ocupa o lugar do "Sua opinião importa"
+// enquanto o app não está instalado e o navegador instala (ver Dashboard)
+export const InstallCard = () => {
+  const { t } = useTranslation("dashboard");
+  const { install } = useInstallPrompt();
+
+  return (
+    <Strip
+      className="home-shortcut--install"
+      icon={Smartphone}
+      title={t("home.shortcuts.installTitle")}
+      text={t("home.shortcuts.installText")}
+      action={
+        <button type="button" className="btn btn-secondary home-btn-sm" onClick={install}>
+          {t("home.shortcuts.installButton")}
+        </button>
       }
     />
   );

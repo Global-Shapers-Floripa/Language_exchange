@@ -536,7 +536,8 @@ RESPONSIVO
     order: 3;
   }
 
-  .home-action-row .home-shortcut--survey {
+  .home-action-row .home-shortcut--survey,
+  .home-action-row .home-shortcut--install {
     order: 4;
   }
 

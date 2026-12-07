@@ -184,15 +184,7 @@
     "cta": "Join the group"
   },
   "surveyBanner": {
-    "close": "Close",
     "title": "Your opinion matters!"
-  },
-  "surveyPopup": {
-    "title": "How's your experience so far?",
-    "text": "We're listening to the community to understand what's working and what we can improve in Language Exchange. It only takes a few minutes!",
-    "cta": "I'll answer it",
-    "later": "Not now",
-    "dontShowAgain": "Don't show again"
   },
   "dashboardPage": {
     "welcomeSwal": {
@@ -292,7 +284,10 @@
       "logText": "Log the session and show up in the Community",
       "logButton": "Log it",
       "surveyText": "2 minutes to help improve the platform",
-      "surveyButton": "Answer"
+      "surveyButton": "Answer",
+      "installTitle": "Get your messages on your phone",
+      "installText": "Install the app in a few seconds",
+      "installButton": "Install"
     },
     "resources": {
       "seeAll": "See all resources ›"

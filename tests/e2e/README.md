@@ -37,7 +37,7 @@ existe projeto de teste. Por isso a suíte só usa as contas de teste (hub
   criada e nenhum e-mail sai. Nunca rode um cadastro de verdade com e-mail de
   teste.
 - **Idioma fixo** em `pt-BR` e fuso `America/Sao_Paulo` (`playwright.config.js`).
-- **Pop-up da pesquisa** do Início marcado como dispensado (cobria a tela).
+- **Faixa "Instale o app"** marcada como mostrada agora (regra de 7 dias), para não cobrir cliques no canto de baixo.
 
 ## Contas
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Share, SquarePlus, Smartphone, X } from "lucide-react";
+import { closeIosSteps, useIosStepsOpen } from "../../hooks/useInstallPrompt";
 import "./PushPrompt.css";
 
 // Passo a passo de instalação no iPhone/iPad (o Safari não tem botão de
@@ -53,6 +54,14 @@ const InstallIosModal = ({ onClose }) => {
       </div>
     </div>
   );
+};
+
+// Montado uma vez em App.jsx: abre o passo a passo quando install() do
+// useInstallPrompt é chamado no iPhone/iPad (menu, card do Início, faixa).
+export const InstallIosHost = () => {
+  const open = useIosStepsOpen();
+  if (!open) return null;
+  return <InstallIosModal onClose={closeIosSteps} />;
 };
 
 export default InstallIosModal;
