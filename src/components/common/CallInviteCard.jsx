@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarPlus, Video, Clock, Link2, Pencil, FilePlus } from "lucide-react";
-import Swal from "sweetalert2";
+import { confirmDanger, notifySuccess, notifyError, notifyInfo, notifyWarning } from "../../utils/alerts";
 import PersonAvatar from "./PersonAvatar";
 import CallLinkModal from "./CallLinkModal";
 import {
@@ -86,7 +86,7 @@ const CallInviteCard = ({
 
   const showSlotPast = () => {
     setClock(currentTimeMs());
-    Swal.fire({ text: t("callInvites.slotPast"), icon: "warning", confirmButtonColor: "#0B0829" });
+    notifyWarning(undefined, t("callInvites.slotPast"));
   };
 
   // Convite que mudou de estado enquanto a página estava aberta: mensagem
@@ -94,14 +94,14 @@ const CallInviteCard = ({
   const handleActionError = (err) => {
     const staleKey = getStaleErrorKey(err);
     if (!staleKey) {
-      Swal.fire(t("modal.swal.errorTitle"), t("calls.errorGeneric"), "error");
+      notifyError(t("modal.swal.errorTitle"), t("calls.errorGeneric"));
       return;
     }
     onRefresh?.();
     if (staleKey === "callInvites.slotPast") {
       showSlotPast();
     } else {
-      Swal.fire({ text: t(staleKey), icon: "info", confirmButtonColor: "#0B0829" });
+      notifyInfo(undefined, t(staleKey));
     }
   };
 
@@ -119,11 +119,7 @@ const CallInviteCard = ({
     try {
       await onRespond(invite.id, chosenTime);
       // titleText (e não title): o nome vem do perfil, e "title" vira HTML no Swal
-      Swal.fire({
-        titleText: t("calls.confirmed", { name }),
-        icon: "success",
-        confirmButtonColor: "#0B0829",
-      });
+      notifySuccess(t("calls.confirmed", { name }));
     } catch (err) {
       console.error("Erro ao confirmar horário da call:", err);
       handleActionError(err);
@@ -149,20 +145,17 @@ const CallInviteCard = ({
   // CANCELAR
   // =========================
   const handleCancel = async () => {
-    const confirmResult = await Swal.fire({
-      titleText: t("calls.cancelConfirm", { name }),
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: t("calls.cancelYes"),
-      cancelButtonText: t("calls.keep"),
-      confirmButtonColor: "#d33",
+    const confirmResult = await confirmDanger({
+      title: t("calls.cancelConfirm", { name }),
+      confirmText: t("calls.cancelYes"),
+      cancelText: t("calls.keep"),
     });
     if (!confirmResult.isConfirmed) return;
 
     setBusy(true);
     try {
       await onCancel(invite.id);
-      Swal.fire({ title: t("calls.cancelled"), icon: "success", confirmButtonColor: "#0B0829" });
+      notifySuccess(t("calls.cancelled"));
     } catch (err) {
       console.error("Erro ao cancelar call:", err);
       handleActionError(err);

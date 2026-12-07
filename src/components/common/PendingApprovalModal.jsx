@@ -31,33 +31,40 @@ const PendingApprovalModal = ({ approval, onClose, onApprove, onReject }) => {
     : [];
 
   return (
-    <div className="pending-approval-modal-overlay" onClick={onClose}>
+    <div className="le-modal-overlay pending-approval-modal-overlay" onClick={onClose}>
       <div
-        className="pending-approval-modal"
+        className="le-modal pending-approval-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pending-approval-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          className="btn btn-ghost--icon pending-approval-modal-close"
-          onClick={onClose}
-        >
-          <X size={22} />
-        </button>
-
-        {approval.session_photo_url && (
-          <img
-            src={approval.session_photo_url}
-            alt={approval.requester}
-            className="pending-approval-modal-image"
-            loading="lazy"
-          />
-        )}
-
-        <div className="pending-approval-modal-content">
-          <h2>{approval.requester}</h2>
-          <p className="pending-approval-modal-subtitle">
+        <div className="le-modal__header">
+          <h2 id="pending-approval-modal-title" className="le-modal__title">
+            {approval.requester}
+          </h2>
+          <p className="le-modal__subtitle">
             {t("sessions.pendingApprovals.subtitle", { hub: approval.hub })}
           </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
+          onClick={onClose}
+          aria-label={t("closeModal")}
+        >
+          <X size={20} />
+        </button>
+
+        <div className="le-modal__body">
+          {approval.session_photo_url && (
+            <img
+              src={approval.session_photo_url}
+              alt={approval.requester}
+              className="pending-approval-modal-image"
+              loading="lazy"
+            />
+          )}
 
           <div className="pam-detail-row">
             <Calendar size={18} />
@@ -87,25 +94,26 @@ const PendingApprovalModal = ({ approval, onClose, onApprove, onReject }) => {
             </div>
           )}
 
-          <div className="pending-approval-modal-actions">
-            <button
-              type="button"
-              className="btn btn-danger"
-              onClick={() => handleDecision("privada")}
-              disabled={deciding}
-            >
-              {t("sessions.pendingApprovals.reject")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => handleDecision("publica")}
-              disabled={deciding}
-            >
-              <Check size={18} />
-              {deciding ? t("sessions.pendingApprovals.processing") : t("sessions.pendingApprovals.accept")}
-            </button>
-          </div>
+        </div>
+
+        <div className="le-modal__footer">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => handleDecision("privada")}
+            disabled={deciding}
+          >
+            {t("sessions.pendingApprovals.reject")}
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => handleDecision("publica")}
+            disabled={deciding}
+          >
+            <Check size={18} />
+            {deciding ? t("sessions.pendingApprovals.processing") : t("sessions.pendingApprovals.accept")}
+          </button>
         </div>
       </div>
     </div>

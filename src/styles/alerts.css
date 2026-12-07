@@ -1,0 +1,141 @@
+/* =========================
+   ALERTAS (SweetAlert2) — visual do modelo único
+   Classes aplicadas pelo wrapper src/utils/alerts.js (customClass).
+   O CSS do Swal usa :where() (especificidade baixa), então uma classe
+   simples aqui já vence. As animações padrão do Swal (entrada do modal e
+   ícones) continuam valendo.
+========================= */
+
+/* Acima de qualquer modal próprio (ex.: PartnerModal, z-index 9999) */
+.swal2-container {
+  z-index: 10000 !important;
+}
+
+.swal2-container.swal2-backdrop-show {
+  background: rgba(11, 21, 48, 0.55);
+}
+
+.le-swal {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+/* Ícone animado no topo (o padrão do Swal tem 2.5em de margem em cima) */
+.le-swal .swal2-icon {
+  margin: 4px auto 16px;
+}
+
+.le-swal__title {
+  padding: 0;
+  font-family: var(--font-title);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--title-letter-spacing, 2px);
+  color: var(--color-navy-900);
+  text-align: center;
+}
+
+.le-swal__text {
+  margin-top: 8px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Botões centralizados: secundário à esquerda, ação à direita
+   (reverseButtons no wrapper) */
+.le-swal__actions {
+  width: 100%;
+  margin: 24px 0 0;
+  gap: 10px;
+  justify-content: center;
+}
+
+.le-swal__actions .btn {
+  margin: 0;
+}
+
+/* X cinza redondo no canto superior direito */
+.le-swal__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border-radius: 50%;
+  background: #F0F2F6;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 22px;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.le-swal__close:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+/* Campos (input/textarea com a classe .input do sistema) */
+.le-swal .input {
+  width: 100%;
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+/* Radios: base comum; o layout de cada lista fica na classe própria
+   (calls-outcome-radios, decline-choice-radios) */
+.le-swal .swal2-radio {
+  margin: 16px 0 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.le-swal .swal2-radio label {
+  font-size: 14px;
+}
+
+.le-swal .swal2-radio input[type="radio"] {
+  accent-color: var(--color-primary);
+}
+
+/* Mensagem de validação ("escolha uma opção") */
+.le-swal__validation {
+  margin: 12px 0 0;
+  border-radius: var(--radius-sm);
+  background: #FBE7E5;
+  color: var(--color-error);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.le-swal__validation::before {
+  background-color: var(--color-error);
+}
+
+/* Celular: quase tela cheia */
+@media (max-width: 600px) {
+  .le-swal {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    padding: 28px 20px 24px;
+  }
+
+  .le-swal__title {
+    font-size: 26px;
+  }
+}

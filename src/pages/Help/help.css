@@ -72,7 +72,7 @@
         transparent 1.5px
     );
     background-size: 14px 14px;
-    border-color: var(--color-card-border, #FFC489);
+    border-color: var(--color-card-border, #E3E7EE);
 }
 
 .section-title {
@@ -103,7 +103,7 @@
 }
 
 .faq-item {
-    border: 1px solid var(--color-card-border, #FFC489);
+    border: 1px solid var(--color-card-border, #E3E7EE);
     border-radius: 16px;
     overflow: hidden;
     transition: .2s;
@@ -153,13 +153,13 @@
     text-align: center;
     /* Centraliza o título, parágrafo e o botão do WhatsApp */
     padding: 32px 24px;
-    background-color: var(--bg-cream, #FBF1E7);
+    background-color: var(--color-surface, #FFFFFF);
     background-image: radial-gradient(
         color-mix(in srgb, var(--brand-orange) 25%, transparent) 1.5px,
         transparent 1.5px
     );
     background-size: 14px 14px;
-    border: 1px solid var(--color-card-border, #FFC489);
+    border: 1px solid var(--color-card-border, #E3E7EE);
     border-radius: 24px;
 
     margin-bottom: 2rem;
@@ -181,7 +181,7 @@
     align-items: center;
     gap: 14px;
     background: white;
-    border: 1px solid var(--color-card-border, #FFC489);
+    border: 1px solid var(--color-card-border, #E3E7EE);
     border-radius: 16px;
     padding: 18px 20px;
     margin: 0 auto 1rem auto;
@@ -195,7 +195,7 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--dark-navy, #0A3251);
+    background: var(--dark-navy, #0B1530);
     color: white;
     display: flex;
     align-items: center;

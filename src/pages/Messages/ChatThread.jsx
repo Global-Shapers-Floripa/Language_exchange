@@ -327,20 +327,19 @@ const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
       {/* PROPOR HORÁRIO (mesmo formulário do PartnerModal) */}
       {/* ========================= */}
       {showProposeForm && partner && (
-        <div className="chat-propose-overlay" onClick={() => setShowProposeForm(false)}>
-          <div className="chat-propose-modal" onClick={(e) => e.stopPropagation()}>
-            <ProposeCallForm
-              partner={partner}
-              currentUser={currentUser}
-              myProfile={myProfile}
-              onCancel={() => setShowProposeForm(false)}
-              onSent={() => {
-                setShowProposeForm(false);
-                // O cartão do convite é criado pelo banco — busca para mostrar
-                fetchNewer();
-              }}
-            />
-          </div>
+        <div className="le-modal-overlay chat-propose-overlay" onClick={() => setShowProposeForm(false)}>
+          <ProposeCallForm
+            asModal
+            partner={partner}
+            currentUser={currentUser}
+            myProfile={myProfile}
+            onCancel={() => setShowProposeForm(false)}
+            onSent={() => {
+              setShowProposeForm(false);
+              // O cartão do convite é criado pelo banco — busca para mostrar
+              fetchNewer();
+            }}
+          />
         </div>
       )}
 

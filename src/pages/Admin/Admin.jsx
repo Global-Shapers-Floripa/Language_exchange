@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
+import { confirmAction, notifySuccess, notifyError, notifyInfo, notifyWarning } from "../../utils/alerts";
 import { supabase } from "../../services/supabaseClient";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PersonAvatar from "../../components/common/PersonAvatar";
@@ -623,14 +623,12 @@ const Admin = () => {
       console.error("Erro ao aprovar usuário:", err.message);
       // EMNC1 = conta ainda não confirmou o e-mail (approve_profile)
       // text: (nunca html:) — a mensagem pode vir do banco
-      Swal.fire({
-        icon: "warning",
-        titleText: td("adminPage.approveErrorTitle"),
-        text:
-          err?.code === "EMNC1"
-            ? td("adminPage.approveEmailNotConfirmed")
-            : err?.message || td("adminPage.approveErrorGeneric"),
-      });
+      notifyWarning(
+        td("adminPage.approveErrorTitle"),
+        err?.code === "EMNC1"
+          ? td("adminPage.approveEmailNotConfirmed")
+          : err?.message || td("adminPage.approveErrorGeneric"),
+      );
     }
   };
 
@@ -687,11 +685,7 @@ const Admin = () => {
       // Caso o perfil tenha sido removido mas a conta de auth não (erro do
       // passo 2 na Edge Function), a mensagem já vem explicando isso — o
       // admin precisa ver esse texto específico, não um genérico.
-      Swal.fire({
-        icon: "error",
-        titleText: td("adminPage.deleteErrorTitle"),
-        text: err?.message || td("adminPage.deleteErrorGeneric"),
-      });
+      notifyError(td("adminPage.deleteErrorTitle"), err?.message || td("adminPage.deleteErrorGeneric"));
     }
   };
 
@@ -868,28 +862,23 @@ const Admin = () => {
         // pendentes — atualiza o estado dos botões com o que o servidor diz
         const ids = await fetchRemindedToday(pendingSessions.map((s) => s.id));
         setRemindedToday(new Set(ids));
-        Swal.fire({
-          icon: "info",
-          text: td("adminPage.sessionsTab.reminderNothingSent"),
-        });
+        notifyInfo(undefined, td("adminPage.sessionsTab.reminderNothingSent"));
         return;
       }
 
       setRemindedToday(
         (prev) => new Set([...prev, ...(data?.reminded_sessions || [])]),
       );
-      Swal.fire({
-        icon: "success",
-        titleText: td("adminPage.sessionsTab.reminderSentTitle"),
-        text: td("adminPage.sessionsTab.reminderSent", { count: remindedPeople }),
-      });
+      notifySuccess(
+        td("adminPage.sessionsTab.reminderSentTitle"),
+        td("adminPage.sessionsTab.reminderSent", { count: remindedPeople }),
+      );
     } catch (err) {
       console.error("Erro ao enviar lembrete de aprovação:", err);
-      Swal.fire({
-        icon: "error",
-        titleText: td("adminPage.sessionsTab.reminderErrorTitle"),
-        text: td("adminPage.sessionsTab.reminderErrorGeneric"),
-      });
+      notifyError(
+        td("adminPage.sessionsTab.reminderErrorTitle"),
+        td("adminPage.sessionsTab.reminderErrorGeneric"),
+      );
     } finally {
       setReminderSending(null);
     }
@@ -899,13 +888,11 @@ const Admin = () => {
     if (sessionsToRemind.length === 0) return;
 
     // titleText/text (nunca html) — mesmo cuidado dos outros Swal do Admin
-    const result = await Swal.fire({
-      icon: "question",
-      titleText: td("adminPage.sessionsTab.remindAllConfirm", { count: peopleToRemind }),
+    const result = await confirmAction({
+      title: td("adminPage.sessionsTab.remindAllConfirm", { count: peopleToRemind }),
       text: td("adminPage.sessionsTab.remindAllConfirmText"),
-      showCancelButton: true,
-      confirmButtonText: td("adminPage.sessionsTab.remindConfirmButton"),
-      cancelButtonText: td("adminPage.sessionsTab.remindCancelButton"),
+      confirmText: td("adminPage.sessionsTab.remindConfirmButton"),
+      cancelText: td("adminPage.sessionsTab.remindCancelButton"),
     });
 
     if (result.isConfirmed) {

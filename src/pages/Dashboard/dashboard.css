@@ -8,18 +8,6 @@ CONTAINER
 }
 
 /* =========================
-POPUP "COMPLETE SEU PERFIL" (SweetAlert2)
-========================= */
-/* Aplicada via customClass.title no Swal.fire — SweetAlert2 anexa o popup
-   direto no <body>, fora da árvore do React, mas a classe CSS funciona
-   normalmente por não haver Shadow DOM. */
-.swal-title-brand {
-  font-family: var(--font-title, 'Bebas Neue', sans-serif) !important;
-  letter-spacing: var(--title-letter-spacing, 2px);
-  text-transform: uppercase;
-}
-
-/* =========================
 INÍCIO: PEÇAS COMUNS
 ========================= */
 
@@ -87,7 +75,7 @@ INÍCIO: PEÇAS COMUNS
 }
 
 .home-btn-navy {
-  background: var(--dark-navy, #0b0829);
+  background: var(--dark-navy, #0B1530);
   color: #fff;
   border: none;
 }
@@ -335,8 +323,8 @@ INÍCIO: PEÇAS COMUNS
 .home-btn-chat {
   flex-shrink: 0;
   background: #fff;
-  color: var(--dark-navy, #0b0829);
-  border: 1.5px solid var(--dark-navy, #0b0829);
+  color: var(--dark-navy, #0B1530);
+  border: 1.5px solid var(--dark-navy, #0B1530);
   padding: 6px 12px;
   font-size: 0.8rem;
 }
@@ -403,7 +391,7 @@ INÍCIO: PEÇAS COMUNS
   border-radius: 18px;
   border: 1.5px dashed var(--brand-orange, #ff8400);
   background: #fff8f0;
-  color: var(--dark-navy, #0b0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 .home-tip-title {

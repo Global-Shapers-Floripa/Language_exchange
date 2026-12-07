@@ -648,6 +648,7 @@
    .input global usa padding/font-size maiores, que deixavam essa barra
    visivelmente mais alta e cortavam o placeholder. */
 .search-input {
+  min-height: 0; /* sem a altura mínima de 44px do .input global */
   padding: 8px 14px 8px 36px;
   border-radius: 50px;
   font-size: 0.8rem;
@@ -710,7 +711,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  background: var(--bg-light, #F8F9FA);
+  background: var(--bg-light, #F5F7FA);
   border-radius: 14px;
 }
 
@@ -1002,7 +1003,7 @@
   margin-top: 4px;
   font-size: 0.65rem;
   font-weight: 600;
-  color: var(--color-error, #b91c1c);
+  color: var(--color-error, #C7362F);
 }
 
 /* Botões — tela só usada em desktop, então compacta (sem preocupação com
@@ -1195,7 +1196,7 @@
     margin: 20px;
     padding: 40px 24px;
     text-align: center;
-    background-color: var(--dark-navy, #0B0829);
+    background-color: var(--dark-navy, #0B1530);
     border-radius: 24px;
     color: #fff;
   }

@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import { fireAlert, notifySuccess, notifyError } from "../../utils/alerts";
 import { recordCallOutcome } from "../../hooks/useCallInvites";
 
 // =========================
@@ -28,8 +28,8 @@ const firstName = (fullName) => (fullName || "").trim().split(" ")[0];
 export const promptNotPracticed = async (invite, t, { onSaving, onRefresh } = {}) => {
   const name = firstName(invite.otherProfile?.full_name);
 
-  const { isConfirmed, value: reason } = await Swal.fire({
-    titleText: t("calls.notPracticedTitle", { name }),
+  const { isConfirmed, value: reason } = await fireAlert({
+    title: t("calls.notPracticedTitle", { name }),
     text: t("calls.notPracticedHint", { name }),
     input: "radio",
     inputOptions: Object.fromEntries(
@@ -39,22 +39,20 @@ export const promptNotPracticed = async (invite, t, { onSaving, onRefresh } = {}
     showCancelButton: true,
     confirmButtonText: t("calls.notPracticedNext"),
     cancelButtonText: t("calls.keep"),
-    confirmButtonColor: "#0B0829",
     customClass: { input: "calls-outcome-radios" },
   });
   if (!isConfirmed || !reason) return;
 
   let reasonText = null;
   if (reason === "outro") {
-    const otherResult = await Swal.fire({
-      titleText: t("calls.notPracticedOtherTitle"),
+    const otherResult = await fireAlert({
+      title: t("calls.notPracticedOtherTitle"),
       input: "textarea",
       inputPlaceholder: t("calls.notPracticedOtherPlaceholder"),
       inputAttributes: { maxlength: String(OTHER_REASON_MAX_LENGTH) },
       showCancelButton: true,
       confirmButtonText: t("calls.notPracticedSend"),
       cancelButtonText: t("calls.keep"),
-      confirmButtonColor: "#0B0829",
     });
     if (!otherResult.isConfirmed) return;
     reasonText = (otherResult.value || "").trim().slice(0, OTHER_REASON_MAX_LENGTH) || null;
@@ -64,7 +62,7 @@ export const promptNotPracticed = async (invite, t, { onSaving, onRefresh } = {}
   try {
     await recordCallOutcome(invite.id, reason, reasonText);
     onRefresh?.();
-    Swal.fire({ text: t("calls.notPracticedThanks"), icon: "success", confirmButtonColor: "#0B0829" });
+    notifySuccess(undefined, t("calls.notPracticedThanks"));
   } catch (err) {
     // 23505 = já respondida (outra aba/aparelho): só tira da lista
     if (err?.code === "23505") {
@@ -72,7 +70,7 @@ export const promptNotPracticed = async (invite, t, { onSaving, onRefresh } = {}
       return;
     }
     console.error("Erro ao salvar \"Não pratiquei\":", err);
-    Swal.fire({ text: t("calls.notPracticedError"), icon: "error", confirmButtonColor: "#0B0829" });
+    notifyError(undefined, t("calls.notPracticedError"));
   } finally {
     onSaving?.(false);
   }

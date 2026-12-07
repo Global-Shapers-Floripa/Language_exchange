@@ -7,7 +7,7 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
 }
 
 /* Sem max-width/centralização: as duas colunas sempre preenchem 100% da
@@ -29,7 +29,7 @@
   height: 100%;
   position: relative;
 
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   background-image: radial-gradient(
     color-mix(in srgb, rgb(1, 98, 143) 30%, transparent) 1.5px,
     transparent 1.5px
@@ -175,13 +175,14 @@
 
 /* Títulos */
 .form-container h2 {
+  font-family: var(--font-title);
   font-size: 2rem;
-  color: #0A3251;
+  color: var(--color-navy-900);
   margin-bottom: 8px;
 }
 
 .form-subtitle {
-  color: #666;
+  color: var(--color-text-muted);
   margin-bottom: 24px;
 }
 
@@ -195,34 +196,35 @@
   font-weight: 600;
   margin-bottom: 6px;
   font-size: 0.85rem;
-  color: #333;
+  color: var(--color-text);
 }
 
-/* O wrapper que envolve o ícone e o input */
+/* O wrapper que envolve o ícone e o input: visual do .input */
 .input-wrapper {
   display: flex;
   align-items: center;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
   gap: 12px;
-  background-color: #fff;
+  background-color: var(--color-surface);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .input-wrapper:focus-within {
-  border-color: #2C6E9D;
-  box-shadow: 0 0 0 3px rgba(44, 110, 157, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
 }
 
 .input-wrapper svg {
-  color: #2C6E9D; /* Cor dos ícones lucide */
+  color: var(--color-text-muted); /* Cor dos ícones lucide */
 }
 
 .form-hint {
   margin-top: 6px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--color-text-muted);
 }
 
 /* Botão de Solicitação: variação de largura/margem sobre o .btn-primary base */
@@ -246,17 +248,17 @@
   text-align: center;
   margin-top: 24px;
   font-size: 0.9rem;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .signup-prompt a {
-  color: #2C6E9D;
-  text-decoration: none;
+  color: var(--color-primary);
+  text-decoration: underline;
   font-weight: bold;
 }
 
 .signup-prompt a:hover {
-  text-decoration: underline;
+  color: var(--color-primary-hover);
 }
 
 
@@ -287,9 +289,9 @@
 
 /* Indicador de Requisitos de Senha */
 .password-requirements {
-  background-color: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 12px;
   margin-top: 8px;
   font-size: 0.8rem;
@@ -297,7 +299,7 @@
 
 .requirement-title {
   font-weight: 600;
-  color: #1d1d1d;
+  color: var(--color-text);
   margin-bottom: 8px;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -419,14 +421,14 @@ TERMOS
   gap: 10px;
 
   font-size: 14px;
-  color: #475569;
+  color: var(--color-text-muted);
 
   line-height: 1.5;
 }
 
 .terms-checkbox input {
   margin-top: 3px;
-  accent-color: #08b9ff;
+  accent-color: var(--color-primary);
 
   width: 16px;
   height: 16px;
@@ -441,18 +443,25 @@ TERMOS
    o botão se comportar como texto normal, quebrando linha como um link. */
 .terms-checkbox .btn-ghost {
   display: inline;
+  padding: 0;
   text-decoration: underline;
+}
+
+.terms-checkbox .btn-ghost:hover:not(:disabled) {
+  color: var(--color-primary-hover);
 }
 
 /* =========================
 MODAL TERMOS
 ========================= */
 
+/* Mesmo visual do info-modal branco (components.css) */
 .terms-modal-overlay {
   position: fixed;
   inset: 0;
+  padding: 20px;
 
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(11, 21, 48, 0.55);
 
   display: flex;
   align-items: center;
@@ -462,22 +471,35 @@ MODAL TERMOS
 }
 
 .terms-modal {
-  width: 90%;
+  width: 100%;
   max-width: 520px;
 
-  background: white;
+  background: var(--color-surface);
 
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
 
-  padding: 28px;
+  padding: 32px;
 
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  box-shadow: var(--shadow-float);
 }
 
-.terms-modal h3 {
+.terms-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 18px;
+}
 
-  color: #0A3251;
+.terms-modal-header h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  letter-spacing: var(--title-letter-spacing, 2px);
+  color: var(--color-navy-900);
+}
+
+.terms-modal-header .btn-ghost--icon {
+  flex-shrink: 0;
 }
 
 .terms-content {
@@ -489,7 +511,7 @@ MODAL TERMOS
   flex-direction: column;
   gap: 14px;
 
-  color: #475569;
+  color: var(--color-text-muted);
 
   line-height: 1.6;
 
@@ -521,7 +543,7 @@ MODAL TERMOS
 .terms-content h1,
 .terms-content h2,
 .terms-content h3 {
-  color: #0A3251;
+  color: var(--color-navy-900);
   line-height: 1.3;
   margin: 0;
 }
@@ -550,38 +572,18 @@ MODAL TERMOS
 .terms-content blockquote {
   margin: 0;
   padding-left: 12px;
-  border-left: 3px solid #cbd5e1;
-  color: #64748b;
+  border-left: 3px solid var(--color-border-strong);
+  color: var(--color-text-muted);
 }
 
 .terms-content a {
-  color: #0A3251;
+  color: var(--color-primary);
 }
 
+/* Visual vem do .btn-primary; aqui só a largura e o espaço */
 .close-terms-btn {
   width: 100%;
-
   margin-top: 24px;
-
-  border: none;
-
-  background: #0A3251;
-
-  color: white;
-
-  padding: 14px;
-
-  border-radius: 14px;
-
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition: 0.2s;
-}
-
-.close-terms-btn:hover {
-  opacity: 0.92;
 }
 
 /* O modal de sucesso do cadastro usa as classes globais .info-modal-overlay

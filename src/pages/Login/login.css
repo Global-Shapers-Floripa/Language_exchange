@@ -2,7 +2,7 @@
   display: flex;
   width: 100vw;
   min-height: 100vh;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   overflow-x: hidden;
 }
 
@@ -52,7 +52,7 @@
   font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: 2px;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 .login-hero-text h1 {
@@ -61,17 +61,17 @@
   font-weight: 800;
   margin-top: 20px;
   word-wrap: break-word;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
 }
 
 .login-hero-text p {
   font-size: 1rem;
   margin-top: 10px;
-  color: color-mix(in srgb, var(--dark-navy, #0B0829) 75%, transparent);
+  color: color-mix(in srgb, var(--dark-navy, #0B1530) 75%, transparent);
 }
 
 .login-hero-text span {
-  color: var(--dark-navy, #0B0829); /* Mesma cor do resto, diferenciado só pelo peso */
+  color: var(--dark-navy, #0B1530); /* Mesma cor do resto, diferenciado só pelo peso */
 }
 
 /* Placeholders das imagens de canto (a substituir por PNGs transparentes).
@@ -92,7 +92,7 @@
   min-width: 0;
   min-height: 100vh;
 
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
   background-image: radial-gradient(
     rgba(156, 176, 225, 0.15) 2px,
     transparent 2px
@@ -113,20 +113,21 @@
   width: 100%;
   max-width: 400px;
 
-  background: var(--bg-cream);
+  background: var(--color-surface);
   border-radius: 24px;
   padding: 40px 32px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 }
 
 .form-container h2 {
+  font-family: var(--font-title);
   font-size: clamp(1.5rem, 5vw, 2rem);
-  color: #1d1d1d;
+  color: var(--color-navy-900);
   margin-bottom: 8px;
 }
 
 .form-subtitle {
-  color: #666;
+  color: var(--color-text-muted);
   margin-bottom: 32px;
   font-size: clamp(0.9rem, 2vw, 1rem);
 }
@@ -147,20 +148,30 @@
   font-weight: 600;
   margin-bottom: 8px;
   font-size: 0.9rem;
+  color: var(--color-text);
 }
 
+/* Campo com ícone: o wrapper tem o visual do .input (components.css) e o
+   <input> fica "nu" por dentro */
 .input-wrapper {
   display: flex;
   align-items: center;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  padding: 0 14px;
   gap: 10px;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .input-wrapper:focus-within {
-  border-color: #2C6E9D;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
+}
+
+.input-wrapper svg {
+  color: var(--color-text-muted);
 }
 
 /* Botão de login: variação de largura/margem sobre o .btn-primary base */
@@ -170,11 +181,26 @@
   margin-bottom: 15px;
 }
 
+/* Links das telas de acesso: marinho do sistema, sublinhados */
 .forgot-password, .signup-prompt a {
-  color: #2C6E9D;
-  text-decoration: none;
+  color: var(--color-primary);
+  text-decoration: underline;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.signup-link a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.forgot-password:hover, .signup-prompt a:hover, .signup-link a:hover {
+  color: var(--color-primary-hover);
+}
+
+.signup-link {
+  color: var(--color-text-muted);
 }
 
 /* Banner de Erro */
@@ -208,7 +234,7 @@
 .toggle-password {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   cursor: pointer;
   position: absolute;
   right: 12px;
@@ -217,8 +243,9 @@
   padding: 0;
 }
 
-.toggle-password:hover {
-  color: #0A3251;
+.input-wrapper .toggle-password:hover,
+.input-wrapper .toggle-password:hover svg {
+  color: var(--color-primary);
 }
 
 /* Botão de Esqueceu Senha.
@@ -230,12 +257,16 @@
   display: inline;
   background: none;
   border: none;
-  color: #0A3251;
+  color: var(--color-primary);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
   padding: 0;
+}
+
+.forgot-password-btn:hover:not(:disabled) {
+  color: var(--color-primary-hover);
 }
 
 /* Media Queries para Responsividade */
@@ -342,18 +373,12 @@
   }
 
   .input-wrapper {
-    padding: 8px 12px;
+    padding: 0 12px;
     gap: 8px;
   }
 
   .input-wrapper .input {
     font-size: 1rem;
-  }
-
-  .btn-primary,
-  .btn-google {
-    padding: 12px;
-    font-size: 0.95rem;
   }
 
   .divider {
@@ -441,7 +466,7 @@
   }
 
   .input-wrapper {
-    padding: 8px 10px;
+    padding: 0 10px;
   }
 
   .input-wrapper .input {
@@ -450,12 +475,6 @@
 
   .toggle-password {
     right: 10px;
-  }
-
-  .btn-primary,
-  .btn-google {
-    padding: 11px;
-    font-size: 0.9rem;
   }
 
   .signup-link {

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, X } from "lucide-react";
 import "./ReportIssueModal.css";
 
 const SUPPORT_EMAIL = "globalshapersflorianopolis@gmail.com";
@@ -20,28 +20,44 @@ const ReportIssueModal = ({ onClose }) => {
   };
 
   return (
-    <div className="report-issue-modal-overlay" onClick={onClose}>
-      <div className="report-issue-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="btn btn-ghost--icon close-modal-btn" onClick={onClose}>
-          ✕
+    <div className="le-modal-overlay report-issue-modal-overlay" onClick={onClose}>
+      <div
+        className="le-modal report-issue-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-issue-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="le-modal__header">
+          <h2 id="report-issue-modal-title" className="le-modal__title">
+            {t("reportIssueModal.title")}
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
+          onClick={onClose}
+          aria-label={t("closeModal")}
+        >
+          <X size={20} />
         </button>
 
-        <h2>{t("reportIssueModal.title")}</h2>
+        <div className="le-modal__body">
+          <p>
+            {t("reportIssueModal.paragraph1")}
+          </p>
+          <p>
+            {t("reportIssueModal.paragraph2")}
+          </p>
+          <p>{t("reportIssueModal.emailPrompt")}</p>
 
-        <p>
-          {t("reportIssueModal.paragraph1")}
-        </p>
-        <p>
-          {t("reportIssueModal.paragraph2")}
-        </p>
-        <p>{t("reportIssueModal.emailPrompt")}</p>
-
-        <div className="report-issue-email-box">
-          <span className="report-issue-email">{SUPPORT_EMAIL}</span>
-          <button className="btn btn-primary" onClick={handleCopyEmail}>
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? t("copyButton.copied") : t("copyButton.copyLabel", { label: t("reportIssueModal.emailWord") })}
-          </button>
+          <div className="report-issue-email-box">
+            <span className="report-issue-email">{SUPPORT_EMAIL}</span>
+            <button type="button" className="btn btn-primary" onClick={handleCopyEmail}>
+              {copied ? <Check size={16} /> : <Copy size={16} />}
+              {copied ? t("copyButton.copied") : t("copyButton.copyLabel", { label: t("reportIssueModal.emailWord") })}
+            </button>
+          </div>
         </div>
       </div>
     </div>

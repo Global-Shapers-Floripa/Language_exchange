@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import { supabase } from "../../services/supabaseClient";
-import Swal from "sweetalert2";
+import { confirmAction, notifyInfo } from "../../utils/alerts";
 import PartnerModal from "../../components/common/PartnerModal";
 import IncomingRequestCard from "./IncomingRequestCard";
 import NextCallCard from "./NextCallCard";
@@ -73,13 +73,12 @@ const Dashboard = () => {
   // Mesma trava de Parceiros.jsx: sem idiomas no perfil não dá pra conectar
   const openPartner = (partner, { withRequestForm = false } = {}) => {
     if (isProfileIncomplete) {
-      Swal.fire({
+      confirmAction({
         title: tp("page.restrictedAccess.title"),
         text: tp("page.restrictedAccess.text"),
         icon: "warning",
-        confirmButtonText: tp("page.restrictedAccess.completeProfile"),
-        showCancelButton: true,
-        cancelButtonText: tp("page.restrictedAccess.notNow"),
+        confirmText: tp("page.restrictedAccess.completeProfile"),
+        cancelText: tp("page.restrictedAccess.notNow"),
       }).then((result) => {
         if (result.isConfirmed) {
           navigate("/profile?edit=1");
@@ -128,17 +127,10 @@ const Dashboard = () => {
         // "TERMINE SEU PERFIL"
         // =========================
         if (incomplete) {
-          Swal.fire({
-            title: td("dashboardPage.welcomeSwal.title"),
-            text: td("dashboardPage.welcomeSwal.text"),
-            icon: "info",
-            iconColor: "var(--brand-orange, #FF8400)",
+          notifyInfo(td("dashboardPage.welcomeSwal.title"), td("dashboardPage.welcomeSwal.text"), {
             confirmButtonText: td("dashboardPage.welcomeSwal.confirmText"),
             allowOutsideClick: true,
             allowEscapeKey: false,
-            customClass: {
-              title: "swal-title-brand",
-            },
           }).then((result) => {
             if (result.isConfirmed) {
               navigate("/profile?edit=1");

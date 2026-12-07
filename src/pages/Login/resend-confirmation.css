@@ -1,5 +1,5 @@
 /* Botão "Reenviar e-mail" de confirmação — usado no cadastro (modal
-   escuro), no login e em /email-confirmed (fundo claro). */
+   branco .info-modal-box), no login e em /email-confirmed (fundo claro). */
 .resend-confirmation {
   display: flex;
   flex-direction: column;
@@ -8,37 +8,41 @@
   margin-bottom: 16px;
 }
 
+/* Mesmo visual do .btn-secondary (components.css) */
 .resend-confirmation-btn {
   width: 100%;
-  background: transparent;
-  border: 1px solid var(--dark-navy, #0B0829);
-  color: var(--dark-navy, #0B0829);
-  padding: 10px 16px;
-  border-radius: 10px;
-  font-weight: 600;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .resend-confirmation-btn:hover:not(:disabled) {
-  background: rgba(255, 132, 0, 0.12);
+  background: var(--color-primary-soft);
 }
 
 .resend-confirmation-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* Dentro do modal escuro (.info-modal-box pinta todo <button> de laranja):
-   aqui vira o botão secundário, contornado. */
+/* Dentro do modal branco (.info-modal-box pinta todo <button> de marinho):
+   aqui vira o botão secundário, contornado (mesmo visual do .btn-secondary). */
 .info-modal-box .resend-confirmation-btn {
-  background: transparent;
-  border: 1px solid var(--brand-orange, #FF8400);
-  color: #fff;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  color: var(--color-primary);
 }
 
 .info-modal-box .resend-confirmation-btn:hover:not(:disabled) {
-  background: rgba(255, 132, 0, 0.15);
+  background: var(--color-primary-soft);
 }
 
 .resend-confirmation-status {
@@ -49,15 +53,15 @@
 }
 
 .resend-confirmation-status.is-success {
-  color: #15803d;
+  color: var(--color-success);
 }
 
 .resend-confirmation-status.is-error {
-  color: var(--color-error, #b91c1c);
+  color: var(--color-error, #C7362F);
 }
 
 .info-modal-box .resend-confirmation-status {
   margin-bottom: 0;
-  color: #F9DFC6;
+  color: var(--color-text-muted);
   opacity: 1;
 }

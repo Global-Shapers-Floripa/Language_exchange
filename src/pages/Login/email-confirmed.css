@@ -14,15 +14,12 @@
 .email-confirmed-resend label {
   font-size: 14px;
   font-weight: 600;
-  color: var(--dark-navy, #0B0829);
+  color: var(--dark-navy, #0B1530);
 }
 
+/* Visual vem do .input (components.css) */
 .email-confirmed-input {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
-  font-size: 15px;
 }
 
 .email-confirmed-resend .resend-confirmation {

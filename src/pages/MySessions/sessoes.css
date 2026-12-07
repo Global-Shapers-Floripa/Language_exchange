@@ -58,7 +58,7 @@
 
 .btn-new-session {
   border-radius: 12px;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--dark-navy, #0B1530);
 }
 
 .btn-new-session:hover:not(:disabled) {
@@ -225,31 +225,9 @@ RESPONSIVIDADE MOBILE
   }
 }
 
+/* Modal de detalhes da sessão: casca em .le-modal (components.css) */
 .details-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, .75);
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  padding: 20px;
   z-index: 9999;
-}
-
-.details-modal {
-  background: white;
-  border-radius: 24px 0 0 24px;
-  overflow: hidden;
-
-  width: 100%;
-  max-width: 700px;
-
-  position: relative;
-
-  max-height: 90vh;
-  overflow-y: auto;
 }
 
 .details-image-wrapper {
@@ -265,6 +243,7 @@ RESPONSIVIDADE MOBILE
   object-position: center 30%;
   cursor: pointer;
   display: block;
+  border-radius: var(--radius-md);
 }
 
 .details-image-badge {
@@ -279,31 +258,32 @@ RESPONSIVIDADE MOBILE
 }
 
 .details-content {
-  padding: 24px;
-}
-
-.details-content h2 {
-  color: #0A3251;
-  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .detail-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
+  color: var(--color-text);
+}
+
+/* No detalhe as pílulas de idioma ficam à esquerda (na tabela, centro) */
+.details-modal .languages-cell {
+  justify-content: flex-start;
 }
 
 .session-description {
-  margin-top: 24px;
   padding: 16px;
-  background: #f8fafc;
-  border-radius: 12px;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
 }
 
 .session-description h4 {
   margin-bottom: 8px;
-  color: #0A3251;
+  color: var(--color-navy-900);
 }
 
 
@@ -312,26 +292,6 @@ RESPONSIVIDADE MOBILE
   .sessions-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
-
-  .details-modal {
-    max-height: 95vh;
-  }
-}
-
-.details-actions {
-  display: flex;
-  flex-wrap: wrap;
-  width: 100%;
-  justify-content: center;
-  gap: 12px;
-  margin: 20px 0;
-  margin-top: 40px;
-}
-
-.delete-session-btn,
-.edit-session-btn,
-.make-public-btn {
-  border-radius: 10px;
 }
 
 /* =========================

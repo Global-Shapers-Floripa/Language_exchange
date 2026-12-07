@@ -110,7 +110,7 @@ const ResetPassword = () => {
 
       {successModalOpen && (
         <div className="info-modal-overlay">
-          <div className="info-modal-box dotted-texture">
+          <div className="info-modal-box">
             <h3>{t("resetPassword.successModal.title")}</h3>
             <p>{t("resetPassword.successModal.text")}</p>
             <button onClick={() => navigate("/login")}>{t("common.gotIt")}</button>

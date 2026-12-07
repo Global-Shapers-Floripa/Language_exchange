@@ -3,7 +3,7 @@
    ========================================= */
 .como-section-wrapper {
   position: relative;
-  background-color: var(--dark-navy, #0B0829);
+  background-color: var(--landing-navy, #0B0829);
   width: 100%;
   overflow: hidden; /* Para a boquinha não vazar a tela */
   
@@ -153,25 +153,25 @@
 /* Cores e formatos dos balões baseados na referência */
 .blob-step-orange {
   background-color: var(--bg-cream, #FBF1E7);
-  color: var(--dark-navy, #0B0829);
+  color: var(--landing-navy, #0B0829);
   border-radius: 40% 60% 50% 50% / 50% 50% 60% 50%;
 }
 
 .blob-step-cream {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B0829);
+  color: var(--landing-navy, #0B0829);
   border-radius: 50% 50% 40% 60% / 60% 40% 50% 50%;
 }
 
 .blob-step-purple {
   background-color: var(--support-blue, #8FA0D8);
-  color: var(--dark-navy, #0B0829);
+  color: var(--landing-navy, #0B0829);
   border-radius: 60% 40% 60% 40% / 40% 60% 40% 60%;
 }
 
 .blob-step-orange-alt {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B0829);
+  color: var(--landing-navy, #0B0829);
   border-radius: 50% 50% 60% 40% / 50% 60% 40% 50%;
 }
 

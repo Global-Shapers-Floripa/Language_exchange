@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Upload, FilePlus, Pencil } from 'lucide-react';
-import Swal from 'sweetalert2';
+import { X, Upload } from 'lucide-react';
+import { confirmAction } from '../../utils/alerts';
 import { useAddSession } from '../../hooks/useAddSession';
 import SearchableSelect from './SearchableSelect';
 import { sessionDay, todayLocal } from '../../utils/sessionDate';
@@ -184,13 +184,12 @@ const AddSessionModal = ({
     // Pública que continua pública: avisa antes que vai precisar de nova
     // aprovação. "text" (nunca "html"): o nome vem do perfil do parceiro.
     if (wasPublic && formData.makePublic && hasVisibleChange()) {
-      const confirmResult = await Swal.fire({
-        titleText: td('sessions.editModal.republishTitle'),
+      const confirmResult = await confirmAction({
+        title: td('sessions.editModal.republishTitle'),
         text: td('sessions.editModal.republishText', { partner: editingSession.partner }),
         icon: 'info',
-        showCancelButton: true,
-        confirmButtonText: td('sessions.editModal.republishConfirm'),
-        cancelButtonText: td('confirmModal.cancel'),
+        confirmText: td('sessions.editModal.republishConfirm'),
+        cancelText: td('confirmModal.cancel'),
       });
       if (!confirmResult.isConfirmed) return;
     }
@@ -261,175 +260,181 @@ const AddSessionModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="session-modal-overlay" onClick={onClose}>
+    <div className="le-modal-overlay" onClick={onClose}>
       <div
-        className="session-modal-content"
+        className="le-modal session-modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="session-modal-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="session-modal-header">
-          <div className="header-title-group">
-            {isEditing ? (
-              <Pencil size={24} className="header-title-icon" />
-            ) : (
-              <FilePlus size={24} className="header-title-icon" />
-            )}
-            <h2>{isEditing ? td('sessions.editModal.title') : td('sessions.addModal.title')}</h2>
-          </div>
-          <button type="button" className="session-modal-close" onClick={onClose}>
-            <X size={24} />
-          </button>
+        <div className="le-modal__header">
+          <h2 id="session-modal-title" className="le-modal__title">
+            {isEditing ? td('sessions.editModal.title') : td('sessions.addModal.title')}
+          </h2>
         </div>
+        <button
+          type="button"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
+          onClick={onClose}
+          aria-label={td('closeModal')}
+        >
+          <X size={20} />
+        </button>
 
-        <form onSubmit={handleSubmit} className="modal-form">
-          {/* Parceiro com Busca - COM A NOVA CLASSE */}
-          {isEditing ? (
-            <div className="form-group">
-              <label>{td('sessions.editModal.partnerLabel')}</label>
-              <p className="session-modal-locked-partner">{editingSession.partner}</p>
-              <small>{td('sessions.editModal.partnerLocked')}</small>
-            </div>
-          ) : (
-          <div className="form-group force-vertical-dropdown">
-            <label>{td('sessions.addModal.connectionLabel')}</label>
-            {partners.length === 0 ? (
-              <p className="no-partners-message">
-                {td('sessions.addModal.noPartners')}
-              </p>
+        {/* display: contents — corpo e rodapé seguem o layout do .le-modal */}
+        <form onSubmit={handleSubmit} className="session-modal-form">
+          <div className="le-modal__body">
+            {/* Parceiro com Busca - COM A NOVA CLASSE */}
+            {isEditing ? (
+              <div className="form-group">
+                <label>{td('sessions.editModal.partnerLabel')}</label>
+                <p className="session-modal-locked-partner">{editingSession.partner}</p>
+                <small>{td('sessions.editModal.partnerLocked')}</small>
+              </div>
             ) : (
-              <SearchableSelect
-                options={partnerOptions}
-                value={formData.partner_id}
-                onChange={handlePartnerChange}
-                placeholder={td('sessions.addModal.partnerSearchPlaceholder')}
-                displayKey="name"
-                valueKey="code"
-              />
-            )}
-          </div>
-          )}
-
-          {/* Data */}
-          <div className="form-group">
-            <label htmlFor="date">{td('sessions.addModal.dateLabel')}</label>
-            <input
-              className="input"
-              id="date"
-              name="date"
-              type="date"
-              value={formData.date}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {/* Duração */}
-          <div className="form-group">
-            <label htmlFor="duration">{td('sessions.addModal.durationLabel')}</label>
-            <input
-              className="input"
-              id="duration"
-              name="duration"
-              type="number"
-              min="1"
-              max="300"
-              value={formData.duration}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {/* Idiomas com Seletor Pré-definido - COM A NOVA CLASSE */}
-          <div className="form-group force-vertical-dropdown">
-            <label>{td('sessions.addModal.languagesLabel')}</label>
-            <SearchableSelect
-              options={languageOptions}
-              value={formData.languages}
-              onChange={handleLanguageChange}
-              placeholder={td('sessions.addModal.languagesPlaceholder')}
-              displayKey="name"
-              valueKey="code"
-              multi={true}
-            />
-          </div>
-
-          {/* Notas */}
-          <div className="form-group">
-            <label htmlFor="notes">{td('sessions.notes.label')}</label>
-            <textarea
-              className="input"
-              id="notes"
-              name="notes"
-              placeholder={td('sessions.notes.placeholder')}
-              value={formData.notes}
-              onChange={handleChange}
-              rows="3"
-            />
-          </div>
-
-          {/* Tornar Pública */}
-          <div className="form-group">
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={formData.makePublic}
-                onChange={handleMakePublicChange}
-              />
-              {isEditing ? td('sessions.editModal.wantPublic') : td('sessions.addModal.makePublicCheckbox')}
-            </label>
-            <small>
-              {!isEditing
-                ? td('sessions.addModal.makePublicHint')
-                : wasPublic
-                  ? td('sessions.editModal.wantPublicHintPublic')
-                  : td('sessions.editModal.wantPublicHintPrivate', { partner: editingSession.partner })}
-            </small>
-          </div>
-
-          {/* Upload de Foto */}
-          <div className="form-group">
-            <label>{td('sessions.addModal.photoLabel')}</label>
-            <div className="photo-upload-container">
-              {photoPreview ? (
-                <div className="photo-preview">
-                  <img src={photoPreview} alt={td('sessions.addModal.photoPreviewAlt')} />
-                  <button
-                    type="button"
-                    className="photo-remove-btn"
-                    onClick={removePhoto}
-                    aria-label={td('sessions.addModal.removePhoto')}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
+            <div className="form-group force-vertical-dropdown">
+              <label>{td('sessions.addModal.connectionLabel')}</label>
+              {partners.length === 0 ? (
+                <p className="no-partners-message">
+                  {td('sessions.addModal.noPartners')}
+                </p>
               ) : (
-                <label
-                  className="photo-upload-label"
-                  onDragOver={handleDragOver}
-                  onDrop={handleDrop}
-                >
-                  <Upload size={24} />
-                  <span>{td('sessions.addModal.uploadPrompt')}</span>
-                  <small>{td('sessions.addModal.uploadHint')}</small>
-                  <input
-                    type="file"
-                    accept={ALLOWED_PHOTO_TYPES.join(',')}
-                    onChange={handlePhotoChange}
-                    style={{ display: 'none' }}
-                  />
-                </label>
+                <SearchableSelect
+                  options={partnerOptions}
+                  value={formData.partner_id}
+                  onChange={handlePartnerChange}
+                  placeholder={td('sessions.addModal.partnerSearchPlaceholder')}
+                  displayKey="name"
+                  valueKey="code"
+                />
               )}
             </div>
+            )}
+
+            {/* Data */}
+            <div className="form-group">
+              <label htmlFor="date">{td('sessions.addModal.dateLabel')}</label>
+              <input
+                className="input"
+                id="date"
+                name="date"
+                type="date"
+                value={formData.date}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            {/* Duração */}
+            <div className="form-group">
+              <label htmlFor="duration">{td('sessions.addModal.durationLabel')}</label>
+              <input
+                className="input"
+                id="duration"
+                name="duration"
+                type="number"
+                min="1"
+                max="300"
+                value={formData.duration}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            {/* Idiomas com Seletor Pré-definido - COM A NOVA CLASSE */}
+            <div className="form-group force-vertical-dropdown">
+              <label>{td('sessions.addModal.languagesLabel')}</label>
+              <SearchableSelect
+                options={languageOptions}
+                value={formData.languages}
+                onChange={handleLanguageChange}
+                placeholder={td('sessions.addModal.languagesPlaceholder')}
+                displayKey="name"
+                valueKey="code"
+                multi={true}
+              />
+            </div>
+
+            {/* Notas */}
+            <div className="form-group">
+              <label htmlFor="notes">{td('sessions.notes.label')}</label>
+              <textarea
+                className="input"
+                id="notes"
+                name="notes"
+                placeholder={td('sessions.notes.placeholder')}
+                value={formData.notes}
+                onChange={handleChange}
+                rows="3"
+              />
+            </div>
+
+            {/* Tornar Pública */}
+            <div className="form-group">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.makePublic}
+                  onChange={handleMakePublicChange}
+                />
+                {isEditing ? td('sessions.editModal.wantPublic') : td('sessions.addModal.makePublicCheckbox')}
+              </label>
+              <small>
+                {!isEditing
+                  ? td('sessions.addModal.makePublicHint')
+                  : wasPublic
+                    ? td('sessions.editModal.wantPublicHintPublic')
+                    : td('sessions.editModal.wantPublicHintPrivate', { partner: editingSession.partner })}
+              </small>
+            </div>
+
+            {/* Upload de Foto */}
+            <div className="form-group">
+              <label>{td('sessions.addModal.photoLabel')}</label>
+              <div className="photo-upload-container">
+                {photoPreview ? (
+                  <div className="photo-preview">
+                    <img src={photoPreview} alt={td('sessions.addModal.photoPreviewAlt')} />
+                    <button
+                      type="button"
+                      className="photo-remove-btn"
+                      onClick={removePhoto}
+                      aria-label={td('sessions.addModal.removePhoto')}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <label
+                    className="photo-upload-label"
+                    onDragOver={handleDragOver}
+                    onDrop={handleDrop}
+                  >
+                    <Upload size={24} />
+                    <span>{td('sessions.addModal.uploadPrompt')}</span>
+                    <small>{td('sessions.addModal.uploadHint')}</small>
+                    <input
+                      type="file"
+                      accept={ALLOWED_PHOTO_TYPES.join(',')}
+                      onChange={handlePhotoChange}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
+
+            {/* Erros */}
+            {(submitError || error) && (
+              <div className="error-message">
+                {submitError || error}
+              </div>
+            )}
           </div>
 
-          {/* Erros */}
-          {(submitError || error) && (
-            <div className="error-message">
-              {submitError || error}
-            </div>
-          )}
-
           {/* Botões */}
-          <div className="session-modal-footer">
+          <div className="le-modal__footer">
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               {td('confirmModal.cancel')}
             </button>

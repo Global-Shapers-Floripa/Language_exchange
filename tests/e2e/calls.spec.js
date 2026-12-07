@@ -30,7 +30,8 @@ test.describe("Calls", () => {
     await page.goto(`/messages/${partnerId}`);
     await page.getByRole("button", { name: "Propor horário" }).click();
 
-    const form = page.locator(".propose-call-form");
+    // No chat o formulário abre como modal (.le-modal)
+    const form = page.locator(".propose-call-form--modal");
     await expect(form).toBeVisible();
 
     await form.locator('input[type="datetime-local"]').first().fill(threeDaysFromNowAt15h());

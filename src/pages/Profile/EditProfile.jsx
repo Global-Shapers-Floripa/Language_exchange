@@ -48,7 +48,7 @@ const AVATAR_MAX_COMPRESSED_SIZE = 400 * 1024;
 
 import { supabase } from "../../services/supabaseClient";
 
-import Swal from "sweetalert2";
+import { notifySuccess, notifyError, notifyWarning } from "../../utils/alerts";
 
 import "./edit-profile.css";
 
@@ -259,11 +259,7 @@ const EditProfile = () => {
         }
       } catch (error) {
         console.error(error);
-        Swal.fire({
-          icon: "error",
-          title: tp("errors.genericTitle"),
-          text: tp("errors.loadProfile"),
-        });
+        notifyError(tp("errors.genericTitle"), tp("errors.loadProfile"));
       } finally {
         setLoading(false);
       }
@@ -432,19 +428,10 @@ const EditProfile = () => {
 
       setShowCropModal(false);
 
-      Swal.fire({
-        icon: "success",
-        title: tp("success.photoAdded"),
-        timer: 1500,
-        showConfirmButton: false,
-      });
+      notifySuccess(tp("success.photoAdded"), undefined, { timer: 1500, showConfirmButton: false });
     } catch (error) {
       console.error(error);
-      Swal.fire({
-        icon: "error",
-        title: tp("errors.genericTitle"),
-        text: error.isPhotoTooLarge ? error.message : tp("errors.savePhoto"),
-      });
+      notifyError(tp("errors.genericTitle"), error.isPhotoTooLarge ? error.message : tp("errors.savePhoto"));
     }
   };
 
@@ -453,42 +440,33 @@ const EditProfile = () => {
   // =========================
   const validateForm = () => {
     if (!formData.full_name.trim()) {
-      Swal.fire(tp("errors.genericTitle"), tp("errors.nameRequired"), "warning");
+      notifyWarning(tp("errors.genericTitle"), tp("errors.nameRequired"));
       return false;
     }
     if (!formData.country) {
-      Swal.fire(tp("errors.genericTitle"), tp("errors.countryRequired"), "warning");
+      notifyWarning(tp("errors.genericTitle"), tp("errors.countryRequired"));
       return false;
     }
     if (!isValidWeforumLink(normalizeWeforumLink(formData.weforum_link))) {
-      Swal.fire(tp("errors.genericTitle"), tp("errors.invalidWeforumLink"), "warning");
+      notifyWarning(tp("errors.genericTitle"), tp("errors.invalidWeforumLink"));
       return false;
     }
     const tooLong = GET_TO_KNOW_FIELDS.find(
       (field) => (formData[field.name] || "").trim().length > field.max,
     );
     if (tooLong) {
-      Swal.fire(
+      notifyWarning(
         tp("errors.genericTitle"),
         `${tp(`getToKnow.${tooLong.name}.label`)} ${tp("errors.maxLength", { max: tooLong.max })}`,
-        "warning",
       );
       return false;
     }
     if (formData.speaks.length === 0) {
-      Swal.fire(
-        tp("errors.genericTitle"),
-        tp("errors.speaksRequired"),
-        "warning",
-      );
+      notifyWarning(tp("errors.genericTitle"), tp("errors.speaksRequired"));
       return false;
     }
     if (formData.learns.length === 0) {
-      Swal.fire(
-        tp("errors.genericTitle"),
-        tp("errors.learnsRequired"),
-        "warning",
-      );
+      notifyWarning(tp("errors.genericTitle"), tp("errors.learnsRequired"));
       return false;
     }
     return true;
@@ -550,21 +528,12 @@ const EditProfile = () => {
         photo_url: formData.photo_url || null,
       });
 
-      Swal.fire({
-        icon: "success",
-        title: tp("success.profileUpdated"),
-        timer: 1500,
-        showConfirmButton: false,
-      });
+      notifySuccess(tp("success.profileUpdated"), undefined, { timer: 1500, showConfirmButton: false });
 
       setIsEditing(false);
     } catch (error) {
       console.error(error);
-      Swal.fire({
-        icon: "error",
-        title: tp("errors.genericTitle"),
-        text: tp("errors.saveProfile"),
-      });
+      notifyError(tp("errors.genericTitle"), tp("errors.saveProfile"));
     } finally {
       setSaving(false);
     }
