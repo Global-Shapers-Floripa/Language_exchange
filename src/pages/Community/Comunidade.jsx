@@ -108,19 +108,19 @@ const Comunidade = () => {
       {activeTab === "sessoes" && (
         <>
           {loading && (
-            <div className="loading-message">
+            <div className="state-message state-message--loading">
               <p>{t("communityPage.loading")}</p>
             </div>
           )}
 
           {error && (
-            <div className="error-message">
+            <div className="state-message state-message--error">
               <p>{t("communityPage.loadError", { error })}</p>
             </div>
           )}
 
           {!loading && !error && publicSessions.length === 0 && (
-            <div className="empty-message">
+            <div className="state-message state-message--empty">
               <p>{t("communityPage.empty")}</p>
             </div>
           )}

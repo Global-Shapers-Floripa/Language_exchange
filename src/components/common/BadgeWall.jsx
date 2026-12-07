@@ -52,11 +52,10 @@ const BadgeWall = ({ achievements, hasMore, loading, onLoadMore }) => {
     return (
       <div className="badge-wall-section">
         <h2 className="badge-wall-title">{t("badgeWall.sectionTitle")}</h2>
-        {/* .loading-message é a classe do CONTAINER (flex, min-height:300px
-            — ver comunidade.css/parceiros.css/sessoes.css), não do <p> em
-            si; sem o wrapper, o texto ficava com uma altura mínima enorme
-            e vazia embutida nele. */}
-        <div className="loading-message">
+        {/* .state-message é a classe do CONTAINER (flex, min-height:300px
+            — ver components.css), não do <p> em si; sem o wrapper, o texto
+            ficava com uma altura mínima enorme e vazia embutida nele. */}
+        <div className="state-message state-message--loading">
           <p>{t("badgeWall.loading")}</p>
         </div>
       </div>

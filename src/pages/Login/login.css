@@ -2,7 +2,7 @@
   display: flex;
   width: 100vw;
   min-height: 100vh;
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
   overflow-x: hidden;
 }
 
@@ -21,7 +21,7 @@
   min-width: 0;
   min-height: 100vh;
 
-  background-color: var(--brand-orange, #FF8400);
+  background-color: var(--color-accent);
   background-image: radial-gradient(
     color-mix(in srgb, rgb(143, 53, 1) 30%, transparent) 1.5px,
     transparent 1.5px
@@ -52,7 +52,7 @@
   font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: 2px;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
 }
 
 .login-hero-text h1 {
@@ -61,17 +61,17 @@
   font-weight: 800;
   margin-top: 20px;
   word-wrap: break-word;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
 }
 
 .login-hero-text p {
   font-size: 1rem;
   margin-top: 10px;
-  color: color-mix(in srgb, var(--dark-navy, #0B1530) 75%, transparent);
+  color: color-mix(in srgb, var(--color-navy-900) 75%, transparent);
 }
 
 .login-hero-text span {
-  color: var(--dark-navy, #0B1530); /* Mesma cor do resto, diferenciado só pelo peso */
+  color: var(--color-navy-900); /* Mesma cor do resto, diferenciado só pelo peso */
 }
 
 /* Placeholders das imagens de canto (a substituir por PNGs transparentes).
@@ -92,7 +92,7 @@
   min-width: 0;
   min-height: 100vh;
 
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
   background-image: radial-gradient(
     rgba(156, 176, 225, 0.15) 2px,
     transparent 2px

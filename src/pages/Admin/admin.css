@@ -5,10 +5,9 @@
   padding: 20px;
   max-width: 1300px;
   margin: 0 auto;
-  font-family: 'Poppins', sans-serif;
-  color: #1c1917;
-  background-color: #fafaf9;
-  /* Fundo levemente off-white */
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
   min-height: 100vh;
   border-radius: 30px;
 }
@@ -22,7 +21,7 @@
   gap: 4px;
   max-width: 1300px;
   margin: 0 auto 16px;
-  box-shadow: inset 0 -2px 0 #e2e8f0;
+  box-shadow: inset 0 -1px 0 var(--color-border);
   /* Rola pro lado se não couber, sem barra visível */
   overflow-x: auto;
   scrollbar-width: none;
@@ -36,28 +35,30 @@
   flex-shrink: 0;
   background: none;
   border: none;
-  border-bottom: 3px solid transparent;
+  border-bottom: 2px solid transparent;
   padding: 10px 16px;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: 500;
+  color: var(--color-text-muted);
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
 
 .admin-tab:hover {
-  color: #0B0829;
+  color: var(--color-navy-900);
 }
 
+/* Ativa: marinho 600 + sublinhado laranja de 2px (igual às outras telas) */
 .admin-tab--active {
-  color: #0B0829;
-  border-bottom-color: #FF8400;
+  color: var(--color-navy-900);
+  font-weight: 600;
+  border-bottom-color: var(--color-accent);
 }
 
 .admin-tab-count {
-  color: #FF8400;
+  color: var(--color-accent-text);
 }
 
 /* Sessões agora é o primeiro bloco dentro do container (aba própria) */
@@ -211,7 +212,7 @@
 }
 
 .card-title-group svg {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .card-title-group h3 {
@@ -219,7 +220,7 @@
   font-size: 1rem;
   letter-spacing: 1px;
   font-weight: 500;
-  color: #78716c;
+  color: var(--color-text-muted);
 }
 
 
@@ -236,7 +237,7 @@
   gap: 8px;
 
   font-size: 0.85rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   margin-bottom: 12px;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -252,7 +253,7 @@
   margin-top: 24px;
   width: 100%;
   height: 6px;
-  background: #f1f5f9;
+  background: var(--color-bg);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -276,7 +277,7 @@
 .stat-card h3 {
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
   font-size: 1rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   font-weight: 400;
   letter-spacing: var(--title-letter-spacing, 2px);
   text-transform: uppercase;
@@ -286,7 +287,7 @@
 /* Card Total */
 .stat-value {
   font-size: 3.5rem;
-  color: #1c1917;
+  color: var(--color-text);
   line-height: 1;
   margin-bottom: 24px;
 }
@@ -301,16 +302,16 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.85rem;
-  color: #57534e;
+  color: var(--color-text-muted);
 }
 
 .progress-labels strong {
-  color: #1c1917;
+  color: var(--color-text);
 }
 
 .progress-bar {
   height: 4px;
-  background: #f5f5f4;
+  background: var(--color-bg);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -349,24 +350,24 @@
 }
 
 .item-rank {
-  color: #a8a29e;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   margin-right: 8px;
 }
 
 .item-name {
-  color: #1c1917;
+  color: var(--color-text);
   font-weight: 500;
   flex: 1;
 }
 
 .item-count {
-  color: #78716c;
+  color: var(--color-text-muted);
 }
 
 .list-bar {
   height: 2px;
-  background: #f5f5f4;
+  background: var(--color-bg);
   width: 100%;
 }
 
@@ -375,15 +376,15 @@
 }
 
 .list-bar-fill.dark {
-  background: #44403c;
+  background: var(--color-primary);
 }
 
 .list-bar-fill.orange {
-  background: #ea580c;
+  background: var(--color-accent);
 }
 
 .list-bar-fill.yellow {
-  background: #eab308;
+  background: var(--color-primary-hover);
 }
 
 /* =========================
@@ -396,7 +397,7 @@
 
 .admin-country-map-total {
   font-size: 0.85rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   margin: 0 0 16px;
 }
 
@@ -414,16 +415,16 @@
   align-items: center;
   justify-content: center;
   padding: 4px;
-  border: 1px solid #f5f5f4;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-surface);
   cursor: pointer;
   transition: transform 0.15s;
 }
 
 .admin-country-flag-item.unlocked:hover {
   transform: scale(1.06);
-  border-color: #e7e5e4;
+  border-color: var(--color-border);
 }
 
 .admin-country-flag-item.locked {
@@ -449,8 +450,8 @@
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #44403c;
-  color: #fff;
+  background: var(--color-primary);
+  color: #ffffff;
   font-size: 0.65rem;
   font-weight: 600;
   display: flex;
@@ -459,39 +460,11 @@
 }
 
 /* MODAL: PESSOAS DE UM PAÍS DE ORIGEM (Mapa de Bandeiras do Admin) —
-   estilo próprio, mesmo padrão visual do country-modal de edit-profile.css,
-   mas sem herdar as classes de lá */
-.admin-country-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 20px;
-}
-
-.admin-country-modal {
-  width: 100%;
-  max-width: 400px;
-  max-height: 80vh;
-  padding: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
+   casca .le-modal; aqui só o cabeçalho com a bandeira e a lista */
 .admin-country-modal-header {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.admin-country-modal-header h2 {
-  margin: 0;
-  font-size: 1.3rem;
-  color: #1c1917;
 }
 
 .admin-country-modal-flag {
@@ -519,7 +492,7 @@
   align-items: center;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #f5f5f4;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .admin-country-modal-people-list li:last-child {
@@ -529,20 +502,16 @@
 
 .admin-country-modal-person-name {
   font-weight: 600;
-  color: #1c1917;
+  color: var(--color-text);
 }
 
 .admin-country-modal-person-hub {
   font-size: 12px;
   font-weight: 700;
-  color: var(--brand-orange, #FF8400);
+  color: var(--color-accent-text);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   white-space: nowrap;
-}
-
-.admin-country-modal .btn {
-  align-self: flex-end;
 }
 
 /* =========================
@@ -557,14 +526,14 @@
 
 .main-heading {
   font-size: 1.5rem;
-  color: #0A3251;
+  color: var(--color-navy-900);
   font-weight: 700;
   margin: 0;
 }
 
 .results-count {
   font-size: 0.8rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   letter-spacing: 1px;
   margin: 0;
   white-space: nowrap;
@@ -594,7 +563,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  background: #f5f5f4;
+  background: var(--color-bg);
   border-radius: 50px;
   flex-shrink: 0;
 }
@@ -608,20 +577,20 @@
   border-radius: 50px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #78716c;
+  color: var(--color-text-muted);
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
 
 .admin-status-filter-btn:hover {
-  color: #44403c;
+  color: var(--color-text-muted);
 }
 
 .admin-status-filter-btn.active {
-  background: #fff;
-  color: #1c1917;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgba(11, 21, 48, 0.12);
 }
 
 .admin-status-filter-btn.approved.active {
@@ -655,7 +624,7 @@
 }
 
 .search-input:focus {
-  border-color: #a8a29e;
+  border-color: var(--color-primary);
   box-shadow: none;
 }
 
@@ -673,23 +642,17 @@
    do projeto) é width:100% por padrão, o que faria esses selects ocuparem
    a linha inteira e quebrar o layout. Aqui eles são secundários e devem
    ocupar só o espaço do próprio conteúdo. */
-.admin-select-sm {
-  appearance: auto;
+/* Compactos: base .input (borda, foco, cores), com altura e fonte menores */
+.input.admin-select-sm {
   width: auto;
   max-width: 200px;
-  font: inherit;
+  min-height: 32px;
+  padding: 0 10px;
   font-size: 0.8rem;
-  color: #57534e;
-  background: #fff;
-  border: 1px solid #e7e5e4;
-  border-radius: 6px;
-  padding: 6px 10px;
-  cursor: pointer;
 }
 
-.admin-select-sm:focus {
-  outline: none;
-  border-color: #a8a29e;
+.select-wrap--sm .input.admin-select-sm {
+  padding-right: 30px;
 }
 
 /* Inputs de país/hub (com <datalist>) — largura fixa e pequena, só o
@@ -711,7 +674,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  background: var(--bg-light, #F5F7FA);
+  background: var(--color-bg);
   border-radius: 14px;
 }
 
@@ -724,7 +687,7 @@
   align-items: center;
   gap: 6px;
   font-size: 0.7rem;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   cursor: pointer;
   text-align: right;
 }
@@ -743,9 +706,9 @@
    TABELA
 ========================= */
 .table-container {
-  background: white;
-  border-radius: 8px;
-  border: 1px solid #e7e5e4;
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
   /* Em telas de tablet as colunas não cabem confortavelmente (nomes,
      badges de idioma e os 3 botões de ação ficam espremidos) — rolagem
      horizontal em vez de comprimir/sobrepor o conteúdo. */
@@ -764,14 +727,14 @@
 }
 
 .admin-table thead tr {
-  border-bottom: 1px solid #e7e5e4;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .admin-table th {
   padding: 8px 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #78716c;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -812,12 +775,12 @@
 
 .admin-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #f5f5f4;
+  border-bottom: 1px solid var(--color-border);
   vertical-align: top;
 }
 
 .admin-table tr:hover td {
-  background-color: #fafaf9;
+  background-color: var(--color-bg);
 }
 
 /* Avatar e Usuário */
@@ -840,7 +803,7 @@
 
 .user-name {
   font-weight: 600;
-  color: #1c1917;
+  color: var(--color-text);
   font-size: 0.95rem;
   margin: 0 0 2px 0;
   overflow: hidden;
@@ -850,7 +813,7 @@
 
 .user-email {
   font-size: 0.8rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -882,27 +845,27 @@
   height: 16px;
   object-fit: cover;
   border-radius: 2px;
-  border: 1px solid #e7e5e4;
+  border: 1px solid var(--color-border);
 }
 
 .flag-placeholder {
   font-size: 0.6rem;
-  background: #e7e5e4;
+  background: var(--color-border);
   padding: 2px 4px;
   border-radius: 2px;
-  color: #78716c;
+  color: var(--color-text-muted);
 }
 
 .fw-medium {
   font-weight: 500;
-  color: #1c1917;
+  color: var(--color-text);
   margin: 0 0 2px 0;
   font-size: 0.9rem;
 }
 
 .table-text-small {
   font-size: 0.8rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -927,7 +890,7 @@
 
 .lang-label {
   font-size: 0.6rem;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   font-weight: 600;
   letter-spacing: 1px;
 }
@@ -945,16 +908,15 @@
   font-weight: 500;
 }
 
+/* Domina = tag de "Fala"; Aprende = tag de "Aprende" */
 .chip.outline {
-  border: 1px solid #e7e5e4;
-  color: #44403c;
-  background: white;
+  color: var(--tag-speaks-text);
+  background: var(--tag-speaks-bg);
 }
 
 .chip.orange {
-  border: 1px solid #fed7aa;
-  color: #c2410c;
-  background: #fff7ed;
+  color: var(--tag-learns-text);
+  background: var(--tag-learns-bg);
 }
 
 /* Status */
@@ -967,7 +929,6 @@
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.5px;
-  border: 1px solid transparent;
   white-space: nowrap;
 }
 
@@ -977,9 +938,9 @@
   border-radius: 50%;
 }
 
+/* Aprovado: verde de estado; Pendente: neutro */
 .admin-status-badge.approved {
-  border-color: var(--color-success);
-  background: var(--color-success-bg);
+  background: #E4F3EA;
   color: var(--color-success);
 }
 
@@ -988,13 +949,12 @@
 }
 
 .admin-status-badge.pending {
-  border-color: var(--color-pending);
-  background: var(--color-pending-bg);
-  color: var(--color-pending);
+  background: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 .admin-status-badge.pending .dot {
-  background: var(--color-pending);
+  background: var(--color-text-muted);
 }
 
 /* Aviso "e-mail não confirmado" nos pendentes (approve_profile recusa) */
@@ -1003,7 +963,7 @@
   margin-top: 4px;
   font-size: 0.65rem;
   font-weight: 600;
-  color: var(--color-error, #C7362F);
+  color: var(--color-error);
 }
 
 /* Botões — tela só usada em desktop, então compacta (sem preocupação com
@@ -1015,16 +975,13 @@
   justify-content: flex-end;
 }
 
-.btn-details {
-  border-color: #e7e5e4;
-  padding: 5px;
-  border-radius: 6px;
-  color: #44403c;
-}
-
-.btn-details:hover {
-  border-color: #a8a29e;
-  background: #fafaf9;
+/* Ícones compactos (.btn-icon / .btn-danger globais): tela só de desktop */
+.btn-details,
+.btn-delete-user {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
 }
 
 .btn-approve-text {
@@ -1035,65 +992,20 @@
   padding: 4px 8px;
 }
 
-.btn-delete-user {
-  padding: 5px;
-  border-radius: 6px;
-}
-
 .empty-state {
-  color: #a8a29e;
+  color: var(--color-text-muted);
   font-style: italic;
 }
 
 /* =========================
-   MODAL
+   MODAL DE DETALHE DO USUÁRIO (casca .le-modal em components.css)
 ========================= */
-.admin-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-
-.admin-modal-content {
-  background: white;
-  border-radius: 12px;
-  width: 100%;
-  max-width: 480px;
-  max-height: 85vh;
-  padding: 24px;
-  position: relative;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  display: flex;
-  flex-direction: column;
-}
-
-/* Cabeçalho (foto + nome) fica fora da área rolável abaixo, então
-   permanece sempre visível — só o corpo do modal rola quando o conteúdo
-   é maior que a tela. min-height:0 evita o bug clássico de flexbox em que
-   um item não encolhe abaixo do tamanho do próprio conteúdo, o que
-   impediria o overflow-y de funcionar. */
-.modal-body {
-  overflow-y: auto;
-  min-height: 0;
-}
-
-.close-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-}
-
 .admin-modal-header {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid #f5f5f4;
-  padding-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .modal-photo {
@@ -1101,27 +1013,29 @@
   height: 64px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
 }
 
+/* Bandeira ao lado do nome */
 .modal-title {
-  font-size: 1.2rem;
-  color: #1c1917;
-  margin: 0 0 4px 0;
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .admin-modal-header p {
-  margin: 0;
+  margin: 4px 0 0;
   font-size: 0.9rem;
-  color: #78716c;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 /* Nome próprio (não "info-group") para não colidir com a classe de mesmo
    nome em edit-profile.css — mesmo padrão já usado para .search-icon em
    parceiros.css */
 .admin-info-group {
-  margin-bottom: 16px;
+  margin: 0;
 }
 
 .admin-info-group label {
@@ -1129,14 +1043,14 @@
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   margin-bottom: 4px;
 }
 
 .admin-info-group p {
   margin: 0;
   font-size: 0.95rem;
-  color: #44403c;
+  color: var(--color-text);
   word-break: break-all;
 }
 
@@ -1196,13 +1110,13 @@
     margin: 20px;
     padding: 40px 24px;
     text-align: center;
-    background-color: var(--dark-navy, #0B1530);
+    background-color: var(--color-navy-900);
     border-radius: 24px;
-    color: #fff;
+    color: #ffffff;
   }
 
   .admin-mobile-lock svg {
-    color: var(--brand-orange, #FF8400);
+    color: var(--color-accent);
   }
 
   .admin-mobile-lock h2 {
@@ -1263,7 +1177,7 @@
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
   font-size: 1.1rem;
   letter-spacing: var(--title-letter-spacing, 2px);
-  color: #78716c;
+  color: var(--color-text-muted);
 }
 
 .sessions-list {
@@ -1280,17 +1194,17 @@
   gap: 20px;
 
   padding: 18px;
-  border: 1px solid #e7e5e4;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
 
-  background: #fafaf9;
+  background: var(--color-bg);
 
   transition: all 0.2s ease;
 }
 
 .session-item:hover {
-  border-color: #d6d3d1;
-  background: #ffffff;
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
 }
 
 .session-info {
@@ -1301,13 +1215,13 @@
   margin: 0 0 12px 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #1c1917;
+  color: var(--color-text);
 }
 
 .session-info p {
   margin: 6px 0;
   font-size: 0.85rem;
-  color: #57534e;
+  color: var(--color-text-muted);
   line-height: 1.5;
 }
 
@@ -1318,7 +1232,7 @@
   object-fit: cover;
 
   border-radius: 10px;
-  border: 1px solid #e7e5e4;
+  border: 1px solid var(--color-border);
 
   cursor: pointer;
 
@@ -1331,74 +1245,29 @@
 
 .empty-sessions {
   text-align: center;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   padding: 30px;
   font-style: italic;
 }
 
 
-
-.admin-image-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.7);
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  z-index: 99999;
-}
-
-.admin-image-modal {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-
+/* Modal do comprovante (casca .le-modal, mais larga para a foto) */
+.le-modal.admin-image-modal {
   max-width: 900px;
-  width: 90%;
-
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  position: relative;
 }
 
 .modal-session-image {
   width: 100%;
-  max-height: 80vh;
+  max-height: 70vh;
   object-fit: contain;
-}
-
-.admin-close-image-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-
-.download-btn {
-  align-self: center;
-
-  padding: 10px 18px;
-
-  background: #1c1917;
-  color: white;
-
-  text-decoration: none;
-  border-radius: 8px;
-
-  font-weight: 600;
-}
-
-.session-proof {
-  cursor: pointer;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
 }
 /* Aba Sessões: "Calls sem prática" — total ao lado do título e lista dos
    textos de "Outro" */
 .admin-not-practiced-total {
   font-weight: 400;
-  color: #78716c;
+  color: var(--color-text-muted);
 }
 
 .admin-other-reasons li {
@@ -1406,13 +1275,13 @@
   flex-direction: column;
   gap: 4px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #f5f5f4;
+  border-bottom: 1px solid var(--color-border);
   font-size: 0.85rem;
 }
 
 .admin-other-reason-text {
   margin: 0;
-  color: #1c1917;
+  color: var(--color-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1430,9 +1299,9 @@
    linha, e as 9 etapas logo abaixo — tudo cabendo num notebook sem rolar */
 .admin-funnel-card {
   padding: 12px 14px;
-  border: 1px solid #e7e5e4;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
   margin-bottom: 10px;
 }
 
@@ -1448,7 +1317,7 @@
 .admin-funnel-title {
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
   font-size: 1rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   font-weight: 400;
   letter-spacing: var(--title-letter-spacing, 2px);
   text-transform: uppercase;
@@ -1461,7 +1330,7 @@
   align-items: center;
   gap: 16px;
   padding: 30px;
-  color: #78716c;
+  color: var(--color-text-muted);
 }
 
 .admin-funnel-steps {
@@ -1489,13 +1358,13 @@
 }
 
 .admin-funnel-step--biggest {
-  border-color: var(--brand-orange, #FF8400);
-  background: #fff7ed;
+  border-color: var(--color-accent);
+  background: var(--color-surface);
 }
 
 .admin-funnel-rank {
   grid-area: rank;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   font-size: 0.72rem;
 }
 
@@ -1511,7 +1380,7 @@
 }
 
 .admin-funnel-name-text {
-  color: #1c1917;
+  color: var(--color-text);
   font-weight: 500;
   line-height: 1.25;
 }
@@ -1520,7 +1389,7 @@
   grid-area: count;
   text-align: right;
   font-weight: 700;
-  color: #1c1917;
+  color: var(--color-text);
   font-size: 0.95rem;
 }
 
@@ -1535,15 +1404,15 @@
   letter-spacing: 0.4px;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #fff;
-  background: var(--brand-orange, #FF8400);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
 }
 
 .admin-funnel-bar {
   grid-area: bar;
   display: block;
   height: 8px;
-  background: #f5f5f4;
+  background: var(--color-bg);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -1551,22 +1420,22 @@
 .admin-funnel-bar-fill {
   display: block;
   height: 100%;
-  background: #44403c;
+  background: var(--color-text-muted);
   border-radius: 999px;
 }
 
 .admin-funnel-step--biggest .admin-funnel-bar {
-  background: #ffedd5;
+  background: var(--tag-speaks-bg);
 }
 
 .admin-funnel-step--biggest .admin-funnel-bar-fill {
-  background: var(--brand-orange, #FF8400);
+  background: var(--color-accent);
 }
 
 .admin-funnel-pct {
   grid-area: pct;
   font-size: 0.75rem;
-  color: #78716c;
+  color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1585,16 +1454,16 @@
   font: inherit;
   font-size: 0.75rem;
   font-weight: 500;
-  color: #57534e;
+  color: var(--color-text-muted);
   cursor: pointer;
   white-space: nowrap;
   text-decoration: underline;
-  text-decoration-color: #d6d3d1;
+  text-decoration-color: var(--color-border-strong);
   text-underline-offset: 3px;
 }
 
 .admin-funnel-who-btn:hover {
-  color: var(--brand-orange, #FF8400);
+  color: var(--color-accent-text);
 }
 
 /* Telas estreitas: % e link descem para uma segunda linha */
@@ -1614,17 +1483,17 @@
 
 .admin-funnel-note {
   font-size: 0.8rem;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   margin: 0 0 24px 0;
 }
 
 .admin-funnel-highlight {
-  border-top: 1px solid #f5f5f4;
+  border-top: 1px solid var(--color-border);
   padding-top: 12px;
 }
 
 .admin-funnel-highlight .item-count {
-  color: #1c1917;
+  color: var(--color-text);
   font-weight: 700;
 }
 
@@ -1635,7 +1504,7 @@
   font-family: var(--font-title, 'Bebas Neue', sans-serif);
   font-size: 0.85rem;
   font-weight: 400;
-  color: #78716c;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: var(--title-letter-spacing, 2px);
 }
@@ -1643,17 +1512,14 @@
 .admin-funnel-empty {
   margin: 16px 0 0 0;
   font-size: 0.8rem;
-  color: #a8a29e;
+  color: var(--color-text-muted);
   font-style: italic;
 }
 
-.admin-funnel-people-modal {
+.le-modal.admin-funnel-people-modal {
   max-width: 720px;
 }
 
-.admin-funnel-people-title {
-  margin: 0 40px 16px 0;
-}
 
 .admin-funnel-people-table {
   width: 100%;
@@ -1666,16 +1532,16 @@
   padding: 8px 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #78716c;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
-  border-bottom: 1px solid #f5f5f4;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .admin-funnel-people-table td {
   padding: 8px 12px;
-  color: #44403c;
-  border-bottom: 1px solid #f5f5f4;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .admin-funnel-person-link {
@@ -1685,14 +1551,21 @@
   padding: 0;
   font: inherit;
   font-weight: 600;
-  color: #1c1917;
+  color: var(--color-text);
   text-align: left;
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: #d6d3d1;
+  text-decoration-color: var(--color-border-strong);
   text-underline-offset: 3px;
 }
 
 .admin-funnel-person-link:hover {
-  color: var(--brand-orange, #FF8400);
+  color: var(--color-accent-text);
+}
+
+/* Ícones dos cartões e da busca (antes cor escrita direto no JSX) */
+.admin-card-icon,
+.search-wrapper .search-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
 }

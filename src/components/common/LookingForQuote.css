@@ -6,8 +6,8 @@
   align-items: flex-start;
   gap: 6px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: #FFF1E2;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
   text-align: left;
 }
 
@@ -17,7 +17,7 @@
   font-size: 20px;
   line-height: 1;
   font-weight: 700;
-  color: var(--brand-orange, #FF8400);
+  color: var(--color-accent);
 }
 
 .looking-for-quote-text {
@@ -26,7 +26,7 @@
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 13px;
   line-height: 1.45;
-  color: var(--dark-navy, #0B1530);
+  color: var(--color-navy-900);
   overflow-wrap: anywhere;
 }
 

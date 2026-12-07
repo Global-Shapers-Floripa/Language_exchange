@@ -1,7 +1,7 @@
 .community-session-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(11, 21, 48, 0.55);
 
   display: flex;
   justify-content: center;
@@ -12,8 +12,9 @@
 }
 
 .community-session-modal {
-  background: white;
-  border-radius: 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
   overflow: hidden;
 
   width: 100%;
@@ -25,17 +26,12 @@
   overflow-y: auto;
 }
 
+/* X padrão (.btn-ghost--icon), por cima da foto */
 .community-session-modal-close {
   position: absolute;
-  top: 15px;
-  right: 15px;
-  background: rgba(255, 115, 0, 0.685);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  top: 16px;
+  right: 16px;
   z-index: 1;
-}
-
-.community-session-modal-close:hover {
-  background: rgba(255, 115, 0, 0.85);
 }
 
 /* Foto INTEIRA (a maioria são prints de tela, mais largos que 4:3): largura
@@ -54,45 +50,11 @@
   cursor: pointer;
 }
 
-/* Visualizador em tela cheia da foto — precisa ficar acima de
-   .community-session-modal-overlay (também 9999), já que é aberto a
-   partir de dentro deste modal. */
-.csm-image-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Foto ampliada: casca .le-modal--photo (components.css). Precisa ficar
+   acima de .community-session-modal-overlay (9999), já que é aberta a
+   partir de dentro deste modal (e do modal de evento, 9000). */
+.le-modal-overlay.csm-image-modal-overlay {
   z-index: 10000;
-  padding: 20px;
-}
-
-.csm-image-modal {
-  position: relative;
-  max-width: 900px;
-  width: 100%;
-}
-
-.csm-image-modal img {
-  width: 100%;
-  max-height: 90vh;
-  object-fit: contain;
-  border-radius: 20px;
-  background: white;
-  display: block;
-}
-
-.csm-image-modal-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: rgba(255, 115, 0, 0.685);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-}
-
-.csm-image-modal-close:hover {
-  background: rgba(255, 115, 0, 0.85);
 }
 
 .community-session-modal-content {
@@ -127,9 +89,10 @@
   gap: 4px;
 }
 
+/* Idioma praticado (não é "Fala"): marinho claro */
 .csm-lang-badge {
-  background-color: var(--tag-speaks-bg);
-  color: var(--tag-speaks-text);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
@@ -140,7 +103,7 @@
   margin-top: 12px;
   padding: 10px 12px;
   background: var(--color-bg);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .csm-notes-box h4 {
@@ -184,8 +147,8 @@
 }
 
 .csm-reaction-button--liked {
-  color: #e11d48;
-  background: #ffe4e6;
+  color: #E11D48;
+  background: #FBE7E5;
 }
 
 .csm-reactors {
@@ -201,7 +164,7 @@
 }
 
 .csm-reactor-avatar {
-  border: 2px solid white;
+  border: 2px solid var(--color-surface);
   border-radius: 50%;
   margin-left: -8px;
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Share, SquarePlus, Smartphone } from "lucide-react";
+import { Share, SquarePlus, Smartphone, X } from "lucide-react";
 import "./PushPrompt.css";
 
 // Passo a passo de instalação no iPhone/iPad (o Safari não tem botão de
@@ -16,9 +16,27 @@ const InstallIosModal = ({ onClose }) => {
   ];
 
   return (
-    <div className="push-modal-overlay" onClick={onClose}>
-      <div className="card push-modal" onClick={(e) => e.stopPropagation()}>
-        <h2>{t("install.iosTitle")}</h2>
+    <div className="le-modal-overlay push-modal-overlay" onClick={onClose}>
+      <div
+        className="le-modal install-ios-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="install-ios-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
+          onClick={onClose}
+          aria-label={t("close")}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+        <div className="le-modal__header">
+          <h2 id="install-ios-modal-title" className="le-modal__title">
+            {t("install.iosTitle")}
+          </h2>
+        </div>
         <ol className="install-steps">
           {steps.map((step, index) => (
             <li key={index}>
@@ -27,7 +45,7 @@ const InstallIosModal = ({ onClose }) => {
             </li>
           ))}
         </ol>
-        <div className="push-modal-actions">
+        <div className="le-modal__footer">
           <button type="button" className="btn btn-primary" onClick={onClose}>
             {t("install.gotIt")}
           </button>

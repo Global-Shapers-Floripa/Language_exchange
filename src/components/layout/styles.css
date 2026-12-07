@@ -208,9 +208,9 @@
   left: 50%;
   transform: translate(-50%, -50%);
   background: var(--color-surface);
-  color: #000000;
-  /* Mantenha aqui a cor exata do fundo da sua sidebar para fazer o efeito de corte */
-  border: 8px solid #0f172a;
+  color: var(--color-navy-900);
+  /* Mesma cor do fundo da sidebar, para fazer o efeito de corte */
+  border: 8px solid var(--color-navy-900);
 }
 
 .banner-btn:hover {

@@ -19,7 +19,7 @@
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
-  color: var(--dark-navy);
+  color: var(--color-navy-900);
   list-style: none;
 }
 
@@ -34,7 +34,7 @@
 
 .first-call-chevron {
   flex-shrink: 0;
-  color: var(--brand-orange);
+  color: var(--color-accent);
   transition: transform 0.2s;
 }
 
@@ -45,7 +45,7 @@
 .first-call-body {
   padding: 4px 16px 16px;
   border-top: 1px dashed var(--support-blue);
-  color: var(--dark-navy);
+  color: var(--color-navy-900);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -63,7 +63,7 @@
 .first-call-tips svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--brand-orange);
+  color: var(--color-accent);
 }
 
 .first-call-tips {
@@ -85,7 +85,7 @@
   margin: 0 0 6px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--brand-orange);
+  color: var(--color-accent);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }

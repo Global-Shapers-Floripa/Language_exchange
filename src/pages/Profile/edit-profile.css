@@ -240,7 +240,7 @@
   gap: 6px;
   padding: 8px 12px;
   background-color: var(--color-bg);
-  color: #7A4A00;
+  color: var(--color-accent-text);
   font-size: 13px;
   border-radius: 8px;
 }
@@ -270,7 +270,7 @@
 }
 
 /* Mesmas cores das tags de "Fala"/"Aprende" do card de perfil (explore-partner-card.css)
-   e de interesses (tokens de --color-tag-purple em index.css) — reforça a
+   e de interesses (marinho claro, igual ao modal de perfil) — reforça a
    mesma identidade visual em toda a base */
 .view-tag--orange {
   background: var(--tag-speaks-bg);
@@ -283,8 +283,8 @@
 }
 
 .view-tag--purple {
-  background: var(--color-tag-purple-bg);
-  color: var(--color-tag-purple-text);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 /* ESTILOS DO FORMULÁRIO DE EDIÇÃO */

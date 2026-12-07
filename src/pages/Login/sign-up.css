@@ -7,7 +7,7 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
 }
 
 /* Sem max-width/centralização: as duas colunas sempre preenchem 100% da
@@ -29,7 +29,7 @@
   height: 100%;
   position: relative;
 
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
   background-image: radial-gradient(
     color-mix(in srgb, rgb(1, 98, 143) 30%, transparent) 1.5px,
     transparent 1.5px
@@ -79,7 +79,7 @@
 }
 
 .login-side-photo h1 span {
-  color: var(--brand-orange, #FF8400); /* Mesma cor do resto, diferenciado só pelo peso */
+  color: var(--color-accent); /* Mesma cor do resto, diferenciado só pelo peso */
 }
 
 /* Placeholders das imagens de canto (a substituir por PNGs transparentes) */
@@ -139,7 +139,7 @@
   min-width: 0;
   min-height: 100%;
 
-  background-color: var(--brand-orange);
+  background-color: var(--color-accent);
   background-image: radial-gradient(
     rgb(252, 172, 98) 1.5px,
     transparent 1.5px

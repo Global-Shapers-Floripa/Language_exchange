@@ -228,6 +228,44 @@ select.input {
   cursor: pointer;
 }
 
+/* Select nativo com a seta do sistema: o <select> fica sem a seta do
+   navegador (appearance: none) e um ícone ChevronDown (lucide-react) vai
+   por cima, à direita. Ícone em JSX, não imagem data: no CSS (CSP).
+     <div class="select-wrap">
+       <select class="input">…</select>
+       <ChevronDown class="select-wrap__arrow" aria-hidden />
+     </div> */
+.select-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.select-wrap > select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+}
+
+.select-wrap__arrow {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* Versão compacta (largura do conteúdo) */
+.select-wrap--sm {
+  display: inline-block;
+  width: auto;
+}
+
+.select-wrap--sm .select-wrap__arrow {
+  right: 10px;
+}
+
 textarea.input {
   padding: 10px 14px;
   line-height: 1.5;
@@ -242,6 +280,42 @@ textarea.input {
   padding: 0;
   box-shadow: none;
   background: transparent;
+}
+
+/* =========================
+   MENSAGENS DE ESTADO (carregando / erro / vazio) das listas
+   Caixa única para Sessões, Comunidade, Conexões, Admin...:
+     <div class="state-message state-message--loading"><p>…</p></div>
+   (Antes eram .loading-message/.error-message/.empty-message, definidas
+   em três CSS que brigavam entre si.)
+========================= */
+.state-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  width: 100%;
+  padding: 40px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.state-message p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.state-message--error {
+  background-color: #FBE7E5;
+  border-color: #FBE7E5;
+}
+
+.state-message--error p {
+  color: #A62C26;
+  font-weight: 600;
 }
 
 /* =========================
@@ -401,6 +475,23 @@ textarea.input {
   color: var(--color-primary-hover);
 }
 
+/* Variante de foto ampliada (zoom do avatar, comprovante, foto de sessão
+   e de evento): a mesma caixa branca, com a imagem inteira dentro. O X
+   fica no canto, por cima do respiro do topo. */
+.le-modal--photo {
+  max-width: 900px;
+  padding: 60px 20px 20px;
+}
+
+.le-modal__photo {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
 /* Celular: tela cheia, com rolagem interna e o rodapé no fim */
 @media (max-width: 600px) {
   .le-modal-overlay {
@@ -434,6 +525,19 @@ textarea.input {
 
   .le-modal--confirm .le-modal__footer {
     margin-top: 0;
+  }
+
+  /* A foto também continua como caixa, centralizada */
+  .le-modal-overlay:has(.le-modal--photo) {
+    padding: 16px;
+    align-items: center;
+  }
+
+  .le-modal--photo {
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    padding: 60px 12px 12px;
+    border-radius: var(--radius-lg);
   }
 }
 
@@ -505,7 +609,7 @@ textarea.input {
 ========================= */
 .card--sticker {
   background: var(--support-peach);
-  border: 3px solid var(--brand-orange);
+  border: 3px solid var(--color-accent);
   border-radius: 20px;
-  box-shadow: 8px 8px 0 var(--dark-navy);
+  box-shadow: 8px 8px 0 var(--color-navy-900);
 }

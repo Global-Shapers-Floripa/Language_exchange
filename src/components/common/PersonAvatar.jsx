@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { X } from "lucide-react";
 import "./PersonAvatar.css";
 
 // Sem foto própria, cai num avatar DiceBear (estilo "thumbs" — formas
@@ -81,23 +82,26 @@ const PersonAvatar = ({
           o que prendia esse modal dentro dos limites/cantos do card. */}
       {isModalOpen &&
         createPortal(
-          <div className="person-avatar-modal-overlay" onClick={closeModal}>
+          <div className="le-modal-overlay person-avatar-modal-overlay" onClick={closeModal}>
             <div
-              className="person-avatar-modal"
+              className="le-modal le-modal--photo person-avatar-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={name || t("personAvatar.enlargedAlt")}
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
-                className="person-avatar-modal-close"
+                className="btn btn-ghost btn-ghost--icon le-modal__close"
                 onClick={closeModal}
                 aria-label={t("personAvatar.closeModal")}
               >
-                ✕
+                <X size={18} aria-hidden="true" />
               </button>
               <img
                 src={photoUrl}
                 alt={name || t("personAvatar.enlargedAlt")}
-                className="person-avatar-modal-img"
+                className="le-modal__photo person-avatar-modal-img"
                 loading="lazy"
               />
             </div>

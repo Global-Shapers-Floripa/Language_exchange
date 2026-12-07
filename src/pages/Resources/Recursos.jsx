@@ -172,29 +172,33 @@ const Resources = () => {
         const pdfUrl = getPdfUrl(selectedResource.pdfKey, pdfLang);
         return (
           <div
-            className="resources-modal-overlay"
+            className="le-modal-overlay resources-modal-overlay"
             onClick={closeResource}
           >
             <div
-              className="resources-modal-content"
+              className="le-modal resources-modal-content"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="resources-modal-title"
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                className="btn btn-ghost btn-ghost--icon resources-modal-close"
-                aria-label={t("common:push.close")}
+                type="button"
+                className="btn btn-ghost btn-ghost--icon le-modal__close"
+                aria-label={t("common:close")}
                 onClick={closeResource}
               >
-                <X size={22} />
+                <X size={18} aria-hidden="true" />
               </button>
 
-              {/* Header limpo, só com o título */}
-              <div className="modal-header-container">
-                <div className="modal-header-resource">
-                  <div className="modal-icon-wrapper">
-                    {selectedResource.icon}
-                  </div>
-                  <h3>{selectedResource.title}</h3>
+              {/* Header limpo, só com o ícone e o título */}
+              <div className="le-modal__header modal-header-resource">
+                <div className="modal-icon-wrapper">
+                  {selectedResource.icon}
                 </div>
+                <h2 id="resources-modal-title" className="le-modal__title">
+                  {selectedResource.title}
+                </h2>
               </div>
 
               {/* Container do PDF */}
@@ -214,7 +218,7 @@ const Resources = () => {
 
               {/* Rodapé: abrir em nova aba (saída para quem não vê o PDF
                   no quadro) e baixar */}
-              <div className="resources-modal-footer">
+              <div className="le-modal__footer resources-modal-footer">
                 <a
                   href={pdfUrl}
                   target="_blank"

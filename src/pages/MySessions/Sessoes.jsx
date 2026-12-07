@@ -406,21 +406,21 @@ const MySessions = () => {
 
           {/* LOADING */}
           {loading && (
-            <div className="loading-message">
+            <div className="state-message state-message--loading">
               <p>{t("sessions.loading")}</p>
             </div>
           )}
 
           {/* ERRO */}
           {error && (
-            <div className="error-message">
+            <div className="state-message state-message--error">
               <p>{t("sessions.loadError", { error })}</p>
             </div>
           )}
 
           {/* VAZIO */}
           {!loading && !error && sessions.length === 0 && (
-            <div className="empty-message">
+            <div className="state-message state-message--empty">
               <p>
                 {t("sessions.empty")}
               </p>
@@ -429,7 +429,7 @@ const MySessions = () => {
 
           {/* SEM RESULTADOS NA BUSCA */}
           {!loading && !error && sessions.length > 0 && filteredSessions.length === 0 && (
-            <div className="empty-message">
+            <div className="state-message state-message--empty">
               <p>{t("sessions.emptySearch")}</p>
             </div>
           )}

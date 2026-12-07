@@ -59,11 +59,11 @@ const EventDetailsModal = ({ event, rsvps = [], userId, onConfirm, onUndo, admin
         >
           <button
             type="button"
-            className="btn btn-ghost--icon event-details-close"
+            className="btn btn-ghost btn-ghost--icon event-details-close"
             onClick={onClose}
             aria-label={t("communityPage.events.close")}
           >
-            <X size={22} aria-hidden="true" />
+            <X size={18} aria-hidden="true" />
           </button>
 
           <EventCover

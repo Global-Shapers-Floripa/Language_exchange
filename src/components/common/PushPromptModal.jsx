@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BellRing } from "lucide-react";
+import { BellRing, X } from "lucide-react";
 import { usePushNotifications } from "../../hooks/usePushNotifications";
 import { dismissPushPrompt, isPushPromptDismissed, PUSH_INVITE_EVENT } from "../../utils/push";
 import InstallIosModal from "./InstallIosModal";
@@ -26,11 +26,25 @@ const PushPromptModal = ({ status, busy, onEnable, onClose }) => {
 
   return (
     <div className="push-modal-overlay" onClick={handleNotNow}>
-      <div className="card push-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="card push-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="push-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="btn btn-ghost btn-ghost--icon push-modal-close"
+          onClick={handleNotNow}
+          aria-label={t("push.close")}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
         <span className="push-modal-icon">
           <BellRing size={22} />
         </span>
-        <h2>{t("push.modalTitle")}</h2>
+        <h2 id="push-modal-title">{t("push.modalTitle")}</h2>
         <p>{status === "ios-needs-install" ? t("push.iosInstallFirst") : t("push.text")}</p>
         <div className="push-modal-actions">
           <button type="button" className="btn btn-secondary" onClick={handleNotNow} disabled={busy}>

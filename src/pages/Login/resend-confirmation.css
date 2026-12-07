@@ -57,7 +57,7 @@
 }
 
 .resend-confirmation-status.is-error {
-  color: var(--color-error, #C7362F);
+  color: var(--color-error);
 }
 
 .info-modal-box .resend-confirmation-status {

@@ -28,12 +28,21 @@ const BASE_CUSTOM_CLASS = {
   validationMessage: "le-swal__validation",
 };
 
-const ICON_COLORS = {
-  warning: "#FF8400",
-  question: "#3A5288",
-  info: "#3A5288",
-  error: "#C7362F",
-  success: "#1E7A4E",
+// Cor do ícone por tipo: o nome do token do :root (src/index.css). O valor
+// é lido na hora (getComputedStyle), então os alertas seguem os tokens sem
+// repetir hex aqui.
+const ICON_COLOR_TOKENS = {
+  warning: "--color-accent",
+  question: "--color-primary-hover",
+  info: "--color-primary-hover",
+  error: "--color-error",
+  success: "--color-success",
+};
+
+const iconColorFor = (icon) => {
+  const token = ICON_COLOR_TOKENS[icon];
+  if (!token || typeof document === "undefined") return undefined;
+  return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || undefined;
 };
 
 // Mixin central. reverseButtons: o secundário (Cancelar/Voltar) fica à
@@ -58,7 +67,10 @@ export function fireAlert({ title, customClass, ...options } = {}) {
     customClass: { ...BASE_CUSTOM_CLASS, ...customClass },
   };
   if (title !== undefined) params.titleText = title;
-  if (options.icon && !options.iconColor) params.iconColor = ICON_COLORS[options.icon];
+  if (options.icon && !options.iconColor) {
+    const color = iconColorFor(options.icon);
+    if (color) params.iconColor = color;
+  }
   return AppSwal.fire(params);
 }
 

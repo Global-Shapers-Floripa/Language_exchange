@@ -1,3 +1,7 @@
+/* =========================
+   SEARCHABLESELECT — botão igual ao .input, lista suspensa branca com
+   sombra flutuante; item em foco/selecionado em marinho claro
+========================= */
 .searchable-select {
   position: relative;
   width: 100%;
@@ -5,33 +9,33 @@
 
 .searchable-select-button {
   width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: white;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
   font-size: 14px;
-  color: #333;
-  transition: all 0.2s ease;
-}
-
-.searchable-select-button:hover {
-  border-color: #999;
-  background: #f9f9f9;
+  color: var(--color-text);
+  text-align: left;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .searchable-select-button:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
 }
 
 .searchable-select-button svg {
+  flex-shrink: 0;
   transition: transform 0.2s ease;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .searchable-select-button svg.rotated {
@@ -43,11 +47,11 @@
   top: 100%;
   left: 0;
   right: 0;
-  margin-top: 4px;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-top: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-float);
   z-index: 1000;
   max-height: 300px;
   overflow: hidden;
@@ -57,54 +61,73 @@
 
 .searchable-select-search {
   padding: 8px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .searchable-select-search input {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
   font-size: 14px;
-  transition: border-color 0.2s ease;
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .searchable-select-search input:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
 }
 
 .searchable-select-options {
   overflow-y: auto;
   flex: 1;
+  padding: 4px 0;
 }
 
 .searchable-select-option {
   display: flex;
-  align-items: left;
-  padding: 12px 14px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
   border: none;
-  background: white;
+  background: var(--color-surface);
   cursor: pointer;
   text-align: left;
   gap: 8px;
+  font-family: var(--font-body);
   font-size: 14px;
-  color: #333;
-  transition: all 0.2s ease;
+  color: var(--color-text);
+  transition: background-color 0.15s;
 }
 
+.searchable-select-option:hover,
+.searchable-select-option:focus-visible,
+.searchable-select-option.selected {
+  outline: none;
+  background: var(--color-primary-soft);
+}
+
+.searchable-select-option.selected {
+  color: var(--color-primary);
+  font-weight: 600;
+}
 
 .searchable-select-checkbox {
   width: 16px;
   height: 16px;
   cursor: pointer;
   margin: 0;
+  accent-color: var(--color-primary);
 }
 
 .searchable-select-empty {
   padding: 16px 14px;
   text-align: center;
-  color: #999;
+  color: var(--color-text-muted);
   font-size: 14px;
 }

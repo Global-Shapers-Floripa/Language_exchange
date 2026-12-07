@@ -23,7 +23,7 @@
   display: block;
   font-weight: 600;
   margin-bottom: 8px;
-  color: #1e293b;
+  color: var(--color-text);
   font-size: 0.9rem;
 }
 
@@ -34,7 +34,7 @@
 .no-partners-message {
   margin: 0;
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* Editar sessão: parceiro fixo, só para leitura */
@@ -42,7 +42,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
 }
 
 .form-group .checkbox-label {
@@ -50,7 +50,7 @@
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-text);
   font-size: 0.9rem;
   cursor: pointer;
 }
@@ -64,7 +64,7 @@
 .form-group small {
   display: block;
   margin-top: 6px;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 0.8rem;
 }
 
@@ -79,37 +79,37 @@
   align-items: center;
   justify-content: center;
   padding: 32px;
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--color-border-strong);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
-  background-color: #f8fafc;
+  background-color: var(--color-bg);
 }
 
 .photo-upload-label:hover {
-  border-color: #0A3251;
-  background-color: #f0f9ff;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }
 
 .photo-upload-label svg {
-  color: #64748b;
+  color: var(--color-text-muted);
   margin-bottom: 8px;
   transition: color 0.2s;
 }
 
 .photo-upload-label:hover svg {
-  color: #0A3251;
+  color: var(--color-primary);
 }
 
 .photo-upload-label span {
   display: block;
   font-weight: 500;
-  color: #334155;
+  color: var(--color-text);
   margin-bottom: 4px;
 }
 
 .photo-upload-label small {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
@@ -139,8 +139,8 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background-color: rgba(15, 23, 42, 0.65);
-  color: #fff;
+  background-color: rgba(11, 21, 48, 0.65);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +149,7 @@
 }
 
 .photo-remove-btn:hover {
-  background-color: var(--color-error, #C7362F);
+  background-color: var(--color-error);
 }
 
 .error-message {

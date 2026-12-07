@@ -32,5 +32,5 @@
 
 .language-switcher-btn.active {
   opacity: 1;
-  border-color: var(--brand-orange, #ff8400);
+  border-color: var(--color-accent);
 }

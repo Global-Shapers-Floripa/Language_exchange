@@ -37,17 +37,21 @@ const BadgeDetailModal = ({ achievement, progressText, descriptionText, footerTe
   const description = descriptionText || t(`badges.${achievement.badgeId}.description`);
 
   return (
-    <div className="badge-detail-modal-overlay" onClick={onClose}>
+    <div className="le-modal-overlay badge-detail-modal-overlay" onClick={onClose}>
       <div
-        className="badge-detail-modal"
+        className="le-modal le-modal--confirm badge-detail-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="badge-detail-modal-name"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
-          className="btn btn-ghost--icon badge-detail-modal-close"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
           onClick={onClose}
+          aria-label={t("close", { ns: "common" })}
         >
-          <X size={22} />
+          <X size={18} aria-hidden="true" />
         </button>
 
         <BadgeMedallion
@@ -59,7 +63,7 @@ const BadgeDetailModal = ({ achievement, progressText, descriptionText, footerTe
           showPhoto={hasPerson}
         />
 
-        <h3 className="badge-detail-modal-name">{badgeName}</h3>
+        <h2 id="badge-detail-modal-name" className="le-modal__title badge-detail-modal-name">{badgeName}</h2>
         {hasPerson && <p className="badge-detail-modal-person">{achievement.name}</p>}
         <p className="badge-detail-modal-description">{description}</p>
         {progressText && (

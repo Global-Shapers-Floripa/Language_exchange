@@ -102,14 +102,18 @@ const CommunitySessionModal = ({ session, reaction, onClose }) => {
       <div className="community-session-modal-overlay" onClick={onClose}>
         <div
           className="community-session-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${session.ownerName} & ${session.partnerName}`}
           onClick={(e) => e.stopPropagation()}
         >
           <button
             type="button"
-            className="btn btn-ghost--icon community-session-modal-close"
+            className="btn btn-ghost btn-ghost--icon community-session-modal-close"
             onClick={onClose}
+            aria-label={t("communityPage.events.close")}
           >
-            <X size={22} />
+            <X size={18} aria-hidden="true" />
           </button>
 
           {session.session_photo_url && (
@@ -207,20 +211,28 @@ const CommunitySessionModal = ({ session, reaction, onClose }) => {
 
       {isImageExpanded && session.session_photo_url && (
         <div
-          className="csm-image-modal-overlay"
+          className="le-modal-overlay csm-image-modal-overlay"
           onClick={() => setIsImageExpanded(false)}
         >
-          <div className="csm-image-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="le-modal le-modal--photo"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("sessions.sessionExpandedAlt")}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
-              className="btn btn-ghost--icon csm-image-modal-close"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
               onClick={() => setIsImageExpanded(false)}
+              aria-label={t("communityPage.events.close")}
             >
-              <X size={22} />
+              <X size={18} aria-hidden="true" />
             </button>
             <img
               src={session.session_photo_url}
               alt={t("sessions.sessionExpandedAlt")}
+              className="le-modal__photo"
               loading="lazy"
             />
           </div>

@@ -45,40 +45,6 @@ ABAS (mesmo visual das abas de Conexões)
 }
 
 /* =========================
-ESTADOS GERAIS
-========================= */
-.loading-message,
-.error-message,
-.empty-message {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 300px;
-  width: 100%;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 40px 20px;
-}
-
-.loading-message p,
-.error-message p,
-.empty-message p {
-  font-size: 1rem;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.error-message {
-  background-color: var(--color-error-bg);
-}
-
-.error-message p {
-  color: var(--color-error);
-  font-weight: 600;
-}
-
-/* =========================
 FEED
 ========================= */
 .community-grid {
