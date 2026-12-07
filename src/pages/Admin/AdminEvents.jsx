@@ -906,27 +906,27 @@ const AdminEvents = () => {
       )}
 
       {confirmedModal && (
-        <div className="admin-events-modal-overlay" onClick={() => setConfirmedModal(null)}>
+        <div className="le-modal-overlay" onClick={() => setConfirmedModal(null)}>
           <div
-            className="card admin-events-modal"
+            className="le-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-events-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="admin-events-modal-header">
-              <h3 id="admin-events-modal-title" className="admin-events-heading">
+            <div className="le-modal__header">
+              <h2 id="admin-events-modal-title" className="le-modal__title">
                 {te("confirmedModalTitle", { title: confirmedModal.event.title })}
-              </h3>
-              <button
-                type="button"
-                className="btn btn-ghost--icon"
-                onClick={() => setConfirmedModal(null)}
-                aria-label={te("close")}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
+              </h2>
             </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
+              onClick={() => setConfirmedModal(null)}
+              aria-label={te("close")}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
             {confirmedModal.loading ? (
               <p className="admin-events-hint">{te("loading")}</p>
             ) : confirmedModal.people.length === 0 ? (

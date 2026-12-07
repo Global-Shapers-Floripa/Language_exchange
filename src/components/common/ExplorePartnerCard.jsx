@@ -98,7 +98,7 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
       return (
         <button
           type="button"
-          className="btn btn-accent explore-card-btn"
+          className="btn btn-connected explore-card-btn"
           aria-label={tp("card.actions.chat")}
           onClick={stop}
         >

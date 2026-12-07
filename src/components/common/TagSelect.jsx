@@ -16,6 +16,9 @@ const TagSelect = ({
   placeholder,
   renderLabel,
   onTagClick,
+  // Cor dos chips: "speaks" (Fala), "learns" (Aprende) ou neutro (padrão,
+  // marinho claro — interesses e idiomas de evento)
+  variant,
 }) => {
   const { t } = useTranslation("dashboard");
   const [search, setSearch] = useState("");
@@ -97,7 +100,7 @@ const TagSelect = ({
         {selectedItems.map((item) => (
           <div
             key={item}
-            className="tag-item"
+            className={`tag-item${variant ? ` tag-item--${variant}` : ""}`}
           >
             {/* onTagClick é opcional — usado por EditProfile pra abrir o
                mini seletor de nível CEFR sem interferir no botão de remover */}

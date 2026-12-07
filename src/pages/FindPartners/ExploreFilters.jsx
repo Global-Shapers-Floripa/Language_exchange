@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Search, X } from "lucide-react";
+import { Search, X, ChevronDown } from "lucide-react";
 
 // Barra de filtros da aba "Explorar a rede" (Parceiros.jsx). Só exibe e
 // avisa mudanças: as opções, as contagens e o filtro em si são calculados
@@ -75,8 +75,9 @@ const ExploreFilters = ({
         </div>
 
         {/* Seletor sempre volta pro "Adicionar idioma": cada escolha vira chip */}
+        <div className="select-wrap explore-select-wrap">
         <select
-          className="explore-select"
+          className="input explore-select"
           aria-label={t("explore.speaksLabel")}
           value=""
           onChange={(e) => e.target.value && toggleSpeaks(e.target.value)}
@@ -90,9 +91,12 @@ const ExploreFilters = ({
               </option>
             ))}
         </select>
+          <ChevronDown size={16} className="select-wrap__arrow" aria-hidden="true" />
+        </div>
 
+        <div className="select-wrap explore-select-wrap">
         <select
-          className="explore-select"
+          className="input explore-select"
           aria-label={t("explore.countryLabel")}
           value={country}
           onChange={(e) => onChange("country", e.target.value)}
@@ -104,6 +108,8 @@ const ExploreFilters = ({
             </option>
           ))}
         </select>
+          <ChevronDown size={16} className="select-wrap__arrow" aria-hidden="true" />
+        </div>
 
         {hasActiveFilters && (
           <button type="button" className="explore-clear-btn" onClick={onClear}>

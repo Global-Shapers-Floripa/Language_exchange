@@ -40,19 +40,25 @@ const EventPhotoViewer = ({ url, event, onClose }) => {
   };
 
   return createPortal(
-    <div className="csm-image-modal-overlay" onClick={onClose}>
-      <div className="csm-image-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="le-modal-overlay csm-image-modal-overlay" onClick={onClose}>
+      <div
+        className="le-modal le-modal--photo"
+        role="dialog"
+        aria-modal="true"
+        aria-label={event.title}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
-          className="btn btn-ghost--icon csm-image-modal-close"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
           onClick={onClose}
           aria-label={t("communityPage.events.close")}
         >
-          <X size={22} />
+          <X size={18} aria-hidden="true" />
         </button>
-        <img src={url} alt={event.title} />
-        <div className="event-photo-viewer-actions">
-          <button type="button" className="btn btn-primary event-btn" onClick={handleDownload} disabled={downloading}>
+        <img src={url} alt={event.title} className="le-modal__photo" />
+        <div className="le-modal__footer">
+          <button type="button" className="btn btn-primary" onClick={handleDownload} disabled={downloading}>
             <Download size={18} aria-hidden="true" />
             {downloading ? t("communityPage.events.downloading") : t("communityPage.events.downloadPhoto")}
           </button>

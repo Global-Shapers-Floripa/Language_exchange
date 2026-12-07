@@ -7,7 +7,7 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
 }
 
 /* Sem max-width/centralização: as duas colunas sempre preenchem 100% da
@@ -24,12 +24,12 @@
 /* Aproveita o estilo que já fizemos no Login para as metades.
    height:100% (não min-height) + overflow:hidden: essa coluna nunca rola,
    fica sempre travada na altura exata da tela. */
-.login-side-photo {
+.signup-page .login-side-photo {
   min-width: 0;
   height: 100%;
   position: relative;
 
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--color-navy-900);
   background-image: radial-gradient(
     color-mix(in srgb, rgb(1, 98, 143) 30%, transparent) 1.5px,
     transparent 1.5px
@@ -45,17 +45,17 @@
   padding: 40px 20px;
 }
 
-.login-side-photo .brand-wrapper {
+.signup-page .login-side-photo .brand-wrapper {
   z-index: 2;
   text-align: center;
   max-width: 90%;
 }
 
-.login-side-photo .logo-placeholder {
+.signup-page .login-side-photo .logo-placeholder {
   margin-bottom: 20px;
 }
 
-.login-side-photo .logo-text {
+.signup-page .login-side-photo .logo-text {
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 1.2rem;
   font-weight: 800;
@@ -63,7 +63,7 @@
   color: white;
 }
 
-.login-side-photo h1 {
+.signup-page .login-side-photo h1 {
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 2.5rem;
   font-weight: 800;
@@ -72,14 +72,14 @@
   color: white;
 }
 
-.login-side-photo p {
+.signup-page .login-side-photo p {
   font-size: 1rem;
   margin-top: 10px;
   color: color-mix(in srgb, white 75%, transparent);
 }
 
-.login-side-photo h1 span {
-  color: var(--brand-orange, #FF8400); /* Mesma cor do resto, diferenciado só pelo peso */
+.signup-page .login-side-photo h1 span {
+  color: var(--color-accent); /* Mesma cor do resto, diferenciado só pelo peso */
 }
 
 /* Placeholders das imagens de canto (a substituir por PNGs transparentes) */
@@ -139,7 +139,7 @@
   min-width: 0;
   min-height: 100%;
 
-  background-color: var(--brand-orange);
+  background-color: var(--color-accent);
   background-image: radial-gradient(
     rgb(252, 172, 98) 1.5px,
     transparent 1.5px
@@ -341,7 +341,7 @@
   /* overflow permanece "hidden" (herdado da regra base) mesmo empilhada:
      é o que faz as imagens de canto ficarem cortadas na borda da coluna
      (efeito de sangria) em vez de vazar e alargar a página no mobile. */
-  .login-side-photo {
+  .signup-page .login-side-photo {
     height: auto;
     padding: 30px 20px;
   }
@@ -359,7 +359,7 @@
     grid-template-columns: 1fr;
   }
 
-  .login-side-photo {
+  .signup-page .login-side-photo {
     padding: 20px;
     min-height: 40vh;
   }

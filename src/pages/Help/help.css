@@ -9,12 +9,12 @@
 .help-header h2 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #0A3251;
+    color: var(--color-navy-900);
     margin-bottom: 8px;
 }
 
 .help-header p {
-    color: #64748b;
+    color: var(--color-text-muted);
     max-width: 700px;
 }
 
@@ -33,7 +33,7 @@
     background: white;
     border-radius: 20px;
     padding: 24px;
-    border: 1px solid #f1f5f9;
+    border: 1px solid var(--color-border);
     box-shadow: 0 4px 20px rgba(0, 0, 0, .05);
     transition: .2s;
 }
@@ -43,18 +43,18 @@
 }
 
 .shortcut-icon {
-    color: #08b9ff;
+    color: var(--color-primary);
     margin-bottom: 14px;
 }
 
 .shortcut-card h3 {
-    color: #0A3251;
+    color: var(--color-navy-900);
     font-size: 1rem;
     margin-bottom: 8px;
 }
 
 .shortcut-card p {
-    color: #64748b;
+    color: var(--color-text-muted);
     font-size: .9rem;
     line-height: 1.5;
 }
@@ -66,25 +66,25 @@
 
 .help-card {
     margin-bottom: 24px;
-    background-color: #fff0e0;
+    background-color: var(--color-surface);
     background-image: radial-gradient(
-        color-mix(in srgb, var(--brand-orange) 30%, transparent) 1.5px,
+        color-mix(in srgb, var(--color-accent) 30%, transparent) 1.5px,
         transparent 1.5px
     );
     background-size: 14px 14px;
-    border-color: var(--color-card-border, #E3E7EE);
+    border-color: var(--color-border);
 }
 
 .section-title {
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #0A3251;
+    color: var(--color-navy-900);
     margin-bottom: 24px;
 }
 
 .section-title svg {
-    color: var(--brand-orange);
+    color: var(--color-accent);
 }
 
 .section-title h3 {
@@ -103,7 +103,7 @@
 }
 
 .faq-item {
-    border: 1px solid var(--color-card-border, #E3E7EE);
+    border: 1px solid var(--color-border);
     border-radius: 16px;
     overflow: hidden;
     transition: .2s;
@@ -111,7 +111,7 @@
 }
 
 .faq-item.active {
-    border-color: var(--brand-orange);
+    border-color: var(--color-accent);
 }
 
 .faq-question {
@@ -126,12 +126,12 @@
 
     cursor: pointer;
     font-weight: 600;
-    color: #0A3251;
+    color: var(--color-navy-900);
     text-align: left;
 }
 
 .faq-question svg {
-    color: var(--brand-orange);
+    color: var(--color-accent);
     flex-shrink: 0;
 }
 
@@ -140,7 +140,7 @@
 }
 
 .faq-answer p {
-    color: #64748b;
+    color: var(--color-text-muted);
     line-height: 1.6;
 }
 
@@ -155,24 +155,24 @@
     padding: 32px 24px;
     background-color: var(--color-surface, #FFFFFF);
     background-image: radial-gradient(
-        color-mix(in srgb, var(--brand-orange) 25%, transparent) 1.5px,
+        color-mix(in srgb, var(--color-accent) 25%, transparent) 1.5px,
         transparent 1.5px
     );
     background-size: 14px 14px;
-    border: 1px solid var(--color-card-border, #E3E7EE);
+    border: 1px solid var(--color-border);
     border-radius: 24px;
 
     margin-bottom: 2rem;
 }
 
 .help-contact-section h3 {
-    color: #0A3251;
+    color: var(--color-navy-900);
     font-size: 1.2rem;
     margin-bottom: 8px;
 }
 
 .help-contact-section p {
-    color: #64748b;
+    color: var(--color-text-muted);
     margin-bottom: 24px;
 }
 
@@ -181,7 +181,7 @@
     align-items: center;
     gap: 14px;
     background: white;
-    border: 1px solid var(--color-card-border, #E3E7EE);
+    border: 1px solid var(--color-border);
     border-radius: 16px;
     padding: 18px 20px;
     margin: 0 auto 1rem auto;
@@ -195,7 +195,7 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--dark-navy, #0B1530);
+    background: var(--color-navy-900);
     color: white;
     display: flex;
     align-items: center;
@@ -210,12 +210,12 @@
 
 .contact-info-card span {
     font-size: 13px;
-    color: #64748b;
+    color: var(--color-text-muted);
     margin-bottom: 4px;
 }
 
 .contact-info-card strong {
-    color: #0A3251;
+    color: var(--color-navy-900);
     font-size: 15px;
 }
 
@@ -228,7 +228,7 @@
 .contact-info-card--link:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(255, 132, 0, 0.15);
-    border-color: var(--brand-orange);
+    border-color: var(--color-accent);
 }
 
 .btn-whatsapp-contact {

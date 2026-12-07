@@ -480,9 +480,7 @@ GRID DE PARCEIROS (usado em Parceiros.jsx — Explorar e Minhas conexões)
 
 /* Avisos dentro da grade (carregando, erro, nenhum resultado) ocupam a
    linha toda, não só a primeira coluna */
-.partners-grid > .loading-message,
-.partners-grid > .error-message,
-.partners-grid > .empty-message,
+.partners-grid > .state-message,
 .partners-grid > p {
   grid-column: 1 / -1;
 }

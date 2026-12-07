@@ -32,8 +32,8 @@
 }
 
 .pam-lang-badge {
-  background-color: var(--tag-speaks-bg);
-  color: var(--tag-speaks-text);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   font-size: 0.8rem;

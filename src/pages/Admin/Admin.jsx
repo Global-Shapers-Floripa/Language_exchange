@@ -14,7 +14,7 @@ import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLe
 import { getFlagUrl } from "../../utils/countryFlag";
 import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { isValidWeforumLink } from "../../utils/weforumLink";
-import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users, Bell, CircleSlash, MessageSquareText } from "lucide-react";
+import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users, Bell, CircleSlash, MessageSquareText, X, ChevronDown } from "lucide-react";
 import "./admin.css";
 
 // Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
@@ -970,7 +970,7 @@ const Admin = () => {
 
       <div className="admin-container">
         {loading ? (
-          <div className="loading-message">
+          <div className="state-message state-message--loading">
             <p>Carregando painel...</p>
           </div>
         ) : (
@@ -1030,7 +1030,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card list-card">
                   <div className="card-top">
                     <h3>TOP HUBS</h3>
-                    <MapPin size={20} color="#64748b" />
+                    <MapPin size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   <ul>
                     {stats.topHubs.map(([hub, count], index) => (
@@ -1057,7 +1057,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card list-card">
                   <div className="card-top">
                     <h3>IDIOMAS FALADOS</h3>
-                    <Languages size={20} color="#64748b" />
+                    <Languages size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   <ul>
                     {stats.topSpeaks.map(([lang, count]) => (
@@ -1085,7 +1085,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card list-card">
                   <div className="card-top">
                     <h3>IDIOMAS A APRENDER</h3>
-                    <GraduationCap size={20} color="#64748b" />
+                    <GraduationCap size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   <ul>
                     {stats.topLearns.map(([lang, count]) => (
@@ -1115,7 +1115,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card admin-country-map-card">
                   <div className="card-top">
                     <h3>PAÍSES DE ORIGEM</h3>
-                    <Globe2 size={20} color="#64748b" />
+                    <Globe2 size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   <p className="admin-country-map-total">
                     {stats.originCountries.length} países
@@ -1220,11 +1220,12 @@ const Admin = () => {
                   <div className="search-wrapper">
                     <svg
                       className="search-icon"
+                      aria-hidden="true"
                       width="16"
                       height="16"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#94a3b8"
+                      stroke="currentColor"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1256,7 +1257,7 @@ const Admin = () => {
                     <input
                       type="text"
                       list="admin-country-options"
-                      className="admin-select-sm admin-filter-input"
+                      className="input admin-select-sm admin-filter-input"
                       placeholder="País"
                       value={countryInputValue}
                       onChange={(e) => setCountryInputValue(e.target.value)}
@@ -1271,7 +1272,7 @@ const Admin = () => {
                     <input
                       type="text"
                       list="admin-hub-options"
-                      className="admin-select-sm admin-filter-input"
+                      className="input admin-select-sm admin-filter-input"
                       placeholder="Hub"
                       value={hubInputValue}
                       onChange={(e) => setHubInputValue(e.target.value)}
@@ -1283,16 +1284,19 @@ const Admin = () => {
                       ))}
                     </datalist>
 
-                    <select
-                      className="admin-select-sm"
-                      value={sortOrder}
-                      onChange={(e) => setSortOrder(e.target.value)}
-                      aria-label="Ordenar por data de inscrição"
-                    >
-                      <option value="random">Data de inscrição</option>
-                      <option value="oldest">Mais antigos primeiro</option>
-                      <option value="newest">Mais recentes primeiro</option>
-                    </select>
+                    <div className="select-wrap select-wrap--sm">
+                      <select
+                        className="input admin-select-sm"
+                        value={sortOrder}
+                        onChange={(e) => setSortOrder(e.target.value)}
+                        aria-label="Ordenar por data de inscrição"
+                      >
+                        <option value="random">Data de inscrição</option>
+                        <option value="oldest">Mais antigos primeiro</option>
+                        <option value="newest">Mais recentes primeiro</option>
+                      </select>
+                      <ChevronDown size={14} className="select-wrap__arrow" aria-hidden="true" />
+                    </div>
                   </div>
 
                   {/* EXPORTAÇÃO CSV — client-side, sem Edge Function (mesmo
@@ -1434,7 +1438,7 @@ const Admin = () => {
                                   </button>
                                 )}
                                 <button
-                                  className="btn btn-secondary btn-details"
+                                  className="btn btn-icon btn-details"
                                   onClick={() => setSelectedUser(user)}
                                   aria-label={`Visualizar ${user.full_name || "usuário"}`}
                                 >
@@ -1517,7 +1521,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card list-card">
                   <div className="card-top">
                     <h3>{td("adminPage.sessionsTab.topPeople")}</h3>
-                    <Users size={20} color="#64748b" />
+                    <Users size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   {topPracticePeople.length === 0 ? (
                     <p className="empty-sessions">{td("adminPage.sessionsTab.noData")}</p>
@@ -1554,7 +1558,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card list-card">
                   <div className="card-top">
                     <h3>{td("adminPage.sessionsTab.topLanguages")}</h3>
-                    <Languages size={20} color="#64748b" />
+                    <Languages size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   {topPracticeLanguages.length === 0 ? (
                     <p className="empty-sessions">{td("adminPage.sessionsTab.noData")}</p>
@@ -1590,7 +1594,7 @@ const Admin = () => {
                         · {td("adminPage.sessionsTab.notPracticedTotal", { count: callOutcomes.length })}
                       </span>
                     </h3>
-                    <CircleSlash size={20} color="#64748b" />
+                    <CircleSlash size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   {callOutcomes.length === 0 ? (
                     <p className="empty-sessions">{td("adminPage.sessionsTab.noData")}</p>
@@ -1618,7 +1622,7 @@ const Admin = () => {
                 <div className="card card--stat stat-card list-card">
                   <div className="card-top">
                     <h3>{td("adminPage.sessionsTab.notPracticedOtherTitle")}</h3>
-                    <MessageSquareText size={20} color="#64748b" />
+                    <MessageSquareText size={20} className="admin-card-icon" aria-hidden="true" />
                   </div>
                   {otherReasonTexts.length === 0 ? (
                     <p className="empty-sessions">{td("adminPage.sessionsTab.notPracticedOtherEmpty")}</p>
@@ -1757,12 +1761,23 @@ const Admin = () => {
 
       {/* MODAL MANTIDO COMO ESTAVA, APENAS ESTILOS ATUALIZADOS VIA CSS */}
       {selectedUser && (
-        <div className="admin-modal-overlay" onClick={() => setSelectedUser(null)}>
-          <div className="admin-modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="btn btn-ghost--icon close-btn" onClick={() => setSelectedUser(null)}>
-              ✕
+        <div className="le-modal-overlay" onClick={() => setSelectedUser(null)}>
+          <div
+            className="le-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedUser.full_name || "Usuário"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
+              onClick={() => setSelectedUser(null)}
+              aria-label="Fechar"
+            >
+              <X size={18} aria-hidden="true" />
             </button>
-            <div className="admin-modal-header">
+            <div className="le-modal__header admin-modal-header">
               <PersonAvatar
                 photoUrl={selectedUser.photo_url}
                 seed={selectedUser.id}
@@ -1770,13 +1785,13 @@ const Admin = () => {
                 className="modal-photo"
               />
               <div>
-                <h2 className="modal-title">
+                <h2 className="le-modal__title modal-title">
                   {selectedUser.full_name}
                   {getCountryInfo(selectedUser.country, t).flag && (
                     <img
                       src={getCountryInfo(selectedUser.country, t).flag}
                       alt="Bandeira"
-                      className="flag-icon ml-2"
+                      className="flag-icon"
                     />
                   )}
                 </h2>
@@ -1788,7 +1803,7 @@ const Admin = () => {
                 )}
               </div>
             </div>
-            <div className="modal-body">
+            <div className="le-modal__body">
               <div className="admin-info-group">
                 <label>Hub & País</label>
                 <p>
@@ -1867,15 +1882,26 @@ const Admin = () => {
 
       {selectedImage && (
         <div
-          className="admin-image-modal-overlay"
+          className="le-modal-overlay"
           onClick={() => setSelectedImage(null)}
         >
-          <div className="admin-image-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="le-modal admin-image-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-image-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="le-modal__header">
+              <h2 id="admin-image-modal-title" className="le-modal__title">Comprovante</h2>
+            </div>
             <button
-              className="btn btn-ghost--icon admin-close-image-btn"
+              type="button"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
               onClick={() => setSelectedImage(null)}
+              aria-label="Fechar"
             >
-              ✕
+              <X size={18} aria-hidden="true" />
             </button>
 
             <img
@@ -1889,13 +1915,16 @@ const Admin = () => {
                 links cross-origin (URL do Supabase Storage é outro domínio)
                 — por isso o download real depende do parâmetro `?download`,
                 que faz o Storage responder com Content-Disposition: attachment. */}
-            <a
-              href={`${selectedImage.session_photo_url}?download=${encodeURIComponent(getSessionPhotoFilename(selectedImage))}`}
-              download={getSessionPhotoFilename(selectedImage)}
-              className="download-btn"
-            >
-              Baixar imagem
-            </a>
+            <div className="le-modal__footer">
+              <a
+                href={`${selectedImage.session_photo_url}?download=${encodeURIComponent(getSessionPhotoFilename(selectedImage))}`}
+                download={getSessionPhotoFilename(selectedImage)}
+                className="btn btn-primary"
+              >
+                <Download size={16} aria-hidden="true" />
+                Baixar imagem
+              </a>
+            </div>
           </div>
         </div>
       )}
@@ -1905,20 +1934,33 @@ const Admin = () => {
           listar várias pessoas em vez de uma prévia de 1 parceiro */}
       {selectedOriginCountry && (
         <div
-          className="admin-country-modal-overlay"
+          className="le-modal-overlay"
           onClick={() => setSelectedOriginCountry(null)}
         >
           <div
-            className="card admin-country-modal"
+            className="le-modal admin-country-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-country-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="admin-country-modal-header">
+            <button
+              type="button"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
+              onClick={() => setSelectedOriginCountry(null)}
+              aria-label="Fechar"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+            <div className="le-modal__header admin-country-modal-header">
               <img
                 src={getFlagUrl(selectedOriginCountry.code)}
                 alt={t(`countries.${selectedOriginCountry.code}`)}
                 className="admin-country-modal-flag"
               />
-              <h2>{t(`countries.${selectedOriginCountry.code}`)}</h2>
+              <h2 id="admin-country-modal-title" className="le-modal__title">
+                {t(`countries.${selectedOriginCountry.code}`)}
+              </h2>
             </div>
 
             <ul className="admin-country-modal-people-list">
@@ -1936,13 +1978,15 @@ const Admin = () => {
               ))}
             </ul>
 
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setSelectedOriginCountry(null)}
-            >
-              Fechar
-            </button>
+            <div className="le-modal__footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setSelectedOriginCountry(null)}
+              >
+                Fechar
+              </button>
+            </div>
           </div>
         </div>
       )}

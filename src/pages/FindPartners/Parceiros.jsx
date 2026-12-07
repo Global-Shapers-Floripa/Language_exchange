@@ -779,7 +779,7 @@ const FindPartners = () => {
       </div>
 
       {activeTab === null && (
-        <div className="loading-message">
+        <div className="state-message state-message--loading">
           <p>{t("page.loading")}</p>
         </div>
       )}
@@ -942,19 +942,19 @@ const FindPartners = () => {
 
           <div className="partners-grid">
             {loading && (
-              <div className="loading-message">
+              <div className="state-message state-message--loading">
                 <p>{t("page.loading")}</p>
               </div>
             )}
 
             {error && (
-              <div className="error-message">
+              <div className="state-message state-message--error">
                 <p>{t("page.loadError", { error })}</p>
               </div>
             )}
 
             {!loading && !error && filteredPartners.length === 0 && (
-              <div className="empty-message">
+              <div className="state-message state-message--empty">
                 <p>
                   {partners.length === 0
                     ? t("page.noResults")

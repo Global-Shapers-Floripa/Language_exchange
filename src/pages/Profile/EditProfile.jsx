@@ -4,7 +4,7 @@ import Cropper from "react-easy-crop";
 import { useNavigate, useLocation } from "react-router-dom";
 import { notifyProfileUpdated } from "../../utils/profileEvents";
 import { useTranslation } from "react-i18next";
-import { SquarePen, Eye, EyeOff, AlertTriangle } from "lucide-react";
+import { SquarePen, Eye, EyeOff, AlertTriangle, ChevronDown } from "lucide-react";
 
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import TagSelect from "../../components/common/TagSelect";
@@ -875,19 +875,22 @@ const EditProfile = () => {
 
                   <div className="form-group">
                     <label>{tp("fields.country")}</label>
-                    <select
-                      name="country"
-                      value={formData.country}
-                      onChange={handleInputChange}
-                      className="form-input"
-                    >
-                      <option value="">{tp("fields.selectCountry")}</option>
-                      {COUNTRIES.map((country) => (
-                        <option key={country.code} value={country.code}>
-                          {t(`countries.${country.code}`)}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="select-wrap">
+                      <select
+                        name="country"
+                        value={formData.country}
+                        onChange={handleInputChange}
+                        className="input"
+                      >
+                        <option value="">{tp("fields.selectCountry")}</option>
+                        {COUNTRIES.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {t(`countries.${country.code}`)}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown size={16} className="select-wrap__arrow" aria-hidden="true" />
+                    </div>
                   </div>
 
                   <div className="form-group">
@@ -930,6 +933,7 @@ const EditProfile = () => {
                       {tp("languageSelect.hint")}
                     </span>
                     <TagSelect
+                      variant="speaks"
                       options={languageLabels}
                       selectedItems={formData.speaks.map((item) => item.name)}
                       onSelect={(name) => handleAddLanguage("speaks", name)}
@@ -992,6 +996,7 @@ const EditProfile = () => {
                       {tp("languageSelect.hint")}
                     </span>
                     <TagSelect
+                      variant="learns"
                       options={languageLabels}
                       selectedItems={formData.learns.map((item) => item.name)}
                       onSelect={(name) => handleAddLanguage("learns", name)}

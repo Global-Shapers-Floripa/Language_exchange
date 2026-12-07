@@ -14,60 +14,20 @@
   opacity: .8;
 }
 
-/* Modal de foto ampliada — z-index acima de qualquer outro modal do app
-   (mesmo padrão do admin-image-modal em Admin.css), já que PersonAvatar
-   pode estar aninhado dentro de PartnerModal/Admin/SessionCard. */
-.person-avatar-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(11, 8, 41, 0.85);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Foto ampliada: casca .le-modal--photo (components.css). z-index acima
+   de qualquer outro modal do app, já que PersonAvatar pode estar aninhado
+   dentro de PartnerModal/Admin/SessionCard. */
+.le-modal-overlay.person-avatar-modal-overlay {
   z-index: 99999;
-  padding: 24px;
 }
 
-.person-avatar-modal {
-  position: relative;
-  width: min(80vh, 80vw, 480px);
-  aspect-ratio: 1 / 1;
-  background: var(--color-navy-900);
-  border-radius: 16px;
-  padding: 12px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+.le-modal.person-avatar-modal {
+  max-width: 520px;
 }
 
 .person-avatar-modal-img {
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 10px;
-  display: block;
-}
-
-.person-avatar-modal-close {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--color-accent);
-  color: var(--color-navy-900);
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  transition: transform 0.15s ease;
-}
-
-.person-avatar-modal-close:hover {
-  transform: scale(1.1);
 }
 
 /* Sem foto, no card de pessoa: iniciais em Bebas branco translúcido sobre

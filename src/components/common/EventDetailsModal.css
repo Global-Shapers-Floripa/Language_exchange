@@ -9,7 +9,7 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(15, 23, 42, 0.75);
+  background: rgba(11, 21, 48, 0.55);
 }
 
 .event-details-modal {
@@ -18,15 +18,17 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
   max-width: 720px;
   max-height: 90vh;
   overflow-y: auto;
-  background: white;
-  border-radius: 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
   outline: none;
 }
 
 .event-details-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 16px;
+  right: 16px;
   z-index: 3;
 }
 
@@ -67,15 +69,15 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
 .event-status-tag {
   padding: 3px 10px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: #F0F2F6;
+  color: var(--color-text-muted);
   font-size: 0.78rem;
   font-weight: 600;
 }
 
 .event-status-tag--cancelled {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: #FBE7E5;
+  color: #A62C26;
 }
 
 .event-details-title {
@@ -85,14 +87,14 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
   font-size: 2rem;
   font-weight: 400;
   line-height: 1.1;
-  color: #0B0829;
+  color: var(--color-navy-900);
   overflow-wrap: anywhere;
 }
 
 /* Descrição completa, sem corte */
 .event-details-description {
   margin: 0;
-  color: #475569;
+  color: var(--color-text-muted);
   font-size: 0.95rem;
   line-height: 1.6;
   white-space: pre-line;
@@ -112,22 +114,22 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
 }
 
 .event-details-people {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   padding-top: 14px;
 }
 
 .event-details-people-title {
   margin: 0 0 10px 0;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
-  color: #0B0829;
+  color: var(--color-navy-900);
 }
 
 .event-details-muted {
   margin: 0;
   font-size: 0.88rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .event-details-people-list {
@@ -148,7 +150,7 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
   border-radius: 10px;
   font-family: inherit;
   font-size: 0.9rem;
-  color: #0B0829;
+  color: var(--color-text);
   text-align: left;
   min-width: 0;
 }
@@ -173,19 +175,7 @@ MODAL DE DETALHES DO EVENTO (prefixo event-details- — CSS global)
 
 .event-details-person--button:hover,
 .event-details-person--button:focus-visible {
-  background: #f1f5f9;
-}
-
-/* Foto em tela cheia: botão "Baixar foto" embaixo da imagem */
-.event-photo-viewer-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 12px;
-}
-
-.event-photo-viewer-actions .event-btn {
-  width: auto;
-  padding: 0 20px;
+  background: var(--color-primary-soft);
 }
 
 /* Celular: tela cheia */

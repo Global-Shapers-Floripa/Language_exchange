@@ -693,7 +693,7 @@ const PartnerModal = ({
           <div className="pm-status-row">
             <button
               type="button"
-              className="btn btn-primary pm-btn"
+              className="btn btn-accent pm-btn"
               onClick={handleAcceptRequest}
               disabled={isReviewing}
             >
@@ -702,7 +702,7 @@ const PartnerModal = ({
             </button>
             <button
               type="button"
-              className="pm-btn pm-btn--outline"
+              className="btn btn-secondary pm-btn"
               onClick={handleRejectRequest}
               disabled={isReviewing}
             >
@@ -731,7 +731,7 @@ const PartnerModal = ({
           )}
           <button
             type="button"
-            className="pm-btn pm-btn--cancel"
+            className="btn btn-secondary pm-btn"
             onClick={handleCancelRequest}
             disabled={isCancelling}
           >
@@ -752,7 +752,7 @@ const PartnerModal = ({
           {!hideMessageButton && (
             <button
               type="button"
-              className="pm-btn pm-btn--chat"
+              className="btn btn-connected pm-btn"
               onClick={() => {
                 onClose();
                 navigate(`/messages/${partner.id}`);
@@ -764,16 +764,16 @@ const PartnerModal = ({
           )}
           <button
             type="button"
-            className="pm-btn pm-btn--secondary"
+            className="btn btn-secondary pm-btn"
             onClick={() => setCallFormPartnerId(partner.id)}
           >
             <CalendarClock size={16} aria-hidden="true" />
             {tp("calls.proposeButton")}
           </button>
-          {/* Desfazer: discreto de propósito, pra evitar clique acidental */}
+          {/* Desfazer: contorno vermelho (.btn-danger), pede confirmação */}
           <button
             type="button"
-            className="undo-connection-btn"
+            className="btn btn-danger pm-btn"
             onClick={handleUndoConnection}
             disabled={isUndoing}
           >
@@ -802,7 +802,7 @@ const PartnerModal = ({
         <div className="pm-status">
           <button
             type="button"
-            className="pm-btn pm-btn--primary"
+            className="btn btn-accent pm-btn"
             onClick={() => {
               setRequestFormPartnerId(partner.id);
               // Já aberto: volta a coluna ao topo, onde ele está
@@ -835,7 +835,7 @@ const PartnerModal = ({
       >
         <button
           type="button"
-          className="close-modal-btn"
+          className="btn btn-ghost btn-ghost--icon close-modal-btn"
           onClick={onClose}
           aria-label={tp("modal.close")}
         >
@@ -855,7 +855,9 @@ const PartnerModal = ({
                 className="pm-photo-img"
               />
               {typeof partner.matchScore === "number" && (
-                <span className="pm-match" title={tp("card.matchScoreTooltip")}>
+                <span
+                  className={`pm-match${partner.matchScore === 100 ? " pm-match--full" : ""}`}
+                  title={tp("card.matchScoreTooltip")}>
                   {tp("card.matchScore", { score: partner.matchScore })}
                 </span>
               )}

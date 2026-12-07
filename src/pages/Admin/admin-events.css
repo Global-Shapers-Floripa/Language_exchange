@@ -9,10 +9,10 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
 
 .admin-events-heading {
   margin: 0 0 4px 0;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
   font-size: 1.1rem;
   font-weight: 600;
-  color: #0B0829;
+  color: var(--color-navy-900);
 }
 
 .admin-events-form,
@@ -36,12 +36,12 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
 .admin-events-label {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .admin-events-hint {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .admin-events-textarea {
@@ -68,9 +68,9 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   width: 380px;
   max-width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  background: linear-gradient(135deg, #FF8400 0%, #8FA0D8 100%);
+  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-navy-900) 100%);
 }
 
 .admin-events-cover-preview img {
@@ -93,14 +93,6 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   margin-top: 4px;
 }
 
-.admin-events-publish {
-  background: #FF8400;
-}
-
-.admin-events-publish:hover:not(:disabled) {
-  background: #e67700;
-}
-
 /* Lista */
 .admin-events-items {
   list-style: none;
@@ -116,7 +108,7 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   align-items: center;
   gap: 16px;
   padding: 14px 0;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
 }
 
 .admin-events-item:first-child {
@@ -132,7 +124,7 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
-  background: linear-gradient(135deg, #FF8400 0%, #8FA0D8 100%);
+  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-navy-900) 100%);
 }
 
 .admin-events-item-thumb img {
@@ -156,7 +148,7 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
 }
 
 .admin-events-item-title {
-  color: #0B0829;
+  color: var(--color-navy-900);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -164,7 +156,7 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
 
 .admin-events-item-meta {
   font-size: 0.83rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .admin-events-status {
@@ -175,19 +167,21 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   font-weight: 600;
 }
 
+/* Selos: Publicado/próximo = verde de estado; Passado e Rascunho =
+   neutro; Cancelado = vermelho claro */
 .admin-events-status--upcoming {
-  background: var(--color-success-bg);
+  background: #E4F3EA;
   color: var(--color-success);
 }
 
 .admin-events-status--past {
-  background: #f1f5f9;
-  color: #475569;
+  background: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 .admin-events-status--cancelled {
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background: #FBE7E5;
+  color: #A62C26;
 }
 
 .admin-events-item-actions {
@@ -202,34 +196,7 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   font-size: 0.85rem;
 }
 
-/* Modal "Ver confirmados" */
-.admin-events-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(11, 8, 41, 0.55);
-}
-
-.admin-events-modal {
-  width: 100%;
-  max-width: 460px;
-  max-height: 80vh;
-  overflow-y: auto;
-  padding: 20px 24px;
-}
-
-.admin-events-modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
+/* Modal "Ver confirmados": casca .le-modal (components.css) */
 .admin-events-people {
   list-style: none;
   margin: 0;
@@ -244,7 +211,7 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
   align-items: center;
   gap: 12px;
   font-size: 0.92rem;
-  color: #0B0829;
+  color: var(--color-text);
 }
 
 .admin-events-people img {
@@ -264,9 +231,8 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
 }
 
 .admin-events-status--draft {
-  background: #e2e8f0;
-  color: #475569;
-  border: 1px dashed #94a3b8;
+  background: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 /* Item da lista abre o modal de detalhes */
@@ -277,11 +243,11 @@ ABA EVENTOS DO ADMIN (prefixo admin-events- — o CSS é global)
 }
 
 .admin-events-item[role="button"]:hover {
-  background: #f8fafc;
+  background: var(--color-bg);
 }
 
 .admin-events-item[role="button"]:focus-visible {
-  outline: 3px solid #FF8400;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 

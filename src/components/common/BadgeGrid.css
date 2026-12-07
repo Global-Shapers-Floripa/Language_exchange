@@ -19,13 +19,13 @@
   text-align: center;
   gap: 8px;
   padding: 20px 12px;
-  border-radius: 16px;
-  background: #f8fafc;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
   cursor: pointer;
 }
 
 .badge-card:hover {
-  background: #f1f5f9;
+  background: var(--color-primary-soft);
 }
 
 .badge-card--locked {
@@ -35,17 +35,17 @@
 
 .badge-card-name {
   font-weight: 700;
-  color: #334155;
+  color: var(--color-text);
   font-size: 0.9rem;
   margin: 0;
 }
 
 .badge-card--achieved .badge-card-name {
-  color: #0a3251;
+  color: var(--color-navy-900);
 }
 
 .badge-card-progress {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   margin: 0;
 }
@@ -59,7 +59,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #e2e8f0;
+  background: var(--color-border);
 }
 
 .badge-card-dot--filled {

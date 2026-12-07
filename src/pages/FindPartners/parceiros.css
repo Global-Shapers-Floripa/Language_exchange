@@ -444,24 +444,17 @@
   margin-right: 8px;
 }
 
-.explore-select {
+/* Selects: visual do .input + .select-wrap (components.css); aqui só o
+   tamanho dentro da barra de filtros */
+.explore-select-wrap {
   flex: 0 0 170px;
   width: 170px;
-  height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-surface);
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: var(--color-navy-900);
-  cursor: pointer;
 }
 
-.explore-select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
+.input.explore-select {
+  min-height: 38px;
+  height: 38px;
+  padding-left: 12px;
 }
 
 .explore-clear-btn {
@@ -577,36 +570,6 @@
   color: var(--color-text-muted);
 }
 
-/* Estados de carregamento, erro e vazio */
-.loading-message,
-.error-message,
-.empty-message {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 300px;
-  width: 100%;
-}
-
-.loading-message p,
-.error-message p,
-.empty-message p {
-  font-size: 1.1rem;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.error-message {
-  background-color: var(--color-error-bg);
-  border-radius: 8px;
-  padding: 20px;
-}
-
-.error-message p {
-  color: var(--color-error);
-  font-weight: 600;
-}
-
 @media (max-width: 768px) {
   /* Igual ao .partners-grid do Explorar no celular: 2 por linha */
   .connections-grid {
@@ -636,7 +599,7 @@
   }
 
   .explore-filters-row .explore-search,
-  .explore-select {
+  .explore-select-wrap {
     flex: none;
     width: 100%;
     max-width: none;

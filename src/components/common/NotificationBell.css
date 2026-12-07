@@ -186,7 +186,7 @@
 }
 
 .notif-item--new:hover {
-  background: #D9E0EE;
+  background: var(--color-border);
 }
 
 .notif-item-icon {

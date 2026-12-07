@@ -210,7 +210,7 @@ const EventsTab = ({ eventsState, now }) => {
 
   if (loading) {
     return (
-      <div className="loading-message">
+      <div className="state-message state-message--loading">
         <p>{t("communityPage.events.loading")}</p>
       </div>
     );
@@ -218,7 +218,7 @@ const EventsTab = ({ eventsState, now }) => {
 
   if (error) {
     return (
-      <div className="error-message">
+      <div className="state-message state-message--error">
         <p>{t("communityPage.events.loadError")}</p>
       </div>
     );

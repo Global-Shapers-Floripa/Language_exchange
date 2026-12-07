@@ -343,8 +343,8 @@
 .session-card-v2-languages .lang-badge {
   flex-shrink: 0;
   white-space: nowrap;
-  background-color: var(--tag-speaks-bg);
-  color: var(--tag-speaks-text);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-size: 0.68rem;
@@ -385,14 +385,14 @@
   border: none;
   border-radius: 20px;
   background: transparent;
-  color: #e11d48;
+  color: #E11D48;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .session-card-v2-reaction:hover {
-  background-color: #fff1f2;
+  background-color: #FBE7E5;
 }
 
 @media (max-width: 480px) {

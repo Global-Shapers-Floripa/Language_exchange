@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../services/supabaseClient";
-import { Send, Video, Activity, TrendingDown } from "lucide-react";
+import { Send, Video, Activity, TrendingDown, X } from "lucide-react";
 
 // =========================
 // ABA "FUNIL" DO ADMIN
@@ -178,7 +178,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
       <div className="admin-funnel">
         <div className="admin-funnel-card">
           {periodFilter}
-          <div className="loading-message">
+          <div className="state-message state-message--loading">
             <p>{t("adminPage.funnel.loading")}</p>
           </div>
         </div>
@@ -288,7 +288,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
         <div className="card card--stat stat-card list-card">
           <div className="card-top">
             <h3>{t("adminPage.funnel.requests.title")}</h3>
-            <Send size={20} color="#64748b" />
+            <Send size={20} className="admin-card-icon" aria-hidden="true" />
           </div>
           <ul>
             {[
@@ -318,7 +318,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
         <div className="card card--stat stat-card list-card">
           <div className="card-top">
             <h3>{t("adminPage.funnel.calls.title")}</h3>
-            <Video size={20} color="#64748b" />
+            <Video size={20} className="admin-card-icon" aria-hidden="true" />
           </div>
           <ul>
             {[
@@ -360,7 +360,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
         <div className="card card--stat stat-card list-card">
           <div className="card-top">
             <h3>{t("adminPage.funnel.activity.title")}</h3>
-            <Activity size={20} color="#64748b" />
+            <Activity size={20} className="admin-card-icon" aria-hidden="true" />
           </div>
           <ul>
             <li>
@@ -402,9 +402,9 @@ const AdminFunnel = ({ users, onOpenUser }) => {
 
       {/* MODAL: quem parou nesta etapa */}
       {peopleStep && (
-        <div className="admin-modal-overlay" onClick={closePeople}>
+        <div className="le-modal-overlay" onClick={closePeople}>
           <div
-            className="admin-modal-content admin-funnel-people-modal"
+            className="le-modal admin-funnel-people-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-funnel-people-title"
@@ -412,16 +412,18 @@ const AdminFunnel = ({ users, onOpenUser }) => {
           >
             <button
               type="button"
-              className="btn btn-ghost--icon close-btn"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
               onClick={closePeople}
               aria-label={t("adminPage.funnel.close")}
             >
-              ✕
+              <X size={18} aria-hidden="true" />
             </button>
-            <h2 id="admin-funnel-people-title" className="modal-title admin-funnel-people-title">
-              {t(`adminPage.funnel.steps.${peopleStep}`)}
-            </h2>
-            <div className="modal-body">
+            <div className="le-modal__header">
+              <h2 id="admin-funnel-people-title" className="le-modal__title">
+                {t(`adminPage.funnel.steps.${peopleStep}`)}
+              </h2>
+            </div>
+            <div className="le-modal__body">
               {peopleLoading ? (
                 <p className="admin-funnel-empty">{t("adminPage.funnel.loading")}</p>
               ) : peopleError ? (
