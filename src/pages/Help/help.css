@@ -231,26 +231,6 @@
     border-color: var(--color-accent);
 }
 
-.btn-whatsapp-contact {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: #25D366;
-    color: white;
-    text-decoration: none;
-    padding: 14px 24px;
-    border-radius: 14px;
-    font-weight: 600;
-    transition: .2s;
-}
-
-.btn-whatsapp-contact:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2);
-    /* Sombra suave no hover */
-}
-
 /* =====================
    RESPONSIVO
 ===================== */

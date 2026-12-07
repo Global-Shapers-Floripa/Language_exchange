@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { User, Mail, MapPin, Lock, Link2, X } from "lucide-react";
+import "./auth-split.css";
 import "./sign-up.css";
 import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
@@ -170,7 +171,7 @@ const SignUp = () => {
   };
 
   return (
-    <div className="signup-page">
+    <div className="signup-page auth-split">
       <div className="signup-page-inner">
       <div className="login-side-photo">
         <img

@@ -95,6 +95,39 @@
   background: var(--color-accent);
 }
 
+/* Estrela de favorito ("Minhas conexões"), canto superior esquerdo da
+   foto. Não é botão do sistema (é um ícone sobre a foto), por isso tem
+   estilo próprio — tinha sido apagada junto com os botões locais no #39. */
+.explore-card-favorite {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-accent);
+  box-shadow: 0 2px 6px rgba(11, 21, 48, 0.2);
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+
+.explore-card-favorite:hover {
+  transform: scale(1.08);
+}
+
+.explore-card-favorite:focus-visible {
+  outline: 2px solid var(--color-surface);
+  outline-offset: 2px;
+}
+
 /* Terço de baixo da foto: degradê com nome e local */
 .explore-card-overlay {
   position: absolute;

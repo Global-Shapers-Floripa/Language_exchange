@@ -28,6 +28,7 @@
   --color-text-muted: #5B6475;
   --color-border: #E3E7EE;
   --color-border-strong: #C9D1DF; /* borda de input e botão secundário */
+  --color-text-on-dark: #C9D1DF;  /* texto secundário sobre o marinho */
   --color-bg: #F5F7FA;            /* fundo das telas logadas, no lugar do creme */
   --color-surface: #FFFFFF;       /* cards e modais */
 

@@ -1,0 +1,185 @@
+/* =========================
+   TELAS DE ACESSO EM DUAS COLUNAS (Login e Cadastro)
+   Visual compartilhado: lado esquerdo marinho pontilhado com a marca e as
+   imagens recortadas (P&B com contorno claro, sem opacidade), lado direito
+   laranja pontilhado com o card branco.
+
+   Tudo com escopo .auth-split (a raiz das duas telas tem essa classe), então
+   o resultado não depende da ordem em que o Vite junta login.css e
+   sign-up.css no bundle. Aqui fica só o VISUAL; altura/rolagem de cada
+   tela continuam em login.css (.login-page) e sign-up.css (.signup-page).
+========================= */
+
+/* =========================
+   LADO ESQUERDO (marca)
+========================= */
+.auth-split .login-side-photo {
+  min-width: 0;
+  position: relative;
+
+  background-color: var(--color-navy-900);
+  background-image: radial-gradient(
+    color-mix(in srgb, rgb(1, 98, 143) 30%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 20px 20px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  overflow: hidden;
+  padding: 40px 20px;
+}
+
+.auth-split .brand-wrapper {
+  z-index: 2;
+  text-align: center;
+  max-width: 90%;
+}
+
+.auth-split .logo-placeholder {
+  margin-bottom: 20px;
+}
+
+.auth-split .logo-text {
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--color-surface);
+}
+
+.auth-split .login-side-photo h1 {
+  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-top: 20px;
+  word-wrap: break-word;
+  color: var(--color-surface);
+}
+
+/* "EXCHANGE" em laranja (destaque sobre o marinho) */
+.auth-split .login-side-photo h1 span {
+  color: var(--color-accent);
+}
+
+.auth-split .login-side-photo p {
+  font-size: 1rem;
+  margin-top: 10px;
+  color: var(--color-text-on-dark);
+}
+
+/* Imagens recortadas dos cantos: o PNG já é P&B com contorno branco, então
+   nada de opacity (sobre fundo colorido ela "tingia" a imagem). */
+.auth-split .corner-decor {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 1;
+}
+
+.auth-split .corner-decor--top-left {
+  top: 24px;
+  left: -10px;
+  width: 200px;
+  height: 200px;
+  transform: rotate(65deg);
+}
+
+.auth-split .corner-decor--top-right {
+  top: 24px;
+  right: 14px;
+  width: 150px;
+  height: 150px;
+  transform: rotate(-15deg);
+}
+
+.auth-split .corner-decor--bottom-left {
+  bottom: -10px;
+  left: 14px;
+  width: 170px;
+  height: 170px;
+  transform: scaleX(-1) rotate(-15deg);
+}
+
+.auth-split .corner-decor--bottom-right {
+  bottom: -20px;
+  right: -50px;
+  width: 230px;
+  height: 230px;
+  transform: scaleX(-1);
+}
+
+/* =========================
+   LADO DIREITO (formulário)
+========================= */
+.auth-split .login-side-form {
+  min-width: 0;
+
+  background-color: var(--color-accent);
+  background-image: radial-gradient(
+    rgb(252, 172, 98) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 20px 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  overflow-x: hidden;
+  padding: 40px 20px;
+}
+
+.auth-split .form-container {
+  width: 100%;
+  background: var(--color-surface);
+  border-radius: 24px;
+  padding: 40px 32px;
+  box-shadow: 0 5px 20px rgba(116, 43, 1, 0.35);
+}
+
+.auth-split .form-container h2 {
+  font-family: var(--font-title);
+  color: var(--color-navy-900);
+  margin-bottom: 8px;
+}
+
+/* =========================
+   RESPONSIVO (só marca e imagens de canto; alturas, paddings e larguras de
+   cada tela ficam em login.css / sign-up.css com seletor
+   .login-page.auth-split / .signup-page.auth-split, mais específico que
+   os daqui, então também não dependem da ordem do bundle)
+========================= */
+@media (max-width: 768px) {
+  .auth-split .brand-wrapper {
+    max-width: 100%;
+  }
+
+  .auth-split .corner-decor {
+    width: 80px;
+    height: 80px;
+  }
+
+  .auth-split .corner-decor--top-left {
+    top: 12px;
+    left: -6px;
+  }
+
+  .auth-split .corner-decor--top-right {
+    top: 12px;
+    right: 0;
+  }
+
+  .auth-split .corner-decor--bottom-left {
+    left: 8px;
+  }
+
+  .auth-split .corner-decor--bottom-right {
+    right: -20px;
+    bottom: -5px;
+  }
+}
