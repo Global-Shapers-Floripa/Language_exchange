@@ -111,19 +111,34 @@
   z-index: 2;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-primary);
+  /* Vidro fosco sobre a foto */
+  background: rgba(11, 21, 48, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(11, 21, 48, 0.2);
 }
 
-/* "100% Match": o único selo laranja (texto marinho, nunca branco) —
-   igual ao card de pessoa */
+/* "100% Match": mesmo vidro, com borda laranja e um pontinho laranja
+   antes do texto */
 .pm-match--full {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid var(--color-accent);
+}
+
+.pm-match--full::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
   background: var(--color-accent);
-  color: var(--color-on-accent);
 }
 
 .pm-identity {

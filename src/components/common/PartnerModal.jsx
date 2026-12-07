@@ -752,7 +752,7 @@ const PartnerModal = ({
           {!hideMessageButton && (
             <button
               type="button"
-              className="btn btn-accent pm-btn"
+              className="btn btn-connected pm-btn"
               onClick={() => {
                 onClose();
                 navigate(`/messages/${partner.id}`);

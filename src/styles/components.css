@@ -28,6 +28,7 @@
    do botão com opacidade, que no marinho virava um cinza-azulado) */
 .btn-primary:disabled,
 .btn-accent:disabled,
+.btn-connected:disabled,
 .btn-danger--solid:disabled {
   opacity: 1;
   background-color: var(--color-border);
@@ -119,7 +120,7 @@
   outline-offset: 2px;
 }
 
-/* Exceção 1 — destaque laranja: "Praticar juntos"/"Conversar" no card de
+/* Exceção 1 — destaque laranja: "Praticar juntos" no card de
    pessoa e chamadas especiais. Texto marinho, nunca branco. */
 .btn-accent {
   background-color: var(--color-accent);
@@ -129,6 +130,19 @@
 
 .btn-accent:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+}
+
+/* Exceção 1b — verde: "Conversar" de pessoa que já é conexão (card de
+   pessoa e PartnerModal), para diferenciar conexões numa lista grande.
+   A lista compacta "Bora marcar?" do Início continua .btn-secondary. */
+.btn-connected {
+  background-color: var(--color-success);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-connected:hover:not(:disabled) {
+  background-color: #17633F;
 }
 
 /* Exceção 2 — perigo. Contorno no uso comum... */
