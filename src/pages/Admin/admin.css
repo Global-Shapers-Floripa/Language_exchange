@@ -648,6 +648,7 @@
    .input global usa padding/font-size maiores, que deixavam essa barra
    visivelmente mais alta e cortavam o placeholder. */
 .search-input {
+  min-height: 0; /* sem a altura mínima de 44px do .input global */
   padding: 8px 14px 8px 36px;
   border-radius: 50px;
   font-size: 0.8rem;

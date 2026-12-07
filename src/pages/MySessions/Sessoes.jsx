@@ -648,7 +648,7 @@ const MySessions = () => {
 
       {deleteErrorMessage && (
         <div className="info-modal-overlay">
-          <div className="info-modal-box dotted-texture">
+          <div className="info-modal-box">
             <h3>{t("sessions.deleteError.title")}</h3>
             <p>{deleteErrorMessage}</p>
             <button onClick={() => setDeleteErrorMessage(null)}>

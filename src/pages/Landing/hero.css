@@ -40,7 +40,7 @@
 .logo-text-header {
   font-size: 1rem;
   font-weight: 900;
-  color: var(--dark-navy);
+  color: var(--landing-navy);
   letter-spacing: -0.5px;
   line-height: 1;
 }
@@ -60,7 +60,7 @@
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 0.95rem;
   font-weight: 500;
-  color: var(--dark-navy);
+  color: var(--landing-navy);
   text-decoration: none;
   transition: color 0.3s;
 }
@@ -74,13 +74,13 @@
    ========================================= */
 .site-cta-header {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
+  color: var(--landing-navy, #0B0829);
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-weight: 700;
   border: none;
   cursor: pointer;
   border-radius: 10px;
-  box-shadow: 4px 4px 0px var(--dark-navy, #0B1530);
+  box-shadow: 4px 4px 0px var(--landing-navy, #0B0829);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
   white-space: nowrap;
   transition: 0.3s;
@@ -89,7 +89,7 @@
 
 .site-cta-banner-1 {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
+  color: var(--landing-navy, #0B0829);
   font-family: var(--font-body, 'Poppins', sans-serif);
   font-weight: 700;
   border: none;
@@ -97,7 +97,7 @@
   border-radius: 10px;
   /* Borda levemente arredondada (estilo card) */
   /* Sombra sólida laranja */
-  box-shadow: 4px 4px 0px var(--blue-secondary);
+  box-shadow: 4px 4px 0px var(--landing-blue-secondary);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
   white-space: nowrap;
   transition: 0.3s;
@@ -154,7 +154,7 @@
 .site-hamburger span {
   width: 28px;
   height: 3px;
-  background: var(--dark-navy, #0B1530);
+  background: var(--landing-navy, #0B0829);
   /* Hambúrguer branco */
   border-radius: 999px;
   transition: 0.3s;
@@ -168,7 +168,7 @@
   width: 100%;
 
 
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--landing-navy, #0B0829);
   background-image: radial-gradient(rgba(156, 176, 225, 0.15) 2px, transparent 2px);
   background-size: 30px 30px;
 
@@ -333,7 +333,7 @@
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  border: 6px solid var(--dark-navy, #0B1530);
+  border: 6px solid var(--landing-navy, #0B0829);
   object-fit: cover;
   background-color: #ffffff;
   z-index: 3;
@@ -431,7 +431,7 @@
 
   .site-hamburger {
     display: flex;
-    color: var(--dark-navy, #0B1530);
+    color: var(--landing-navy, #0B0829);
   }
 
   .site-nav-links {

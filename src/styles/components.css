@@ -15,7 +15,6 @@
   font-family: var(--font-body);
   font-weight: 500;
   font-size: 14px;
-  line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
@@ -23,6 +22,17 @@
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Botões cheios desativados: tom apagado neutro do sistema (em vez da cor
+   do botão com opacidade, que no marinho virava um cinza-azulado) */
+.btn-primary:disabled,
+.btn-accent:disabled,
+.btn-danger--solid:disabled {
+  opacity: 1;
+  background-color: var(--color-border);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
 }
 
 /* Primário: marinho */
@@ -46,11 +56,21 @@
   background-color: var(--color-primary-soft);
 }
 
-/* Texto: sem fundo e sem borda */
+/* Texto: sem fundo e sem borda. Sem altura mínima nem padding lateral
+   (fica do tamanho do texto, como um link); para um botão de texto com
+   área de toque de 44px, some .btn-ghost--lg. */
 .btn-ghost {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
   background: none;
-  border-color: transparent;
   color: var(--color-primary);
+}
+
+.btn-ghost--lg {
+  min-height: 44px;
+  padding: 0 18px;
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -161,7 +181,7 @@
 ========================= */
 .input {
   width: 100%;
-  height: 44px;
+  min-height: 44px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   padding: 0 14px;
@@ -183,8 +203,6 @@ select.input {
 }
 
 textarea.input {
-  height: auto;
-  min-height: 44px;
   padding: 10px 14px;
   line-height: 1.5;
   resize: vertical;
@@ -193,7 +211,7 @@ textarea.input {
 /* Quando o input está dentro de um wrapper com ícone, o wrapper
    assume a borda/padding/foco e o input fica "nu" por dentro */
 .input-wrapper .input {
-  height: auto;
+  min-height: 0;
   border: none;
   padding: 0;
   box-shadow: none;

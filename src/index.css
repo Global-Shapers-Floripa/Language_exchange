@@ -51,6 +51,17 @@
   --shadow-float: 0 20px 50px rgba(11, 21, 48, 0.25); /* só modal, menu, notificação */
 
   /* =========================
+     LANDING — valores antigos, congelados de propósito
+     A landing não entra no design system: ela usa só estas variáveis
+     no lugar das antigas reapontadas abaixo, para não mudar nada.
+  ========================= */
+  --landing-navy: #0B0829;
+  --landing-blue-primary: #0A3251;
+  --landing-blue-secondary: #2C6E9D;
+  --landing-text-gray: #333333;
+  --landing-bg-light: #F8F9FA;
+
+  /* =========================
      VARIÁVEIS ANTIGAS (reapontadas para o design system)
   ========================= */
   /* Paleta de marca */
@@ -105,6 +116,23 @@ html {
 }
 
 
+/* Cores da barra de rolagem em variáveis, para a landing manter as antigas
+   (html:has(.landing-page) abaixo). As variáveis herdam do <html>, então
+   valem também para a barra da própria página. */
+:root {
+  --scrollbar-track: var(--color-border);
+  --scrollbar-thumb: var(--dark-navy);
+  --scrollbar-thumb-hover: var(--color-primary-hover);
+  --scrollbar-thumb-mobile: var(--color-primary);
+}
+
+html:has(.landing-page) {
+  --scrollbar-track: #f1f1f1;
+  --scrollbar-thumb: var(--landing-navy);
+  --scrollbar-thumb-hover: #134b9e;
+  --scrollbar-thumb-mobile: rgb(32, 79, 150);
+}
+
 /* 1. Define a largura da barra */
 ::-webkit-scrollbar {
   width: 10px; /* Barra vertical */
@@ -113,20 +141,20 @@ html {
 
 /* 2. O fundo da barra (a trilha) */
 ::-webkit-scrollbar-track {
-  background: var(--color-border);
+  background: var(--scrollbar-track);
   border-radius: 10px;
 }
 
 /* 3. A parte que se move (o "polegar") */
 ::-webkit-scrollbar-thumb {
-  background: var(--dark-navy); /* Usando sua variável de azul */
+  background: var(--scrollbar-thumb);
   border-radius: 10px;
-  border: 2px solid var(--color-border); /* Cria um espaçamento sutil em volta */
+  border: 2px solid var(--scrollbar-track); /* Cria um espaçamento sutil em volta */
 }
 
 /* 4. Efeito ao passar o mouse na barra */
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary-hover);
+  background: var(--scrollbar-thumb-hover);
 }
 
 a {
@@ -147,7 +175,7 @@ a {
 
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
+  background: var(--scrollbar-thumb-mobile);
   border:none; /* Cria um espaçamento sutil em volta */
 }
 

@@ -262,7 +262,7 @@ const Login = () => {
 
       {resetEmailModalOpen && (
         <div className="info-modal-overlay">
-          <div className="info-modal-box dotted-texture">
+          <div className="info-modal-box">
             <h3>{t("login.resetEmailModal.title")}</h3>
             <p>
               {t("login.resetEmailModal.text")}

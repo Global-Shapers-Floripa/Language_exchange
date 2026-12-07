@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { User, Mail, MapPin, Lock, Link2 } from "lucide-react";
+import { User, Mail, MapPin, Lock, Link2, X } from "lucide-react";
 import "./sign-up.css";
 import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
@@ -388,7 +388,17 @@ const SignUp = () => {
       {isTermsOpen && (
         <div className="terms-modal-overlay">
           <div className="terms-modal">
-            <h3>{t("signup.termsModal.title")}</h3>
+            <div className="terms-modal-header">
+              <h3>{t("signup.termsModal.title")}</h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-ghost--icon"
+                onClick={() => setIsTermsOpen(false)}
+                aria-label={t("signup.termsModal.close")}
+              >
+                <X size={20} />
+              </button>
+            </div>
 
             <div className="terms-content">
               {/* Termos de Uso: carregados de
@@ -396,7 +406,7 @@ const SignUp = () => {
                   ver TermsOfUseContent.jsx. */}
               <TermsOfUseContent />
 
-              <hr style={{ margin: "20px 0", borderTop: "1px solid #ddd" }} />
+              <hr style={{ margin: "20px 0", borderTop: "1px solid var(--color-border)" }} />
 
               {/* Política de Privacidade: texto legal final (LGPD), carregado
                   de src/legal/privacy-policy.{lang}.md conforme o idioma
@@ -406,7 +416,8 @@ const SignUp = () => {
             </div>
 
             <button
-              className="close-terms-btn"
+              type="button"
+              className="btn btn-primary close-terms-btn"
               onClick={() => setIsTermsOpen(false)}
             >
               {t("signup.termsModal.close")}
@@ -417,7 +428,7 @@ const SignUp = () => {
 
       {successModalOpen && (
         <div className="info-modal-overlay">
-          <div className="info-modal-box dotted-texture">
+          <div className="info-modal-box">
             <h3>{t("signup.successModal.title")}</h3>
             <p>
               {t("signup.successModal.text")}
@@ -429,7 +440,7 @@ const SignUp = () => {
 
       {confirmEmailFor && (
         <div className="info-modal-overlay">
-          <div className="info-modal-box dotted-texture">
+          <div className="info-modal-box">
             <h3>{t("signup.checkEmail.title")}</h3>
             <p className="check-email-text">{t("signup.checkEmail.sentTo")}</p>
             <p className="check-email-address">

@@ -2,7 +2,7 @@
    WRAPPER DO FOOTER (Fundo e Pontinhos)
    ========================================= */
 .site-footer {
-  background-color: var(--dark-navy, #0B1530);
+  background-color: var(--landing-navy, #0B0829);
   /* Padrão de pontinhos igual ao FAQ/Hero */
   background-image: radial-gradient(rgba(156, 176, 225, 0.15) 2px, transparent 2px);
   background-size: 30px 30px;
@@ -74,7 +74,7 @@
 
 .site-social-icons a:hover {
   background-color: var(--brand-orange, #FF8400);
-  color: var(--dark-navy, #0B1530);
+  color: var(--landing-navy, #0B0829);
   transform: translateY(-3px);
 }
 

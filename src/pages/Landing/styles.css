@@ -13,7 +13,7 @@ html {
 
 body {
   font-family: var(--font-body);
-  color: var(--text-gray);
+  color: var(--landing-text-gray);
   background-color: var(--bg-cream);
   line-height: 1.6;
 }
@@ -60,7 +60,7 @@ body {
 
 .btn-white {
   background-color: white;
-  color: var(--blue-primary);
+  color: var(--landing-blue-primary);
   padding: 12px 24px;
   border: none;
   font-weight: bold;
@@ -69,13 +69,13 @@ body {
 
 
 .steps-section {
-  background-color: var(--bg-light); /* Fundo cinza claro */
+  background-color: var(--landing-bg-light); /* Fundo cinza claro */
   padding: 80px 8%;
   text-align: center;
 }
 
 .steps-section h2 {
-  color: var(--blue-primary);
+  color: var(--landing-blue-primary);
   font-size: 2.2rem;
   margin-bottom: 15px;
 }
@@ -108,7 +108,7 @@ body {
 }
 
 .step-number {
-  background-color: var(--blue-secondary);
+  background-color: var(--landing-blue-secondary);
   color: white;
   width: 30px;
   height: 30px;
@@ -120,7 +120,7 @@ body {
 }
 
 .icon-container {
-  background-color: var(--blue-primary);
+  background-color: var(--landing-blue-primary);
   padding: 10px;
   border-radius: 8px;
 }
@@ -129,6 +129,6 @@ h1, h2, h3, h4, h5, h6, .title, .headline {
   font-family: var(--font-title);
   font-weight: 700; /* Garante o negrito */
   text-transform: uppercase; /* Garante a caixa alta (all caps) */
-  color: var(--dark-navy);
+  color: var(--landing-navy);
   letter-spacing: 0.05em; /* Pequeno espaçamento entre letras */
 }
