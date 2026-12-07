@@ -1,59 +1,12 @@
 /* =========================
 MODAL "LINK DA CALL" (CallLinkModal)
+A casca (fundo, raio, X, título, rodapé) vem de .le-modal em
+src/styles/components.css; aqui só o conteúdo.
 ========================= */
+
+/* Acima do Swal (10000): o modal pode abrir por cima de outro modal */
 .call-link-modal-overlay {
-  position: fixed;
-  inset: 0;
   z-index: 10050;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.55);
-}
-
-.call-link-modal {
-  width: 100%;
-  max-width: 440px;
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px;
-  border-radius: 18px;
-  background: #fff;
-  color: var(--dark-navy, #0B1530);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-  box-sizing: border-box;
-}
-
-.call-link-modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.call-link-modal-header h2 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: normal;
-  text-transform: none;
-  color: #0b2a45;
-  overflow-wrap: anywhere;
-}
-
-.call-link-modal-close {
-  flex-shrink: 0;
-  display: inline-flex;
-  padding: 4px;
-  border: none;
-  background: none;
-  color: #64748b;
-  cursor: pointer;
 }
 
 .call-link-modal-steps {
@@ -62,8 +15,9 @@ MODAL "LINK DA CALL" (CallLinkModal)
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.88rem;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
 }
 
 .call-link-modal-shortcuts {
@@ -72,37 +26,15 @@ MODAL "LINK DA CALL" (CallLinkModal)
   gap: 8px;
 }
 
-.call-link-modal-shortcuts .btn,
-.call-link-modal-actions .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 0.82rem;
+.call-link-modal-shortcuts .btn {
   text-decoration: none;
 }
 
 .call-link-modal-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.82rem;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--dark-navy) 75%, transparent);
-}
-
-.call-link-modal-field .input {
-  font-size: 0.9rem;
-}
-
-.call-link-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.call-link-modal-actions .btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  color: var(--color-text);
 }

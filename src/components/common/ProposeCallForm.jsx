@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Trash2, Video, ExternalLink } from "lucide-react";
-import Swal from "sweetalert2";
+import { Plus, Trash2, Video, ExternalLink, X } from "lucide-react";
+import { fireAlert } from "../../utils/alerts";
 import { supabase } from "../../services/supabaseClient";
 import { getLanguageCodeByName } from "../../constants/languages";
 import { parseLanguageString } from "../../utils/languageLevel";
@@ -60,7 +60,9 @@ const getCallLanguageOptions = (myProfile, partner) => {
 // confere conexão aceita, aprovação e horários no futuro no banco.
 // onViewCalls: botão "Ver em Sessões" da mensagem de sucesso — quem navega
 // é o PartnerModal, porque este formulário já se fechou nesse momento.
-const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, onViewCalls }) => {
+// asModal: no chat o formulário é o próprio modal (casca .le-modal: título à
+// esquerda, X, rodapé com linha). No PartnerModal ele fica inline.
+const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, onViewCalls, asModal = false }) => {
   const { t, i18n } = useTranslation("partners");
   const { t: tc } = useTranslation("constants");
 
@@ -75,6 +77,8 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
   const [meetingLink, setMeetingLink] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const timeZoneText = t("calls.timezone", { tz: timeZoneLabel(getBrowserTimeZone(), i18n.language) });
 
   // =========================
   // HANDLERS DOS CAMPOS
@@ -158,14 +162,13 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
 
       notifyCallInvite(created[0].id, "invite");
 
-      // titleText (e não title): o nome vem do perfil, e "title" vira HTML no Swal
-      Swal.fire({
-        titleText: t("calls.sent", { name: firstName(partner.full_name) }),
+      // fireAlert manda o título como texto puro (o nome vem do perfil).
+      // "Ver em Sessões" é o botão secundário (à esquerda), OK é a ação.
+      fireAlert({
+        title: t("calls.sent", { name: firstName(partner.full_name) }),
         icon: "success",
-        confirmButtonColor: "#0B0829",
         showDenyButton: Boolean(onViewCalls),
         denyButtonText: t("calls.viewInSessions"),
-        denyButtonColor: "#FF8400",
       }).then((result) => {
         if (result.isDenied) onViewCalls?.();
         // Convite para ativar notificações ("quer ser avisado quando responderem?")
@@ -183,134 +186,167 @@ const ProposeCallForm = ({ partner, currentUser, myProfile, onSent, onCancel, on
   };
 
   return (
-    <form className="propose-call-form" onSubmit={handleSubmit}>
-      <h4>{t("calls.formTitle")}</h4>
-      <p className="propose-call-tz">{t("calls.timezone", { tz: timeZoneLabel(getBrowserTimeZone(), i18n.language) })}</p>
-
-      {/* ========================= */}
-      {/* HORÁRIOS (1 a 3) */}
-      {/* ========================= */}
-      <div className="propose-call-times">
-        {times.map((value, index) => (
-          <div key={index} className="propose-call-time-row">
-            <label>
-              <span>{t("calls.option", { n: index + 1 })}</span>
-              <input
-                className="input"
-                type="datetime-local"
-                min={nowAsDateTimeLocal(MIN_LEAD_MINUTES)}
-                value={value}
-                onChange={(e) => updateTime(index, e.target.value)}
-                required={index === 0}
-              />
-            </label>
-            {times.length > 1 && (
-              <button
-                type="button"
-                className="propose-call-icon-btn"
-                onClick={() => removeTime(index)}
-                aria-label={t("calls.removeOption")}
-                title={t("calls.removeOption")}
-              >
-                <Trash2 size={16} />
-              </button>
-            )}
+    <form
+      className={asModal ? "le-modal propose-call-form--modal" : "propose-call-form"}
+      onSubmit={handleSubmit}
+      {...(asModal && {
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "propose-call-title",
+        onClick: (e) => e.stopPropagation(),
+      })}
+    >
+      {asModal ? (
+        <>
+          <div className="le-modal__header">
+            <h2 id="propose-call-title" className="le-modal__title">{t("calls.formTitle")}</h2>
+            <p className="le-modal__subtitle propose-call-tz">{timeZoneText}</p>
           </div>
-        ))}
-        {times.length < MAX_OPTIONS && (
-          <button type="button" className="propose-call-link-btn" onClick={addTime}>
-            <Plus size={16} />
-            {t("calls.addOption")}
+          <button
+            type="button"
+            className="btn btn-ghost btn-ghost--icon le-modal__close"
+            onClick={onCancel}
+            disabled={loading}
+            aria-label={t("calls.closeForm")}
+          >
+            <X size={20} />
           </button>
-        )}
-      </div>
+        </>
+      ) : (
+        <>
+          <h4>{t("calls.formTitle")}</h4>
+          <p className="propose-call-tz">{timeZoneText}</p>
+        </>
+      )}
 
-      {/* ========================= */}
-      {/* DURAÇÃO */}
-      {/* ========================= */}
-      <fieldset className="propose-call-fieldset">
-        <legend>{t("calls.duration")}</legend>
-        <div className="propose-call-chips">
-          {DURATION_OPTIONS.map((minutes) => (
-            <label
-              key={minutes}
-              className={`propose-call-chip ${duration === minutes ? "is-selected" : ""}`}
-            >
-              <input
-                type="radio"
-                name="call-duration"
-                value={minutes}
-                checked={duration === minutes}
-                onChange={() => setDuration(minutes)}
-              />
-              {t("calls.minutes", { count: minutes })}
-            </label>
+      {/* Inline, .propose-call-body é display: contents (o layout continua o do form) */}
+      <div className={asModal ? "le-modal__body" : "propose-call-body"}>
+
+        {/* ========================= */}
+        {/* HORÁRIOS (1 a 3) */}
+        {/* ========================= */}
+        <div className="propose-call-times">
+          {times.map((value, index) => (
+            <div key={index} className="propose-call-time-row">
+              <label>
+                <span>{t("calls.option", { n: index + 1 })}</span>
+                <input
+                  className="input"
+                  type="datetime-local"
+                  min={nowAsDateTimeLocal(MIN_LEAD_MINUTES)}
+                  value={value}
+                  onChange={(e) => updateTime(index, e.target.value)}
+                  required={index === 0}
+                />
+              </label>
+              {times.length > 1 && (
+                <button
+                  type="button"
+                  className="propose-call-icon-btn"
+                  onClick={() => removeTime(index)}
+                  aria-label={t("calls.removeOption")}
+                  title={t("calls.removeOption")}
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
+            </div>
           ))}
+          {times.length < MAX_OPTIONS && (
+            <button type="button" className="propose-call-link-btn" onClick={addTime}>
+              <Plus size={16} />
+              {t("calls.addOption")}
+            </button>
+          )}
         </div>
-      </fieldset>
 
-      {/* ========================= */}
-      {/* IDIOMAS */}
-      {/* ========================= */}
-      {languageChoices.options.length > 0 && (
+        {/* ========================= */}
+        {/* DURAÇÃO */}
+        {/* ========================= */}
         <fieldset className="propose-call-fieldset">
-          <legend>{t("calls.languages")}</legend>
+          <legend>{t("calls.duration")}</legend>
           <div className="propose-call-chips">
-            {languageChoices.options.map((code) => (
+            {DURATION_OPTIONS.map((minutes) => (
               <label
-                key={code}
-                className={`propose-call-chip ${languages.includes(code) ? "is-selected" : ""}`}
+                key={minutes}
+                className={`propose-call-chip ${duration === minutes ? "is-selected" : ""}`}
               >
                 <input
-                  type="checkbox"
-                  checked={languages.includes(code)}
-                  onChange={() => toggleLanguage(code)}
+                  type="radio"
+                  name="call-duration"
+                  value={minutes}
+                  checked={duration === minutes}
+                  onChange={() => setDuration(minutes)}
                 />
-                {tc(`languages.${code}`)}
+                {t("calls.minutes", { count: minutes })}
               </label>
             ))}
           </div>
         </fieldset>
-      )}
 
-      {/* ========================= */}
-      {/* LINK (opcional) */}
-      {/* ========================= */}
-      <label className="propose-call-link-field">
-        <span>{t("calls.link")}</span>
-        <input
-          className="input"
-          type="url"
-          inputMode="url"
-          placeholder="https://meet.google.com/..."
-          maxLength={MEETING_LINK_MAX_LENGTH}
-          value={meetingLink}
-          onChange={(e) => setMeetingLink(e.target.value)}
-        />
-      </label>
-      <div className="propose-call-link-shortcuts">
-        <button
-          type="button"
-          className="propose-call-link-btn"
-          onClick={() => setMeetingLink(generateJitsiLink())}
-        >
-          <Video size={16} />
-          {t("calls.generateJitsi")}
-        </button>
-        <button type="button" className="propose-call-link-btn" onClick={handleOpenMeet}>
-          <ExternalLink size={16} />
-          {t("calls.openMeet")}
-        </button>
+        {/* ========================= */}
+        {/* IDIOMAS */}
+        {/* ========================= */}
+        {languageChoices.options.length > 0 && (
+          <fieldset className="propose-call-fieldset">
+            <legend>{t("calls.languages")}</legend>
+            <div className="propose-call-chips">
+              {languageChoices.options.map((code) => (
+                <label
+                  key={code}
+                  className={`propose-call-chip ${languages.includes(code) ? "is-selected" : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={languages.includes(code)}
+                    onChange={() => toggleLanguage(code)}
+                  />
+                  {tc(`languages.${code}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {/* ========================= */}
+        {/* LINK (opcional) */}
+        {/* ========================= */}
+        <label className="propose-call-link-field">
+          <span>{t("calls.link")}</span>
+          <input
+            className="input"
+            type="url"
+            inputMode="url"
+            placeholder="https://meet.google.com/..."
+            maxLength={MEETING_LINK_MAX_LENGTH}
+            value={meetingLink}
+            onChange={(e) => setMeetingLink(e.target.value)}
+          />
+        </label>
+        <div className="propose-call-link-shortcuts">
+          <button
+            type="button"
+            className="propose-call-link-btn"
+            onClick={() => setMeetingLink(generateJitsiLink())}
+          >
+            <Video size={16} />
+            {t("calls.generateJitsi")}
+          </button>
+          <button type="button" className="propose-call-link-btn" onClick={handleOpenMeet}>
+            <ExternalLink size={16} />
+            {t("calls.openMeet")}
+          </button>
+        </div>
+        <p className="propose-call-hint">{t("calls.meetHint")}</p>
+
+        {error && <p className="propose-call-error">{error}</p>}
       </div>
-      <p className="propose-call-hint">{t("calls.meetHint")}</p>
 
-      {error && <p className="propose-call-error">{error}</p>}
-
-      <div className="propose-call-actions">
+      <div className={asModal ? "le-modal__footer" : "propose-call-actions"}>
         <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={loading}>
           {t("calls.closeForm")}
         </button>
-        <button type="submit" className="btn propose-call-submit" disabled={loading}>
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? t("calls.sending") : t("calls.send")}
         </button>
       </div>

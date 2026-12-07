@@ -231,6 +231,187 @@ textarea.input {
 }
 
 /* =========================
+   MODAL DE FORMULÁRIO (casca única dos modais próprios em JSX)
+   Mesmo branco, raio e X dos alertas do Swal (src/styles/alerts.css),
+   mas com título à esquerda e rodapé com os botões à direita.
+   Estrutura:
+     .le-modal-overlay
+       .le-modal (role="dialog")
+         .le-modal__header > h2.le-modal__title (+ p.le-modal__subtitle)
+         button.btn.btn-ghost.btn-ghost--icon.le-modal__close (aria-label)
+         .le-modal__body
+         .le-modal__footer (secundário à esquerda, primário à direita)
+   O z-index padrão pode ser trocado pela classe própria de cada modal.
+========================= */
+.le-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 21, 48, 0.55);
+}
+
+.le-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 32px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  text-align: left;
+  animation: le-modal-pop 0.3s ease;
+}
+
+/* Mesma entrada curta de "pop" dos alertas */
+@keyframes le-modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .le-modal {
+    animation: none;
+  }
+}
+
+/* Espaço à direita para o X não encostar no título */
+.le-modal__header {
+  padding-right: 44px;
+}
+
+.le-modal__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--title-letter-spacing, 2px);
+  text-transform: none;
+  color: var(--color-navy-900);
+  overflow-wrap: anywhere;
+}
+
+.le-modal__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.le-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.le-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.le-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Variante de confirmação (ConfirmModal): ícone animado, título e texto
+   centralizados, botões centralizados — mesmo desenho do Swal */
+.le-modal--confirm {
+  max-width: 440px;
+  padding: 32px;
+  text-align: center;
+}
+
+.le-modal--confirm .le-modal__header {
+  padding: 0 24px;
+}
+
+.le-modal--confirm .le-modal__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.le-modal--confirm .le-modal__footer {
+  justify-content: center;
+  padding-top: 8px;
+  border-top: none;
+}
+
+/* Ícone de aviso: reaproveita as classes/animações do SweetAlert2
+   (swal2-icon swal2-warning swal2-icon-show) */
+.le-modal .swal2-icon {
+  display: flex;
+  margin: 4px auto 0;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Pergunta (confirmação comum): mesmo azul dos alertas "question" */
+.le-modal .swal2-icon.swal2-question {
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-hover);
+}
+
+/* Celular: tela cheia, com rolagem interna e o rodapé no fim */
+@media (max-width: 600px) {
+  .le-modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .le-modal {
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    padding: 24px 20px;
+    border-radius: 0;
+  }
+
+  .le-modal__footer {
+    margin-top: auto;
+  }
+
+  /* A confirmação continua como caixa (é curta) */
+  .le-modal-overlay:has(.le-modal--confirm) {
+    padding: 16px;
+    align-items: center;
+  }
+
+  .le-modal--confirm {
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    border-radius: var(--radius-lg);
+  }
+
+  .le-modal--confirm .le-modal__footer {
+    margin-top: 0;
+  }
+}
+
+/* =========================
    MODAL DE INFORMAÇÃO
 ========================= */
 /* Overlay + card usados em confirmações simples (ex: sucesso de cadastro,

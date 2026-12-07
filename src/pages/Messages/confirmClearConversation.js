@@ -1,4 +1,4 @@
-import Swal from "sweetalert2";
+import { confirmDanger, notifyError } from "../../utils/alerts";
 import { clearConversation } from "../../hooks/useChatSummary";
 
 // Confirmação + "Apagar conversa" (cabeçalho da conversa e lista). O nome
@@ -6,19 +6,16 @@ import { clearConversation } from "../../hooks/useChatSummary";
 // Devolve true se a conversa foi apagada.
 export const confirmClearConversation = async (partnerId, partnerName, t) => {
   const name = (partnerName || "").trim() || t("otherPerson");
-  const result = await Swal.fire({
+  const result = await confirmDanger({
     text: t("clearConfirm", { name }),
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: t("clearYes"),
-    cancelButtonText: t("clearCancel"),
-    confirmButtonColor: "#d33",
+    confirmText: t("clearYes"),
+    cancelText: t("clearCancel"),
   });
   if (!result.isConfirmed) return false;
 
   const ok = await clearConversation(partnerId);
   if (!ok) {
-    Swal.fire({ text: t("clearError"), icon: "error", confirmButtonColor: "#0B0829" });
+    notifyError(undefined, t("clearError"));
   }
   return ok;
 };

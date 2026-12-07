@@ -10,7 +10,7 @@ import PersonAvatar from "./PersonAvatar";
 import ConnectionRequestForm from "./ConnectionRequestForm";
 import FirstCallGuide from "./FirstCallGuide";
 import ProposeCallForm from "./ProposeCallForm";
-import Swal from "sweetalert2";
+import { fireAlert, confirmDanger, notifySuccess, notifyError, notifyInfo, notifyWarning } from "../../utils/alerts";
 import { requestPushInvite } from "../../utils/push";
 import { requestNotificationsRefresh } from "../../utils/notificationEvents";
 import { acceptConnectionRequest, notifyConnectionAccepted } from "../../utils/connectionRequests";
@@ -332,12 +332,8 @@ const PartnerModal = ({
           setCanRequest(false);
           setRequestFormPartnerId(null);
         }
-        Swal.fire({
-          title: tp("modal.swal.notSentTitle"),
-          text: tp(key),
-          icon: error.code === "CR429" ? "info" : "warning",
-          confirmButtonColor: "#0A3251",
-        });
+        const notify = error.code === "CR429" ? notifyInfo : notifyWarning;
+        notify(tp("modal.swal.notSentTitle"), tp(key));
         return;
       }
 
@@ -352,12 +348,10 @@ const PartnerModal = ({
 
       if (data.mutual) {
         notifyConnectionAccepted(row.id, true);
-        Swal.fire({
-          title: tp("modal.swal.mutualMatchTitle"),
-          text: tp("modal.swal.mutualMatchText", { name: partner.full_name }),
-          icon: "success",
-          confirmButtonColor: "#0A3251",
-        }).then(requestPushInvite);
+        notifySuccess(
+          tp("modal.swal.mutualMatchTitle"),
+          tp("modal.swal.mutualMatchText", { name: partner.full_name }),
+        ).then(requestPushInvite);
         return;
       }
 
@@ -378,15 +372,13 @@ const PartnerModal = ({
           }
         });
 
-      Swal.fire({
-        title: tp("modal.swal.sentTitle"),
-        text: tp("modal.swal.sentText", { name: partner.full_name }),
-        icon: "success",
-        confirmButtonColor: "#0A3251",
-      }).then(requestPushInvite);
+      notifySuccess(
+        tp("modal.swal.sentTitle"),
+        tp("modal.swal.sentText", { name: partner.full_name }),
+      ).then(requestPushInvite);
     } catch (error) {
       console.error(error);
-      Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.sendErrorText"), "error");
+      notifyError(tp("modal.swal.errorTitle"), tp("modal.swal.sendErrorText"));
     } finally {
       setIsRequesting(false);
     }
@@ -421,15 +413,13 @@ const PartnerModal = ({
       setConnectionData(null);
       onConnectionChange?.({ id: removedId, _removed: true });
 
-      Swal.fire({
-        title: tp("modal.swal.cancelledTitle"),
-        text: tp("modal.swal.cancelledText", { name: partner.full_name }),
-        icon: "success",
-        confirmButtonColor: "#0A3251",
-      });
+      notifySuccess(
+        tp("modal.swal.cancelledTitle"),
+        tp("modal.swal.cancelledText", { name: partner.full_name }),
+      );
     } catch (error) {
       console.error(error);
-      Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.cancelErrorText"), "error");
+      notifyError(tp("modal.swal.errorTitle"), tp("modal.swal.cancelErrorText"));
     } finally {
       setIsCancelling(false);
     }
@@ -448,17 +438,15 @@ const PartnerModal = ({
       setConnectionData(updated);
       onConnectionChange?.(updated);
 
-      Swal.fire({
-        title: tp("modal.swal.acceptedTitle"),
-        text: tp("modal.swal.acceptedText", { name: partner.full_name }),
-        icon: "success",
-        confirmButtonColor: "#0A3251",
-      });
+      notifySuccess(
+        tp("modal.swal.acceptedTitle"),
+        tp("modal.swal.acceptedText", { name: partner.full_name }),
+      );
 
       onClose();
     } catch (error) {
       console.error(error);
-      Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.acceptErrorText"), "error");
+      notifyError(tp("modal.swal.errorTitle"), tp("modal.swal.acceptErrorText"));
     } finally {
       setIsReviewing(false);
     }
@@ -474,8 +462,8 @@ const PartnerModal = ({
   const handleRejectRequest = async () => {
     if (!incomingRequest) return;
 
-    const choice = await Swal.fire({
-      titleText: tp("modal.decline.title", { name: partner.full_name }),
+    const choice = await fireAlert({
+      title: tp("modal.decline.title", { name: partner.full_name }),
       text: tp("modal.decline.hint", { name: partner.full_name }),
       input: "radio",
       inputOptions: {
@@ -486,7 +474,6 @@ const PartnerModal = ({
       showCancelButton: true,
       confirmButtonText: tp("modal.decline.confirm"),
       cancelButtonText: tp("modal.decline.back"),
-      confirmButtonColor: "#0A3251",
       customClass: { input: "decline-choice-radios" },
     });
 
@@ -503,7 +490,7 @@ const PartnerModal = ({
       if (error?.code === "CR410") {
         onConnectionChange?.({ ...incomingRequest, status: "rejeitado" });
         requestNotificationsRefresh();
-        Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.alreadyAnsweredText"), "info");
+        notifyInfo(tp("modal.swal.errorTitle"), tp("modal.swal.alreadyAnsweredText"));
         onClose();
         return;
       }
@@ -517,17 +504,15 @@ const PartnerModal = ({
       onConnectionChange?.(updated);
       requestNotificationsRefresh();
 
-      Swal.fire({
-        title: tp("modal.swal.rejectedTitle"),
-        text: tp("modal.swal.rejectedText", { name: partner.full_name }),
-        icon: "success",
-        confirmButtonColor: "#0A3251",
-      });
+      notifySuccess(
+        tp("modal.swal.rejectedTitle"),
+        tp("modal.swal.rejectedText", { name: partner.full_name }),
+      );
 
       onClose();
     } catch (error) {
       console.error(error);
-      Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.rejectErrorText"), "error");
+      notifyError(tp("modal.swal.errorTitle"), tp("modal.swal.rejectErrorText"));
     } finally {
       setIsReviewing(false);
     }
@@ -541,14 +526,11 @@ const PartnerModal = ({
   const handleUndoConnection = async () => {
     if (!connectionData) return;
 
-    const confirmResult = await Swal.fire({
+    const confirmResult = await confirmDanger({
       title: tp("modal.swal.undoConfirmTitle"),
       text: tp("modal.swal.undoConfirmText", { name: partner.full_name }),
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: tp("modal.swal.undoConfirmYes"),
-      cancelButtonText: tp("modal.swal.undoConfirmCancel"),
-      confirmButtonColor: "#d33",
+      confirmText: tp("modal.swal.undoConfirmYes"),
+      cancelText: tp("modal.swal.undoConfirmCancel"),
     });
 
     if (!confirmResult.isConfirmed) return;
@@ -576,17 +558,15 @@ const PartnerModal = ({
       setConnectionData(null);
       onConnectionChange?.({ id: removedId, _removed: true });
 
-      Swal.fire({
-        title: tp("modal.swal.undoneTitle"),
-        text: tp("modal.swal.undoneText", { name: partner.full_name }),
-        icon: "success",
-        confirmButtonColor: "#0A3251",
-      });
+      notifySuccess(
+        tp("modal.swal.undoneTitle"),
+        tp("modal.swal.undoneText", { name: partner.full_name }),
+      );
 
       onClose();
     } catch (error) {
       console.error(error);
-      Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.undoErrorText"), "error");
+      notifyError(tp("modal.swal.errorTitle"), tp("modal.swal.undoErrorText"));
     } finally {
       setIsUndoing(false);
     }

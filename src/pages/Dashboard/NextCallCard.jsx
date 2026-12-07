@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Video, FilePlus, CircleSlash, CalendarPlus, Pencil, Link2 } from "lucide-react";
-import Swal from "sweetalert2";
+import { confirmDanger, notifySuccess, notifyError, notifyInfo } from "../../utils/alerts";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import CallLinkModal from "../../components/common/CallLinkModal";
 import { promptNotPracticed } from "../../components/common/notPracticedPrompt";
@@ -185,13 +185,10 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
 
   // Cancelar: mesma confirmação e mesmos erros do card de Sessões
   const handleCancel = async () => {
-    const confirmResult = await Swal.fire({
-      titleText: tp("calls.cancelConfirm", { name }),
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: tp("calls.cancelYes"),
-      cancelButtonText: tp("calls.keep"),
-      confirmButtonColor: "#d33",
+    const confirmResult = await confirmDanger({
+      title: tp("calls.cancelConfirm", { name }),
+      confirmText: tp("calls.cancelYes"),
+      cancelText: tp("calls.keep"),
     });
     if (!confirmResult.isConfirmed) return;
 
@@ -199,15 +196,15 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
     try {
       await cancelCallInvite(nextCall.id);
       onRefresh?.();
-      Swal.fire({ title: tp("calls.cancelled"), icon: "success", confirmButtonColor: "#0B0829" });
+      notifySuccess(tp("calls.cancelled"));
     } catch (err) {
       console.error("Erro ao cancelar call:", err);
       const staleKey = getStaleErrorKey(err);
       if (staleKey) {
         onRefresh?.();
-        Swal.fire({ text: tp(staleKey), icon: "info", confirmButtonColor: "#0B0829" });
+        notifyInfo(undefined, tp(staleKey));
       } else {
-        Swal.fire(tp("modal.swal.errorTitle"), tp("calls.errorGeneric"), "error");
+        notifyError(tp("modal.swal.errorTitle"), tp("calls.errorGeneric"));
       }
     } finally {
       setBusy(false);

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
+import { notifyError } from "../../utils/alerts";
 import { CalendarDays, Clock, Languages, Video, CalendarPlus, Check } from "lucide-react";
 import PersonAvatar from "./PersonAvatar";
 import { buildGoogleCalendarUrl } from "../../utils/calendar";
@@ -133,12 +133,10 @@ export const EventActions = ({ event, iConfirmed, onConfirm, onUndo }) => {
       await action(event.id);
     } catch (err) {
       console.error("Erro na confirmação de presença:", err);
-      Swal.fire({
-        icon: "error",
-        titleText: t("communityPage.events.errors.title"),
-        text: t(`communityPage.events.errors.${errorKey}`),
-        confirmButtonColor: "#FF8400",
-      });
+      notifyError(
+        t("communityPage.events.errors.title"),
+        t(`communityPage.events.errors.${errorKey}`),
+      );
     } finally {
       setBusy(false);
     }

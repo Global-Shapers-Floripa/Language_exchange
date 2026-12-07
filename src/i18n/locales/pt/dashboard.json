@@ -173,7 +173,8 @@
       "savedTitle": "Sessão atualizada!",
       "savedPendingText": "Ela saiu da Comunidade até {{partner}} aprovar de novo.",
       "nothingChanged": "Nada foi alterado."
-    }
+    },
+    "detailsTitle": "Detalhes da sessão"
   },
   "partnerFallbackName": "Parceiro",
   "whatsAppBanner": {
@@ -686,5 +687,6 @@
       "choosePhoto": "Escolher foto",
       "openDetails": "Ver detalhes do evento {{title}}"
     }
-  }
+  },
+  "closeModal": "Fechar"
 }

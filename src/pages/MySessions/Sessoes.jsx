@@ -14,7 +14,7 @@ import {
   Lock,
   Pencil,
 } from "lucide-react";
-import Swal from "sweetalert2";
+import { confirmAction, notifySuccess, notifyError, notifyInfo } from "../../utils/alerts";
 import { useSessions } from "../../hooks/useSessions";
 import { usePendingApprovals } from "../../hooks/usePendingApprovals";
 import { useAcceptedConnections } from "../../hooks/useAcceptedConnections";
@@ -170,7 +170,7 @@ const MySessions = () => {
     refetch();
 
     if (result.unchanged) {
-      Swal.fire({ text: t("sessions.editModal.nothingChanged"), icon: "info" });
+      notifyInfo(undefined, t("sessions.editModal.nothingChanged"));
       return;
     }
 
@@ -178,13 +178,10 @@ const MySessions = () => {
       session?.status === "publica" && result.status === "pendente_aprovacao";
 
     // titleText/text: o nome vem do perfil do parceiro
-    Swal.fire({
-      titleText: t("sessions.editModal.savedTitle"),
-      text: backToApproval
-        ? t("sessions.editModal.savedPendingText", { partner: session.partner })
-        : undefined,
-      icon: "success",
-    });
+    notifySuccess(
+      t("sessions.editModal.savedTitle"),
+      backToApproval ? t("sessions.editModal.savedPendingText", { partner: session.partner }) : undefined,
+    );
   };
 
   const confirmDeleteSession = async () => {
@@ -201,15 +198,13 @@ const MySessions = () => {
   };
 
   const handleMakePublic = async (session) => {
-    // "text" e não "html": o nome vem do perfil do parceiro, e no Swal
-    // "html"/"title" viram HTML de verdade (o i18next não escapa nada).
-    const confirmResult = await Swal.fire({
+    // Texto puro (o wrapper usa titleText/text): o nome vem do perfil do
+    // parceiro, e no Swal "html"/"title" viram HTML de verdade.
+    const confirmResult = await confirmAction({
       title: t("sessions.makePublicSwal.title"),
       text: t("sessions.makePublicSwal.html", { partner: session.partner }),
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: t("sessions.makePublicSwal.confirmText"),
-      cancelButtonText: t("confirmModal.cancel"),
+      confirmText: t("sessions.makePublicSwal.confirmText"),
+      cancelText: t("confirmModal.cancel"),
     });
 
     if (!confirmResult.isConfirmed) return;
@@ -218,18 +213,12 @@ const MySessions = () => {
 
     if (result.success) {
       setSelectedSession(null);
-      Swal.fire({
-        title: t("sessions.makePublicSwal.successTitle"),
-        text: t("sessions.makePublicSwal.successText", { partner: session.partner }),
-        icon: "success",
-      });
+      notifySuccess(
+        t("sessions.makePublicSwal.successTitle"),
+        t("sessions.makePublicSwal.successText", { partner: session.partner }),
+      );
     } else {
-      // Formato objeto: no Swal.fire(título, X, ícone), o X é tratado como HTML
-      Swal.fire({
-        title: t("sessions.swalErrorTitle"),
-        text: result.error || t("sessions.makePublicError"),
-        icon: "error",
-      });
+      notifyError(t("sessions.swalErrorTitle"), result.error || t("sessions.makePublicError"));
     }
   };
 
@@ -240,11 +229,7 @@ const MySessions = () => {
       // Sessões" de quem só participou como parceiro.
       refetch();
     } else {
-      Swal.fire({
-        title: t("sessions.swalErrorTitle"),
-        text: result.error || t("sessions.approveError"),
-        icon: "error",
-      });
+      notifyError(t("sessions.swalErrorTitle"), result.error || t("sessions.approveError"));
     }
     return result;
   };
@@ -252,11 +237,7 @@ const MySessions = () => {
   const handleReject = async (sessionId) => {
     const result = await reject(sessionId);
     if (!result.success) {
-      Swal.fire({
-        title: t("sessions.swalErrorTitle"),
-        text: result.error || t("sessions.rejectError"),
-        icon: "error",
-      });
+      notifyError(t("sessions.swalErrorTitle"), result.error || t("sessions.rejectError"));
     }
     return result;
   };
@@ -534,104 +515,123 @@ const MySessions = () => {
 
       {selectedSession && (
         <div
-          className="details-overlay"
+          className="le-modal-overlay details-overlay"
           onClick={() => setSelectedSession(null)}
         >
-          <div className="details-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="le-modal details-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="session-details-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="le-modal__header">
+              <h2 id="session-details-title" className="le-modal__title">
+                {t("sessions.detailsTitle")}
+              </h2>
+            </div>
             <button
-              className="btn btn-ghost--icon sessions-close-image-btn"
+              type="button"
+              className="btn btn-ghost btn-ghost--icon le-modal__close"
               onClick={() => setSelectedSession(null)}
+              aria-label={t("closeModal")}
             >
-              <X size={22} />
+              <X size={20} />
             </button>
 
-            {selectedSession.session_photo_url && (
-              <div className="details-image-wrapper">
-                <img
-                  src={selectedSession.session_photo_url}
-                  alt={selectedSession.partner}
-                  className="details-image"
-                  onClick={() =>
-                    setSelectedImage(selectedSession.session_photo_url)
-                  }
-                  loading="lazy"
-                />
-                <div className="details-image-badge">
-                  {renderVisibilityBadge(selectedSession.status)}
+            <div className="le-modal__body">
+              {selectedSession.session_photo_url && (
+                <div className="details-image-wrapper">
+                  <img
+                    src={selectedSession.session_photo_url}
+                    alt={selectedSession.partner}
+                    className="details-image"
+                    onClick={() =>
+                      setSelectedImage(selectedSession.session_photo_url)
+                    }
+                    loading="lazy"
+                  />
+                  <div className="details-image-badge">
+                    {renderVisibilityBadge(selectedSession.status)}
+                  </div>
                 </div>
+              )}
+
+              <SessionCardPeople
+                personA={selectedSession.selfPerson}
+                personB={selectedSession.otherPerson}
+                size="lg"
+              />
+
+              <div className="details-content">
+                {!selectedSession.session_photo_url &&
+                  renderVisibilityBadge(selectedSession.status)}
+
+                <div className="detail-row">
+                  <Calendar size={18} />
+                  <span>{selectedSession.date}</span>
+                </div>
+
+                <div className="detail-row">
+                  <Clock size={18} />
+                  <span>{t("sessions.durationMinutes", { count: selectedSession.duration })}</span>
+                </div>
+
+                <div className="detail-row">
+                  <Languages size={18} />
+                  <div className="languages-cell">
+                    {formatLanguages(selectedSession.languages).map(
+                      (lang, index) => (
+                        <span key={index} className="lang-badge">
+                          {lang.trim()}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+
+                {selectedSession.notes && (
+                  <div className="session-description">
+                    <h4>{t("sessions.notes.label")}</h4>
+                    <p>{selectedSession.notes}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Rodapé só para quem registrou: Excluir · Editar · Tornar pública */}
+            {selectedSession.isOwner && (
+              <div className="le-modal__footer">
+                <button
+                  type="button"
+                  className="btn btn-danger delete-session-btn"
+                  onClick={() => setIsDeleteConfirmOpen(true)}
+                >
+                  <Trash2 size={18} />
+                  {t("sessions.deleteButton")}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-secondary edit-session-btn"
+                  onClick={() => handleEditSession(selectedSession)}
+                >
+                  <Pencil size={18} />
+                  {t("sessions.editButton")}
+                </button>
+
+                {selectedSession.status === "privada" && (
+                  <button
+                    type="button"
+                    className="btn btn-primary make-public-btn"
+                    onClick={() => handleMakePublic(selectedSession)}
+                  >
+                    <Globe2 size={18} />
+                    {t("sessions.makePublicButton")}
+                  </button>
+                )}
               </div>
             )}
-
-            <SessionCardPeople
-              personA={selectedSession.selfPerson}
-              personB={selectedSession.otherPerson}
-              size="lg"
-            />
-
-            <div className="details-content">
-              {!selectedSession.session_photo_url &&
-                renderVisibilityBadge(selectedSession.status)}
-
-              <div className="detail-row">
-                <Calendar size={18} />
-                <span>{selectedSession.date}</span>
-              </div>
-
-              <div className="detail-row">
-                <Clock size={18} />
-                <span>{t("sessions.durationMinutes", { count: selectedSession.duration })}</span>
-              </div>
-
-              <div className="detail-row">
-                <Languages size={18} />
-                <div className="languages-cell">
-                  {formatLanguages(selectedSession.languages).map(
-                    (lang, index) => (
-                      <span key={index} className="lang-badge">
-                        {lang.trim()}
-                      </span>
-                    ),
-                  )}
-                </div>
-              </div>
-
-              {selectedSession.notes && (
-                <div className="session-description">
-                  <h4>{t("sessions.notes.label")}</h4>
-                  <p>{selectedSession.notes}</p>
-                </div>
-              )}
-
-              {selectedSession.isOwner && (
-                <div className="details-actions">
-                  {selectedSession.status === "privada" && (
-                    <button
-                      className="btn btn-primary make-public-btn"
-                      onClick={() => handleMakePublic(selectedSession)}
-                    >
-                      <Globe2 size={18} />
-                      {t("sessions.makePublicButton")}
-                    </button>
-                  )}
-
-                  <button
-                    className="btn btn-secondary edit-session-btn"
-                    onClick={() => handleEditSession(selectedSession)}
-                  >
-                    <Pencil size={18} />
-                    {t("sessions.editButton")}
-                  </button>
-
-                  <button
-                    className="btn btn-danger delete-session-btn"
-                    onClick={() => setIsDeleteConfirmOpen(true)}
-                  >
-                    <Trash2 size={18} />
-                    {t("sessions.deleteButton")}
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </div>
       )}

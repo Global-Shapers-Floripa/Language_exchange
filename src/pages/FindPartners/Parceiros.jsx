@@ -19,7 +19,7 @@ import { getFlagUrl } from "../../utils/countryFlag";
 import { parseLanguageString } from "../../utils/languageLevel";
 import { LANGUAGES, getLanguageCodeByName } from "../../constants/languages";
 import { COUNTRIES } from "../../constants/countries";
-import Swal from "sweetalert2";
+import { confirmAction, notifyError } from "../../utils/alerts";
 
 import "./parceiros.css";
 
@@ -470,7 +470,7 @@ const FindPartners = () => {
       );
     } catch (err) {
       console.error("Erro ao favoritar conexão:", err);
-      Swal.fire(t("modal.swal.errorTitle"), t("page.favoriteError"), "error");
+      notifyError(t("modal.swal.errorTitle"), t("page.favoriteError"));
     }
   };
 
@@ -496,7 +496,7 @@ const FindPartners = () => {
       setSentRequests((prev) => prev.filter((req) => req.id !== requestId));
     } catch (err) {
       console.error("Erro ao cancelar solicitação:", err);
-      Swal.fire(t("modal.swal.errorTitle"), t("modal.swal.cancelErrorText"), "error");
+      notifyError(t("modal.swal.errorTitle"), t("modal.swal.cancelErrorText"));
     }
   };
 
@@ -609,13 +609,12 @@ const FindPartners = () => {
   // =========================
   const handleConnectClick = (partner, { withRequestForm = false } = {}) => {
     if (isProfileIncomplete) {
-      Swal.fire({
+      confirmAction({
         title: t("page.restrictedAccess.title"),
         text: t("page.restrictedAccess.text"),
         icon: "warning",
-        confirmButtonText: t("page.restrictedAccess.completeProfile"),
-        showCancelButton: true,
-        cancelButtonText: t("page.restrictedAccess.notNow"),
+        confirmText: t("page.restrictedAccess.completeProfile"),
+        cancelText: t("page.restrictedAccess.notNow"),
       }).then((result) => {
         if (result.isConfirmed) {
           navigate("/profile?edit=1");

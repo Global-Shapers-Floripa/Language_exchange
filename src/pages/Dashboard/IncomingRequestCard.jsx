@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Check, MessageCircle } from "lucide-react";
-import Swal from "sweetalert2";
+import { notifyError } from "../../utils/alerts";
 import { supabase } from "../../services/supabaseClient";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import PartnerModal from "../../components/common/PartnerModal";
@@ -119,7 +119,7 @@ const IncomingRequestCard = ({ currentUser, myProfile }) => {
       showAccepted(request);
     } catch (err) {
       console.error(err);
-      Swal.fire(tp("modal.swal.errorTitle"), tp("modal.swal.acceptErrorText"), "error");
+      notifyError(tp("modal.swal.errorTitle"), tp("modal.swal.acceptErrorText"));
       loadRequests();
     } finally {
       setAccepting(false);

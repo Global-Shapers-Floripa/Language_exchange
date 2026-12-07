@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
+import { notifySuccess, notifyError, notifyWarning } from "../../utils/alerts";
 import { CalendarPlus, Pencil, Users, CircleSlash, ImagePlus, X } from "lucide-react";
 import { supabase } from "../../services/supabaseClient";
 import PersonAvatar from "../../components/common/PersonAvatar";
@@ -213,31 +213,14 @@ const AdminEvents = () => {
   const photoTargetRef = useRef(null);
 
   const showError = useCallback(
-    (key) =>
-      Swal.fire({
-        icon: "error",
-        titleText: te("errors.title"),
-        text: te(`errors.${key}`),
-        confirmButtonColor: "#FF8400",
-      }),
+    (key) => notifyError(te("errors.title"), te(`errors.${key}`)),
     [te],
   );
 
   const showSuccess = (titleKey, textKey) =>
-    Swal.fire({
-      icon: "success",
-      titleText: te(titleKey),
-      text: textKey ? te(textKey) : undefined,
-      confirmButtonColor: "#FF8400",
-    });
+    notifySuccess(te(titleKey), textKey ? te(textKey) : undefined);
 
-  const showNotifyFailed = () =>
-    Swal.fire({
-      icon: "warning",
-      titleText: te("notifyFailedTitle"),
-      text: te("notifyFailed"),
-      confirmButtonColor: "#FF8400",
-    });
+  const showNotifyFailed = () => notifyWarning(te("notifyFailedTitle"), te("notifyFailed"));
 
   // =========================
   // BUSCAR
@@ -905,6 +888,7 @@ const AdminEvents = () => {
           message={te("publishConfirmMessage")}
           confirmText={te("actions.publish")}
           cancelText={te("keep")}
+          danger={false}
           onConfirm={handlePublishDraft}
           onClose={() => setPublishTarget(null)}
         />

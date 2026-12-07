@@ -31,10 +31,6 @@
   animation: modalFade 0.2s ease;
 }
 
-.swal2-container {
-  z-index: 10000 !important;
-}
-
 @keyframes modalFade {
   from {
     opacity: 0;
@@ -756,6 +752,7 @@
   justify-content: flex-start !important;
   gap: 12px;
   text-align: left;
+  color: var(--color-text);
 }
 
 .decline-choice-radios label {
@@ -768,9 +765,11 @@
   cursor: pointer;
 }
 
+/* Selecionado em marinho (tokens do design system) */
 .decline-choice-radios input[type="radio"] {
   flex-shrink: 0;
   margin: 0.25em 0 0 !important;
+  accent-color: var(--color-primary);
 }
 
 .decline-choice-radios .swal2-label {

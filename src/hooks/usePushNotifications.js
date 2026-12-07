@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
+import { notifySuccess, notifyError, notifyInfo } from "../utils/alerts";
 import { disablePushOnThisDevice, enablePush, getPushStatus } from "../utils/push";
 
 // Estado do push neste aparelho + ações de ativar/desativar, compartilhado
@@ -46,16 +46,16 @@ export const usePushNotifications = () => {
       setStatus(newStatus);
 
       if (newStatus === "enabled") {
-        Swal.fire({ title: t("push.success"), icon: "success", confirmButtonColor: "#0B0829" });
+        notifySuccess(t("push.success"));
         return true;
       }
       if (newStatus === "denied") {
-        Swal.fire({ text: t("push.blocked"), icon: "info", confirmButtonColor: "#0B0829" });
+        notifyInfo(undefined, t("push.blocked"));
       }
       return false;
     } catch (err) {
       console.error("Erro ao ativar notificações:", err);
-      Swal.fire({ text: t("push.error"), icon: "error", confirmButtonColor: "#0B0829" });
+      notifyError(undefined, t("push.error"));
       await refresh();
       return false;
     } finally {

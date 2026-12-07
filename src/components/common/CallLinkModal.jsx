@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Shuffle, X } from "lucide-react";
-import Swal from "sweetalert2";
+import { notifySuccess } from "../../utils/alerts";
 import { setCallMeetingLink } from "../../hooks/useCallInvites";
 import { generateJitsiLink } from "../../utils/calendar";
 import {
@@ -63,11 +63,7 @@ const CallLinkModal = ({ invite, name, onClose, onSaved }) => {
       await setCallMeetingLink(invite.id, link);
       onSaved?.();
       onClose();
-      Swal.fire({
-        text: t(isChange ? "calls.linkChanged" : "calls.linkSaved"),
-        icon: "success",
-        confirmButtonColor: "#0B0829",
-      });
+      notifySuccess(undefined, t(isChange ? "calls.linkChanged" : "calls.linkSaved"));
     } catch (err) {
       console.error("Erro ao salvar link da call:", err);
       const key = LINK_ERROR_KEYS[err?.code];
@@ -81,13 +77,13 @@ const CallLinkModal = ({ invite, name, onClose, onSaved }) => {
 
   return createPortal(
     <div
-      className="call-link-modal-overlay"
+      className="le-modal-overlay call-link-modal-overlay"
       onClick={() => {
         if (!saving) onClose();
       }}
     >
       <form
-        className="call-link-modal"
+        className="le-modal call-link-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="call-link-modal-title"
@@ -95,75 +91,79 @@ const CallLinkModal = ({ invite, name, onClose, onSaved }) => {
         onSubmit={handleSubmit}
         noValidate
       >
-        <div className="call-link-modal-header">
-          <h2 id="call-link-modal-title">{t("calls.linkModal.title", { name })}</h2>
-          <button
-            type="button"
-            className="call-link-modal-close"
-            onClick={onClose}
-            disabled={saving}
-            aria-label={t("calls.dismiss")}
-          >
-            <X size={18} />
-          </button>
+        <div className="le-modal__header">
+          <h2 id="call-link-modal-title" className="le-modal__title">
+            {t("calls.linkModal.title", { name })}
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="btn btn-ghost btn-ghost--icon le-modal__close"
+          onClick={onClose}
+          disabled={saving}
+          aria-label={t("calls.dismiss")}
+        >
+          <X size={20} />
+        </button>
+
+        <div className="le-modal__body">
+          <ol className="call-link-modal-steps">
+            <li>{t("calls.linkModal.step1")}</li>
+            <li>{t("calls.linkModal.step2")}</li>
+            <li>{t("calls.linkModal.step3")}</li>
+          </ol>
+
+          <div className="call-link-modal-shortcuts">
+            <a
+              className="btn btn-secondary"
+              href={GOOGLE_MEET_HOME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={15} aria-hidden="true" />
+              {t("calls.linkModal.openMeet")}
+            </a>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setDraft(generateJitsiLink());
+                if (error) setError("");
+              }}
+              disabled={saving}
+            >
+              <Shuffle size={15} aria-hidden="true" />
+              {t("calls.linkModal.useJitsi")}
+            </button>
+          </div>
+
+          <label className="call-link-modal-field">
+            <span>{t("calls.linkModal.label")}</span>
+            <input
+              className="input"
+              type="url"
+              inputMode="url"
+              placeholder="https://meet.google.com/..."
+              maxLength={MEETING_LINK_MAX_LENGTH}
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                if (error) setError("");
+              }}
+              disabled={saving}
+            />
+          </label>
+          {error && (
+            <p className="call-link-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
-        <ol className="call-link-modal-steps">
-          <li>{t("calls.linkModal.step1")}</li>
-          <li>{t("calls.linkModal.step2")}</li>
-          <li>{t("calls.linkModal.step3")}</li>
-        </ol>
-
-        <div className="call-link-modal-shortcuts">
-          <a
-            className="btn calls-btn-secondary"
-            href={GOOGLE_MEET_HOME_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ExternalLink size={15} aria-hidden="true" />
-            {t("calls.linkModal.openMeet")}
-          </a>
+        <div className="le-modal__footer">
           <button
             type="button"
-            className="btn calls-btn-secondary"
-            onClick={() => {
-              setDraft(generateJitsiLink());
-              if (error) setError("");
-            }}
-            disabled={saving}
-          >
-            <Shuffle size={15} aria-hidden="true" />
-            {t("calls.linkModal.useJitsi")}
-          </button>
-        </div>
-
-        <label className="call-link-modal-field">
-          <span>{t("calls.linkModal.label")}</span>
-          <input
-            className="input"
-            type="url"
-            inputMode="url"
-            placeholder="https://meet.google.com/..."
-            maxLength={MEETING_LINK_MAX_LENGTH}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              if (error) setError("");
-            }}
-            disabled={saving}
-          />
-        </label>
-        {error && (
-          <p className="call-link-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        <div className="call-link-modal-actions">
-          <button
-            type="button"
-            className="btn calls-btn-secondary"
+            className="btn btn-secondary"
             onClick={onClose}
             disabled={saving}
           >
@@ -171,7 +171,7 @@ const CallLinkModal = ({ invite, name, onClose, onSaved }) => {
           </button>
           <button
             type="submit"
-            className="btn calls-btn-navy"
+            className="btn btn-primary"
             disabled={saving || !draft.trim()}
           >
             {saving ? t("calls.savingLink") : t("calls.linkModal.save")}

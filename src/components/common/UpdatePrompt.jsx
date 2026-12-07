@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
+import { confirmAction } from "../../utils/alerts";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 // Registra o service worker e, quando o Workbox detecta um build novo
@@ -16,14 +16,12 @@ const UpdatePrompt = () => {
   useEffect(() => {
     if (!needRefresh) return;
 
-    Swal.fire({
+    confirmAction({
       title: t("pwaUpdate.title"),
       text: t("pwaUpdate.text"),
       icon: "info",
-      confirmButtonText: t("pwaUpdate.confirmButtonText"),
-      showCancelButton: true,
-      cancelButtonText: t("pwaUpdate.cancelButtonText"),
-      confirmButtonColor: "#0A3251",
+      confirmText: t("pwaUpdate.confirmButtonText"),
+      cancelText: t("pwaUpdate.cancelButtonText"),
       allowOutsideClick: false,
     }).then((result) => {
       if (result.isConfirmed) {

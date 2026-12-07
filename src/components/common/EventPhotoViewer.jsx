@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import Swal from "sweetalert2";
+import { notifyError } from "../../utils/alerts";
 import { Download, X } from "lucide-react";
 import { buildEventPhotoFileName, downloadEventPhoto } from "../../utils/events";
 // Mesmo visual da foto ampliada das sessões (CommunitySessionModal)
@@ -33,12 +33,7 @@ const EventPhotoViewer = ({ url, event, onClose }) => {
       await downloadEventPhoto(url, buildEventPhotoFileName(event));
     } catch (err) {
       console.error("Erro ao baixar a foto do evento:", err);
-      Swal.fire({
-        icon: "error",
-        titleText: t("communityPage.events.errors.title"),
-        text: t("communityPage.events.errors.download"),
-        confirmButtonColor: "#FF8400",
-      });
+      notifyError(t("communityPage.events.errors.title"), t("communityPage.events.errors.download"));
     } finally {
       setDownloading(false);
     }
