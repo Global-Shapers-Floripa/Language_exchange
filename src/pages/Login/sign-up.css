@@ -21,107 +21,12 @@
   height: 100%;
 }
 
-/* Aproveita o estilo que já fizemos no Login para as metades.
-   height:100% (não min-height) + overflow:hidden: essa coluna nunca rola,
-   fica sempre travada na altura exata da tela. */
-.signup-page .login-side-photo {
-  min-width: 0;
+/* Colunas: o visual (cores, pontilhado, marca, imagens de canto, card)
+   vem de auth-split.css, compartilhado com o Login. Aqui só altura/rolagem.
+   height:100% (não min-height) + overflow:hidden (do auth-split): a coluna
+   da foto nunca rola, fica sempre travada na altura exata da tela. */
+.signup-page.auth-split .login-side-photo {
   height: 100%;
-  position: relative;
-
-  background-color: var(--color-navy-900);
-  background-image: radial-gradient(
-    color-mix(in srgb, rgb(1, 98, 143) 30%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 20px 20px;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  overflow: hidden;
-
-  padding: 40px 20px;
-}
-
-.signup-page .login-side-photo .brand-wrapper {
-  z-index: 2;
-  text-align: center;
-  max-width: 90%;
-}
-
-.signup-page .login-side-photo .logo-placeholder {
-  margin-bottom: 20px;
-}
-
-.signup-page .login-side-photo .logo-text {
-  font-family: var(--font-body, 'Poppins', sans-serif);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: white;
-}
-
-.signup-page .login-side-photo h1 {
-  font-family: var(--font-body, 'Poppins', sans-serif);
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-top: 20px;
-  word-wrap: break-word;
-  color: white;
-}
-
-.signup-page .login-side-photo p {
-  font-size: 1rem;
-  margin-top: 10px;
-  color: color-mix(in srgb, white 75%, transparent);
-}
-
-.signup-page .login-side-photo h1 span {
-  color: var(--color-accent); /* Mesma cor do resto, diferenciado só pelo peso */
-}
-
-/* Placeholders das imagens de canto (a substituir por PNGs transparentes) */
-.corner-decor {
-  position: absolute;
- 
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.corner-decor--top-left {
-  top: 24px;
-  left: -10px;
-   width: 200px;
-   height: 200px;
-   transform: rotate(65deg);
-}
-
-.corner-decor--top-right {
-  top: 24px;
-  right: 14px;
-  transform: rotate(-15deg);
-   width: 150px;
-  height: 150px;
-}
-
-.corner-decor--bottom-left {
-  bottom: -10px;
-  transform: scaleX(-1) rotate(-15deg);
-  left: 14px;
-   width: 170px;
-  height: 170px;
-
-}
-
-.corner-decor--bottom-right {
-  transform: scaleX(-1);
-  bottom: -20px;
-  right: -50px;
-   width: 230px;
-  height: 230px;
 }
 
 /* Lado do Formulário. min-height:100% (não height:100%) + overflow-y:auto:
@@ -135,50 +40,24 @@
    comportamento "start" quando o conteúdo estoura o container - evitando
    o bug clássico de flexbox em que o INÍCIO do conteúdo fica inacessível
    ao rolar quando se centraliza algo maior que o container. */
-.login-side-form {
-  min-width: 0;
+.signup-page.auth-split .login-side-form {
   min-height: 100%;
-
-  background-color: var(--color-accent);
-  background-image: radial-gradient(
-    rgb(252, 172, 98) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 20px 20px;
-
-  display: flex;
-  flex-direction: column;
   justify-content: flex-start;
-  align-items: center;
-
   overflow-y: auto;
-  overflow-x: hidden;
-
-  padding: 40px 20px;
 }
 
 @supports (justify-content: safe center) {
-  .login-side-form {
+  .signup-page.auth-split .login-side-form {
     justify-content: safe center;
   }
 }
 
-.form-container {
-  width: 100%;
+.signup-page.auth-split .form-container {
   max-width: 500px;
-
-  background: white;
-  border-radius: 24px;
-  padding: 40px 32px;
-  box-shadow: 0 5px 20px rgba(116, 43, 1, 0.35);
 }
 
-/* Títulos */
-.form-container h2 {
-  font-family: var(--font-title);
+.signup-page.auth-split .form-container h2 {
   font-size: 2rem;
-  color: var(--color-navy-900);
-  margin-bottom: 8px;
 }
 
 .form-subtitle {
@@ -228,7 +107,7 @@
 }
 
 /* Botão de Solicitação: variação de largura/margem sobre o .btn-primary base */
-.login-side-form .btn-primary {
+.signup-page .login-side-form .btn-primary {
   width: 100%;
   margin-top: 15px;
 }
@@ -341,16 +220,19 @@
   /* overflow permanece "hidden" (herdado da regra base) mesmo empilhada:
      é o que faz as imagens de canto ficarem cortadas na borda da coluna
      (efeito de sangria) em vez de vazar e alargar a página no mobile. */
-  .signup-page .login-side-photo {
+  .signup-page.auth-split .login-side-photo {
     height: auto;
     padding: 30px 20px;
   }
 
-
-  .login-side-form {
+  .signup-page.auth-split .login-side-form {
     min-height: auto;
     overflow-y: visible;
     padding: 30px 20px;
+  }
+
+  .signup-page.auth-split .form-container {
+    max-width: 100%;
   }
 }
 
@@ -359,45 +241,16 @@
     grid-template-columns: 1fr;
   }
 
-  .signup-page .login-side-photo {
+  .signup-page.auth-split .login-side-photo {
     padding: 20px;
     min-height: 40vh;
   }
 
-  .corner-decor {
-    width: 80px;
-    height: 80px;
-  }
-
-  .corner-decor--top-left {
-    top: 12px;
-    left: -6px;
-  }
-
-  .corner-decor--top-right {
-    top: 12px;
-    right: 0px;
-  }
-
-  .corner-decor--bottom-left {
-    left: 8px;
-  }
-
-  .corner-decor--bottom-right {
-    right: -20px;
-    bottom: -5px;
-  }
-
-  .login-side-form {
+  .signup-page.auth-split .login-side-form {
     padding: 20px;
-    min-height: auto;
   }
 
-  .form-container {
-    max-width: 100%;
-  }
-
-  .form-container h2 {
+  .signup-page.auth-split .form-container h2 {
     font-size: 1.5rem;
   }
 

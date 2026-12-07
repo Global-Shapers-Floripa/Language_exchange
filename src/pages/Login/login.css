@@ -16,114 +16,23 @@
   width: 100%;
 }
 
-/* Lado da Foto (laranja pontilhado) */
-.login-page .login-side-photo {
-  min-width: 0;
+/* Colunas: o visual (cores, pontilhado, marca, imagens, card) vem de
+   auth-split.css, compartilhado com o Cadastro. Aqui só altura/layout. */
+.login-page.auth-split .login-side-photo {
   min-height: 100vh;
-
-  background-color: var(--color-accent);
-  background-image: radial-gradient(
-    color-mix(in srgb, rgb(143, 53, 1) 30%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 20px 20px;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  padding: 40px 20px;
 }
 
-.brand-wrapper {
-  z-index: 2;
-  text-align: center;
-  max-width: 90%;
-}
-
-.logo-placeholder {
-  margin-bottom: 20px;
-}
-
-.login-page .logo-text {
-  font-family: var(--font-body, 'Poppins', sans-serif);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: var(--color-navy-900);
-}
-
-.login-page .login-hero-text h1 {
-  font-family: var(--font-body, 'Poppins', sans-serif);
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-top: 20px;
-  word-wrap: break-word;
-  color: var(--color-navy-900);
-}
-
-.login-page .login-hero-text p {
-  font-size: 1rem;
-  margin-top: 10px;
-  color: color-mix(in srgb, var(--color-navy-900) 75%, transparent);
-}
-
-.login-page .login-hero-text span {
-  color: var(--color-navy-900); /* Mesma cor do resto, diferenciado só pelo peso */
-}
-
-/* Placeholders das imagens de canto (a substituir por PNGs transparentes).
-   Offsets negativos propositais: a imagem "sangra" pra fora da coluna e é
-   cortada pelo overflow:hidden do .login-side-photo, em vez de aparecer
-   inteira e encolhida dentro da margem. */
-.corner-decor {
-  opacity: .6;
-}
-
-
-
-
-/* Lado do Formulário (azul escuro pontilhado por trás do card).
-   overflow-x:hidden protege contra qualquer elemento interno que force
-   largura além da coluna (mesmo tipo de bug corrigido no SignUp). */
-.login-side-form {
-  min-width: 0;
+.login-page.auth-split .login-side-form {
   min-height: 100vh;
-
-  background-color: var(--color-navy-900);
-  background-image: radial-gradient(
-    rgba(156, 176, 225, 0.15) 2px,
-    transparent 2px
-  );
-  background-size: 30px 30px;
-
-  display: flex;
   justify-content: center;
-  align-items: center;
-
-  overflow-x: hidden;
-
-  padding: 40px 20px;
 }
 
-/* Card do formulário */
-.form-container {
-  width: 100%;
+.login-page.auth-split .form-container {
   max-width: 400px;
-
-  background: var(--color-surface);
-  border-radius: 24px;
-  padding: 40px 32px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 }
 
-.form-container h2 {
-  font-family: var(--font-title);
+.login-page.auth-split .form-container h2 {
   font-size: clamp(1.5rem, 5vw, 2rem);
-  color: var(--color-navy-900);
-  margin-bottom: 8px;
 }
 
 .form-subtitle {
@@ -175,7 +84,7 @@
 }
 
 /* Botão de login: variação de largura/margem sobre o .btn-primary base */
-.login-side-form .btn-primary {
+.login-page .login-side-form .btn-primary {
   width: 100%;
   margin-top: 10px;
   margin-bottom: 15px;
@@ -269,93 +178,35 @@
   color: var(--color-primary-hover);
 }
 
-/* Media Queries para Responsividade */
+/* Media Queries para Responsividade (o visual responsivo das colunas, marca
+   e imagens de canto fica em auth-split.css) */
 @media (max-width: 1024px) {
   .login-page-inner {
     grid-template-columns: 1fr;
   }
 
-  .login-page .login-side-photo {
+  .login-page.auth-split .login-side-photo,
+  .login-page.auth-split .login-side-form {
     min-height: auto;
     padding: 30px 20px;
   }
 
-  .login-page .login-hero-text h1 {
-    font-size: 2rem;
-  }
-
-  .corner-decor {
-    width: 80px;
-    height: 80px;
-  }
-
-  .login-side-form {
-    min-height: auto;
-    padding: 30px 20px;
-  }
-
-  .form-container {
+  .login-page.auth-split .form-container {
     max-width: 100%;
   }
 }
 
 @media (max-width: 768px) {
-  .login-page-inner {
-    grid-template-columns: 1fr;
-  }
-
-  .login-page .login-side-photo {
+  .login-page.auth-split .login-side-photo {
     padding: 20px;
     min-height: 40vh;
   }
 
-  .brand-wrapper {
-    max-width: 100%;
-  }
-
-  .login-page .login-hero-text h1 {
-    font-size: 1.5rem;
-  }
-
-  .login-page .logo-text {
-    font-size: 1rem;
-  }
-
-  .corner-decor {
-    width: 56px;
-    height: 56px;
-  }
-
-  .corner-decor--top-left {
-    top: -12px;
-    left: -12px;
-  }
-
-  .corner-decor--top-right {
-    top: -12px;
-    right: -12px;
-  }
-
-  .corner-decor--bottom-left {
-    bottom: -12px;
-    left: -12px;
-  }
-
-  .corner-decor--bottom-right {
-    bottom: -12px;
-    right: -12px;
-  }
-
-  .login-side-form {
+  .login-page.auth-split .login-side-form {
     padding: 20px;
-    min-height: auto;
   }
 
-  .form-container {
-    max-width: 100%;
-  }
-
-  .form-container h2 {
+  .login-page.auth-split .form-container h2 {
     font-size: 1.5rem;
   }
 
@@ -380,71 +231,19 @@
   .input-wrapper .input {
     font-size: 1rem;
   }
-
-  .divider {
-    margin: 20px 0;
-    font-size: 0.8rem;
-  }
 }
 
 @media (max-width: 480px) {
-  .login-page-inner {
-    grid-template-columns: 1fr;
-  }
-
-  .login-page .login-side-photo {
+  .login-page.auth-split .login-side-photo {
     padding: 15px;
     min-height: 35vh;
   }
 
-  .login-page .login-hero-text h1 {
-    font-size: 1.3rem;
-    margin-top: 15px;
-  }
-
-  .login-page .login-hero-text p {
-    font-size: 0.9rem;
-  }
-
-  .login-page .logo-text {
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-  }
-
-  .corner-decor {
-    width: 40px;
-    height: 40px;
-  }
-
-  .corner-decor--top-left {
-    top: -8px;
-    left: -8px;
-  }
-
-  .corner-decor--top-right {
-    top: -8px;
-    right: -8px;
-  }
-
-  .corner-decor--bottom-left {
-    bottom: -8px;
-    left: -8px;
-  }
-
-  .corner-decor--bottom-right {
-    bottom: -8px;
-    right: -8px;
-  }
-
-  .login-side-form {
+  .login-page.auth-split .login-side-form {
     padding: 15px;
   }
 
-  .form-container {
-    width: 100%;
-  }
-
-  .form-container h2 {
+  .login-page.auth-split .form-container h2 {
     font-size: 1.3rem;
   }
 

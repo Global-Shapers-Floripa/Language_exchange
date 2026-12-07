@@ -15,6 +15,7 @@ import Lupa from "../../assets/lupa.png";
 import Megafone from "../../assets/megafone.png";
 import Boca from "../../assets/boca.png";
 import ResendConfirmationButton from "./ResendConfirmationButton";
+import "./auth-split.css";
 import "./login.css";
 
 const Login = () => {
@@ -143,7 +144,7 @@ const Login = () => {
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page auth-split">
       <div className="login-page-inner">
       <div className="login-side-photo">
         <img
