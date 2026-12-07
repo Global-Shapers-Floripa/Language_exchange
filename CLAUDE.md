@@ -77,7 +77,7 @@ Supabase Edge Functions live under `supabase/functions/` (Deno runtime) and are 
 Vale para qualquer tarefa de tela (exceto a landing):
 - Cores, raios e tags só pelos tokens do `:root` em `src/index.css` (`--color-primary`, `--color-accent`, `--color-on-accent`, `--color-success`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-bg`, `--color-surface`, `--tag-speaks-*`, `--tag-learns-*`, `--radius-*`) — nunca hex solto.
 - Botões só com as classes globais: `.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-accent`, `.btn-connected`, `.btn-danger`, `.btn-danger--solid`, `.btn-icon`, `.btn-ghost--icon`.
-- Laranja (`--color-accent`) só como destaque; texto sobre laranja é sempre marinho.
+- Laranja (`--color-accent`) só como destaque; texto branco, peso 600, sobre laranja (token `--color-on-accent`, ícones incluídos).
 - Card de pessoa: "Praticar juntos" = `.btn-accent`; "Conversar" (já é conexão) = `.btn-connected` (verde). Selo de match em vidro fosco.
 - Alertas só pelo wrapper `src/utils/alerts.js` — nunca `Swal.fire` direto.
 - Modais usam a casca `.le-modal` (`.le-modal--photo` para fotos).

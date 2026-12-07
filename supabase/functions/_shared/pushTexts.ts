@@ -28,7 +28,8 @@ export type PushKind =
   | "event_reminder_tomorrow"
   | "event_reminder_today"
   | "event_reminder_hour"
-  | "event_reminder_soon";
+  | "event_reminder_soon"
+  | "admin_pending_signup";
 
 type Texts = Record<Lang, { title: string; body: string }>;
 
@@ -162,6 +163,13 @@ const TEXTS: Record<PushKind, Texts> = {
     en: { title: "Starts in {{minutes}} min: {{title}}", body: "At {{time}}. The Meet link is in the Community." },
     es: { title: "Empieza en {{minutes}} min: {{title}}", body: "A las {{time}}. El enlace de Meet está en la Comunidad." },
   },
+  // Só para admins: alguém confirmou o e-mail e espera aprovação
+  // (notify-admins-pending-signup)
+  admin_pending_signup: {
+    pt: { title: "Cadastro aguardando aprovação", body: "{{name}} está esperando sua aprovação." },
+    en: { title: "Sign-up waiting for approval", body: "{{name}} is waiting for your approval." },
+    es: { title: "Registro esperando aprobación", body: "{{name}} está esperando tu aprobación." },
+  },
 };
 
 // Caminho (sempre relativo ao domínio do app) aberto ao tocar no aviso —
@@ -192,6 +200,7 @@ const URLS: Record<PushKind, string> = {
   event_reminder_today: "/comunidade?tab=eventos",
   event_reminder_hour: "/comunidade?tab=eventos",
   event_reminder_soon: "/comunidade?tab=eventos",
+  admin_pending_signup: "/admin?tab=usuarios",
 };
 
 // A tag agrupa avisos do mesmo tipo: um aviso novo substitui o anterior com

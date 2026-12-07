@@ -113,32 +113,36 @@ const Resources = () => {
 
       <ProficiencyTestBanner />
 
+      {/* Balões: todos brancos nesta página, e o balão inteiro é o link
+          (um <a> só, sem link dentro de link). O clique abre o mesmo modal
+          do PDF de antes; o href ?open= serve para abrir em nova aba/copiar
+          o link e é o mesmo formato que o Início usa. */}
       <div className="resources-grid">
-        {resourceList.map((item) => {
-          return (
-            <div
-              className={`resource-card ${item.themeClass}`}
-              key={item.pdfKey}
-            >
-              <div className="resource-icon-wrapper">
-                {item.icon}
-                <h3>{item.title}</h3>
-              </div>
-              <p>{item.desc}</p>
-
-              <div className="resource-actions">
-                <button
-                  className="btn btn-ghost resource-link"
-                  onClick={() => setSelectedKey(item.pdfKey)}
-                >
-                  {t("resourcesPage.accessNow")} <ExternalLink size={14} />
-                </button>
-
-               
-              </div>
+        {resourceList.map((item) => (
+          <a
+            className="resource-card resource-card--light resource-card--link"
+            key={item.pdfKey}
+            href={`/resources?open=${item.pdfKey}`}
+            onClick={(e) => {
+              // Ctrl/Cmd/Shift/botão do meio: deixa o navegador abrir em outra aba
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              setSelectedKey(item.pdfKey);
+            }}
+          >
+            <div className="resource-icon-wrapper">
+              {item.icon}
+              <h3>{item.title}</h3>
             </div>
-          );
-        })}
+            <p>{item.desc}</p>
+
+            <span className="resource-actions">
+              <span className="resource-link">
+                {t("resourcesPage.accessNow")} <ExternalLink size={14} aria-hidden="true" />
+              </span>
+            </span>
+          </a>
+        ))}
       </div>
 
       {/* RECURSOS */}
@@ -157,6 +161,8 @@ const Resources = () => {
               <div className="tool-header">
                 {tool.icon}
                 <h4>{tool.name}</h4>
+                {/* Abre em nova aba: o ícone avisa */}
+                <ExternalLink size={16} className="tool-external-icon" aria-hidden="true" />
               </div>
 
               <p>{tool.description}</p>

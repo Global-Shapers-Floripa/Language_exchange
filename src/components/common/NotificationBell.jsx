@@ -17,6 +17,7 @@ import {
   EyeOff,
   PartyPopper,
   CalendarSync,
+  UserRoundCheck,
 } from "lucide-react";
 import {
   useNotifications,
@@ -47,6 +48,7 @@ const TYPE_ICONS = {
   eventCancelled: CalendarX,
   eventRescheduled: CalendarSync,
   eventSoon: AlarmClock,
+  pendingSignups: UserRoundCheck,
 };
 
 // =========================
@@ -94,6 +96,9 @@ const itemText = (item, t, locale) => {
       return t(`notifications.items.${key}`, vars);
     }
     return t(`notifications.items.${item.type}`, vars);
+  }
+  if (item.type === "pendingSignups") {
+    return t("notifications.items.pendingSignups", { count: item.extra.count });
   }
   if (item.type === "unreadMessages") {
     return t("notifications.items.unreadMessages", { name, count: item.extra.count });

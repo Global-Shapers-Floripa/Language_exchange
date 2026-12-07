@@ -50,7 +50,9 @@
       "eventRescheduled": "\"{{title}}\" cambió de horario: {{date}}, {{time}}",
       "eventSoonTomorrow": "Mañana: {{title}} a las {{time}}",
       "eventSoonToday": "Hoy: {{title}} a las {{time}}",
-      "eventSoonNow": "Empezó: {{title}} — entra por Meet"
+      "eventSoonNow": "Empezó: {{title}} — entra por Meet",
+      "pendingSignups_one": "{{count}} registro esperando aprobación",
+      "pendingSignups_other": "{{count}} registros esperando aprobación"
     }
   },
   "defaultUserName": "Usuario",
@@ -412,37 +414,81 @@
     "title": "Centro de Ayuda",
     "subtitle": "Encuentra respuestas rápidas, herramientas útiles para tus conversaciones y canales para contactar a nuestro equipo.",
     "faqTitle": "Preguntas Frecuentes",
-    "faqs": {
-      "match": {
-        "question": "¿Cómo encuentro una conexión compatible?",
-        "answer": "El sistema usa los idiomas que hablas, los idiomas que quieres aprender y tus intereses para sugerir personas con mayor compatibilidad."
-      },
-      "logSessions": {
-        "question": "¿Necesito registrar todas las sesiones?",
-        "answer": "No es obligatorio, pero recomendamos registrar tus sesiones para hacer seguimiento de tu evolución e historial de práctica."
-      },
-      "multipleLanguages": {
-        "question": "¿Puedo practicar más de un idioma?",
-        "answer": "Sí. Puedes agregar varios idiomas a tu perfil y encontrar conexiones para cada uno."
-      },
-      "editInfo": {
-        "question": "¿Cómo cambio mi información?",
-        "answer": "Entra a Mi Perfil y haz clic en el botón de edición para actualizar tu foto, descripción, idiomas e intereses."
-      },
-      "report": {
-        "question": "¿Cómo denuncio un comportamiento inadecuado?",
-        "answer": "Contacta a nuestro equipo a través de los canales de soporte, indicando lo ocurrido y los detalles necesarios."
-      },
-      "deleteSession": {
-        "question": "¿Puedo eliminar una sesión registrada?",
-        "answer": "Sí. En la página Mis Sesiones, abre los detalles de la sesión y usa la opción de eliminar."
-      }
-    },
     "moreHelpTitle": "¿Necesitas más ayuda?",
     "moreHelpText": "Si no encontraste tu respuesta arriba, contacta a nuestro equipo.",
     "supportEmailLabel": "Email de soporte",
     "ticketFormLabel": "Formulario de soporte",
-    "ticketFormCta": "Reportar un error, sugerir una mejora o hacer una pregunta"
+    "ticketFormCta": "Reportar un error, sugerir una mejora o hacer una pregunta",
+    "faqGroups": {
+      "start": {
+        "title": "Primeros pasos",
+        "items": {
+          "howItWorks": {
+            "question": "¿Cómo funciona Language Exchange?",
+            "answer": "Es un intercambio entre miembros de Global Shapers: ayudas a alguien con el idioma que hablas y practicas el que quieres aprender. Sin profesores y sin costo."
+          },
+          "findPartner": {
+            "question": "¿Cómo encuentro a alguien para practicar?",
+            "answer": "En Conexiones › Explorar la red, las personas aparecen por % de match: cuanto más alto, más se complementan sus idiomas. Haz clic en la tarjeta para ver el perfil."
+          },
+          "multipleLanguages": {
+            "question": "¿Puedo practicar más de un idioma?",
+            "answer": "Sí. Agrega a tu perfil todos los idiomas que hablas y quieres aprender, y el match los considera todos."
+          }
+        }
+      },
+      "connections": {
+        "title": "Conexiones y chat",
+        "items": {
+          "whyMessage": {
+            "question": "¿Por qué tengo que escribir un mensaje para conectar?",
+            "answer": "Para que la persona sepa quién eres y por qué quieres practicar. Si te trabas, la tarjeta \"¿No sabes cómo empezar?\" tiene consejos. Cuando acepta, tu mensaje se convierte en el primero del chat."
+          },
+          "notAccepted": {
+            "question": "Mi solicitud no fue aceptada. ¿Y ahora?",
+            "answer": "Pasa, a veces la persona no tiene tiempo. Prueba con otras personas en Explorar la red. Las solicitudes sin respuesta vencen a los 60 días, y puedes seguir todo en la pestaña Enviadas."
+          },
+          "contacts": {
+            "question": "¿Alguien ve mis datos de contacto?",
+            "answer": "No. El correo y el teléfono nunca aparecen en la plataforma. Si quieren compartir contactos, acuérdenlo por el chat."
+          }
+        }
+      },
+      "calls": {
+        "title": "Llamadas y sesiones",
+        "items": {
+          "scheduleCall": {
+            "question": "¿Cómo agendo una llamada?",
+            "answer": "En el chat, toca Proponer horario y sugiere hasta 3 opciones. La otra persona elige una, y el enlace (Meet o Jitsi) queda en la tarjeta de la conversación. Ambos reciben recordatorios antes de la llamada."
+          },
+          "afterCall": {
+            "question": "Hicimos la llamada. ¿Y ahora?",
+            "answer": "Después del horario, la plataforma pregunta si practicaron. Toca Registrar para guardar la sesión ya completada. Cada sesión cuenta para tus números, banderas e insignias."
+          },
+          "whoSeesSessions": {
+            "question": "¿Quién ve mis sesiones?",
+            "answer": "Toda sesión empieza privada. Para que aparezca en la Comunidad, pide hacerla pública y tu compañero debe aprobarla. Si editas una sesión pública, vuelve a aprobación."
+          },
+          "editSession": {
+            "question": "¿Puedo editar o eliminar una sesión?",
+            "answer": "Sí. En Sesiones, abre los detalles y usa Editar o Eliminar sesión."
+          }
+        }
+      },
+      "account": {
+        "title": "Cuenta y seguridad",
+        "items": {
+          "phoneNotifications": {
+            "question": "¿Cómo recibo avisos en el celular?",
+            "answer": "Instala la app desde la tarjeta de Inicio y permite las notificaciones."
+          },
+          "inappropriate": {
+            "question": "Alguien fue inapropiado. ¿Qué hago?",
+            "answer": "Puedes deshacer la conexión y el chat queda solo de lectura. En una solicitud de conexión, elige \"No quiero recibir solicitudes de esta persona\". Para cualquier otra cosa, habla con el equipo en \"¿Necesitas más ayuda?\"."
+          }
+        }
+      }
+    }
   },
   "projectPartnersPage": {
     "subtitle": "Conoce los proyectos que forman parte de nuestra red. Pronto, nuevas alianzas por aquí.",
@@ -681,6 +727,14 @@
       "photoHint": "Aparece en Eventos pasados en lugar de la portada.",
       "choosePhoto": "Elegir foto",
       "openDetails": "Ver detalles del evento {{title}}"
+    },
+    "approveConfirm": {
+      "title": "¿Aprobar a {{name}}?",
+      "text": "Una vez aprobada, la persona recibe un correo y puede usar toda la plataforma: aparece en Explorar, puede enviar solicitudes de conexión y chatear. Antes de aprobar, revisa su perfil de WeForum.",
+      "weforumLink": "Abrir el perfil de WeForum",
+      "fallbackName": "esta persona",
+      "confirm": "Aprobar",
+      "cancel": "Cancelar"
     }
   },
   "closeModal": "Cerrar"

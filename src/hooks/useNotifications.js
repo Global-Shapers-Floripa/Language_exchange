@@ -11,7 +11,8 @@ import { NOTIFICATIONS_REFRESH_EVENT } from "../utils/notificationEvents";
 // e as datas que faltavam). Dois tipos de item:
 // - PENDÊNCIAS: ficam na lista até serem resolvidas (pedido de conexão
 //   recebido, convite de call recebido, mensagens não lidas, sessão
-//   aguardando minha aprovação, "Você praticou?", call hoje/amanhã);
+//   aguardando minha aprovação, "Você praticou?", call hoje/amanhã e, só
+//   para admins, cadastros aguardando aprovação);
 // - NOVIDADES: ficam na lista por NEWS_WINDOW_DAYS (pedido aceito, pedido
 //   não aceito/expirado, sessão decidida, resposta a convite de call).
 // A bolinha segue o padrão de apps: conta só os itens (dos dois tipos) que
@@ -56,6 +57,7 @@ const emptyData = {
   decidedSessions: [],
   newEvents: [],
   myEventRsvps: [],
+  pendingSignups: [],
 };
 
 let state = {
@@ -126,6 +128,29 @@ export const ensureNotificationProfiles = (ids) => {
 };
 
 // =========================
+// CADASTROS AGUARDANDO APROVAÇÃO (só admins)
+// =========================
+// Sem tabela nova: pela RLS de profiles, só admin enxerga perfis de outras
+// pessoas com is_approved = false — para quem não é admin, a consulta volta
+// vazia e nada mais é chamado. Quem ainda não confirmou o e-mail não conta
+// (não dá para aprovar ainda), nem as contas de teste.
+const fetchPendingSignups = async (userId) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, hub, created_at")
+    .eq("is_approved", false)
+    .neq("id", userId);
+  if (error) throw error;
+  const candidates = (data || []).filter((p) => p.hub !== TEST_HUB);
+  if (candidates.length === 0) return [];
+
+  const { data: unconfirmed, error: rpcError } = await supabase.rpc("admin_unconfirmed_email_ids");
+  if (rpcError) throw rpcError;
+  const unconfirmedIds = new Set(unconfirmed || []);
+  return candidates.filter((p) => !unconfirmedIds.has(p.id));
+};
+
+// =========================
 // BUSCAR TUDO
 // =========================
 // Cada parte é independente: se uma consulta falhar (ex.: a migration ainda
@@ -160,6 +185,7 @@ export const refreshNotifications = async () => {
     decidedSessions,
     newEvents,
     myEventRsvps,
+    pendingSignups,
   ] = await Promise.all([
       settle(
         "visto",
@@ -232,6 +258,7 @@ export const refreshNotifications = async () => {
           .order("created_at", { ascending: false })
           .limit(50),
       ),
+      settle("cadastros aguardando aprovação", fetchPendingSignups(userId)),
     ]);
 
   // A pessoa pode ter saído enquanto a busca acontecia
@@ -247,6 +274,7 @@ export const refreshNotifications = async () => {
   if (decidedSessions.ok) patch.decidedSessions = decidedSessions.data || [];
   if (newEvents.ok) patch.newEvents = newEvents.data || [];
   if (myEventRsvps.ok) patch.myEventRsvps = (myEventRsvps.data || []).filter((r) => r.event);
+  if (pendingSignups.ok) patch.pendingSignups = pendingSignups.data || [];
   setState(patch);
 
   // Convites já trazem os perfis embutidos; o resto precisa buscar
@@ -583,6 +611,22 @@ const buildItems = (snapshot, conversations) => {
       });
     }
   });
+
+  // ----- Cadastros aguardando aprovação (só admins; um item com o total) -----
+  // Surge com o cadastro mais recente; some quando não sobra nenhum
+  if (snapshot.pendingSignups.length > 0) {
+    const newest = Math.max(
+      ...snapshot.pendingSignups.map((p) => new Date(p.created_at || 0).getTime()),
+    );
+    addPending({
+      key: "pending-signups",
+      type: "pendingSignups",
+      system: true,
+      time: newest,
+      to: "/admin?tab=usuarios",
+      extra: { count: snapshot.pendingSignups.length },
+    });
+  }
 
   const byTimeDesc = (a, b) => b.time - a.time;
   pending.sort(byTimeDesc);

@@ -588,8 +588,42 @@ const Admin = () => {
     checkAccessAndFetchData();
   }, [navigate]);
 
+  // Conteúdo do modal "Aprovar {nome}?": texto + link do WeForum (se for
+  // válido). Montado como elemento DOM (textContent/href), e não como string
+  // HTML, para nenhum dado de cadastro virar marcação dentro do Swal.
+  const buildApproveConfirmContent = (person) => {
+    const wrapper = document.createElement("div");
+    const text = document.createElement("p");
+    text.textContent = td("adminPage.approveConfirm.text");
+    wrapper.appendChild(text);
+
+    if (person.weforum_link && isValidWeforumLink(person.weforum_link)) {
+      const link = document.createElement("a");
+      link.href = person.weforum_link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "admin-approve-weforum-link";
+      link.textContent = td("adminPage.approveConfirm.weforumLink");
+      wrapper.appendChild(link);
+    }
+    return wrapper;
+  };
+
   const approveUser = async (userToApprove, e) => {
     e.stopPropagation(); // Evita abrir o modal ao clicar em aprovar
+
+    // Confirmação antes de aprovar (Cancelar não faz nada). Nome vai no
+    // título como texto puro (fireAlert usa titleText).
+    const confirmation = await confirmAction({
+      title: td("adminPage.approveConfirm.title", {
+        name: userToApprove.full_name || td("adminPage.approveConfirm.fallbackName"),
+      }),
+      html: buildApproveConfirmContent(userToApprove),
+      confirmText: td("adminPage.approveConfirm.confirm"),
+      cancelText: td("adminPage.approveConfirm.cancel"),
+    });
+    if (!confirmation.isConfirmed) return;
+
     try {
       const { error } = await supabase.rpc("approve_profile", {
         target_id: userToApprove.id,

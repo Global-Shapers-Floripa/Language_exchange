@@ -50,7 +50,9 @@
       "eventRescheduled": "\"{{title}}\" has a new time: {{date}}, {{time}}",
       "eventSoonTomorrow": "Tomorrow: {{title}} at {{time}}",
       "eventSoonToday": "Today: {{title}} at {{time}}",
-      "eventSoonNow": "Started: {{title}} — join on Meet"
+      "eventSoonNow": "Started: {{title}} — join on Meet",
+      "pendingSignups_one": "{{count}} sign-up waiting for approval",
+      "pendingSignups_other": "{{count}} sign-ups waiting for approval"
     }
   },
   "defaultUserName": "User",
@@ -412,37 +414,81 @@
     "title": "Help Center",
     "subtitle": "Find quick answers, useful tools for your conversations, and channels to reach our team.",
     "faqTitle": "Frequently Asked Questions",
-    "faqs": {
-      "match": {
-        "question": "How do I find a compatible connection?",
-        "answer": "The system uses the languages you speak, the languages you want to learn, and your interests to suggest people with the highest compatibility."
-      },
-      "logSessions": {
-        "question": "Do I need to log every session?",
-        "answer": "It's not required, but we recommend logging your sessions to track your progress and practice history."
-      },
-      "multipleLanguages": {
-        "question": "Can I practice more than one language?",
-        "answer": "Yes. You can add multiple languages to your profile and find connections for each one."
-      },
-      "editInfo": {
-        "question": "How do I change my information?",
-        "answer": "Go to My Profile and click the edit button to update your photo, description, languages, and interests."
-      },
-      "report": {
-        "question": "How do I report inappropriate behavior?",
-        "answer": "Contact our team through the support channels, letting us know what happened and any relevant details."
-      },
-      "deleteSession": {
-        "question": "Can I delete a logged session?",
-        "answer": "Yes. On the My Sessions page, just open the session details and use the delete option."
-      }
-    },
     "moreHelpTitle": "Need more help?",
     "moreHelpText": "If you couldn't find your answer above, get in touch with our team.",
     "supportEmailLabel": "Support email",
     "ticketFormLabel": "Support form",
-    "ticketFormCta": "Report a bug, suggest an improvement, or ask a question"
+    "ticketFormCta": "Report a bug, suggest an improvement, or ask a question",
+    "faqGroups": {
+      "start": {
+        "title": "Getting started",
+        "items": {
+          "howItWorks": {
+            "question": "How does Language Exchange work?",
+            "answer": "It's an exchange between Global Shapers members: you help someone with a language you speak and practice the one you want to learn. No teachers, no cost."
+          },
+          "findPartner": {
+            "question": "How do I find someone to practice with?",
+            "answer": "In Connections › Explore the network, people are sorted by match %: the higher it is, the better your languages complement each other. Click a card to see the profile."
+          },
+          "multipleLanguages": {
+            "question": "Can I practice more than one language?",
+            "answer": "Yes. Add every language you speak and want to learn to your profile, and the match considers all of them."
+          }
+        }
+      },
+      "connections": {
+        "title": "Connections and chat",
+        "items": {
+          "whyMessage": {
+            "question": "Why do I need to write a message to connect?",
+            "answer": "So the person knows who you are and why you want to practice. If you get stuck, the \"Not sure how to start?\" card has tips. When they accept, your message becomes the first one in the chat."
+          },
+          "notAccepted": {
+            "question": "My request wasn't accepted. What now?",
+            "answer": "It happens, sometimes people are short on time. Try other people in Explore the network. Requests with no answer expire after 60 days, and you can follow everything in the Sent tab."
+          },
+          "contacts": {
+            "question": "Can anyone see my contact details?",
+            "answer": "No. Email and phone never appear on the platform. If you want to share contacts, arrange it in the chat."
+          }
+        }
+      },
+      "calls": {
+        "title": "Calls and sessions",
+        "items": {
+          "scheduleCall": {
+            "question": "How do I schedule a call?",
+            "answer": "In the chat, tap Suggest a time and suggest up to 3 options. The other person picks one, and the link (Meet or Jitsi) stays on the conversation card. You both get reminders before the call."
+          },
+          "afterCall": {
+            "question": "We had the call. What now?",
+            "answer": "After the scheduled time, the platform asks if you practiced. Tap Log it to save the session, already filled in. Every session counts toward your stats, flags and badges."
+          },
+          "whoSeesSessions": {
+            "question": "Who can see my sessions?",
+            "answer": "Every session starts private. To show it in the Community, ask to make it public, and your partner needs to approve. If you edit a public session, it goes back for approval."
+          },
+          "editSession": {
+            "question": "Can I edit or delete a session?",
+            "answer": "Yes. In Sessions, open the details and use Edit or Delete session."
+          }
+        }
+      },
+      "account": {
+        "title": "Account and safety",
+        "items": {
+          "phoneNotifications": {
+            "question": "How do I get notifications on my phone?",
+            "answer": "Install the app from the card on Home and allow notifications."
+          },
+          "inappropriate": {
+            "question": "Someone was inappropriate. What should I do?",
+            "answer": "You can undo the connection, and the chat becomes read-only. On a connection request, choose \"I don't want to receive requests from this person\". For anything else, contact the team under \"Need more help?\"."
+          }
+        }
+      }
+    }
   },
   "projectPartnersPage": {
     "subtitle": "Discover the projects that are part of our network. New partnerships coming soon.",
@@ -681,6 +727,14 @@
       "photoHint": "Shown in Past events instead of the cover.",
       "choosePhoto": "Choose photo",
       "openDetails": "See details of the event {{title}}"
+    },
+    "approveConfirm": {
+      "title": "Approve {{name}}?",
+      "text": "Once approved, this person gets an email and can use the whole platform: they show up in Explore, can send connection requests and chat. Before approving, check their WeForum profile.",
+      "weforumLink": "Open WeForum profile",
+      "fallbackName": "this person",
+      "confirm": "Approve",
+      "cancel": "Cancel"
     }
   },
   "closeModal": "Close"

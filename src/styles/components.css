@@ -121,7 +121,7 @@
 }
 
 /* Exceção 1 — destaque laranja: "Praticar juntos" no card de
-   pessoa e chamadas especiais. Texto marinho, nunca branco. */
+   pessoa e chamadas especiais. Texto e ícone brancos, peso 600. */
 .btn-accent {
   background-color: var(--color-accent);
   color: var(--color-on-accent);

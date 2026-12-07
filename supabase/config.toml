@@ -99,3 +99,13 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/event-reminders/deno.json"
 entrypoint = "./functions/event-reminders/index.ts"
+
+[functions.notify-admins-pending-signup]
+enabled = true
+# false porque quem chama é o banco (trigger
+# on_auth_user_email_confirmed_notify_admins, via pg_net), sem JWT de
+# usuário; a function confere o header x-cron-secret contra o secret
+# CRON_SECRET.
+verify_jwt = false
+import_map = "./functions/notify-admins-pending-signup/deno.json"
+entrypoint = "./functions/notify-admins-pending-signup/index.ts"
