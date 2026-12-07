@@ -15,10 +15,10 @@
   /* Deixa o rodapé reagir à largura do próprio card (@container abaixo) */
   container-type: inline-size;
 
-  background: #fff;
-  border: 1px solid var(--color-card-border, #E3E7EE);
-  border-radius: 20px;
-  font-family: var(--font-body, 'Poppins', sans-serif);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
 
   cursor: pointer;
   transition:
@@ -28,7 +28,7 @@
 
 .explore-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(11, 8, 41, 0.12);
+  box-shadow: 0 10px 24px rgba(11, 21, 48, 0.12);
 }
 
 /* Foto encostada nas bordas */
@@ -42,7 +42,7 @@
   max-height: 170px;
   overflow: hidden;
   flex-shrink: 0;
-  background: #f1f5f9;
+  background: var(--color-bg);
 }
 
 .explore-card-photo .explore-card-photo-img {
@@ -64,13 +64,19 @@
   z-index: 2;
 
   padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--brand-orange, #FF8400);
-  color: #fff;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-primary);
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(11, 8, 41, 0.2);
+  box-shadow: 0 2px 6px rgba(11, 21, 48, 0.2);
+}
+
+/* "100% Match": o único selo laranja (texto marinho, nunca branco) */
+.explore-card-match--full {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* Terço de baixo da foto: degradê com nome e local */
@@ -87,7 +93,7 @@
   justify-content: flex-end;
   gap: 2px;
 
-  background: linear-gradient(to bottom, rgba(11, 42, 69, 0) 0%, rgba(11, 42, 69, 0.85) 65%);
+  background: linear-gradient(to bottom, rgba(11, 21, 48, 0) 0%, rgba(11, 21, 48, 0.85) 65%);
 }
 
 .explore-card-name {
@@ -98,11 +104,11 @@
   border: none;
   background: none;
 
-  font-family: var(--font-body, 'Poppins', sans-serif);
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
-  color: #fff;
+  color: #ffffff;
   text-align: left;
 
   overflow: hidden;
@@ -116,7 +122,7 @@
 }
 
 .explore-card-name:focus-visible {
-  outline: 2px solid var(--brand-orange, #FF8400);
+  outline: 2px solid #ffffff;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -165,7 +171,7 @@
 .explore-card-label {
   font-size: 11px;
   letter-spacing: 0.05em;
-  color: rgba(11, 8, 41, 0.64);
+  color: var(--color-text-muted);
 }
 
 .explore-card-chips {
@@ -177,32 +183,32 @@
 .explore-card-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-.explore-card-chip--orange {
-  background: var(--color-tag-orange-bg, #FFEDD9);
-  color: var(--color-tag-orange-text, #8F4500);
+.explore-card-chip--speaks {
+  background: var(--tag-speaks-bg);
+  color: var(--tag-speaks-text);
 }
 
-.explore-card-chip--blue {
-  background: var(--color-tag-blue-bg, #E1EDFB);
-  color: var(--color-tag-blue-text, #1F4F8F);
+.explore-card-chip--learns {
+  background: var(--tag-learns-bg);
+  color: var(--tag-learns-text);
 }
 
 .explore-card-chip--more {
-  background: #F5EBDD;
-  color: #7A5634;
+  background: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 .explore-card-empty {
   font-size: 13px;
   font-style: italic;
-  color: #a0aec0;
+  color: var(--color-text-muted);
 }
 
 /* Botão colado no fundo: cards da mesma linha ficam alinhados */
@@ -214,123 +220,23 @@
 }
 
 .explore-card-footer > .explore-card-btn {
-  flex: 1;
-  min-width: 0;
-}
-
-/* "Minhas conexões": botão quadrado de calendário (registrar sessão) */
-.explore-card-icon-btn {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid var(--color-card-border, #E3E7EE);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--blue-primary, #142B57);
-  cursor: pointer;
-  transition: transform .2s ease, background .2s ease;
-}
-
-.explore-card-icon-btn:hover {
-  transform: translateY(-2px);
-  background: #FFF1E2;
-}
-
-.explore-card-icon-btn:focus-visible {
-  outline: 3px solid var(--brand-orange, #FF8400);
-  outline-offset: 2px;
-}
-
-/* Estrela de favorito, canto superior esquerdo da foto */
-.explore-card-favorite {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 2;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--brand-orange, #FF8400);
-  box-shadow: 0 2px 6px rgba(11, 8, 41, 0.2);
-  cursor: pointer;
-  transition: transform .2s ease;
-}
-
-.explore-card-favorite:hover {
-  transform: scale(1.08);
-}
-
-.explore-card-favorite:focus-visible {
-  outline: 2px solid var(--brand-orange, #FF8400);
-  outline-offset: 2px;
-}
-
-.explore-card-btn {
   width: 100%;
+  min-height: 36px;
   height: 36px;
   padding: 0 10px;
-  box-sizing: border-box;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
-
-  border: none;
-  border-radius: 10px;
-  background: var(--blue-primary, #142B57);
-  color: #fff;
-
-  font-family: var(--font-body, 'Poppins', sans-serif);
   font-size: 13px;
   white-space: nowrap;
-  font-weight: 600;
-  cursor: pointer;
-
-  transition:
-    transform .2s ease,
-    box-shadow .2s ease,
-    background .2s ease;
 }
 
-.explore-card-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 3px 3px 0 var(--brand-orange, #FF8400);
-}
-
-.explore-card-btn:focus-visible {
-  outline: 3px solid var(--brand-orange, #FF8400);
-  outline-offset: 2px;
-}
-
+/* Pedido enviado: aparência de .btn-secondary desativado (continua
+   clicável, abre o perfil) */
 .explore-card-btn--pending {
-  background: rgb(255, 108, 22);
+  opacity: 0.6;
 }
 
-.explore-card-btn--pending:hover {
-  background: rgb(236, 98, 23);
-  box-shadow: 3px 3px 0 var(--dark-navy, #0B1530);
-}
-
-.explore-card-btn--chat {
-  background: var(--color-success, #1E7A4E);
-}
-
-.explore-card-btn--chat:hover {
-  background: #348a5c;
-  box-shadow: 3px 3px 0 var(--dark-navy, #0B1530);
+.explore-card-btn--pending:hover:not(:disabled) {
+  background-color: var(--color-surface);
 }
 
 .explore-card-btn svg {

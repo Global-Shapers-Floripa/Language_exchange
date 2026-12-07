@@ -15,7 +15,27 @@ import "./PersonAvatar.css";
 // só quando há `photoUrl` real, nunca no placeholder DiceBear. Único lugar
 // que desliga isso é o avatar da sidebar/header (DashboardLayout), porque lá
 // o clique já navega para /profile (editar foto).
-const PersonAvatar = ({ photoUrl, seed, name, size, className = "", clickable = true }) => {
+//
+// `fallback="initials"`: sem foto, mostra as iniciais da pessoa sobre um
+// degradê marinho em vez do DiceBear. Usado só no card de pessoa
+// (ExplorePartnerCard); o resto do site continua com o DiceBear.
+const getInitials = (name) => {
+  const words = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  return `${first}${last}`.toUpperCase();
+};
+
+const PersonAvatar = ({
+  photoUrl,
+  seed,
+  name,
+  size,
+  className = "",
+  clickable = true,
+  fallback = "dicebear",
+}) => {
   const { t } = useTranslation("dashboard");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const hasPhoto = Boolean(photoUrl);
@@ -31,6 +51,19 @@ const PersonAvatar = ({ photoUrl, seed, name, size, className = "", clickable = 
   };
 
   const closeModal = () => setIsModalOpen(false);
+
+  if (!hasPhoto && fallback === "initials") {
+    return (
+      <div
+        role="img"
+        aria-label={name || t("personAvatar.defaultAlt")}
+        className={`person-avatar-initials${className ? ` ${className}` : ""}`}
+        style={size ? { width: size, height: size } : undefined}
+      >
+        <span aria-hidden="true">{getInitials(name)}</span>
+      </div>
+    );
+  }
 
   return (
     <>

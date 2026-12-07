@@ -187,7 +187,7 @@ const SessionCardLanguages = ({ languages }) => {
         </span>
       ))}
       {plusCounts.map((n) => (
-        <span key={`plus${n}`} className="lang-badge" data-measure={`${variant}-plus${n}`}>
+        <span key={`plus${n}`} className="lang-badge lang-badge--more" data-measure={`${variant}-plus${n}`}>
           +{n}
         </span>
       ))}
@@ -205,7 +205,7 @@ const SessionCardLanguages = ({ languages }) => {
           {lang}
         </span>
       ))}
-      {hidden > 0 && <span className="lang-badge">+{hidden}</span>}
+      {hidden > 0 && <span className="lang-badge lang-badge--more">+{hidden}</span>}
 
       <span className="session-card-v2-languages-measure" aria-hidden="true">
         {measureChips("normal")}

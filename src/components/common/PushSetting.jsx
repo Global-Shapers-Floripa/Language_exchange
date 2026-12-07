@@ -26,7 +26,7 @@ const PushSetting = () => {
       return (
         <>
           <p className="push-setting-message">{t("push.iosInstallFirst")}</p>
-          <button type="button" className="btn push-btn-primary" onClick={() => setShowInstallSteps(true)}>
+          <button type="button" className="btn btn-primary" onClick={() => setShowInstallSteps(true)}>
             {t("install.button")}
           </button>
         </>

@@ -304,7 +304,7 @@ const MySessions = () => {
           <div className="sessions-header-actions">
             <div className="container-new-session-btn">
               <button
-                className="btn btn-primary btn-new-session"
+                className="btn btn-primary"
                 onClick={() => setIsModalOpen(true)}
               >
                 <PlusCircle size={20} />
@@ -604,7 +604,7 @@ const MySessions = () => {
               <div className="le-modal__footer">
                 <button
                   type="button"
-                  className="btn btn-danger delete-session-btn"
+                  className="btn btn-danger"
                   onClick={() => setIsDeleteConfirmOpen(true)}
                 >
                   <Trash2 size={18} />

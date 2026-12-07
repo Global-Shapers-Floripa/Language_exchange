@@ -1,9 +1,8 @@
-/* Estrutura baseada no ConfirmModal (overlay escuro + card central),
-   mas com card bege claro e textos azul-escuro. */
+/* Estrutura baseada no ConfirmModal (overlay escuro + card central branco) */
 .survey-popup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(11, 21, 48, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,9 +18,10 @@
   text-align: center;
   animation: surveyPopupFade 0.2s ease;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-card-border);
-  color: var(--dark-navy);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
 }
 
 @keyframes surveyPopupFade {
@@ -29,25 +29,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* X de fechar (.btn-ghost--icon): só posição */
 .survey-popup-close {
   position: absolute;
   top: 12px;
   right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(11, 8, 41, 0.08);
-  color: var(--dark-navy);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.survey-popup-close:hover {
-  background: rgba(11, 8, 41, 0.15);
 }
 
 /* Megafone centralizado no topo */
@@ -59,19 +45,18 @@
 
 .survey-popup h2 {
   margin: 0 0 12px 0;
-  font-family: var(--font-title, 'Bebas Neue', sans-serif);
+  font-family: var(--font-title);
   font-size: 1.6rem;
-  letter-spacing: var(--title-letter-spacing, 2px);
+  letter-spacing: var(--title-letter-spacing);
   text-transform: uppercase;
-  color: var(--brand-orange, #FF8400);
-  font-weight: 700;
+  color: var(--color-navy-900);
+  font-weight: 400;
   line-height: 1.1;
 }
 
 .survey-popup p {
   margin: 0 0 24px 0;
-  color: var(--dark-navy);
-  opacity: 0.85;
+  color: var(--color-text-muted);
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -87,39 +72,14 @@
 }
 
 .survey-popup-cta {
-  background-color: var(--brand-orange, #FF8400);
-  color: #fff;
-  font-weight: 700;
   text-decoration: none;
 }
 
-.survey-popup-cta:hover {
-  background-color: #e67700;
-}
-
-/* Contorno azul-escuro sobre o fundo bege */
-.survey-popup-later {
-  background-color: transparent;
-  color: var(--dark-navy);
-  border-color: var(--dark-navy);
-}
-
-.survey-popup-later:hover {
-  background-color: rgba(11, 8, 41, 0.06);
-}
-
+/* "Não mostrar mais" (.btn-ghost): só tamanho e posição */
 .survey-popup-dont-show {
   margin-top: 14px;
-  background: none;
-  border: none;
   padding: 4px;
-  color: var(--dark-navy);
-  opacity: 0.6;
+  color: var(--color-text-muted);
   font-size: 0.8rem;
   text-decoration: underline;
-  cursor: pointer;
-}
-
-.survey-popup-dont-show:hover {
-  opacity: 0.85;
 }

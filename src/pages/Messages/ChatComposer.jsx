@@ -101,7 +101,7 @@ const ChatComposer = ({ onSend, onProposeTime }) => {
       <div className="chat-composer-row">
         <button
           type="button"
-          className="chat-propose-btn"
+          className="btn btn-secondary chat-propose-btn"
           onClick={onProposeTime}
           title={t("proposeTime")}
           aria-label={t("proposeTime")}
@@ -124,7 +124,7 @@ const ChatComposer = ({ onSend, onProposeTime }) => {
 
         <button
           type="submit"
-          className="btn chat-send-btn"
+          className="btn btn-primary chat-send-btn"
           disabled={!text.trim()}
           onPointerDown={keepFocus}
           onMouseDown={keepFocus}

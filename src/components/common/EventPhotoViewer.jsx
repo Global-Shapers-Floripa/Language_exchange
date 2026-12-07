@@ -52,7 +52,7 @@ const EventPhotoViewer = ({ url, event, onClose }) => {
         </button>
         <img src={url} alt={event.title} />
         <div className="event-photo-viewer-actions">
-          <button type="button" className="event-btn event-btn--attend" onClick={handleDownload} disabled={downloading}>
+          <button type="button" className="btn btn-primary event-btn" onClick={handleDownload} disabled={downloading}>
             <Download size={18} aria-hidden="true" />
             {downloading ? t("communityPage.events.downloading") : t("communityPage.events.downloadPhoto")}
           </button>

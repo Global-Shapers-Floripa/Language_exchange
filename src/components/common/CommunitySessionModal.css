@@ -42,7 +42,7 @@
    do modal, altura automática até 45vh, sem recorte. Foto vertical ou
    quadrada não preenche a largura — as laterais ficam com o fundo neutro do site */
 .community-session-modal-photo {
-  background: var(--color-bg, #F5F7FA);
+  background: var(--color-bg);
 }
 
 .community-session-modal-image {
@@ -106,7 +106,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px 16px;
-  color: #334155;
+  color: var(--color-text);
   font-size: 0.9rem;
 }
 
@@ -118,7 +118,7 @@
 
 .csm-detail-item svg {
   flex-shrink: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .csm-languages {
@@ -128,29 +128,29 @@
 }
 
 .csm-lang-badge {
-  background-color: #ffedd5;
-  color: #ea580c;
+  background-color: var(--tag-speaks-bg);
+  color: var(--tag-speaks-text);
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .csm-notes-box {
   margin-top: 12px;
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--color-bg);
   border-radius: 12px;
 }
 
 .csm-notes-box h4 {
   margin-bottom: 4px;
-  color: #0A3251;
+  color: var(--color-navy-900);
   font-size: 0.85rem;
 }
 
 .csm-notes-box p {
-  color: #334155;
+  color: var(--color-text);
   font-size: 0.9rem;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -159,7 +159,7 @@
 .csm-reactions-box {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -171,8 +171,8 @@
   gap: 6px;
   border: none;
   border-radius: 20px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
   padding: 6px 12px;
   font-weight: 700;
   cursor: pointer;
@@ -180,7 +180,7 @@
 }
 
 .csm-reaction-button:hover {
-  background: #e2e8f0;
+  background: var(--color-border);
 }
 
 .csm-reaction-button--liked {
@@ -211,7 +211,7 @@
 }
 
 .csm-reactors-summary {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   overflow: hidden;
   text-overflow: ellipsis;

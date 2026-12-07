@@ -31,16 +31,10 @@
   display: block;
 }
 
-/* Sem foto: fundo creme claro com pontilhado laranja e duas manchas
-   suaves (laranja e azul) bem transparentes; a legenda fica sem a faixa
-   escura e com texto azul-escuro (ver o fim da seção da legenda) */
+/* Sem foto: fundo marinho bem claro e liso; a legenda fica sem a faixa
+   escura e com texto marinho (ver o fim da seção da legenda) */
 .session-card-v2-photo--empty {
-  background-color: #FAF0E6;
-  background-image:
-    radial-gradient(rgba(255, 132, 0, 0.22) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 85% 15%, rgba(255, 132, 0, 0.18), transparent 45%),
-    radial-gradient(circle at 10% 90%, rgba(143, 160, 216, 0.3), transparent 50%);
-  background-size: 18px 18px, 100% 100%, 100% 100%;
+  background-color: var(--color-primary-soft);
 }
 
 /* Etiqueta de status (Minhas Sessões) */
@@ -53,25 +47,26 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .session-card-badge--pending {
-  background-color: #fef3c7;
-  color: #b45309;
+  background-color: var(--color-pending-bg);
+  color: var(--color-accent-text);
 }
 
+/* Aprovada (pública): verde só como estado */
 .session-card-badge--public {
-  background-color: #dcfce7;
-  color: #15803d;
+  background-color: #E4F3EA;
+  color: var(--color-success);
 }
 
 .session-card-badge--private {
-  background-color: #e2e8f0;
-  color: #475569;
+  background-color: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 .session-card-v2-people {
@@ -80,7 +75,7 @@
   justify-content: space-between;
   gap: 6px;
   padding: 14px 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .session-card-person {
@@ -94,13 +89,13 @@
 }
 
 .session-card-person-avatar {
-  border: 2px solid #f1f5f9;
+  border: 2px solid var(--color-border);
   margin-bottom: 4px;
 }
 
 .session-card-person-name {
   font-weight: 700;
-  color: #0A3251;
+  color: var(--color-navy-900);
   font-size: 0.85rem;
   max-width: 100%;
   overflow: hidden;
@@ -111,7 +106,7 @@
 }
 
 .session-card-person-hub {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   margin: 0;
   line-height: 1.2;
@@ -133,8 +128,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: #ffedd5;
-  color: var(--brand-orange, #FF8400);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 /* Variante "lg" — usada só dentro dos modais de detalhe (Sessoes.jsx e
@@ -194,7 +189,7 @@
   justify-content: center;
   gap: 5px;
   margin: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.78rem;
   line-height: 1.2;
 }
@@ -235,8 +230,8 @@
   align-items: flex-end;
   gap: 6px;
   padding: 8px 10px 6px;
-  background: linear-gradient(to bottom, transparent, rgba(10, 8, 41, 0.6) 30%, rgba(10, 8, 41, 0.82));
-  color: white;
+  background: linear-gradient(to bottom, transparent, rgba(11, 21, 48, 0.6) 30%, rgba(11, 21, 48, 0.82));
+  color: #ffffff;
 }
 
 /* Cada pessoa centralizada na própria metade (antes ficava encostada no
@@ -298,17 +293,21 @@
   flex-shrink: 0;
   display: flex;
   margin-bottom: 12px;
-  color: #FF8400;
+  color: #ffffff;
 }
 
 /* Sem foto: sem faixa escura, texto azul-escuro e hub em cinza */
 .session-card-v2-photo--empty .session-card-caption {
   background: none;
-  color: #0A2A4A;
+  color: var(--color-navy-900);
+}
+
+.session-card-v2-photo--empty .session-card-caption-swap {
+  color: var(--color-primary);
 }
 
 .session-card-v2-photo--empty .session-card-caption-place {
-  color: #64748b;
+  color: var(--color-text-muted);
   opacity: 1;
 }
 
@@ -319,8 +318,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: white;
-  color: #64748b;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
   font-size: 0.75rem;
 }
 
@@ -344,12 +343,18 @@
 .session-card-v2-languages .lang-badge {
   flex-shrink: 0;
   white-space: nowrap;
-  background-color: #ffedd5;
-  color: #ea580c;
+  background-color: var(--tag-speaks-bg);
+  color: var(--tag-speaks-text);
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+/* Chip "+N": neutro */
+.session-card-v2-languages .lang-badge--more {
+  background-color: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 .session-card-v2-languages--compact > .lang-badge,

@@ -8,7 +8,7 @@ import { PROFICIENCY_TEST_LINK } from "../../components/common/proficiencyTest";
 // =========================
 // FAIXAS DO INÍCIO ("Registrar", nível, pesquisa)
 // =========================
-// Um padrão só para as três: ícone laranja + título + subtítulo à esquerda,
+// Um padrão só para as três: ícone marinho + título + subtítulo à esquerda,
 // botão pequeno à direita. A altura vem da linha (Dashboard): cada item cresce
 // para as duas metades terminarem juntas, com o conteúdo centralizado.
 
@@ -37,7 +37,7 @@ export const LogSessionCard = () => {
       action={
         <button
           type="button"
-          className="btn home-btn-orange home-btn-sm"
+          className="btn btn-primary home-btn-sm"
           onClick={() => navigate("/sessions", { state: { openAddSession: true } })}
         >
           <FilePlus size={14} aria-hidden="true" />
@@ -60,7 +60,7 @@ export const ProficiencyCard = () => {
       text={t("home.level.text")}
       action={
         <a
-          className="btn home-btn-navy home-btn-sm"
+          className="btn btn-secondary home-btn-sm"
           href={PROFICIENCY_TEST_LINK}
           target="_blank"
           rel="noopener noreferrer"
@@ -86,7 +86,7 @@ export const SurveyCard = ({ onAnswered }) => {
       text={t("home.shortcuts.surveyText")}
       action={
         <a
-          className="btn home-btn-navy home-btn-sm"
+          className="btn btn-secondary home-btn-sm"
           href={SURVEY_LINK}
           target="_blank"
           rel="noopener noreferrer"

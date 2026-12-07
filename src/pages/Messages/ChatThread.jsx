@@ -280,7 +280,7 @@ const ChatThread = ({ userId, partnerId, partner, myProfile, onNotFound }) => {
         {hasMore && (
           <button
             type="button"
-            className="chat-load-more"
+            className="btn btn-secondary chat-load-more"
             onClick={handleLoadOlderClick}
             disabled={loadingMore}
           >

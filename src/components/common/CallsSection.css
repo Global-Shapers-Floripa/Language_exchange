@@ -20,7 +20,7 @@
 /* Mesmo estilo de ".sessions-section-title" ("Sessões registradas"), em sessoes.css */
 .calls-section-title {
   font-size: 1.25rem;
-  color: #0A3251;
+  color: var(--color-navy-900);
   font-weight: 700;
   margin: 0;
 }
@@ -28,7 +28,7 @@
 .calls-tz {
   font-family: var(--font-body);
   font-size: 0.8rem;
-  color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
+  color: var(--color-text-muted);
 }
 
 .calls-group {
@@ -44,7 +44,7 @@
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--dark-navy);
+  color: var(--color-navy-900);
   text-transform: none;
   letter-spacing: normal;
 }
@@ -73,14 +73,14 @@
 }
 
 .call-item {
-  background: white;
-  border: 1px solid var(--support-blue);
-  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: var(--dark-navy);
+  color: var(--color-text);
   min-width: 0;
 }
 
@@ -92,10 +92,9 @@
   margin-top: auto;
 }
 
-/* Convite recebido: destaque laranja, é o que pede ação */
+/* Convite recebido: borda marinho mais forte, é o que pede ação */
 .call-item--received {
-  border: 2px solid var(--brand-orange);
-  box-shadow: 4px 4px 0 var(--dark-navy);
+  border: 2px solid var(--color-primary);
 }
 
 .call-item--waiting {
@@ -103,7 +102,7 @@
 }
 
 .call-item--past {
-  background: color-mix(in srgb, var(--support-peach) 45%, white);
+  background: var(--color-bg);
 }
 
 /* Recusada/cancelada — só aparece nos cartões do chat (CallInviteCard) */
@@ -127,12 +126,13 @@
 
 .call-item-text strong {
   font-size: 0.95rem;
+  color: var(--color-navy-900);
   overflow-wrap: anywhere;
 }
 
 .call-item-text span {
   font-size: 0.8rem;
-  color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
+  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -140,7 +140,7 @@
   margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: color-mix(in srgb, var(--dark-navy) 75%, transparent);
+  color: var(--color-text-muted);
 }
 
 .call-item-options {
@@ -151,10 +151,10 @@
 
 .call-option-btn {
   padding: 10px 12px;
-  border: 1px solid var(--support-blue);
-  border-radius: 10px;
-  background: white;
-  color: var(--dark-navy);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary);
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -164,9 +164,8 @@
 }
 
 .call-option-btn:hover:not(:disabled) {
-  background: var(--brand-orange);
-  border-color: var(--brand-orange);
-  color: white;
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
 }
 
 .call-option-btn:disabled {
@@ -191,7 +190,7 @@
 }
 
 .call-item-proposed svg {
-  color: var(--brand-orange);
+  color: var(--color-primary);
   flex-shrink: 0;
 }
 
@@ -201,10 +200,12 @@
   gap: 8px;
 }
 
-.call-item-actions .btn,
-.calls-declined-actions .btn {
-  padding: 8px 12px;
-  border-radius: 10px;
+/* Botões compactos dentro do card (só tamanho; a cor vem das classes
+   globais .btn-primary/.btn-secondary/.btn-danger) */
+.call-item-actions .btn:not(.btn-icon),
+.calls-declined-actions .btn:not(.btn-ghost--icon) {
+  min-height: 40px;
+  padding: 0 12px;
   font-size: 0.8rem;
   text-decoration: none;
 }
@@ -227,79 +228,21 @@
   text-overflow: ellipsis;
 }
 
-.calls-btn-primary {
-  background-color: var(--brand-orange);
-  color: white;
-}
-
-.calls-btn-primary:hover:not(:disabled) {
-  background-color: var(--color-orange-light);
-}
-
-/* "Criar link da call" (cheio, azul-escuro) */
-.calls-btn-navy {
-  background-color: var(--dark-navy, #0B1530);
-  color: white;
-}
-
-.calls-btn-navy:hover:not(:disabled) {
-  background-color: #1d1650;
-}
-
-/* "Cancelar" ao lado do "Criar link da call" (contorno vermelho claro) */
-.calls-btn-danger-outline {
-  background-color: white;
-  color: #c0392b;
-  border: 1.5px solid #f3b4ad;
-}
-
-.calls-btn-danger-outline:hover:not(:disabled) {
-  background-color: #fdf0ee;
-}
-
-/* "Registrar sessão" discreto, embaixo das ações da call confirmada */
+/* "Registrar sessão" discreto, embaixo das ações da call confirmada
+   (.btn-secondary; aqui só o tamanho) */
 .call-log-btn {
   align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 10px;
   font-size: 0.8rem;
-  font-weight: 600;
-  background: transparent;
-  color: var(--dark-navy);
-  border: 1px solid var(--support-blue);
 }
 
-.call-log-btn:hover {
-  background-color: var(--support-peach);
-}
-
-/* Botão quadrado só com ícone (agenda, editar link) */
-.call-square-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--support-blue);
-  background: white;
-  color: var(--dark-navy);
-  cursor: pointer;
-  box-sizing: border-box;
-}
-
-.call-square-btn:hover {
-  background-color: var(--support-peach);
-}
-
-.call-square-btn--small {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+/* Lápis ao lado do link salvo: .btn-icon um pouco menor */
+.call-link-display .btn-icon {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
 }
 
 /* Link salvo: ícone + link encurtado com reticências + lápis */
@@ -309,7 +252,7 @@
   gap: 6px;
   min-width: 0;
   font-size: 0.8rem;
-  color: color-mix(in srgb, var(--dark-navy) 70%, transparent);
+  color: var(--color-text-muted);
 }
 
 .call-link-display svg {
@@ -322,7 +265,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #2b4f9c;
+  color: var(--color-primary);
 }
 
 .call-item-actions--join {
@@ -330,47 +273,23 @@
   align-items: center;
 }
 
-.call-item-actions--join .btn {
+.call-item-actions--join .btn:not(.btn-icon) {
   flex: 1;
   justify-content: center;
 }
 
-.calls-btn-secondary {
-  background-color: white;
-  color: var(--dark-navy);
-  border-color: var(--support-blue);
-}
-
-.calls-btn-secondary:hover:not(:disabled) {
-  background-color: var(--support-peach);
-}
-
-/* Ações discretas (recusar / cancelar) — mesmo espírito do "Desfazer
-   conexão" do PartnerModal */
+/* Ações discretas (recusar / cancelar): .btn-ghost; aqui só tamanho e
+   posição. A de perigo continua texto, em vermelho. */
 .call-text-btn {
   align-self: flex-start;
-  background: none;
-  border: none;
   padding: 2px 0;
-  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
-  color: color-mix(in srgb, var(--dark-navy) 70%, transparent);
   text-decoration: underline;
-  cursor: pointer;
 }
 
-.call-text-btn:hover:not(:disabled) {
-  color: var(--dark-navy);
-}
-
-.call-text-btn--danger:hover:not(:disabled) {
+.call-text-btn--danger {
   color: var(--color-error);
-}
-
-.call-text-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Call confirmada: "Trocar link" / "Cancelar" e "Cancelar call" lado a
@@ -390,7 +309,6 @@
 
 .call-text-links .call-text-btn--danger {
   margin-left: auto;
-  color: var(--color-error);
 }
 
 .calls-declined-hint {
@@ -400,9 +318,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--support-peach);
-  color: var(--dark-navy);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-navy-900);
 }
 
 .calls-declined-hint p {
@@ -415,19 +333,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.calls-icon-btn {
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: rgba(11, 8, 41, 0.08);
-  color: var(--dark-navy);
-  cursor: pointer;
 }
 
 @media (max-width: 480px) {

@@ -13,13 +13,13 @@ ABA EVENTOS DA COMUNIDADE
   letter-spacing: var(--title-letter-spacing);
   font-size: 1.9rem;
   font-weight: 400;
-  color: #0A3251;
+  color: var(--color-navy-900);
   margin: 0 0 16px 0;
 }
 
 .events-section-subtitle {
   margin: -12px 0 16px 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.95rem;
 }
 
@@ -29,10 +29,10 @@ ABA EVENTOS DA COMUNIDADE
   align-items: center;
   gap: 10px;
   padding: 40px 20px;
-  background: white;
+  background: var(--color-surface);
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-  color: #64748b;
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -47,12 +47,12 @@ ABA EVENTOS DA COMUNIDADE
 }
 
 /* =========================
-CAPA (imagem ou gradiente laranja → azul)
+CAPA (imagem ou degradê marinho)
 ========================= */
 .event-cover {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #FF8400 0%, #8FA0D8 100%);
+  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-navy-900) 100%);
 }
 
 .event-cover-img {
@@ -87,11 +87,11 @@ linha em px para a conta fechar:
 }
 
 .event-card--clickable:hover {
-  box-shadow: 0 8px 28px rgba(11, 8, 41, 0.1);
+  box-shadow: 0 8px 28px rgba(11, 21, 48, 0.1);
 }
 
 .event-card--clickable:focus-visible {
-  outline: 3px solid #FF8400;
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -108,9 +108,9 @@ linha em px para a conta fechar:
   align-items: center;
   min-width: 58px;
   padding: 6px 10px;
-  background: white;
+  background: var(--color-surface);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(11, 8, 41, 0.18);
+  box-shadow: 0 4px 12px rgba(11, 21, 48, 0.18);
   line-height: 1.1;
 }
 
@@ -118,13 +118,13 @@ linha em px para a conta fechar:
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #FF8400;
+  color: var(--color-accent-text);
 }
 
 .event-date-seal-day {
   font-family: var(--font-title);
   font-size: 1.8rem;
-  color: #0B0829;
+  color: var(--color-navy-900);
 }
 
 .event-countdown {
@@ -132,9 +132,9 @@ linha em px para a conta fechar:
   top: 14px;
   right: 14px;
   padding: 6px 12px;
-  background: rgba(11, 8, 41, 0.85);
-  color: white;
-  border-radius: 999px;
+  background: rgba(11, 21, 48, 0.85);
+  color: #ffffff;
+  border-radius: var(--radius-pill);
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -161,7 +161,7 @@ linha em px para a conta fechar:
   line-height: 26px;
   max-height: 52px;
   font-weight: 400;
-  color: #0B0829;
+  color: var(--color-navy-900);
   margin: 0;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -181,7 +181,7 @@ linha em px para a conta fechar:
   padding: 0;
   font-size: 13.5px;
   line-height: 18px;
-  color: #334155;
+  color: var(--color-text);
 }
 
 .event-card-infos li {
@@ -191,19 +191,19 @@ linha em px para a conta fechar:
 }
 
 .event-card-infos svg {
-  color: #FF8400;
+  color: var(--color-primary);
   flex-shrink: 0;
 }
 
 .event-card-muted {
-  color: #94a3b8;
+  color: var(--color-text-muted);
 }
 
 /* Até 3 linhas com "..." (o texto completo continua salvo e aparece no
    modal de detalhes). O número de linhas vem do JS (style inline). */
 .event-card-description {
   margin: 0;
-  color: #475569;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 20px;
   max-height: 60px;
@@ -238,8 +238,8 @@ linha em px para a conta fechar:
   height: 28px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid white;
-  background: #f1f5f9;
+  border: 2px solid var(--color-surface);
+  background: var(--color-bg);
 }
 
 .event-attendees-stack .event-attendee-avatar + .event-attendee-avatar {
@@ -248,7 +248,7 @@ linha em px para a conta fechar:
 
 .event-attendees-text {
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 
@@ -277,54 +277,19 @@ linha em px para a conta fechar:
   width: 100%;
   height: 44px;
   padding: 0 10px;
-  border-radius: 10px;
-  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 0.88rem;
-  font-weight: 600;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
   box-sizing: border-box;
 }
 
+/* Cores vêm das classes globais: "Vou participar" = .btn-accent,
+   "Entrar no Meet" = .btn-primary, "Adicionar à agenda" = .btn-secondary */
 .event-btn svg {
   flex-shrink: 0;
-}
-
-.event-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.event-btn--attend {
-  background: #FF8400;
-  color: white;
-}
-
-.event-btn--attend:hover:not(:disabled) {
-  background: #e67700;
-}
-
-.event-btn--meet {
-  background: #0A3251;
-  color: white;
-}
-
-.event-btn--meet:hover {
-  background: #0d4169;
-}
-
-.event-btn--calendar {
-  background: white;
-  color: #0A3251;
-  border-color: #0A3251;
-}
-
-.event-btn--calendar:hover {
-  background: #f1f5f9;
 }
 
 /* Tag "Você vai participar" + "Desfazer" JUNTOS na altura de um botão:
@@ -338,15 +303,16 @@ linha em px para a conta fechar:
   min-width: 0;
 }
 
+/* Estado (não é botão): verde só indica que a pessoa confirmou */
 .event-btn.event-attending-tag {
   height: 28px;
   flex-shrink: 0;
   gap: 5px;
-  border-radius: 8px;
   font-size: 0.78rem;
-  background: var(--color-success-bg);
+  font-weight: 600;
+  background: #E4F3EA;
   color: var(--color-success);
-  border-color: var(--color-success);
+  border: 1.5px solid var(--color-success);
   cursor: default;
 }
 
@@ -358,7 +324,7 @@ linha em px para a conta fechar:
   font-family: inherit;
   font-size: 11px;
   line-height: 14px;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -400,7 +366,7 @@ EVENTOS PASSADOS
 }
 
 .past-event-card.event-card--clickable:hover {
-  box-shadow: 0 8px 28px rgba(11, 8, 41, 0.1);
+  box-shadow: 0 8px 28px rgba(11, 21, 48, 0.1);
 }
 
 .past-event-card {
@@ -425,22 +391,22 @@ EVENTOS PASSADOS
   align-items: center;
   gap: 6px;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .past-event-title {
   margin: 0;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
   font-size: 1.02rem;
   font-weight: 600;
-  color: #0B0829;
+  color: var(--color-navy-900);
   overflow-wrap: anywhere;
 }
 
 .past-event-description {
   margin: 0;
   font-size: 0.87rem;
-  color: #475569;
+  color: var(--color-text-muted);
   line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -504,10 +470,9 @@ RESPONSIVO
   align-self: flex-start;
   flex-shrink: 0;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px dashed #94a3b8;
+  border-radius: var(--radius-pill);
+  background: #F0F2F6;
+  color: var(--color-text-muted);
   font-size: 0.78rem;
   font-weight: 600;
 }

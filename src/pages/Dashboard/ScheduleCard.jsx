@@ -85,7 +85,7 @@ const ScheduleCard = ({ connections, myProfile }) => {
               </div>
               <button
                 type="button"
-                className="btn home-btn-chat"
+                className="btn btn-secondary home-schedule-chat"
                 onClick={() => navigate(`/messages/${profile.id}`)}
               >
                 <MessageCircle size={15} aria-hidden="true" />

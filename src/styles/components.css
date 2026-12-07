@@ -93,6 +93,32 @@
   text-decoration: none;
 }
 
+/* Botão quadrado só com ícone (agenda, editar link, registrar sessão...).
+   Use com .btn: <button class="btn btn-icon" aria-label="...">. O
+   aria-label é obrigatório, porque o botão não tem texto. Os X de fechar
+   continuam .btn-ghost--icon. */
+.btn-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.btn-icon:hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+}
+
+.btn-icon:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* Exceção 1 — destaque laranja: "Praticar juntos"/"Conversar" no card de
    pessoa e chamadas especiais. Texto marinho, nunca branco. */
 .btn-accent {

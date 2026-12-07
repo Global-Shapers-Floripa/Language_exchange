@@ -227,7 +227,7 @@ const IncomingRequestCard = ({ currentUser, myProfile }) => {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary incoming-request-outline"
+                className="btn btn-secondary"
                 onClick={() => setReviewing(visible)}
                 disabled={accepting}
               >

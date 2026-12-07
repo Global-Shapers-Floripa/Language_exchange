@@ -144,7 +144,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
         <>
           <button
             type="button"
-            className="btn home-btn-orange home-btn-sm"
+            className="btn home-next-call-btn--light home-btn-sm"
             onClick={handleLogSession}
             disabled={busy}
           >
@@ -153,7 +153,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
           </button>
           <button
             type="button"
-            className="btn home-btn-outline-light home-btn-sm"
+            className="btn home-next-call-btn--outline home-btn-sm"
             onClick={() => promptNotPracticed(pendingPractice, tp, { onSaving: setBusy, onRefresh })}
             disabled={busy}
           >
@@ -228,7 +228,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
   const logButton = (
     <button
       type="button"
-      className="btn home-btn-outline-light home-btn-sm"
+      className="btn home-next-call-btn--outline home-btn-sm"
       onClick={handleLogSession}
     >
       <FilePlus size={14} aria-hidden="true" />
@@ -256,7 +256,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
     actions: nextCall.meeting_link ? (
       <>
         <a
-          className="btn home-btn-orange home-btn-sm"
+          className="btn home-next-call-btn--light home-btn-sm"
           href={nextCall.meeting_link}
           target="_blank"
           rel="noopener noreferrer"
@@ -266,7 +266,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
         </a>
         {logButton}
         <a
-          className="home-icon-btn"
+          className="btn btn-icon"
           href={calendarUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -277,7 +277,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
         </a>
         <button
           type="button"
-          className="home-icon-btn"
+          className="btn btn-icon"
           onClick={() => setLinkModalOpen(true)}
           aria-label={tp("calls.editLink")}
           title={tp("calls.editLink")}
@@ -289,7 +289,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
       <>
         <button
           type="button"
-          className="btn home-btn-orange home-btn-sm"
+          className="btn home-next-call-btn--light home-btn-sm"
           onClick={() => setLinkModalOpen(true)}
         >
           <Link2 size={14} aria-hidden="true" />
@@ -298,7 +298,7 @@ const NextCallCard = ({ nextCall, pendingPractice, onRefresh, size = "compact" }
         {logButton}
         <button
           type="button"
-          className="home-text-btn"
+          className="btn btn-ghost home-next-call-cancel"
           onClick={handleCancel}
           disabled={busy}
         >

@@ -37,11 +37,11 @@ const PushPromptModal = ({ status, busy, onEnable, onClose }) => {
             {t("push.notNow")}
           </button>
           {status === "ios-needs-install" ? (
-            <button type="button" className="btn push-btn-primary" onClick={() => setShowInstallSteps(true)}>
+            <button type="button" className="btn btn-primary" onClick={() => setShowInstallSteps(true)}>
               {t("install.button")}
             </button>
           ) : (
-            <button type="button" className="btn push-btn-primary" onClick={onEnable} disabled={busy}>
+            <button type="button" className="btn btn-primary" onClick={onEnable} disabled={busy}>
               {t("push.enable")}
             </button>
           )}

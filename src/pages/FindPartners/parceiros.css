@@ -7,30 +7,32 @@
   display: flex;
   gap: 4px;
   margin-bottom: 24px;
-  box-shadow: inset 0 -2px 0 #e2e8f0;
+  box-shadow: inset 0 -1px 0 var(--color-border);
 }
 
+/* Inativa: muted; ativa: marinho 600 + sublinhado laranja de 2px */
 .partners-tab {
   flex-shrink: 0;
   background: none;
   border: none;
-  border-bottom: 3px solid transparent;
+  border-bottom: 2px solid transparent;
   padding: 10px 16px;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: 500;
+  color: var(--color-text-muted);
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
 
 .partners-tab:hover {
-  color: #0B0829;
+  color: var(--color-navy-900);
 }
 
 .partners-tab--active {
-  color: #0B0829;
-  border-bottom-color: #FF8400;
+  color: var(--color-navy-900);
+  font-weight: 600;
+  border-bottom-color: var(--color-accent);
 }
 
 /* ================================= */
@@ -65,7 +67,7 @@
   gap: 16px;
   padding: 32px 16px;
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .connections-empty .btn {
@@ -77,16 +79,11 @@
 /* ================================= */
 /* CONVITE PRA EXPLORAR A REDE        */
 /* ================================= */
-/* Mesmo formato do ReportBanner (ReportBanner.css), com as cores invertidas:
-   fundo azul-escuro pontilhado, texto branco, botão laranja. */
+/* Mesmo formato do ReportBanner (ReportBanner.css): fundo marinho, texto
+   branco, botão .btn-accent. */
 .explore-invite-banner {
-  background-color: #0B0829;
-  background-image: radial-gradient(
-    color-mix(in srgb, #8FA0D8 35%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 10px 10px;
-  border-radius: 20px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-md);
   padding: 12px 12px 12px 90px;
   color: #ffffff;
   position: relative;
@@ -120,7 +117,7 @@
 
 .explore-invite-text p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.75);
+  color: #C9D1DF;
   font-size: 0.9rem;
   line-height: 1.2;
 }
@@ -128,33 +125,18 @@
 .explore-invite-content h2 {
   margin: 0 0 6px;
   font-family: var(--font-title);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.1em;
   color: #ffffff;
   font-size: 1.2rem;
   line-height: 1;
 }
 
+/* CTA (.btn-accent): só tamanho e posição */
 .explore-invite-cta {
   flex-shrink: 0;
-  background-color: #FF8400;
-  color: #0B0829;
-  font-weight: 700;
-  border-radius: 12px;
-  padding: 10px 15px;
   margin-right: 20px;
   white-space: nowrap;
-  border: none;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 14px rgba(255, 132, 0, 0.35);
-}
-
-.explore-invite-cta:hover {
-  background-color: #ff9a2e;
-  transform: translateY(-2px);
 }
 
 /* ================================= */
@@ -174,7 +156,7 @@
   letter-spacing: normal;
   font-size: 1rem;
   font-weight: 600;
-  color: #0c2752;
+  color: var(--color-navy-900);
   margin: 0 0 4px;
 }
 
@@ -188,9 +170,9 @@
 }
 
 .requests-accordion-item {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -203,26 +185,27 @@
   padding: 12px 16px;
   background: none;
   border: none;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body);
   font-size: 0.95rem;
   text-align: left;
   cursor: pointer;
 }
 
-/* Com 0 pendentes fica discreto; com N > 0 ("Recebidas"), laranja */
+/* Com 0 pendentes fica discreto; com N > 0 ("Recebidas"), rótulo de
+   destaque laranja (versão de texto) */
 .requests-accordion-label {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 
 .requests-accordion-label--highlight {
-  color: #FF8400;
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 
 .requests-accordion-chevron {
   flex-shrink: 0;
-  color: #64748b;
+  color: var(--color-text-muted);
   transition: transform 0.2s;
 }
 
@@ -232,7 +215,7 @@
 
 /* Conteúdo aberto: mesmo estilo do cabeçalho (branco, borda suave) */
 .requests-accordion-panel {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   padding: 12px;
   max-height: 320px;
   overflow-y: auto;
@@ -243,7 +226,7 @@
 }
 
 .empty-requests {
-  color: #94a3b8;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
   text-align: center;
   padding: 20px 0;
@@ -264,9 +247,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #f1f5f9;
-  border-radius: 8px;
-  background: #f8fafc;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
 }
 
 .request-info {
@@ -304,7 +287,7 @@
   min-width: 0;
   flex: 1;
   font-size: 0.95rem;
-  color: #0A3251;
+  color: var(--color-navy-900);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -314,7 +297,7 @@
   display: block;
   max-width: 100%;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -323,26 +306,26 @@
 /* Badges de Status */
 .partners-status-badge {
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .status-pendente {
-  background-color: #e2e8f0;
-  color: #475569;
+  background-color: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 .status-aceito {
-  background-color: var(--color-success-bg);
+  background-color: #E4F3EA;
   color: var(--color-success);
 }
 
 /* Não aceito / expirado: tom neutro, sem cara de erro */
 .status-rejeitado,
 .status-expirado {
-  background-color: #f1f5f9;
-  color: #64748b;
+  background-color: #F0F2F6;
+  color: var(--color-text-muted);
 }
 
 /* Pedido com mensagem: a mensagem ocupa a linha de baixo inteira */
@@ -355,19 +338,14 @@
   flex-basis: 100%;
   margin: 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--brand-orange);
+  border-left: 3px solid var(--color-border-strong);
   border-radius: 6px;
-  background: #fff;
-  color: #334155;
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: 0.85rem;
   line-height: 1.45;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.btn-view-request {
-  padding: 8px 16px;
-  font-size: 0.85rem;
 }
 
 .request-actions {
@@ -377,8 +355,12 @@
   flex-shrink: 0;
 }
 
+.request-actions .btn:not(.btn-ghost) {
+  min-height: 36px;
+  padding: 0 12px;
+}
+
 .request-actions .btn {
-  padding: 6px 12px;
   font-size: 0.8rem;
 }
 
@@ -398,7 +380,7 @@
   margin: 0;
   font-size: 0.8rem;
   font-weight: 400;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* Atalhos: primeiro item da linha de filtros; no desktop quebram de linha
@@ -413,11 +395,11 @@
   flex-shrink: 0;
   height: 38px;
   padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid #FF8400;
-  background: #ffffff;
-  color: #c2410c;
-  font-family: "Poppins", sans-serif;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -426,12 +408,14 @@
 }
 
 .explore-shortcut:hover {
-  background: #FFF0E0;
+  background: var(--color-primary-soft);
 }
 
+/* Selecionado: marinho (filtro não é destaque laranja) */
 .explore-shortcut--active,
 .explore-shortcut--active:hover {
-  background: #FF8400;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: #ffffff;
 }
 
@@ -465,19 +449,19 @@
   width: 170px;
   height: 38px;
   padding: 0 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: #ffffff;
-  font-family: "Poppins", sans-serif;
+  background: var(--color-surface);
+  font-family: var(--font-body);
   font-size: 14px;
-  color: #0B0829;
+  color: var(--color-navy-900);
   cursor: pointer;
 }
 
 .explore-select:focus {
   outline: none;
-  border-color: #0A3251;
-  box-shadow: 0 0 0 3px rgba(10, 50, 81, 0.05);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
 }
 
 .explore-clear-btn {
@@ -489,8 +473,8 @@
   border: none;
   border-radius: 10px;
   background: none;
-  color: #c2410c;
-  font-family: "Poppins", sans-serif;
+  color: var(--color-primary);
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -498,7 +482,7 @@
 }
 
 .explore-clear-btn:hover {
-  background: #FFF0E0;
+  background: var(--color-primary-soft);
 }
 
 /* Linha de baixo (só quando houver): chips + aviso "todos os idiomas" */
@@ -522,9 +506,9 @@
   gap: 4px;
   height: 30px;
   padding: 0 6px 0 12px;
-  border-radius: 999px;
-  background: #FF8400;
-  color: #ffffff;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -538,27 +522,27 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: rgba(20, 43, 87, 0.1);
+  color: var(--color-primary);
   cursor: pointer;
 }
 
 .explore-chip-remove:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(20, 43, 87, 0.2);
 }
 
 .explore-results-count {
   margin: 0 0 12px;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .search-input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 0 16px;
   width: 100%;
@@ -568,8 +552,8 @@
 }
 
 .search-input-wrapper:focus-within {
-  border-color: #0A3251;
-  box-shadow: 0 0 0 3px rgba(10, 50, 81, 0.05);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(20, 43, 87, 0.15);
 }
 
 /* Nome específico da página — evita colidir com ".search-icon" de admin.css
@@ -577,7 +561,7 @@
    em absolute e fazia o ícone sobrepor o texto do input aqui */
 .partners-search-icon {
   flex-shrink: 0;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   margin-right: 12px;
 }
 
@@ -590,7 +574,7 @@
 }
 
 .search-input-wrapper::placeholder {
-  color: #cbd5e1;
+  color: var(--color-text-muted);
 }
 
 /* Estados de carregamento, erro e vazio */
@@ -608,7 +592,7 @@
 .error-message p,
 .empty-message p {
   font-size: 1.1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-align: center;
 }
 

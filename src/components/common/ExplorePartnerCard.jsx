@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarPlus, Clock, MessageCircle, MessageSquare, Star } from "lucide-react";
+import { CalendarPlus, Clock, MessageCircle, Star } from "lucide-react";
 import { COUNTRIES } from "../../constants/countries";
 import { getLanguageCodeByName } from "../../constants/languages";
 import PersonAvatar from "./PersonAvatar";
@@ -98,7 +98,7 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
       return (
         <button
           type="button"
-          className="explore-card-btn explore-card-btn--chat"
+          className="btn btn-accent explore-card-btn"
           aria-label={tp("card.actions.chat")}
           onClick={stop}
         >
@@ -108,16 +108,23 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
       );
     }
     if (action.state === "pending") {
+      // Pedido enviado: visual de .btn-secondary desativado, mas continua
+      // clicável (abre o perfil, onde dá para cancelar o pedido)
       return (
-        <button type="button" className="explore-card-btn explore-card-btn--pending" onClick={stop}>
+        <button
+          type="button"
+          className="btn btn-secondary explore-card-btn explore-card-btn--pending"
+          aria-disabled="true"
+          onClick={stop}
+        >
           <Clock size={16} aria-hidden="true" />
           <span className="explore-card-btn-label">{tp("card.actions.pending")}</span>
         </button>
       );
     }
     return (
-      <button type="button" className="explore-card-btn" onClick={stop}>
-        <MessageSquare size={16} aria-hidden="true" />
+      <button type="button" className="btn btn-accent explore-card-btn" onClick={stop}>
+        <MessageCircle size={16} aria-hidden="true" />
         <span className="explore-card-btn-label">{tp("card.actions.invite")}</span>
       </button>
     );
@@ -132,6 +139,7 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
           name={partner.full_name}
           className="explore-card-photo-img"
           clickable={false}
+          fallback="initials"
         />
 
         {favorite && (
@@ -151,7 +159,10 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
         )}
 
         {typeof partner.matchScore === "number" && (
-          <span className="explore-card-match" title={tp("card.matchScoreTooltip")}>
+          <span
+            className={`explore-card-match${partner.matchScore === 100 ? " explore-card-match--full" : ""}`}
+            title={tp("card.matchScoreTooltip")}
+          >
             {tp("card.matchScore", { score: partner.matchScore })}
           </span>
         )}
@@ -177,12 +188,12 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
       <div className="explore-card-body">
         <div className="explore-card-languages">
           <span className="explore-card-label">{tp("card.speaks")}</span>
-          <div className="explore-card-chips">{renderLanguages(speaks, "orange")}</div>
+          <div className="explore-card-chips">{renderLanguages(speaks, "speaks")}</div>
         </div>
 
         <div className="explore-card-languages">
           <span className="explore-card-label">{tp("card.learns")}</span>
-          <div className="explore-card-chips">{renderLanguages(learns, "blue")}</div>
+          <div className="explore-card-chips">{renderLanguages(learns, "learns")}</div>
         </div>
 
         {lookingFor && <LookingForQuote text={lookingFor} clamp />}
@@ -193,7 +204,7 @@ const ExplorePartnerCard = ({ partner, onOpen, action, onLogSession, favorite })
             {onLogSession && (
               <button
                 type="button"
-                className="explore-card-icon-btn"
+                className="btn btn-icon explore-card-icon-btn"
                 aria-label={tp("card.actions.logSession")}
                 title={tp("card.actions.logSession")}
                 onClick={(e) => {

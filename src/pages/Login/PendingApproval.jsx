@@ -8,7 +8,7 @@ const PendingApproval = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="pending-page dotted-texture">
+    <div className="pending-page">
       <div className="card card--pending pending-card">
         <div className="pending-title-row">
           <Clock3 size={26} className="pending-icon" />

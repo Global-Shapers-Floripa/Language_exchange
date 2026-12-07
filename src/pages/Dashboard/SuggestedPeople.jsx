@@ -78,7 +78,7 @@ const SuggestedPeople = ({ relatedIds, waiting, onOpen }) => {
           <p className="home-tip-text">{t("home.tip.text")}</p>
           <button
             type="button"
-            className="btn home-btn-tip"
+            className="btn btn-secondary home-tip-btn"
             onClick={() => navigate("/resources")}
           >
             {t("home.tip.button")}

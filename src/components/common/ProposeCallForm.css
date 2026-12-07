@@ -13,13 +13,13 @@
   flex-direction: column;
   gap: 12px;
   text-align: left;
-  color: var(--dark-navy);
+  color: var(--color-navy-900);
 }
 
 .propose-call-form h4 {
   margin: 0;
   font-size: 0.95rem;
-  color: var(--dark-navy);
+  color: var(--color-navy-900);
 }
 
 /* Inline o corpo não cria caixa: os campos seguem o flex do form */
@@ -54,7 +54,7 @@
 
 .partner-modal .propose-call-tz,
 .partner-modal .propose-call-hint {
-  color: color-mix(in srgb, var(--dark-navy) 65%, transparent);
+  color: color-mix(in srgb, var(--color-navy-900) 65%, transparent);
 }
 
 .partner-modal .propose-call-error {
@@ -90,23 +90,11 @@
   box-sizing: border-box;
 }
 
+/* Lixeira ao lado do horário (.btn-icon): mesma altura do campo */
 .propose-call-icon-btn {
-  flex-shrink: 0;
   width: 44px;
   height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.propose-call-icon-btn:hover {
-  color: var(--color-error);
-  border-color: var(--color-error);
+  min-height: 44px;
 }
 
 .propose-call-link-btn {
