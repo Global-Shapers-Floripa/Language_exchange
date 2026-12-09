@@ -187,7 +187,8 @@ type Template =
   | "call_invite"
   | "call_confirmed"
   | "call_declined"
-  | "call_cancelled";
+  | "call_cancelled"
+  | "admin_pending_signup";
 
 // =========================
 // CALLS (call_invites) — helpers
@@ -483,6 +484,40 @@ const TEMPLATES: Record<
         ctaUrl: appUrl,
         lang,
       }),
+    };
+  },
+
+  // Aviso para os ADMINS: alguém confirmou o e-mail e está esperando
+  // aprovação. Disparado pela notify-admins-pending-signup (trigger no
+  // banco). O hub é opcional; sem ele, some o parêntese.
+  admin_pending_signup: (data, lang) => {
+    const pendingName = escapeHtml(data.pendingName || "");
+    const hub = escapeHtml(data.pendingHub || "");
+    const who = hub ? `${pendingName} (${hub})` : pendingName;
+    const appUrl = data.appUrl || "";
+
+    const STRINGS: Record<Lang, { subject: string; body: string; ctaText: string }> = {
+      pt: {
+        subject: "Novo cadastro aguardando aprovação",
+        body: `<p>${who} confirmou o e-mail e está aguardando aprovação. Acesse o painel Admin pelo computador para revisar.</p>`,
+        ctaText: "Abrir o Admin",
+      },
+      en: {
+        subject: "New sign-up waiting for approval",
+        body: `<p>${who} confirmed their email and is waiting for approval. Open the Admin panel on a computer to review.</p>`,
+        ctaText: "Open Admin",
+      },
+      es: {
+        subject: "Nuevo registro esperando aprobación",
+        body: `<p>${who} confirmó su correo y está esperando aprobación. Abre el panel de Admin desde la computadora para revisarlo.</p>`,
+        ctaText: "Abrir Admin",
+      },
+    };
+
+    const t = STRINGS[lang];
+    return {
+      subject: t.subject,
+      html: renderEmailShell({ bodyHtml: t.body, ctaText: t.ctaText, ctaUrl: appUrl, lang }),
     };
   },
 

@@ -228,6 +228,71 @@ RESPONSIVIDADE MOBILE
   justify-content: flex-start;
 }
 
+/* Computador (>= 900px), sessão COM foto: modal horizontal em 2 colunas —
+   foto à esquerda na altura toda, o resto à direita, botões numa linha só
+   no fundo. O HTML é o mesmo do celular: o .le-modal__body vira
+   "display: contents" e os filhos dele entram direto na grade. Sem foto,
+   o modal continua numa coluna. */
+@media (min-width: 900px) {
+  .details-modal--photo {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "photo header"
+      "photo people"
+      "photo content"
+      "photo footer";
+    column-gap: 28px;
+    row-gap: 16px;
+    max-width: 880px;
+    overflow: hidden;
+  }
+
+  .details-modal--photo .le-modal__header {
+    grid-area: header;
+  }
+
+  .details-modal--photo .le-modal__body {
+    display: contents;
+  }
+
+  .details-modal--photo .details-image-wrapper {
+    grid-area: photo;
+    min-height: 380px;
+  }
+
+  /* A foto não define a altura: ocupa o que a coluna da direita pedir */
+  .details-modal--photo .details-image {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .details-modal--photo .session-card-v2-people {
+    grid-area: people;
+  }
+
+  /* Observação longa rola aqui dentro, nunca o modal inteiro */
+  .details-modal--photo .details-content {
+    grid-area: content;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .details-modal--photo .le-modal__footer {
+    grid-area: footer;
+    align-self: end;
+    flex-wrap: nowrap;
+  }
+
+  .details-modal--photo .le-modal__footer .btn {
+    white-space: nowrap;
+  }
+}
+
 .session-description {
   padding: 16px;
   background: var(--color-bg);

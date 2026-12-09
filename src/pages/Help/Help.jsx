@@ -22,34 +22,16 @@ const Help = () => {
   const { t } = useTranslation("dashboard");
   const [activeIndex, setActiveIndex] = useState(null);
 
-  const faqs = [
-    {
-      question: t("helpPage.faqs.match.question"),
-      answer: t("helpPage.faqs.match.answer"),
-    },
-    {
-      question: t("helpPage.faqs.logSessions.question"),
-      answer: t("helpPage.faqs.logSessions.answer"),
-    },
-    {
-      question: t("helpPage.faqs.multipleLanguages.question"),
-      answer: t("helpPage.faqs.multipleLanguages.answer"),
-    },
-    {
-      question: t("helpPage.faqs.editInfo.question"),
-      answer: t("helpPage.faqs.editInfo.answer"),
-    },
-    {
-      question: t("helpPage.faqs.report.question"),
-      answer: t("helpPage.faqs.report.answer"),
-    },
-    {
-      question: t("helpPage.faqs.deleteSession.question"),
-      answer: t("helpPage.faqs.deleteSession.answer"),
-    },
+  // Perguntas agrupadas por tema; os textos ficam em
+  // helpPage.faqGroups.<grupo>.items.<pergunta> (pt/en/es)
+  const faqGroups = [
+    { id: "start", items: ["howItWorks", "findPartner", "multipleLanguages"] },
+    { id: "connections", items: ["whyMessage", "notAccepted", "contacts"] },
+    { id: "calls", items: ["scheduleCall", "afterCall", "whoSeesSessions", "editSession"] },
+    { id: "account", items: ["phoneNotifications", "inappropriate"] },
   ];
 
-
+  // Uma pergunta aberta por vez na página toda ("grupo.pergunta")
   const toggleFaq = (index) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
@@ -71,33 +53,39 @@ const Help = () => {
             <h3>{t("helpPage.faqTitle")}</h3>
           </div>
 
-          <div className="faq-list">
-            {faqs.map((faq, index) => (
-              <div
-                key={index}
-                className={`faq-item ${activeIndex === index ? "active" : ""}`}
-              >
-                <button
-                  className="faq-question"
-                  onClick={() => toggleFaq(index)}
-                >
-                  <span>{faq.question}</span>
+          {faqGroups.map((group) => (
+            <div key={group.id} className="faq-group">
+              <h4 className="faq-group-title">
+                {t(`helpPage.faqGroups.${group.id}.title`)}
+              </h4>
+              <div className="faq-list">
+                {group.items.map((itemId) => {
+                  const key = `${group.id}.${itemId}`;
+                  const isOpen = activeIndex === key;
+                  const base = `helpPage.faqGroups.${group.id}.items.${itemId}`;
+                  return (
+                    <div key={key} className={`faq-item ${isOpen ? "active" : ""}`}>
+                      <button
+                        type="button"
+                        className="faq-question"
+                        onClick={() => toggleFaq(key)}
+                        aria-expanded={isOpen}
+                      >
+                        <span>{t(`${base}.question`)}</span>
+                        {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                      </button>
 
-                  {activeIndex === index ? (
-                    <ChevronUp size={18} />
-                  ) : (
-                    <ChevronDown size={18} />
-                  )}
-                </button>
-
-                {activeIndex === index && (
-                  <div className="faq-answer">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
+                      {isOpen && (
+                        <div className="faq-answer">
+                          <p>{t(`${base}.answer`)}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
 
 

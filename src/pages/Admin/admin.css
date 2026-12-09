@@ -1569,3 +1569,17 @@
   flex-shrink: 0;
   color: var(--color-text-muted);
 }
+
+/* Link do WeForum no modal "Aprovar {nome}?" (Swal, fora da árvore do Admin) */
+.admin-approve-weforum-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.admin-approve-weforum-link:hover {
+  color: var(--color-primary-hover);
+}

@@ -519,7 +519,9 @@ const MySessions = () => {
           onClick={() => setSelectedSession(null)}
         >
           <div
-            className="le-modal details-modal"
+            className={`le-modal details-modal${
+              selectedSession.session_photo_url ? " details-modal--photo" : ""
+            }`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="session-details-title"

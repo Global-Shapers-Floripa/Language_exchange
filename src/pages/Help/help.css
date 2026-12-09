@@ -96,6 +96,21 @@
    FAQ
 ===================== */
 
+/* Título pequeno de cada grupo do FAQ (Poppins 600, não Bebas) */
+.faq-group + .faq-group {
+    margin-top: 24px;
+}
+
+.faq-group-title {
+    margin: 0 0 10px;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
 .faq-list {
     display: flex;
     flex-direction: column;

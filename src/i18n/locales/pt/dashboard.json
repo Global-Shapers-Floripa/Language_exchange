@@ -50,7 +50,9 @@
       "eventRescheduled": "\"{{title}}\" mudou de horário: {{date}}, {{time}}",
       "eventSoonTomorrow": "Amanhã: {{title}} às {{time}}",
       "eventSoonToday": "Hoje: {{title}} às {{time}}",
-      "eventSoonNow": "Começou: {{title}} — entre pelo Meet"
+      "eventSoonNow": "Começou: {{title}} — entre pelo Meet",
+      "pendingSignups_one": "{{count}} cadastro aguardando aprovação",
+      "pendingSignups_other": "{{count}} cadastros aguardando aprovação"
     }
   },
   "defaultUserName": "Usuário",
@@ -412,37 +414,81 @@
     "title": "Central de Ajuda",
     "subtitle": "Encontre respostas rápidas, ferramentas úteis para suas conversas e canais para entrar em contato com nossa equipe.",
     "faqTitle": "Perguntas Frequentes",
-    "faqs": {
-      "match": {
-        "question": "Como encontrar uma conexão compatível?",
-        "answer": "O sistema utiliza os idiomas que você fala, os idiomas que deseja aprender e seus interesses para sugerir pessoas com maior compatibilidade."
-      },
-      "logSessions": {
-        "question": "Preciso registrar todas as sessões?",
-        "answer": "Não é obrigatório, mas recomendamos registrar suas sessões para acompanhar sua evolução e histórico de prática."
-      },
-      "multipleLanguages": {
-        "question": "Posso praticar mais de um idioma?",
-        "answer": "Sim. Você pode adicionar múltiplos idiomas ao seu perfil e encontrar conexões para cada um deles."
-      },
-      "editInfo": {
-        "question": "Como alterar minhas informações?",
-        "answer": "Acesse Meu Perfil e clique no botão de edição para atualizar foto, descrição, idiomas e interesses."
-      },
-      "report": {
-        "question": "Como denunciar um comportamento inadequado?",
-        "answer": "Entre em contato com nossa equipe através dos canais de suporte informando o ocorrido e os detalhes necessários."
-      },
-      "deleteSession": {
-        "question": "Posso excluir uma sessão registrada?",
-        "answer": "Sim. Na página Minhas Sessões basta abrir os detalhes da sessão e utilizar a opção de exclusão."
-      }
-    },
     "moreHelpTitle": "Precisa de mais ajuda?",
     "moreHelpText": "Caso não encontre sua resposta acima, entre em contato com nossa equipe.",
     "supportEmailLabel": "E-mail de suporte",
     "ticketFormLabel": "Formulário de suporte",
-    "ticketFormCta": "Reportar bug, sugerir melhoria ou tirar dúvida"
+    "ticketFormCta": "Reportar bug, sugerir melhoria ou tirar dúvida",
+    "faqGroups": {
+      "start": {
+        "title": "Começando",
+        "items": {
+          "howItWorks": {
+            "question": "Como funciona a Language Exchange?",
+            "answer": "É uma troca entre membros dos Global Shapers: você ajuda alguém no idioma que fala e pratica o que quer aprender. Não tem professor nem custo."
+          },
+          "findPartner": {
+            "question": "Como encontro alguém pra praticar?",
+            "answer": "Em Conexões › Explorar a rede, as pessoas aparecem pela % de match: quanto maior, mais os idiomas de vocês se completam. Clique no card para ver o perfil."
+          },
+          "multipleLanguages": {
+            "question": "Posso praticar mais de um idioma?",
+            "answer": "Sim. Adicione no perfil todos os idiomas que você fala e quer aprender, e o match considera todos."
+          }
+        }
+      },
+      "connections": {
+        "title": "Conexões e chat",
+        "items": {
+          "whyMessage": {
+            "question": "Por que preciso escrever uma mensagem para me conectar?",
+            "answer": "Para a pessoa saber quem você é e por que quer praticar. Se travar, o card \"Não sabe como começar?\" tem dicas. Quando ela aceita, sua mensagem vira a primeira do chat."
+          },
+          "notAccepted": {
+            "question": "Meu pedido não foi aceito. E agora?",
+            "answer": "Acontece, às vezes a pessoa está sem tempo. Tente outras pessoas no Explorar a rede. Pedidos sem resposta expiram em 60 dias, e você acompanha tudo na aba Enviadas."
+          },
+          "contacts": {
+            "question": "Meus contatos aparecem para alguém?",
+            "answer": "Não. E-mail e telefone nunca aparecem na plataforma. Se quiser trocar contato, combine pelo chat."
+          }
+        }
+      },
+      "calls": {
+        "title": "Calls e sessões",
+        "items": {
+          "scheduleCall": {
+            "question": "Como marco uma call?",
+            "answer": "No chat, toque em Propor horário e sugira até 3 opções. A pessoa escolhe uma, e o link (Meet ou Jitsi) fica no cartão da conversa. Vocês recebem lembretes antes da call."
+          },
+          "afterCall": {
+            "question": "Fizemos a call. E agora?",
+            "answer": "Depois do horário, a plataforma pergunta se vocês praticaram. Toque em Registrar para salvar a sessão já preenchida. Cada sessão conta para seus números, bandeiras e insígnias."
+          },
+          "whoSeesSessions": {
+            "question": "Quem vê minhas sessões?",
+            "answer": "Toda sessão começa privada. Para ir para a Comunidade, peça para torná-la pública, e seu parceiro precisa aprovar. Se você editar uma sessão pública, ela volta para aprovação."
+          },
+          "editSession": {
+            "question": "Posso editar ou excluir uma sessão?",
+            "answer": "Sim. Em Sessões, abra os detalhes e use Editar ou Excluir sessão."
+          }
+        }
+      },
+      "account": {
+        "title": "Conta e segurança",
+        "items": {
+          "phoneNotifications": {
+            "question": "Como recebo avisos no celular?",
+            "answer": "Instale o app pelo card do Início e permita as notificações."
+          },
+          "inappropriate": {
+            "question": "Alguém foi inconveniente. O que faço?",
+            "answer": "Você pode desfazer a conexão, e a conversa fica só leitura. Num pedido de conexão, escolha \"Não quero receber pedidos dessa pessoa\". Para qualquer outra coisa, fale com a equipe em \"Precisa de mais ajuda?\"."
+          }
+        }
+      }
+    }
   },
   "projectPartnersPage": {
     "subtitle": "Conheça os projetos que fazem parte da nossa rede. Em breve, novas parcerias por aqui.",
@@ -681,6 +727,14 @@
       "photoHint": "Aparece nos Eventos passados no lugar da capa.",
       "choosePhoto": "Escolher foto",
       "openDetails": "Ver detalhes do evento {{title}}"
+    },
+    "approveConfirm": {
+      "title": "Aprovar {{name}}?",
+      "text": "Depois de aprovada, a pessoa recebe um e-mail e passa a usar toda a plataforma: aparece no Explorar, pode pedir conexões e conversar no chat. Antes de aprovar, confira o perfil do WeForum.",
+      "weforumLink": "Abrir o perfil do WeForum",
+      "fallbackName": "esta pessoa",
+      "confirm": "Aprovar",
+      "cancel": "Cancelar"
     }
   },
   "closeModal": "Fechar"

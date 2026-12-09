@@ -23,7 +23,7 @@
   --color-accent: #FF8400;        /* laranja oficial, só destaque */
   --color-accent-hover: #E67700;
   --color-accent-text: #B35C00;   /* laranja usado como texto sobre branco */
-  --color-on-accent: #0B1530;     /* texto em cima do laranja é marinho, nunca branco */
+  --color-on-accent: #FFFFFF;     /* texto/ícone em cima do laranja: branco, peso 600 (contraste) */
   --color-text: #1B2333;
   --color-text-muted: #5B6475;
   --color-border: #E3E7EE;

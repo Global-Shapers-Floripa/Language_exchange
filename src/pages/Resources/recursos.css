@@ -95,6 +95,43 @@
   margin-top: 10px;
 }
 
+/* =========================================
+   PÁGINA RECURSOS: balão inteiro é o link, todos brancos
+   (o Início continua usando os temas abaixo, alternados)
+   ========================================= */
+.resource-card--link {
+  text-decoration: none;
+  cursor: pointer;
+  border-color: var(--color-primary-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Dente do balão com a mesma borda neutra */
+.resource-card--link.resource-card--light::after {
+  border-top-color: var(--color-primary-soft);
+}
+
+.resource-card--link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(11, 21, 48, 0.1);
+}
+
+.resource-card--link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.resource-card--link .resource-icon-wrapper svg {
+  color: var(--color-accent);
+}
+
+/* "Acessar agora": texto (não é mais botão), marinho */
+.resource-card--link .resource-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-primary);
+}
+
 .resource-card--navy .resource-link {
   color: #ffffff;
 }
@@ -291,9 +328,11 @@
   gap: 5px;
 }
 
+/* Ferramentas: card branco com borda laranja; o card inteiro é o link
+   (nova aba, ícone de link externo no canto) */
 .tool-card {
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-accent);
   border-radius: var(--radius-md);
   padding: 20px;
 
@@ -309,8 +348,12 @@
 
 .tool-card:hover {
   transform: translateY(-3px);
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+  box-shadow: 0 10px 22px rgba(11, 21, 48, 0.1);
+}
+
+.tool-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .tool-header {
@@ -320,12 +363,17 @@
 }
 
 .tool-header svg {
-  color: #ffffff;
+  color: var(--color-accent);
   flex-shrink: 0;
 }
 
+.tool-header .tool-external-icon {
+  margin-left: auto;
+  color: var(--color-primary);
+}
+
 .tool-header h4 {
-  color: #ffffff;
+  color: var(--color-navy-900);
   margin: 0;
   font-size: 1.3rem;
   letter-spacing: 1.8px;
@@ -334,7 +382,7 @@
 
 .tool-card p {
   margin: 0;
-  color: #C9D1DF;
+  color: var(--color-navy-900);
   font-size: 14px;
   line-height: 1.6;
 }
