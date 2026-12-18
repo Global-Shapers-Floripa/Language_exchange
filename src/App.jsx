@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Landing from './pages/Landing';
+import HomeRoute from './components/common/HomeRoute';
 import Login from './pages/Login/Login';
 import SignUp from './pages/Login/SignUp';
 import PendingApproval from './pages/Login/PendingApproval';
@@ -32,8 +32,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Rota principal que carrega a Landing Page */}
-        <Route path="/" element={<Landing />} />
+        {/* Rota principal: Landing (no app instalado e logado, vai pro Início) */}
+        <Route path="/" element={<HomeRoute />} />
         
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
