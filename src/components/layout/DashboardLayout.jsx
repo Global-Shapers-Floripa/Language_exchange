@@ -14,6 +14,7 @@ import {
   Globe2,
   MessageCircle,
 } from "lucide-react";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { supabase } from "../../services/supabaseClient";
 import { clearListCaches } from "../../hooks/useCache";
 import { startChat, useChatSummary } from "../../hooks/useChatSummary";
@@ -61,7 +62,16 @@ const DashboardLayout = ({ children, fillHeight = false, chatOpen = false }) => 
       try {
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser();
+
+        // Falha de rede (celular acordando, sinal fraco ao abrir o app): a
+        // sessão continua salva, então não manda pro login — só não carrega
+        // o topo agora. Login de verdade só quando não há sessão válida.
+        if (!user && isAuthRetryableFetchError(userError)) {
+          console.error("Sem conexão ao conferir a sessão:", userError);
+          return;
+        }
 
         if (!user) {
           navigate("/login", { replace: true });

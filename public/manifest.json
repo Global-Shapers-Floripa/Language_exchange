@@ -2,7 +2,7 @@
   "name": "Language Exchange",
   "short_name": "Lang. Exchange",
   "description": "Conecte-se com Global Shapers do mundo todo pra praticar idiomas.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
