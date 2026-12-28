@@ -67,6 +67,8 @@ Um admin tem tudo que um usuário comum tem, mais acesso ao **Painel Admin** (`/
 - excluir uma conta de usuário (ação irreversível, com confirmação explícita na tela);
 - (indiretamente, fora do painel) decidir manualmente pedidos de sessão pública nunca é uma função de admin — essa decisão é sempre de quem participou da sessão como parceiro, não do admin.
 
+O Painel Admin é **responsivo**: funciona inteiro no celular (antes mostrava um aviso para abrir no computador). Abaixo de 768px as 5 abas viram pílulas presas no topo; Usuários e Eventos viram cards (aprovar direto no card; "Excluir conta" só dentro dos detalhes); o filtro de Sessões abre numa gaveta de baixo; os modais ficam em tela cheia. No computador o visual é o mesmo de antes.
+
 **Como alguém vira admin hoje:** não existe nenhuma tela para "promover" um usuário a admin dentro do app. É uma coluna (`is_admin`) na tabela de perfis no banco de dados, alterada manualmente por quem já tem acesso ao banco (hoje, só a desenvolvedora do projeto). Se no futuro mais de uma pessoa precisar desse papel, essa promoção continua sendo uma operação de banco, não de interface — vale ter isso em mente para quem for dar suporte.
 
 ---

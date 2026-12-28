@@ -402,7 +402,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
 
       {/* MODAL: quem parou nesta etapa */}
       {peopleStep && (
-        <div className="le-modal-overlay" onClick={closePeople}>
+        <div className="le-modal-overlay admin-modal-overlay" onClick={closePeople}>
           <div
             className="le-modal admin-funnel-people-modal"
             role="dialog"
@@ -432,6 +432,8 @@ const AdminFunnel = ({ users, onOpenUser }) => {
                 <p className="admin-funnel-empty">{t("adminPage.funnel.nobodyStopped")}</p>
               ) : (
                 <>
+                  {/* Rola pro lado dentro do bloco se não couber (celular) */}
+                  <div className="admin-table-scroll">
                   <table className="admin-funnel-people-table">
                     <thead>
                       <tr>
@@ -471,6 +473,7 @@ const AdminFunnel = ({ users, onOpenUser }) => {
                       })}
                     </tbody>
                   </table>
+                  </div>
                   {people.length >= PEOPLE_LIMIT && (
                     <p className="admin-funnel-empty">{t("adminPage.funnel.peopleLimit")}</p>
                   )}

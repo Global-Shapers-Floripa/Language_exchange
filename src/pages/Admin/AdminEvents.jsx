@@ -8,6 +8,7 @@ import ConfirmModal from "../../components/common/ConfirmModal";
 import EventDetailsModal from "../../components/common/EventDetailsModal";
 import { cardKeyHandler } from "../../components/common/eventCardKeys";
 import { useSessionUserId } from "../../hooks/useSessionUserId";
+import { useMediaQuery, ADMIN_MOBILE_QUERY } from "../../hooks/useMediaQuery";
 import TagSelect from "../../components/common/TagSelect";
 import { LANGUAGES, ALLOWED_PHOTO_TYPES, MAX_PHOTO_SIZE, MAX_UPLOAD_SANITY_SIZE } from "../../constants/languages";
 import { compressImageFile } from "../../utils/imageResize";
@@ -208,6 +209,13 @@ const AdminEvents = () => {
   const [openEventId, setOpenEventId] = useState(null);
   const [detailRsvps, setDetailRsvps] = useState([]);
   const userId = useSessionUserId();
+  // Celular: o formulário fica escondido atrás do botão "Criar evento" e
+  // abre em tela cheia (também ao tocar em Editar). No computador ele
+  // continua sempre aberto no topo da aba.
+  const isMobile = useMediaQuery(ADMIN_MOBILE_QUERY);
+  const [formOpen, setFormOpen] = useState(false);
+  const showForm = !isMobile || formOpen;
+  const formFullscreen = isMobile && formOpen;
 
   const photoInputRef = useRef(null);
   const photoTargetRef = useRef(null);
@@ -264,6 +272,14 @@ const AdminEvents = () => {
     setForm(emptyForm);
     setEditing(null);
     setImageEdits(EMPTY_IMAGE_EDITS);
+    setFormOpen(false);
+  };
+
+  // X do formulário em tela cheia: editando, cancela a edição; criando,
+  // só fecha (o que já foi digitado fica guardado até salvar)
+  const closeForm = () => {
+    if (editing) resetForm();
+    else setFormOpen(false);
   };
 
   const startEdit = (event) => {
@@ -279,6 +295,7 @@ const AdminEvents = () => {
       meetUrl: event.meet_url,
     });
     setImageEdits(EMPTY_IMAGE_EDITS);
+    setFormOpen(true);
     // Pelo id (e não por ref): startEdit também é chamado pelos botões do modal
     document.getElementById(FORM_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -641,14 +658,44 @@ const AdminEvents = () => {
       {/* ========================= */}
       {/* FORMULÁRIO */}
       {/* ========================= */}
+      {isMobile && !formOpen && (
+        <button
+          type="button"
+          className="btn btn-primary admin-events-open-form"
+          onClick={() => setFormOpen(true)}
+        >
+          <CalendarPlus size={18} aria-hidden="true" />
+          {te("createTitle")}
+        </button>
+      )}
+
+      {showForm && (
       <form
         id={FORM_ID}
-        className="card admin-events-form"
+        className={`card admin-events-form${formFullscreen ? " admin-events-form--fullscreen" : ""}`}
         // Enter num campo não publica nada: só os botões salvam
         onSubmit={(e) => e.preventDefault()}
         noValidate
+        {...(formFullscreen
+          ? { role: "dialog", "aria-modal": "true", "aria-labelledby": "admin-events-form-title" }
+          : {})}
       >
-        <h3 className="admin-events-heading">{editing ? te("editTitle") : te("createTitle")}</h3>
+        <div className="admin-events-form-header">
+          <h3 id="admin-events-form-title" className="admin-events-heading">
+            {editing ? te("editTitle") : te("createTitle")}
+          </h3>
+          {formFullscreen && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-ghost--icon"
+              onClick={closeForm}
+              disabled={Boolean(saving)}
+              aria-label={te("close")}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
 
         <EventImageField
           label={te("cover")}
@@ -795,7 +842,8 @@ const AdminEvents = () => {
               </button>
             </>
           )}
-          {editing && (
+          {/* Tela cheia (celular): o X do topo já cancela a edição */}
+          {editing && !formFullscreen && (
             <button type="button" className="btn btn-ghost" onClick={resetForm} disabled={Boolean(saving)}>
               {te("cancelEdit")}
             </button>
@@ -805,6 +853,7 @@ const AdminEvents = () => {
           </small>
         </div>
       </form>
+      )}
 
       {/* ========================= */}
       {/* LISTA */}
@@ -906,7 +955,7 @@ const AdminEvents = () => {
       )}
 
       {confirmedModal && (
-        <div className="le-modal-overlay" onClick={() => setConfirmedModal(null)}>
+        <div className="le-modal-overlay admin-modal-overlay" onClick={() => setConfirmedModal(null)}>
           <div
             className="le-modal"
             role="dialog"

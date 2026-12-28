@@ -1061,16 +1061,6 @@
   white-space: pre-wrap;
 }
 
-/* =========================
-   BLOQUEIO NO MOBILE
-========================= */
-/* O painel de Admin tem informação demais para fazer sentido no mobile —
-   abaixo de 768px trocamos todo o conteúdo por um aviso simples, seguindo
-   a identidade visual do site (fundo azul escuro pontilhado). */
-.admin-mobile-lock {
-  display: none;
-}
-
 @media (max-width: 1024px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1096,45 +1086,6 @@
 }
 
 @media (max-width: 768px) {
-  .admin-desktop-view {
-    display: none;
-  }
-
-  .admin-mobile-lock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    min-height: 60vh;
-    margin: 20px;
-    padding: 40px 24px;
-    text-align: center;
-    background-color: var(--color-navy-900);
-    border-radius: 24px;
-    color: #ffffff;
-  }
-
-  .admin-mobile-lock svg {
-    color: var(--color-accent);
-  }
-
-  .admin-mobile-lock h2 {
-    font-family: var(--font-title, 'Bebas Neue', sans-serif);
-    font-size: 1.6rem;
-    letter-spacing: var(--title-letter-spacing, 2px);
-    text-transform: uppercase;
-    margin: 0;
-  }
-
-  .admin-mobile-lock p {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    max-width: 320px;
-    opacity: 0.85;
-    margin: 0;
-  }
-
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -1582,4 +1533,651 @@
 
 .admin-approve-weforum-link:hover {
   color: var(--color-primary-hover);
+}
+
+/* Tabela que não cabe: rola pro lado dentro do próprio bloco (no
+   computador a tabela já cabe, então nada muda) */
+.admin-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* =========================
+   CELULAR (até 768px) — Admin inteiro usável no celular.
+   Mesmo corte de ADMIN_MOBILE_QUERY (src/hooks/useMediaQuery.js). Acima
+   disso nada aqui vale: o computador fica exatamente como era.
+========================= */
+@media (max-width: 768px) {
+  /* Altura da fileira de abas presa no topo (44px da pílula + respiro):
+     a busca de Usuários gruda logo abaixo dela */
+  .admin-page {
+    --admin-sticky-tabs-h: 60px;
+  }
+
+  /* Fundo cinza e raio do container saem: no celular o conteúdo vai
+     direto no fundo da página, os blocos viram cards */
+  .admin-container {
+    padding: 0 0 16px;
+    background: transparent;
+    border-radius: 0;
+    min-height: 0;
+  }
+
+  /* ---------- ABAS: pílulas com rolagem lateral, presas no topo ---------- */
+  .admin-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    gap: 8px;
+    margin: 0 -10px 12px;
+    padding: 8px 10px;
+    background: var(--color-bg);
+    box-shadow: none;
+  }
+
+  .admin-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.9rem;
+  }
+
+  .admin-tab--active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  .admin-tab:hover {
+    color: inherit;
+  }
+
+  /* Pendentes: bolinha laranja com o número (o " · " é só do computador) */
+  .admin-tab-count-sep {
+    display: none;
+  }
+
+  .admin-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  /* ---------- NÚMEROS: cartões, 2 por linha (Dados e Sessões) ---------- */
+  .admin-stats-row,
+  .admin-stats-row.admin-stats-row--sessions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-stats-row .stat-column {
+    justify-content: flex-start;
+    padding: 12px 8px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .admin-stats-row .stat-label {
+    min-height: 2.4em;
+    align-items: flex-end;
+    margin-bottom: 8px;
+  }
+
+  .admin-stats-row .stat-number {
+    font-size: 1.8rem;
+  }
+
+  .admin-stats-row--sessions .stat-number {
+    height: auto;
+    white-space: normal;
+  }
+
+  .stats-grid {
+    gap: 24px;
+  }
+
+  .list-item-content {
+    gap: 8px;
+  }
+
+  /* Bandeiras: alvo de toque de 44px */
+  .admin-country-flag-item {
+    min-height: 44px;
+  }
+
+  /* ---------- USUÁRIOS ---------- */
+  .main-heading {
+    font-size: 1.3rem;
+  }
+
+  .management-header {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* A 1ª linha (status + busca) "some" como caixa: assim a busca vira
+     filha direta da seção e consegue ficar presa no topo enquanto a
+     lista rola (sticky só funciona dentro do próprio pai) */
+  .admin-section > .admin-toolbar-row:not(.admin-toolbar-row--top) {
+    display: contents;
+  }
+
+  .admin-section .admin-status-filter {
+    margin-bottom: 12px;
+  }
+
+  .admin-status-filter-btn {
+    min-height: 44px;
+  }
+
+  .admin-section .search-wrapper {
+    position: sticky;
+    top: var(--admin-sticky-tabs-h);
+    z-index: 15;
+    width: auto;
+    margin: 0 -10px 12px;
+    padding: 8px 10px;
+    background: var(--color-bg);
+  }
+
+  .admin-section .search-wrapper .search-icon {
+    left: 22px;
+  }
+
+  /* 16px: abaixo disso o iPhone dá zoom ao tocar no campo */
+  .search-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .admin-toolbar-row--top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .admin-secondary-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-secondary-filters .select-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .input.admin-select-sm,
+  .admin-filter-input {
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .admin-export-band {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: transparent;
+  }
+
+  .admin-export-btn {
+    min-height: 44px;
+  }
+
+  .admin-export-checkbox {
+    min-height: 44px;
+    font-size: 0.8rem;
+    text-align: left;
+  }
+
+  .admin-load-more .btn {
+    width: 100%;
+  }
+
+  /* Card de usuário */
+  .admin-user-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-user-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .admin-user-card--pending {
+    border-left: 3px solid var(--color-pending);
+  }
+
+  .admin-user-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .admin-user-card__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .admin-user-card__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .admin-user-card__identity {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .admin-user-card__name {
+    margin: 0 0 2px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-user-card__place {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    min-width: 0;
+  }
+
+  .admin-user-card__place span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-user-card__place .flag-icon {
+    width: 18px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  .admin-user-card__top .admin-status-badge {
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  .admin-user-card__langs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .admin-user-card__pending {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .admin-email-badge {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-success);
+    background: var(--color-surface);
+  }
+
+  .admin-email-badge--no {
+    border-color: transparent;
+    color: var(--color-error);
+    background: var(--color-error-bg);
+  }
+
+  .admin-user-card__weforum {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .admin-user-card__approve {
+    width: 100%;
+    min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .admin-user-card__hint {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+
+  .admin-user-card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    align-self: flex-end;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .admin-user-details-footer .btn {
+    width: 100%;
+  }
+
+  /* ---------- MODAIS DO ADMIN: tela cheia ---------- */
+  /* (o .le-modal global só vira tela cheia abaixo de 600px; aqui vale até
+     768px. A confirmação continua caixinha.) */
+  .admin-modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .admin-modal-overlay > .le-modal {
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+  }
+
+  .admin-modal-overlay .le-modal__footer {
+    margin-top: auto;
+  }
+
+  .admin-modal-overlay .le-modal__close {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .admin-country-modal-people-list {
+    max-height: none;
+  }
+
+  /* ---------- SESSÕES ---------- */
+  /* Top 5 e "calls sem prática": lista simples, sem as barrinhas */
+  .admin-sessions-stats .list-bar {
+    display: none;
+  }
+
+  .admin-sessions-stats .list-card li {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-sessions-stats .list-card li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .admin-sessions-stats .list-item-content {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+  }
+
+  .sessions-section {
+    margin-top: 32px;
+  }
+
+  .admin-sessions-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-filter-trigger {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .admin-filter-trigger__value {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .admin-sessions-toolbar .admin-reminder-btn,
+  .session-info .admin-reminder-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .session-item {
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: var(--color-surface);
+  }
+
+  .session-info {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .session-info h4,
+  .session-info p {
+    overflow-wrap: anywhere;
+  }
+
+  .session-proof {
+    width: 100%;
+    height: 180px;
+  }
+
+  /* Gaveta de filtro (sobe de baixo, por cima da barra de menu) */
+  .admin-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(11, 21, 48, 0.55);
+  }
+
+  .admin-sheet {
+    width: 100%;
+    max-height: 85dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-surface);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: admin-sheet-up 0.25s ease;
+  }
+
+  .admin-sheet__handle {
+    align-self: center;
+    width: 40px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+  }
+
+  .admin-sheet__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .admin-sheet__header .btn-ghost--icon {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .admin-sheet__title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-navy-900);
+  }
+
+  .admin-sheet__options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .admin-sheet__option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .admin-sheet__option--active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  .admin-sheet__option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
+
+  .admin-sheet__option-label {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--color-text);
+  }
+
+  .admin-sheet__option-count {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .admin-sheet__footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  /* ---------- FUNIL ---------- */
+  .admin-funnel-card {
+    padding: 12px;
+  }
+
+  .admin-funnel-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  /* 4 períodos não cabem lado a lado: rolam pro lado dentro do bloco */
+  .admin-funnel-toolbar .admin-status-filter {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-funnel-toolbar .admin-status-filter::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-funnel-toolbar .admin-status-filter-btn {
+    flex: 0 0 auto;
+  }
+
+  /* Cada etapa: nome + total; barra na largura toda; % e "ver quem
+     parou" embaixo */
+  .admin-funnel-step {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank name count"
+      "bar  bar  bar"
+      "pct  pct  who";
+    row-gap: 6px;
+    padding: 10px;
+  }
+
+  .admin-funnel-bar {
+    height: 10px;
+  }
+
+  .admin-funnel-pct {
+    white-space: normal;
+  }
+
+  .admin-funnel-who-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .admin-funnel-people-table {
+    min-width: 520px;
+  }
+}
+
+@keyframes admin-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sheet {
+    animation: none;
+  }
 }
