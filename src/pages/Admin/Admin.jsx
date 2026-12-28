@@ -6,6 +6,7 @@ import { supabase } from "../../services/supabaseClient";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import PersonAvatar from "../../components/common/PersonAvatar";
 import ConfirmModal from "../../components/common/ConfirmModal";
+import { cardKeyHandler } from "../../components/common/eventCardKeys";
 import AdminFunnel from "./AdminFunnel";
 import AdminEvents from "./AdminEvents";
 import { COUNTRIES } from "../../constants/countries";
@@ -14,7 +15,8 @@ import { parseLanguageString, formatLanguageLabel } from "../../utils/languageLe
 import { getFlagUrl } from "../../utils/countryFlag";
 import { formatSessionDate, sessionDay } from "../../utils/sessionDate";
 import { isValidWeforumLink } from "../../utils/weforumLink";
-import { MapPin, Languages, GraduationCap, Trash2, Monitor, Check, Eye, Globe2, Download, Users, Bell, CircleSlash, MessageSquareText, X, ChevronDown } from "lucide-react";
+import { MapPin, Languages, GraduationCap, Trash2, Check, Eye, Globe2, Download, Users, Bell, CircleSlash, MessageSquareText, X, ChevronDown, ChevronRight, ExternalLink, SlidersHorizontal } from "lucide-react";
+import { useMediaQuery, ADMIN_MOBILE_QUERY } from "../../hooks/useMediaQuery";
 import "./admin.css";
 
 // Abas do painel — a escolhida mora na URL (?tab=usuarios), sem ?tab (ou
@@ -272,6 +274,10 @@ const Admin = () => {
   const { t, i18n } = useTranslation("constants");
   const { t: td } = useTranslation("dashboard");
   const { t: tp } = useTranslation("partners");
+  const { t: tcm } = useTranslation();
+  // Celular (até 768px): cards em vez da tabela, filtro de sessões em gaveta
+  // e "Excluir conta" dentro dos detalhes. No computador nada muda.
+  const isMobile = useMediaQuery(ADMIN_MOBILE_QUERY);
 
   const [users, setUsers] = useState([]);
   const [sessions, setSessions] = useState([]);
@@ -326,6 +332,13 @@ const Admin = () => {
   // agora ("all" ou o id de uma sessão)
   const [remindedToday, setRemindedToday] = useState(() => new Set());
   const [reminderSending, setReminderSending] = useState(null);
+
+  // Gaveta de filtro das sessões (só celular): null = fechada; senão, a
+  // escolha ainda não aplicada
+  const [sessionSheetDraft, setSessionSheetDraft] = useState(null);
+  // A lista de "e-mail não confirmado" veio do banco? Se falhar, o selo de
+  // e-mail não aparece nos cards (em vez de dizer "confirmado" sem saber)
+  const [emailStatusKnown, setEmailStatusKnown] = useState(false);
 
   useEffect(() => {
     const checkAccessAndFetchData = async () => {
@@ -396,6 +409,7 @@ const Admin = () => {
         if (unconfirmedError) {
           console.error("Erro ao buscar e-mails não confirmados:", unconfirmedError);
         }
+        setEmailStatusKnown(!unconfirmedError);
 
         const unconfirmedIds = new Set(
           (unconfirmedData || []).map((row) =>
@@ -805,6 +819,12 @@ const Admin = () => {
   const visibleUsersCount =
     userPage.filterKey === userFilterKey ? userPage.count : PAGE_SIZE;
   const visibleUsers = filteredUsers.slice(0, visibleUsersCount);
+  // Celular: pendentes primeiro (mantendo a ordem escolhida dentro de cada
+  // grupo), antes de cortar nas 25 — quem precisa de aprovação vem no topo
+  const visibleMobileUsers = [
+    ...filteredUsers.filter((u) => !u.is_approved),
+    ...filteredUsers.filter((u) => u.is_approved),
+  ].slice(0, visibleUsersCount);
 
   const loadMoreUsers = () =>
     setUserPage({ filterKey: userFilterKey, count: visibleUsersCount + PAGE_SIZE });
@@ -881,6 +901,17 @@ const Admin = () => {
     };
   }, [activeTab, sessionStatusFilter, pendingIdsKey]);
 
+  // Esc fecha a gaveta de filtro (sem aplicar)
+  const sessionSheetOpen = sessionSheetDraft !== null;
+  useEffect(() => {
+    if (!sessionSheetOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setSessionSheetDraft(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sessionSheetOpen]);
+
   const sendApprovalReminder = async (sessionIds, sendingKey) => {
     setReminderSending(sendingKey);
     try {
@@ -955,6 +986,115 @@ const Admin = () => {
     );
   };
 
+  // =========================
+  // CARD DE USUÁRIO (CELULAR)
+  // =========================
+  // Foto, nome, hub, idiomas e status. Pendente: selo de e-mail, link do
+  // WeForum e "Aprovar" grande (desabilitado se o e-mail não foi confirmado
+  // — approve_profile recusaria). O selo de e-mail só existe pros pendentes:
+  // admin_unconfirmed_email_ids só olha quem ainda não foi aprovado.
+  const renderUserCard = (user) => {
+    const countryInfo = getCountryInfo(user.country, t);
+    const pending = !user.is_approved;
+    const validWeforum = user.weforum_link && isValidWeforumLink(user.weforum_link);
+    const openDetails = () => setSelectedUser(user);
+
+    return (
+      <li
+        key={user.id}
+        className={`admin-user-card${pending ? " admin-user-card--pending" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label={`${td("adminPage.viewDetails")}: ${user.full_name || "Sem nome"}`}
+        onClick={openDetails}
+        onKeyDown={cardKeyHandler(openDetails)}
+      >
+        <div className="admin-user-card__top">
+          <PersonAvatar
+            photoUrl={user.photo_url}
+            seed={user.id}
+            name={user.full_name}
+            className="admin-user-card__avatar"
+            clickable={false}
+          />
+          <div className="admin-user-card__identity">
+            <p className="admin-user-card__name">{user.full_name || "Sem nome"}</p>
+            <p className="admin-user-card__place">
+              {countryInfo.flag && (
+                <img src={countryInfo.flag} alt="" className="flag-icon" />
+              )}
+              <span>{[user.hub, user.country ? countryInfo.name : null].filter(Boolean).join(" · ") || "N/A"}</span>
+            </p>
+          </div>
+          <span className={`admin-status-badge ${pending ? "pending" : "approved"}`}>
+            <span className="dot"></span>
+            {pending ? td("adminPage.statusPending") : td("adminPage.statusApproved")}
+          </span>
+        </div>
+
+        {(user.speaks || user.learns) && (
+          <div className="admin-user-card__langs">
+            {parseLanguageString(user.speaks).map((lang) => (
+              <span key={`s-${lang.name}`} className="chip outline">
+                {translatedLanguageLabel(lang, t)}
+              </span>
+            ))}
+            {parseLanguageString(user.learns).map((lang) => (
+              <span key={`l-${lang.name}`} className="chip orange">
+                {translatedLanguageLabel(lang, t)}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {pending && (
+          <div className="admin-user-card__pending">
+            {emailStatusKnown && (
+              <span
+                className={`admin-email-badge${user.email_unconfirmed ? " admin-email-badge--no" : ""}`}
+              >
+                {user.email_unconfirmed
+                  ? td("adminPage.emailNotConfirmed")
+                  : td("adminPage.emailConfirmed")}
+              </span>
+            )}
+
+            {validWeforum && (
+              <a
+                href={user.weforum_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="admin-user-card__weforum"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <ExternalLink size={16} aria-hidden="true" />
+                {td("adminPage.approveConfirm.weforumLink")}
+              </a>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-primary admin-user-card__approve"
+              disabled={user.email_unconfirmed}
+              onClick={(e) => approveUser(user, e)}
+            >
+              <Check size={18} aria-hidden="true" />
+              {td("adminPage.approveConfirm.confirm")}
+            </button>
+            {user.email_unconfirmed && (
+              <p className="admin-user-card__hint">{td("adminPage.approveEmailNotConfirmed")}</p>
+            )}
+          </div>
+        )}
+
+        <span className="admin-user-card__more" aria-hidden="true">
+          {td("adminPage.viewDetails")}
+          <ChevronRight size={16} />
+        </span>
+      </li>
+    );
+  };
+
   // Sessões públicas — usa o array `sessions` que a Admin já busca inteiro
   // via .select("*") (ver checkAccessAndFetchData). Não usa
   // usePublicSessions de propósito: esse hook compartilha o cache de 5min
@@ -975,14 +1115,9 @@ const Admin = () => {
 
   return (
     <DashboardLayout>
-      {/* MENSAGEM EXIBIDA NO MOBILE (o painel completo só faz sentido no desktop) */}
-      <div className="admin-mobile-lock dotted-texture">
-        <Monitor size={40} />
-        <h2>Acesse pelo computador</h2>
-        <p>Para acessar os dados de administração, abra a plataforma no computador.</p>
-      </div>
-
-      <div className="admin-desktop-view">
+      {/* Raiz do painel: no celular as abas ficam presas no topo e os modais
+          do Admin viram tela cheia (ver admin.css) */}
+      <div className="admin-page">
       {/* ABAS: Dados / Usuários (com nº de pendentes) / Sessões / Funil / Eventos */}
       <div className="admin-tabs" role="tablist" aria-label={td("adminPage.tabs.label")}>
         {ADMIN_TABS.map((tab) => (
@@ -996,7 +1131,11 @@ const Admin = () => {
           >
             {td(ADMIN_TAB_LABEL_KEYS[tab])}
             {tab === "usuarios" && !loading && stats.pending > 0 && (
-              <span className="admin-tab-count"> · {stats.pending}</span>
+              // Computador: " · 3" ao lado do nome; celular: bolinha com o número
+              <span className="admin-tab-count">
+                <span className="admin-tab-count-sep"> · </span>
+                {stats.pending}
+              </span>
             )}
           </button>
         ))}
@@ -1361,7 +1500,18 @@ const Admin = () => {
                   </div>
                 </div>
 
-                {/* TABELA */}
+                {/* CELULAR: lista de cards (tocar abre os detalhes em tela
+                    cheia; "Excluir conta" só lá dentro, nunca no card) */}
+                {isMobile ? (
+                  filteredUsers.length === 0 ? (
+                    <p className="state-message">Nenhum usuário encontrado.</p>
+                  ) : (
+                    <ul className="admin-user-cards">
+                      {visibleMobileUsers.map((user) => renderUserCard(user))}
+                    </ul>
+                  )
+                ) : (
+                /* TABELA */
                 <div className="table-container">
                   <table className="admin-table">
                     <thead>
@@ -1503,6 +1653,7 @@ const Admin = () => {
                     </tbody>
                   </table>
                 </div>
+                )}
 
                 {visibleUsers.length < filteredUsers.length && (
                   <div className="admin-load-more">
@@ -1698,6 +1849,20 @@ const Admin = () => {
                 {/* Filtro por visibilidade — reaproveita o visual do filtro
                     de status da aba Usuários */}
                 <div className="admin-sessions-toolbar">
+                  {/* Celular: o filtro abre numa gaveta que sobe de baixo */}
+                  {isMobile ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary admin-filter-trigger"
+                      onClick={() => setSessionSheetDraft(sessionStatusFilter)}
+                    >
+                      <SlidersHorizontal size={18} aria-hidden="true" />
+                      {td("adminPage.filters")}
+                      <span className="admin-filter-trigger__value">
+                        {td(`adminPage.sessionsTab.filter.${sessionStatusFilter}`)}
+                      </span>
+                    </button>
+                  ) : (
                   <div
                     className="admin-status-filter"
                     role="group"
@@ -1714,6 +1879,7 @@ const Admin = () => {
                       </button>
                     ))}
                   </div>
+                  )}
 
                   {sessionStatusFilter === "pendente_aprovacao" && pendingSessions.length > 0 && (
                     <button
@@ -1795,7 +1961,7 @@ const Admin = () => {
 
       {/* MODAL MANTIDO COMO ESTAVA, APENAS ESTILOS ATUALIZADOS VIA CSS */}
       {selectedUser && (
-        <div className="le-modal-overlay" onClick={() => setSelectedUser(null)}>
+        <div className="le-modal-overlay admin-modal-overlay" onClick={() => setSelectedUser(null)}>
           <div
             className="le-modal"
             role="dialog"
@@ -1910,13 +2076,28 @@ const Admin = () => {
                 <p>{selectedUser.interests || "Sem interesses."}</p>
               </div>
             </div>
+
+            {/* Celular: excluir só aqui dentro (no computador continua o
+                botão da tabela). Mesma confirmação de sempre (ConfirmModal). */}
+            {isMobile && (
+              <div className="le-modal__footer admin-user-details-footer">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={(e) => requestDeleteUser(selectedUser, e)}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  {td("adminPage.deleteAccount")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
       {selectedImage && (
         <div
-          className="le-modal-overlay"
+          className="le-modal-overlay admin-modal-overlay"
           onClick={() => setSelectedImage(null)}
         >
           <div
@@ -1968,7 +2149,7 @@ const Admin = () => {
           listar várias pessoas em vez de uma prévia de 1 parceiro */}
       {selectedOriginCountry && (
         <div
-          className="le-modal-overlay"
+          className="le-modal-overlay admin-modal-overlay"
           onClick={() => setSelectedOriginCountry(null)}
         >
           <div
@@ -2019,6 +2200,84 @@ const Admin = () => {
                 onClick={() => setSelectedOriginCountry(null)}
               >
                 Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GAVETA DE FILTRO DAS SESSÕES (só celular): escolhe, depois Aplicar */}
+      {isMobile && sessionSheetDraft !== null && (
+        <div className="admin-sheet-overlay" onClick={() => setSessionSheetDraft(null)}>
+          <div
+            className="admin-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-sheet-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="admin-sheet__handle" aria-hidden="true" />
+            <div className="admin-sheet__header">
+              <h2 id="admin-sheet-title" className="admin-sheet__title">
+                {td("adminPage.filters")}
+              </h2>
+              <button
+                type="button"
+                className="btn btn-ghost btn-ghost--icon"
+                onClick={() => setSessionSheetDraft(null)}
+                aria-label={tcm("close")}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div
+              className="admin-sheet__options"
+              role="radiogroup"
+              aria-label={td("adminPage.sessionsTab.filterLabel")}
+            >
+              {SESSION_STATUS_FILTERS.map((status) => (
+                <label
+                  key={status}
+                  className={`admin-sheet__option${sessionSheetDraft === status ? " admin-sheet__option--active" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="admin-session-filter"
+                    value={status}
+                    checked={sessionSheetDraft === status}
+                    onChange={() => setSessionSheetDraft(status)}
+                  />
+                  <span className="admin-sheet__option-label">
+                    {td(`adminPage.sessionsTab.filter.${status}`)}
+                  </span>
+                  <span className="admin-sheet__option-count">
+                    {status === "all" ? sessions.length : sessionCountsByStatus[status]}
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            <div className="admin-sheet__footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setSessionStatusFilter("all");
+                  setSessionSheetDraft(null);
+                }}
+              >
+                {td("adminPage.clear")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setSessionStatusFilter(sessionSheetDraft);
+                  setSessionSheetDraft(null);
+                }}
+              >
+                {td("adminPage.apply")}
               </button>
             </div>
           </div>
